@@ -47,6 +47,9 @@ public class Stock {
     @Column(precision = 12, scale = 4)
     private BigDecimal cantidad = BigDecimal.ZERO;
 
+    @Column(name="control_piezas")
+    private Boolean controlPiezas;
+
     @Column(name = "stock_minimo", precision = 12, scale = 4)
     private BigDecimal stockMinimo = BigDecimal.ZERO;
 

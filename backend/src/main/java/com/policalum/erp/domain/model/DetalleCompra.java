@@ -44,6 +44,11 @@ public class DetalleCompra {
     @JoinColumn(name = "fraccion_id")
     private CatalogoFraccion fraccion;
 
+    @Column(name="factor_historico", precision=5, scale=4)
+    private BigDecimal factorHistorico;
+    @Column(name="presentacion_historica", length=50)
+    private String presentacionHistorica;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "almacen_id", nullable = false)
     private Almacen almacen;

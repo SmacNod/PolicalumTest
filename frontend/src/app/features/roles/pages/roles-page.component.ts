@@ -57,6 +57,7 @@ const MODULOS: Record<string, string> = {
   preformas: 'Preformas',
   devoluciones: 'Devoluciones y reembolsos',
   mensajes_web: 'Mensajes del sitio web',
+  biblioteca: 'Biblioteca interna',
   notificaciones: 'Notificaciones',
   sitio_web: 'Sitio web y portafolio',
   despachos: 'Despachos',
@@ -266,7 +267,7 @@ const CATALOGO: ModuloCatalogo[] = [
     acciones: [
       { id: 'leer', label: 'Consultar y exportar cotizaciones' },
       { id: 'crear', label: 'Crear cotizaciones' },
-      { id: 'editar', label: 'Editar y actualizar estado' },
+      { id: 'editar', label: 'Editar y actualizar estado salvo aprobación administrativa' },
       { id: 'eliminar', label: 'Eliminar cotizaciones' },
       { id: 'convertir', label: 'Convertir cotización en venta' },
     ],
@@ -302,6 +303,11 @@ const CATALOGO: ModuloCatalogo[] = [
       { id: 'responder', label: 'Responder y actualizar presencia' },
       { id: 'gestionar', label: 'Gestionar conversaciones y contactos' },
     ],
+  },
+  {
+    id: 'biblioteca',
+    label: 'Biblioteca interna',
+    acciones: [{ id: 'leer', label: 'Consultar documentos aprobados para la sede' }],
   },
   {
     id: 'notificaciones',

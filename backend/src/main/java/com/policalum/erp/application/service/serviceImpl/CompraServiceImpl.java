@@ -198,6 +198,7 @@ public class CompraServiceImpl implements CompraService {
     // ==================================================================
     @Override
     public CompraResponseDTO recibir(UUID id, RecepcionCompraRequestDTO dto) {
+        compraRepository.bloquearRecepcion(id);
         Compra compra = findCompra(id);
 
         if (compra.getEstadoCompra() != EstadoCompra.BORRADOR) {
@@ -292,22 +293,19 @@ public class CompraServiceImpl implements CompraService {
         }
 
         for (DetalleCompra detalle : compra.getDetalles()) {
-            BigDecimal cantidadKardex = detalle.getCantidad();
-            if (detalle.getFraccion() != null) {
-                cantidadKardex = cantidadKardex.multiply(detalle.getFraccion().getFactorDescuentoKardex());
-            }
+            var eq = com.policalum.erp.application.service.Equivalencia.historica(detalle.getId(), detalle.getFraccion(),
+                    detalle.getCantidad(), detalle.getFactorHistorico(), detalle.getPresentacionHistorica());
+            BigDecimal cantidadKardex = eq.base();
 
             BigDecimal stockPrevio = stockPrevio(detalle.getProducto().getId());
             kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(
-                    detalle.getProducto(),
-                    detalle.getAlmacen(),
+                    detalle.getProducto().getId(),
+                    detalle.getAlmacen().getId(),
                     compra.getId(),
                     TipoReferencia.COMPRA,
                     TipoMovimiento.ENTRADA,
                     cantidadKardex,
-                    BigDecimal.ZERO,
-                    user,
-                    "Entrada por compra " + compra.getNumeroOrdenCompra()
+                    "Entrada por compra " + compra.getNumeroOrdenCompra(), eq
             ));
 
             detalle.setCantidadRecibida(detalle.getCantidad());
@@ -409,7 +407,9 @@ public class CompraServiceImpl implements CompraService {
             BigDecimal subtotal = precioConIgv.multiply(cantidad).setScale(2, RoundingMode.HALF_UP);
             BigDecimal netoLinea = valorNetoUnitario.multiply(cantidad).setScale(2, RoundingMode.HALF_UP);
 
+            var eq = com.policalum.erp.application.service.Equivalencia.actual(producto, fraccion, cantidad, null);
             DetalleCompra detalle = DetalleCompra.builder()
+                    .factorHistorico(eq.factor()).presentacionHistorica(eq.nombre())
                     .producto(producto)
                     .fraccion(fraccion)
                     .almacen(almacen)
@@ -450,11 +450,11 @@ public class CompraServiceImpl implements CompraService {
     private void actualizarCostoPromedioPonderado(DetalleCompra detalle, BigDecimal cantidadKardex, BigDecimal stockPrevio) {
         Producto producto = detalle.getProducto();
         BigDecimal costoActual = producto.getPrecioCompra() != null ? producto.getPrecioCompra() : BigDecimal.ZERO;
-        BigDecimal costoNuevo = detalle.getValorUnitarioNeto();
+        BigDecimal costoNuevo = detalle.getValorUnitarioNeto().multiply(detalle.getCantidad()).divide(cantidadKardex, 8, RoundingMode.HALF_UP);
 
         BigDecimal costoPromedio;
         if (stockPrevio.compareTo(BigDecimal.ZERO) <= 0) {
-            costoPromedio = costoNuevo;
+            costoPromedio = costoNuevo.setScale(4, RoundingMode.HALF_UP);
         } else {
             BigDecimal valorInventarioActual = stockPrevio.multiply(costoActual);
             BigDecimal valorCompraNueva = cantidadKardex.multiply(costoNuevo);

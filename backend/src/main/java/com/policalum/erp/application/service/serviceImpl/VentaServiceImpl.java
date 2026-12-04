@@ -11,6 +11,7 @@ import com.policalum.erp.domain.model.*;
 import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.*;
 import java.math.*;
+import com.policalum.erp.application.service.Equivalencia;
 import java.util.*;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
@@ -75,12 +76,24 @@ public class VentaServiceImpl implements VentaService {
             DetalleVenta detalle = DetalleVenta.builder().venta(venta).producto(c.producto).fraccion(c.fraccion).servicio(c.servicio)
                     .cantidad(linea.cantidad()).precioUnitarioConIgv(c.precio).valorUnitarioNeto(c.neto)
                     .igvLinea(c.igv).porcentajeIgv(new BigDecimal("18.00")).subtotal(c.total).build();
+            if (c.producto != null) {
+                var e = Equivalencia.actual(c.producto, c.fraccion, linea.cantidad(), null);
+                detalle.setFactorHistorico(e.factor());
+                detalle.setPresentacionHistorica(e.nombre());
+            }
             detalleRepository.save(detalle);
             subtotal = subtotal.add(c.neto); igv = igv.add(c.igv); total = total.add(c.total);
             if (c.producto != null) {
-                BigDecimal salida = linea.cantidad().multiply(c.fraccion == null ? BigDecimal.ONE : c.fraccion.getFactorDescuentoKardex());
-                kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(c.producto, almacen, venta.getId(), TipoReferencia.VENTA,
-                        TipoMovimiento.SALIDA, salida, BigDecimal.ZERO, user, "Salida automática por venta " + venta.getSerieCorrelativo()));
+                var eq = Equivalencia.historica(detalle.getId(), c.fraccion, linea.cantidad(),
+                        detalle.getFactorHistorico(), detalle.getPresentacionHistorica());
+                kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(
+                        c.producto.getId(),
+                        almacen.getId(),
+                        venta.getId(),
+                        TipoReferencia.VENTA,
+                        TipoMovimiento.SALIDA,
+                        eq.base(),
+                        "Salida automática por venta " + venta.getSerieCorrelativo(), eq));
             }
         }
         BigDecimal pagos = r.pagos().stream().map(PagoVentaCommandDTO::monto).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
@@ -100,7 +113,7 @@ public class VentaServiceImpl implements VentaService {
 
     @Override @Transactional(readOnly = true)
     public Page<VentaListadoResponseDTO> buscar(UUID sedeId, UUID userId, UUID clienteId, EstadoVenta estado,
-                                                  CanalVenta canal, LocalDateTime desde, LocalDateTime hasta, Pageable pageable) {
+                                                CanalVenta canal, LocalDateTime desde, LocalDateTime hasta, Pageable pageable) {
         if (desde != null && hasta != null && desde.isAfter(hasta)) throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la fecha final");
         User actual = usuarioActual();
         UUID sedePermitida = esAdmin(actual) ? sedeId : sedeIdPermitida(actual, sedeId);
@@ -128,9 +141,14 @@ public class VentaServiceImpl implements VentaService {
         if (movimientos.isEmpty()) throw new IllegalStateException("No se encontró la salida de Kardex de la venta; no se puede anular de forma segura");
         for (KardexMovimiento movimiento : movimientos) {
             if (movimiento.getTipoMovimiento() != TipoMovimiento.SALIDA) continue;
-            kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(movimiento.getProducto(), movimiento.getAlmacen(), venta.getId(),
-                    TipoReferencia.DEVOLUCION, TipoMovimiento.ENTRADA, movimiento.getCantidadMovida(), BigDecimal.ZERO, usuario,
-                    "Reversión por anulación de venta " + venta.getSerieCorrelativo() + ": " + request.motivo().trim()));
+            kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(
+                    movimiento.getProducto().getId(),
+                    movimiento.getAlmacen().getId(),
+                    venta.getId(),
+                    TipoReferencia.DEVOLUCION,
+                    TipoMovimiento.ENTRADA,
+                    movimiento.getCantidadMovida(),
+                    "Reversión por anulación de venta " + venta.getSerieCorrelativo() + ": " + request.motivo().trim(), Equivalencia.original(movimiento)));
         }
         venta.setEstado(EstadoVenta.ANULADA);
         ventaRepository.save(venta);
@@ -152,7 +170,7 @@ public class VentaServiceImpl implements VentaService {
     private VentaDetalleResponseDTO detalle(Venta v) {
         List<LineaVentaResponseDTO> lineas = detalleRepository.findByVenta_Id(v.getId()).stream().map(d -> new LineaVentaResponseDTO(
                 d.getId(), d.getProducto() == null ? null : d.getProducto().getId(), d.getProducto() == null ? null : d.getProducto().getNombre(),
-                d.getFraccion() == null ? null : d.getFraccion().getId(), d.getFraccion() == null ? null : d.getFraccion().getNombreFraccion(),
+                d.getFraccion() == null ? null : d.getFraccion().getId(), d.getPresentacionHistorica() != null ? d.getPresentacionHistorica() : d.getFraccion() == null ? null : d.getFraccion().getNombreFraccion(),
                 d.getServicio() == null ? null : d.getServicio().getId(), d.getServicio() == null ? null : d.getServicio().getNombre(),
                 d.getCantidad(), d.getPrecioUnitarioConIgv(), d.getSubtotal())).toList();
         List<PagoVentaDetalleResponseDTO> pagos = pagoRepository.findByVenta_Id(v.getId()).stream()

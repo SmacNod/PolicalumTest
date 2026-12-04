@@ -9,6 +9,11 @@ import com.policalum.erp.infrastructure.repository.StockRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import com.policalum.erp.domain.model.*;
+import com.policalum.erp.domain.enums.RolNombre;
+import com.policalum.erp.infrastructure.repository.*;
+import com.policalum.erp.infrastructure.security.RolePermissionGuard;
+import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -27,47 +32,68 @@ public class NotificacionServiceImpl {
     private final StockRepository stockRepository;
     private final CanalWebNotificador notificador;
 
-    @Transactional
-    public List<NotificacionResponseDTO> listar() {
-        sincronizarStock();
-        return notificacionRepository.findAllByOrderByCreatedAtDesc().stream().map(this::dto).toList();
+    private final UserRepository usuarios;
+    private final LecturaAvisoRepository lecturas;
+    private final RolePermissionGuard permisos;
+
+    private User actual() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        return usuarios.findByEmailAndActivoTrue(auth.getName()).orElseThrow(() ->
+                new org.springframework.security.access.AccessDeniedException("Sesión inactiva"));
     }
 
-    @Transactional
-    public NotificacionResponseDTO marcarLeida(UUID id) {
-        Notificacion aviso = buscar(id);
-        aviso.setLeida(true);
-        aviso.setLeidaAt(LocalDateTime.now());
-        return dto(aviso);
+    static boolean visible(Notificacion n, User u, boolean stock, boolean cotizaciones, boolean mensajes) {
+        if (u.getRol().getNombre()==RolNombre.ROLE_ADMIN) return true;
+        if (n.getTipo().startsWith("STOCK_") || n.getTipo().equals("COTIZACION_WEB")) {
+            return n.getSedeId()!=null && u.getSede()!=null && n.getSedeId().equals(u.getSede().getId())
+                    && (n.getTipo().startsWith("STOCK_") ? stock : cotizaciones);
+        }
+        return mensajes && java.util.Set.of("MENSAJE_WEB","RECLAMO_WEB","COMPRA_WHATSAPP").contains(n.getTipo());
     }
+
+    private List<Notificacion> autorizadas(User u) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean stock = permisos.permite(auth,"inventario","leer");
+        boolean cot = permisos.permite(auth,"cotizaciones","leer");
+        boolean mensajes = permisos.permite(auth,"mensajes_web","leer");
+        return notificacionRepository.findAllByOrderByCreatedAtDesc().stream()
+                .filter(n -> visible(n,u,stock,cot,mensajes)).toList();
+    }
+
+    @Transactional(readOnly=true)
+    public List<NotificacionResponseDTO> listar() {
+        User u = actual();
+        var avisos = autorizadas(u);
+        if (avisos.isEmpty()) return List.of();
+        var porId = lecturas.findByUsuarioIdAndAvisoIdIn(u.getId(),avisos.stream().map(Notificacion::getId).toList())
+                .stream().collect(java.util.stream.Collectors.toMap(LecturaAviso::getAvisoId,l->l));
+        return avisos.stream().map(n -> dto(n,porId.get(n.getId()))).toList();
+    }
+
+    private NotificacionResponseDTO marcar(UUID id, boolean archivar) {
+        var u = actual();
+        var n = autorizadas(u).stream().filter(a -> a.getId().equals(id)).findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Notificación no encontrada"));
+        lecturas.marcar(UUID.randomUUID(),id,u.getId(),archivar);
+        return dto(n,lecturas.findByUsuarioIdAndAvisoIdIn(u.getId(),List.of(id)).get(0));
+    }
+    @Transactional public NotificacionResponseDTO marcarLeida(UUID id) { return marcar(id,false); }
+    @Transactional public NotificacionResponseDTO archivar(UUID id) { return marcar(id,true); }
 
     @Transactional
     public int marcarTodasLeidas() {
-        int marcadas = 0;
-        for (Notificacion aviso : notificacionRepository.findAllByOrderByCreatedAtDesc()) {
-            if (!aviso.isLeida() && !aviso.isEliminada()) {
-                aviso.setLeida(true);
-                aviso.setLeidaAt(LocalDateTime.now());
-                marcadas++;
-            }
-        }
-        return marcadas;
-    }
-
-    /** La campana deja de mostrarla. La vista de notificaciones la conserva como pasada. */
-    @Transactional
-    public NotificacionResponseDTO archivar(UUID id) {
-        Notificacion aviso = buscar(id);
-        aviso.setEliminada(true);
-        aviso.setLeida(true);
-        aviso.setLeidaAt(aviso.getLeidaAt() == null ? LocalDateTime.now() : aviso.getLeidaAt());
-        return dto(aviso);
+        UUID usuario = actual().getId();
+        var pendientes = listar().stream().filter(n -> !n.leida() && !n.eliminada()).toList();
+        for (var n : pendientes) lecturas.marcar(UUID.randomUUID(),n.id(),usuario,false);
+        return pendientes.size();
     }
 
     @Transactional
     @Scheduled(cron = "0 20 3 * * *")
     public int purgarVencidas() {
-        return (int) notificacionRepository.deleteByCreatedAtBefore(LocalDateTime.now().minusDays(DIAS_CONSERVACION));
+        int total = (int) notificacionRepository.deleteByCreatedAtBefore(LocalDateTime.now().minusDays(DIAS_CONSERVACION));
+        lecturas.limpiarHuerfanas();
+        return total;
     }
 
     @Transactional
@@ -82,7 +108,7 @@ public class NotificacionServiceImpl {
             String nombre = stock.getProducto().getNombre();
             String almacen = stock.getAlmacen().getNombre();
             Notificacion aviso = Notificacion.builder()
-                    .clave(clave)
+                    .clave(clave).sedeId(stock.getAlmacen().getSede().getId())
                     .tipo(critico ? "STOCK_CRITICO" : "STOCK_MINIMO")
                     .titulo(critico ? "Stock crítico" : "Stock bajo el mínimo")
                     .detalle(nombre + " en " + almacen + ": " + stock.getCantidad() + " (mínimo " + stock.getStockMinimo() + ")")
@@ -91,30 +117,16 @@ public class NotificacionServiceImpl {
                     .eliminada(false)
                     .build();
             notificacionRepository.save(aviso);
-            String titulo = aviso.getTitulo();
-            String detalle = aviso.getDetalle();
-            String ruta = aviso.getRuta();
-            if (TransactionSynchronizationManager.isSynchronizationActive()) {
-                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                    @Override
-                    public void afterCommit() {
-                        notificador.empujar(titulo, detalle, ruta);
-                    }
-                });
-            } else {
-                notificador.empujar(titulo, detalle, ruta);
-            }
             creadas++;
         }
+        if (creadas>0) TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override public void afterCommit() { notificador.refrescar(); }
+        });
         return creadas;
     }
 
-    private Notificacion buscar(UUID id) {
-        return notificacionRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Notificación no encontrada"));
-    }
-
-    private NotificacionResponseDTO dto(Notificacion aviso) {
+    private NotificacionResponseDTO dto(Notificacion aviso, LecturaAviso recibo) {
         return new NotificacionResponseDTO(aviso.getId(), aviso.getTipo(), aviso.getTitulo(), aviso.getDetalle(),
-                aviso.getRuta(), aviso.isLeida(), aviso.isEliminada(), aviso.getCreatedAt());
+                aviso.getRuta(), recibo != null || aviso.isLeida(), aviso.isEliminada() || recibo != null && recibo.isArchivada(), aviso.getCreatedAt());
     }
 }

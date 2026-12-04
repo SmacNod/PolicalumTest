@@ -56,6 +56,8 @@ public class CotizacionServiceImpl implements CotizacionService {
     @Override
     public CotizacionResponseDTO create(CotizacionRequestDTO request) {
         User usuario = usuarioActual();
+        if (!esAdministrador() && (usuario.getSede()==null || !usuario.getSede().getId().equals(request.sedeId())))
+            throw new org.springframework.security.access.AccessDeniedException("Sede no autorizada");
         Cotizacion cotizacion = cotizacionMapper.toEntity(request);
         cotizacion.setSede(sede(request.sedeId()));
         cotizacion.setCliente(cliente(request.clienteId()));
@@ -66,10 +68,35 @@ public class CotizacionServiceImpl implements CotizacionService {
         if (cotizacion.getFechaVigencia().isBefore(LocalDate.now())) throw new IllegalArgumentException("La vigencia no puede estar en el pasado");
         Cotizacion guardada = cotizacionRepository.save(cotizacion);
         recalcularLineas(guardada, request.lineas());
-        auditService.registrar("cotizaciones", guardada.getId(), AccionAudit.INSERT, Map.of("estado", guardada.getEstado().name(), "total", guardada.getTotal()));
-        log.info("Cotización creada: {} - Total: {} - Cliente: {}", guardada.getId(), guardada.getTotal(),
-                guardada.getCliente() != null ? guardada.getCliente().getNombre() : "sin cliente");
+        Runnable registrar = () -> auditService.registrar("cotizaciones", guardada.getId(), AccionAudit.INSERT,
+                Map.of("estado", guardada.getEstado().name(), "total", guardada.getTotal()));
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCommit() { registrar.run(); }
+                    });
+        } else registrar.run();
         return response(guardada);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public VistaCotizacionDTO vistaInterna(CotizacionRequestDTO request) {
+        sede(request.sedeId());
+        cliente(request.clienteId());
+        if (request.fechaVigencia() != null && request.fechaVigencia().isBefore(LocalDate.now()))
+            throw new IllegalArgumentException("La vigencia no puede estar en el pasado");
+        BigDecimal total = BigDecimal.ZERO;
+        List<DetalleCotizacionResponseDTO> lineas = new ArrayList<>();
+        for (DetalleCotizacionCommandDTO linea : request.lineas()) {
+            Calculada c = calcular(linea);
+            total = total.add(c.total());
+            lineas.add(new DetalleCotizacionResponseDTO(null, c.producto() == null ? null : c.producto().getId(),
+                    c.producto() == null ? null : c.producto().getNombre(), c.fraccion() == null ? null : c.fraccion().getId(),
+                    c.fraccion() == null ? null : c.fraccion().getNombreFraccion(), c.servicio() == null ? null : c.servicio().getId(),
+                    c.servicio() == null ? null : c.servicio().getNombre(), linea.cantidad(), c.precio(), c.neto(), c.igv(), IGV_PORCENTAJE, c.total()));
+        }
+        return new VistaCotizacionDTO(total.setScale(2, RoundingMode.HALF_UP), null, lineas);
     }
 
     @Override
@@ -101,7 +128,7 @@ public class CotizacionServiceImpl implements CotizacionService {
         aplicarCargos(guardada, formatoCotizacion.calcular(guardada.getTotal(), piezas, request.distrito()));
         auditService.registrar("cotizaciones", guardada.getId(), AccionAudit.INSERT,
                 Map.of("estado", guardada.getEstado().name(), "canal", CanalCotizacion.WEB.name(), "total", guardada.getTotal()));
-        log.info("Cotización web {} de {} por {}", guardada.getId(), request.razonSocial(), guardada.getTotal());
+        log.info("Cotización web recibida");
         return response(guardada).sinMargen();
     }
 
@@ -172,7 +199,7 @@ public class CotizacionServiceImpl implements CotizacionService {
         auditService.registrar("cotizaciones", id, AccionAudit.UPDATE, Map.of(
                 "operacion", "ajuste_cargos", "total", cotizacion.getTotal(), "nota", cotizacion.getNotaCambio()));
         log.info("Cotización {} ajustada por ventas. Total {}", id, cotizacion.getTotal());
-        return response(cotizacion);
+        return esAdministrador() ? response(cotizacion) : response(cotizacion).sinMargen();
     }
 
     @Override
@@ -180,6 +207,8 @@ public class CotizacionServiceImpl implements CotizacionService {
         Cotizacion cotizacion = obtener(id);
         exigirEstado(cotizacion, EstadoCotizacion.EMITIDA, "editar");
         exigirCreadorOAdmin(cotizacion);
+        if (!esAdministrador() && !cotizacion.getSede().getId().equals(request.sedeId()))
+            throw new org.springframework.security.access.AccessDeniedException("Sede no autorizada");
         cotizacionMapper.updateEntityFromDto(request, cotizacion);
         cotizacion.setSede(sede(request.sedeId()));
         cotizacion.setCliente(cliente(request.clienteId()));
@@ -195,7 +224,9 @@ public class CotizacionServiceImpl implements CotizacionService {
     @Override
     @Transactional(readOnly = true)
     public CotizacionResponseDTO findById(UUID id) {
-        return response(obtener(id));
+        var cotizacion = obtener(id);
+        exigirCreadorOAdmin(cotizacion);
+        return esAdministrador() ? response(cotizacion) : response(cotizacion).sinMargen();
     }
 
     @Override
@@ -220,6 +251,7 @@ public class CotizacionServiceImpl implements CotizacionService {
 
     @Override
     public CotizacionResponseDTO aceptar(UUID id) {
+        if (!esAdministrador()) throw new org.springframework.security.access.AccessDeniedException("Solo administración puede aprobar");
         Cotizacion cotizacion = obtener(id);
         exigirEstados(cotizacion, "aceptar", EstadoCotizacion.EMITIDA, EstadoCotizacion.PENDIENTE);
         exigirCreadorOAdmin(cotizacion);
@@ -241,7 +273,7 @@ public class CotizacionServiceImpl implements CotizacionService {
         cotizacion.setEstado(EstadoCotizacion.RECHAZADA);
         cotizacion.setObservaciones((cotizacion.getObservaciones() == null ? "" : cotizacion.getObservaciones() + "\n") + "Rechazada: " + request.motivo().trim());
         auditService.registrar("cotizaciones", id, AccionAudit.UPDATE, Map.of("operacion", "rechazo", "motivo", request.motivo()));
-        log.info("Cotización {} RECHAZADA. Motivo: {}", id, request.motivo());
+        log.info("Cotización {} RECHAZADA", id);
         return response(cotizacion);
     }
 
@@ -394,13 +426,20 @@ public class CotizacionServiceImpl implements CotizacionService {
         throw new IllegalStateException(String.format("No se puede %s una cotización en estado %s.", accion, c.getEstado().name()));
     }
 
+    private boolean esAdministrador() {
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
     private void exigirCreadorOAdmin(Cotizacion c) {
         User u = usuarioActual();
         var autoridades = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
         boolean admin = autoridades.stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        if (!admin && (u.getSede() == null || !u.getSede().getId().equals(c.getSede().getId())))
+            throw new org.springframework.security.access.AccessDeniedException("Sede no autorizada");
         if (c.getCanal() == CanalCotizacion.WEB) {
             boolean ventas = autoridades.stream().anyMatch(a -> "ROLE_MULTIFUNCIONAL".equals(a.getAuthority()));
-            if (admin || ventas) return;
+            if (admin || (ventas && c.getEstado() == EstadoCotizacion.PENDIENTE)) return;
             throw new IllegalStateException("Solo el equipo de ventas puede gestionar una cotización de la web");
         }
         if (!admin && (c.getUser() == null || !c.getUser().getId().equals(u.getId()))) {

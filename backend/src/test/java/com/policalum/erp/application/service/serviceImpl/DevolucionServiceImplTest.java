@@ -71,7 +71,7 @@ class DevolucionServiceImplTest {
         media = CatalogoFraccion.builder().id(UUID.randomUUID()).nombreFraccion("Media Plancha").factorDescuentoKardex(new BigDecimal("0.5")).build();
         lineaEntera = DetalleVenta.builder().id(UUID.randomUUID()).venta(venta).producto(plancha)
                 .cantidad(new BigDecimal("3")).precioUnitarioConIgv(new BigDecimal("118.00")).build();
-        lineaMedia = DetalleVenta.builder().id(UUID.randomUUID()).venta(venta).producto(plancha).fraccion(media)
+        lineaMedia = DetalleVenta.builder().id(UUID.randomUUID()).venta(venta).producto(plancha).fraccion(media).factorHistorico(new BigDecimal("0.5"))
                 .cantidad(new BigDecimal("4")).precioUnitarioConIgv(new BigDecimal("60.00")).build();
         lineaServicio = DetalleVenta.builder().id(UUID.randomUUID()).venta(venta).servicio(Servicio.builder().id(UUID.randomUUID()).build())
                 .cantidad(BigDecimal.ONE).precioUnitarioConIgv(new BigDecimal("20.00")).build();
@@ -99,6 +99,7 @@ class DevolucionServiceImplTest {
 
     @Test
     void crear_parcialConFraccion_calculaMontoYCantidadStock() {
+        media.setFactorDescuentoKardex(BigDecimal.ONE);
         // given: devuelve 1 plancha entera (118) y 2 medias (2 × 60 = 120) → total 238.00
         prepararVenta();
         when(detalleRepository.sumarCantidadDevuelta(any(), any())).thenReturn(BigDecimal.ZERO);
@@ -199,7 +200,7 @@ class DevolucionServiceImplTest {
         KardexMovimientoRequestDTO m = mov.getValue();
         assertEquals(TipoMovimiento.ENTRADA, m.tipoMovimiento());
         assertEquals(TipoReferencia.DEVOLUCION, m.tipoReferencia());
-        assertSame(almacen, m.almacen());
+        assertEquals(almacen.getId(), m.almacenId());
         assertEquals(devId, m.referenciaId());
         assertSame(almacen, det.getAlmacen());
         assertEquals(EstadoDevolucion.APROBADA, d.getEstado());

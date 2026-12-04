@@ -36,13 +36,13 @@ public class TotpService {
 
     private final byte[] secretKey;
 
-    public TotpService(@Value("${totp.secret-key:defaultSecretKeyChangeMe1234567890!}") String secretKeyBase64) {
+    public TotpService(@Value("${totp.secret-key-publico:defaultSecretKeyChangeMe1234567890!}") String secretKeyBase64) {
         try {
-            if (secretKeyBase64 != null && !secretKeyBase64.isEmpty() &&
-                    !secretKeyBase64.equals("defaultSecretKeyChangeMe1234567890!")) {
+            if (secretKeyBase64 != null && !secretKeyBase64.isBlank()
+                    && !secretKeyBase64.equals("defaultSecretKeyChangeMe1234567890!")) {
                 this.secretKey = Base64.getDecoder().decode(secretKeyBase64);
             } else {
-                log.warn("⚠️ Usando clave secreta por defecto para TOTP. ¡Cambiar en producción!");
+                log.warn("Usando clave secreta TOTP temporal de pruebas. Debe cambiarse antes de producción.");
                 this.secretKey = "MiClaveSecretaTOTPSegura1234567890!@#".getBytes(StandardCharsets.UTF_8);
             }
             log.info("✅ TotpService inicializado correctamente. Tamaño de clave: {} bytes", this.secretKey.length);

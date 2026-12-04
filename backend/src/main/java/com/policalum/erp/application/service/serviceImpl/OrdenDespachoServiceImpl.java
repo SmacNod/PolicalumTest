@@ -333,7 +333,7 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
             throw new IllegalStateException("La movilidad " + m.getPlaca() + " está inactiva");
         }
         if (sedeOrden != null && m.getSede() != null && !m.getSede().getId().equals(sedeOrden.getId())) {
-            throw new IllegalArgumentException("La movilidad " + m.getPlaca() + " pertenece a otra sede");
+            throw new AccessDeniedException("La movilidad " + m.getPlaca() + " pertenece a otra sede");
         }
         return m;
     }

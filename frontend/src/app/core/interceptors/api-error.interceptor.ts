@@ -86,6 +86,8 @@ function renovar(backend: HttpBackend, tokens: TokenService): Observable<string>
           email: respuesta.email,
           rol: respuesta.rol,
           totpConfigurado: respuesta.totpConfigurado,
+          sedeId: respuesta.sedeId,
+          sedeNombre: respuesta.sedeNombre,
         });
       }),
       map((respuesta) => respuesta.token),
@@ -128,6 +130,10 @@ export const apiErrorInterceptor: HttpInterceptorFn = (request, next) => {
         && !!tokenService.getRefresh();
       if (puedeRenovar) {
         return renovar(backend, tokenService).pipe(
+          catchError(() => {
+            cerrarSesion(tokenService);
+            return throwError(() => problem);
+          }),
           switchMap((token) => next(request.clone({
             setHeaders: { Authorization: `Bearer ${token}`, 'X-Retry': '1' },
           })).pipe(
@@ -138,10 +144,6 @@ export const apiErrorInterceptor: HttpInterceptorFn = (request, next) => {
               return throwError(() => fallo);
             }),
           )),
-          catchError(() => {
-            cerrarSesion(tokenService);
-            return throwError(() => problem);
-          }),
         );
       }
       if (error.status === 401 && !esAuthPublica(request.url)) {

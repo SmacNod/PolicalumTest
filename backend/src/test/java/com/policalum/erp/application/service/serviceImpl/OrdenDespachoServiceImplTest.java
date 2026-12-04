@@ -147,7 +147,7 @@ class OrdenDespachoServiceImplTest {
     }
 
     @Test
-    void asignar_movilidadDeOtraSede_lanzaIllegalArgument() {
+    void asignar_movilidadDeOtraSede_lanzaAccessDenied() {
         OrdenDespacho o = orden(EstadoDespacho.PENDIENTE, null);
         Sede otra = Sede.builder().id(UUID.randomUUID()).nombre("Otra").build();
         Movilidad camion = Movilidad.builder().id(UUID.randomUUID()).placa("C1-111").sede(otra).activo(true).build();
@@ -155,7 +155,7 @@ class OrdenDespachoServiceImplTest {
         when(userRepository.findById(repartidor.getId())).thenReturn(Optional.of(repartidor));
         when(movilidadRepository.findById(camion.getId())).thenReturn(Optional.of(camion));
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(AccessDeniedException.class,
                 () -> service.asignarRepartidor(ordenId, new AsignarRepartidorRequestDTO(repartidor.getId(), camion.getId())));
         assertNull(o.getResponsable());
     }

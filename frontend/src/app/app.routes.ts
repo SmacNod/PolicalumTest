@@ -29,6 +29,7 @@ export const routes: Routes = [
       { path: 'admin', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'empleado', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'dashboard', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: 'asistente', loadComponent: () => import('./features/asistente/asistente-page.component').then(m => m.AsistentePageComponent), canActivate: [RoleGuard], data: { expectedRoles: operacion }, title: 'Asistente IA' },
       {
         path: 'asistencias',
         component: AsistenciaComponent,

@@ -80,6 +80,8 @@ public class KardexServiceImpl implements KardexService {
     private static final DateTimeFormatter FORMATO_ARCHIVO = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm");
     private static final BigDecimal CIEN = new BigDecimal("100");
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.policalum.erp.application.service.PiezasService piezas;
     private final KardexRepository kardexRepository;
     private final ConfiguracionService configuracionService;
     private final StockRepository stockRepository;
@@ -93,19 +95,41 @@ public class KardexServiceImpl implements KardexService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public KardexMovimientoResponseDTO registrarMovimiento(KardexMovimientoRequestDTO dto) {
+        // 1) Validaciones de entrada
         if (dto.tipoMovimiento() != TipoMovimiento.ENTRADA && dto.tipoMovimiento() != TipoMovimiento.SALIDA) {
             throw new IllegalArgumentException("El tipo de movimiento es requerido");
         }
         if (dto.cantidadMovida() == null || dto.cantidadMovida().signum() <= 0) {
             throw new IllegalArgumentException("La cantidad movida debe ser mayor a cero");
         }
-        Producto producto = productoRepository.findById(dto.producto().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con ID: " + dto.producto().getId()));
+        if (dto.productoId() == null) throw new IllegalArgumentException("El producto es requerido");
+        if (dto.almacenId() == null) throw new IllegalArgumentException("El almacén es requerido");
 
-        Almacen almacen = almacenRepository.findById(dto.almacen().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Almacén no encontrado con ID: " + dto.almacen().getId()));
+        // 2) Resolver entidades DENTRO del service
+        Producto producto = productoRepository.findById(dto.productoId())
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado: " + dto.productoId()));
+        Almacen almacen = almacenRepository.findWithSedeById(dto.almacenId())
+                .orElseThrow(() -> new ResourceNotFoundException("Almacén no encontrado: " + dto.almacenId()));
 
-        // Módulo 10: FOR UPDATE, dos ventas simultáneas del mismo producto no deben pisarse el saldo
+        // 3) Almacén activo
+        if (!Boolean.TRUE.equals(almacen.getActivo())) {
+            throw new IllegalArgumentException("El almacén está inactivo");
+        }
+
+        // 4) Usuario SIEMPRE del token, nunca del DTO
+        User usuario = obtenerUsuarioAutenticado();
+        if (usuario == null) throw new IllegalArgumentException("Usuario autenticado no válido");
+
+        // 5) Sede autorizada (admin ve todo; los demás solo su sede)
+        boolean esAdmin = usuario.getRol() != null && usuario.getRol().getNombre() == RolNombre.ROLE_ADMIN;
+        if (!esAdmin) {
+            if (usuario.getSede() == null || almacen.getSede() == null
+                    || !usuario.getSede().getId().equals(almacen.getSede().getId())) {
+                throw new AccessDeniedException("No tiene acceso a un almacén de otra sede");
+            }
+        }
+
+        // 6) Bloqueo pesimista del stock (FOR UPDATE vía findParaActualizar)
         Stock stock = stockRepository.findParaActualizar(almacen.getId(), producto.getId())
                 .orElseGet(() -> crearStockInicial(producto, almacen));
 
@@ -114,23 +138,23 @@ public class KardexServiceImpl implements KardexService {
 
         if (dto.tipoMovimiento() == TipoMovimiento.ENTRADA) {
             stockNuevo = stockAnterior.add(dto.cantidadMovida());
-        } else if (dto.tipoMovimiento() == TipoMovimiento.SALIDA) {
-            if (stockAnterior.compareTo(dto.cantidadMovida()) < 0) {
+        } else {
+            // SALIDA: respetar permiteStockNegativo del producto
+            boolean permiteNegativo = Boolean.TRUE.equals(producto.getPermiteStockNegativo());
+            if (!permiteNegativo && stockAnterior.compareTo(dto.cantidadMovida()) < 0) {
                 throw new IllegalArgumentException("Stock insuficiente en el almacén. Stock actual: " + stockAnterior);
             }
             stockNuevo = stockAnterior.subtract(dto.cantidadMovida());
-        } else {
-            stockNuevo = dto.cantidadMovida();
         }
 
+        var eq = dto.equivalencia();
+        if (eq != null && eq.base().compareTo(dto.cantidadMovida()) != 0)
+            throw new IllegalArgumentException("La equivalencia y la cantidad base no coinciden");
+        com.policalum.erp.application.service.Equivalencia.exacto(stockNuevo);
         stock.setCantidad(stockNuevo);
         stockRepository.save(stock);
 
-        User usuario = dto.user() != null ? dto.user() : obtenerUsuarioAutenticado();
-        if (usuario == null) {
-            throw new IllegalArgumentException("El usuario que realiza la operación es requerido.");
-        }
-
+        // 7) Crear movimiento (tipoReferencia AJUSTE por defecto si viene null)
         KardexMovimiento movimiento = KardexMovimiento.builder()
                 .producto(producto)
                 .almacen(almacen)
@@ -138,6 +162,11 @@ public class KardexServiceImpl implements KardexService {
                 .tipoReferencia(dto.tipoReferencia() != null ? dto.tipoReferencia() : TipoReferencia.AJUSTE)
                 .tipoMovimiento(dto.tipoMovimiento())
                 .cantidadMovida(dto.cantidadMovida())
+                .detalleOrigenId(eq == null ? null : eq.detalleId())
+                .fraccionHistoricaId(eq == null ? null : eq.fraccionId())
+                .cantidadComercial(eq == null ? null : eq.comercial())
+                .factorHistorico(eq == null ? null : eq.factor())
+                .presentacionHistorica(eq == null ? null : eq.nombre())
                 .stockResultante(stockNuevo)
                 .costoUnitario(producto.getPrecioCompra())
                 .precioVenta(producto.getPrecioVentaBase())
@@ -145,7 +174,11 @@ public class KardexServiceImpl implements KardexService {
                 .observacion(dto.observacion())
                 .build();
 
-        KardexMovimiento guardado = kardexRepository.save(movimiento);
+        var guardado = kardexRepository.save(movimiento);
+        if (Boolean.TRUE.equals(stock.getControlPiezas())) {
+            kardexRepository.flush();
+            piezas.aplicar(stock,guardado,eq);
+        }
         return kardexMapper.toResponseDto(guardado);
     }
 
@@ -158,6 +191,12 @@ public class KardexServiceImpl implements KardexService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<KardexMovimientoResponseDTO> registrarTransferencia(TransferenciaRequestDTO dto, UUID referenciaId) {
+        if (dto == null || dto.productoId() == null || dto.almacenOrigenId() == null || dto.almacenDestinoId() == null) {
+            throw new IllegalArgumentException("Producto y almacenes de origen/destino son requeridos");
+        }
+        if (dto.cantidad() == null || dto.cantidad().signum() <= 0) {
+            throw new IllegalArgumentException("La cantidad transferida debe ser mayor a cero");
+        }
         if (dto.almacenOrigenId().equals(dto.almacenDestinoId())) {
             throw new IllegalArgumentException("El almacén de origen y destino no pueden ser el mismo.");
         }
@@ -165,27 +204,29 @@ public class KardexServiceImpl implements KardexService {
         Producto producto = productoRepository.findById(dto.productoId())
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con ID: " + dto.productoId()));
 
-        Almacen almacenOrigen = almacenRepository.findById(dto.almacenOrigenId())
+        Almacen almacenOrigen = almacenRepository.findWithSedeById(dto.almacenOrigenId())
                 .orElseThrow(() -> new ResourceNotFoundException("Almacén de origen no encontrado con ID: " + dto.almacenOrigenId()));
 
-        Almacen almacenDestino = almacenRepository.findById(dto.almacenDestinoId())
+        Almacen almacenDestino = almacenRepository.findWithSedeById(dto.almacenDestinoId())
                 .orElseThrow(() -> new ResourceNotFoundException("Almacén de destino no encontrado con ID: " + dto.almacenDestinoId()));
 
-        User usuario = obtenerUsuarioAutenticado();
-        bloquearSaldosEnOrden(producto.getId(), almacenOrigen.getId(), almacenDestino.getId());
+        validarAlmacenOperacion(almacenOrigen);
+        validarAlmacenOperacion(almacenDestino);
+
+        // Bloqueo determinista (producto, almacén) para evitar deadlocks en transferencias cruzadas
+        if (bloquearSaldosEnOrden(producto.getId(), almacenOrigen.getId(), almacenDestino.getId()) && referenciaId == null)
+            referenciaId = UUID.randomUUID();
 
         String obsSalida = "Transferencia hacia " + almacenDestino.getNombre()
                 + (dto.motivo() != null ? " - " + dto.motivo() : "");
 
         KardexMovimientoRequestDTO salidaDTO = new KardexMovimientoRequestDTO(
-                producto,
-                almacenOrigen,
+                producto.getId(),
+                almacenOrigen.getId(),
                 referenciaId,
                 TipoReferencia.TRANSFERENCIA,
                 TipoMovimiento.SALIDA,
                 dto.cantidad(),
-                BigDecimal.ZERO,
-                usuario,
                 obsSalida
         );
         KardexMovimientoResponseDTO salidaResponse = registrarMovimiento(salidaDTO);
@@ -194,14 +235,12 @@ public class KardexServiceImpl implements KardexService {
                 + (dto.motivo() != null ? " - " + dto.motivo() : "");
 
         KardexMovimientoRequestDTO entradaDTO = new KardexMovimientoRequestDTO(
-                producto,
-                almacenDestino,
+                producto.getId(),
+                almacenDestino.getId(),
                 referenciaId,
                 TipoReferencia.TRANSFERENCIA,
                 TipoMovimiento.ENTRADA,
                 dto.cantidad(),
-                BigDecimal.ZERO,
-                usuario,
                 obsEntrada
         );
         KardexMovimientoResponseDTO entradaResponse = registrarMovimiento(entradaDTO);
@@ -217,7 +256,12 @@ public class KardexServiceImpl implements KardexService {
             LocalDateTime fechaInicio,
             LocalDateTime fechaFin,
             Pageable pageable) {
-
+        UUID sedeId = sedeConsulta(almacenId, null);
+        if (almacenId == null && sedeId != null) {
+            return kardexRepository.buscarFiltrado(productoId, null, null, RangosConsulta.desde(fechaInicio), RangosConsulta.hasta(fechaFin), false,
+                    sedeId, null, sinOrden(pageable)).map(kardexMapper::toResponseDto);
+        }
+        if (almacenId != null) almacenConAcceso(almacenId);
         return kardexRepository.searchMovimientos(productoId, almacenId, RangosConsulta.desde(fechaInicio), RangosConsulta.hasta(fechaFin), pageable)
                 .map(kardexMapper::toResponseDto);
     }
@@ -229,21 +273,26 @@ public class KardexServiceImpl implements KardexService {
     public Page<KardexMovimientoDetalleDTO> buscarMovimientos(UUID productoId, UUID almacenId, TipoReferencia tipoReferencia,
                                                               LocalDate desde, LocalDate hasta, UUID sedeId, String busqueda, Pageable pageable) {
         Rango r = rango(desde, hasta);
+        UUID sedeAutorizada = sedeConsulta(almacenId, sedeId);
         return kardexRepository.buscarFiltrado(productoId, almacenId, tipoReferencia, r.inicio(), r.fin(), r.incluirSinFecha(),
-                sedeId, patronBusqueda(busqueda), sinOrden(pageable)).map(consultaMapper::toDetalleDto);
+                sedeAutorizada, patronBusqueda(busqueda), sinOrden(pageable)).map(detalleAutorizado());
     }
 
     @Override
     @Transactional(readOnly = true)
     public KardexMovimientoDetalleDTO obtenerMovimiento(UUID id) {
-        return kardexRepository.findDetalleById(id).map(consultaMapper::toDetalleDto)
+        KardexMovimiento movimiento = kardexRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Movimiento de Kardex no encontrado: " + id));
+        exigirAccesoAlmacen(movimiento.getAlmacen());
+        return kardexRepository.findDetalleById(id).map(detalleAutorizado())
                 .orElseThrow(() -> new ResourceNotFoundException("Movimiento de Kardex no encontrado: " + id));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<SaldoKardexDTO> saldos(UUID almacenId, UUID sedeId, String busqueda, boolean soloBajoMinimo, Pageable pageable) {
-        return stockRepository.buscarSaldos(null, almacenId, sedeId, patronBusqueda(busqueda), soloBajoMinimo, sinOrden(pageable))
+        UUID sedeAutorizada = sedeConsulta(almacenId, sedeId);
+        return stockRepository.buscarSaldos(null, almacenId, sedeAutorizada, patronBusqueda(busqueda), soloBajoMinimo, sinOrden(pageable))
                 .map(consultaMapper::toSaldoDto);
     }
 
@@ -252,16 +301,15 @@ public class KardexServiceImpl implements KardexService {
     public SaldosProductoDTO saldosPorProducto(UUID productoId) {
         Producto p = productoRepository.findById(productoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado: " + productoId));
-        List<SaldoKardexDTO> almacenes = saldosDeProducto(productoId, null);
+        UUID sedeId = sedeConsulta(null, null);
+        List<SaldoKardexDTO> almacenes = saldosDeProducto(productoId, null, sedeId);
         return new SaldosProductoDTO(p.getId(), p.getNombre(), p.getCodigoSku(), p.getUnidad(), sumar(almacenes), almacenes);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<SaldoKardexDTO> saldosPorAlmacen(UUID almacenId, String busqueda, boolean soloBajoMinimo, Pageable pageable) {
-        if (!almacenRepository.existsById(almacenId)) {
-            throw new ResourceNotFoundException("Almacén no encontrado: " + almacenId);
-        }
+        almacenConAcceso(almacenId);
         return saldos(almacenId, null, busqueda, soloBajoMinimo, pageable);
     }
 
@@ -276,7 +324,7 @@ public class KardexServiceImpl implements KardexService {
     @Transactional(readOnly = true)
     public ValorizacionKardexDTO valorizacionAlmacen(UUID almacenId) {
         exigirAdmin();
-        Almacen almacen = almacenRepository.findById(almacenId)
+        Almacen almacen = almacenRepository.findWithSedeById(almacenId)
                 .orElseThrow(() -> new ResourceNotFoundException("Almacén no encontrado: " + almacenId));
         return construirValorizacion(almacenId, almacen.getNombre(), null);
     }
@@ -312,7 +360,8 @@ public class KardexServiceImpl implements KardexService {
             throw new ResourceNotFoundException("Almacén no encontrado: " + almacenId);
         }
         Rango r = rango(desde, hasta);
-        List<SaldoKardexDTO> saldos = saldosDeProducto(productoId, almacenId);
+        UUID sedeId = sedeConsulta(almacenId, null);
+        List<SaldoKardexDTO> saldos = saldosDeProducto(productoId, almacenId, sedeId);
 
         BigDecimal entradas = BigDecimal.ZERO, salidas = BigDecimal.ZERO;
         for (TotalPorTipoMovimientoProjection t : kardexRepository.totalesPorTipo(productoId, almacenId, r.inicio(), r.fin(), r.incluirSinFecha())) {
@@ -320,7 +369,7 @@ public class KardexServiceImpl implements KardexService {
             else if (t.getTipo() == TipoMovimiento.SALIDA) salidas = salidas.add(cero(t.getCantidad()));
         }
         Page<KardexMovimientoDetalleDTO> movs = kardexRepository.buscar(productoId, almacenId, null, r.inicio(), r.fin(),
-                r.incluirSinFecha(), sinOrden(pageable)).map(consultaMapper::toDetalleDto);
+                r.incluirSinFecha(), sinOrden(pageable)).map(detalleAutorizado());
 
         return new HistorialProductoDTO(p.getId(), p.getNombre(), p.getCodigoSku(), p.getUnidad(), almacenId, desde, hasta,
                 sumar(saldos), saldos, entradas, salidas, movs.getContent(), movs.getNumber(), movs.getSize(),
@@ -362,7 +411,7 @@ public class KardexServiceImpl implements KardexService {
         datos.put("desde", desde != null ? desde.toString() : null);
         datos.put("hasta", hasta != null ? hasta.toString() : null);
         auditService.registrar("kardex_movimientos", admin.getId(), AccionAudit.ACCESS, datos);
-        log.info("Kardex exportado a CSV por {}: {} filas", admin.getEmail(), filas);
+        log.info("Kardex exportado a CSV, filas={}", filas);
 
         byte[] bytes = csv.toString().getBytes(StandardCharsets.UTF_8);
         return new ArchivoDescargaDTO(new ByteArrayResource(bytes),
@@ -401,8 +450,8 @@ public class KardexServiceImpl implements KardexService {
     }
 
     /** Todos los saldos de un producto (sin paginar: un producto está en pocos almacenes). */
-    private List<SaldoKardexDTO> saldosDeProducto(UUID productoId, UUID almacenId) {
-        return stockRepository.buscarSaldos(productoId, almacenId, null, null, false, Pageable.unpaged())
+    private List<SaldoKardexDTO> saldosDeProducto(UUID productoId, UUID almacenId, UUID sedeId) {
+        return stockRepository.buscarSaldos(productoId, almacenId, sedeId, null, false, Pageable.unpaged())
                 .map(consultaMapper::toSaldoDto).getContent();
     }
 
@@ -466,6 +515,15 @@ public class KardexServiceImpl implements KardexService {
         return v.setScale(2, RoundingMode.HALF_UP);
     }
 
+    private java.util.function.Function<KardexMovimiento,KardexMovimientoDetalleDTO> detalleAutorizado() {
+        var u = obtenerUsuarioAutenticado();
+        boolean admin = u != null && u.getRol()!=null && u.getRol().getNombre()==RolNombre.ROLE_ADMIN;
+        return movimiento -> {
+            var dto = consultaMapper.toDetalleDto(movimiento);
+            return admin || dto==null ? dto : dto.sinCostos();
+        };
+    }
+
     private User exigirAdmin() {
         User u = obtenerUsuarioAutenticado();
         if (u == null) throw new IllegalStateException("Usuario autenticado no válido");
@@ -479,11 +537,16 @@ public class KardexServiceImpl implements KardexService {
      * Dos transferencias en sentido contrario deben tomar las filas de stock en el mismo orden
      * de almacén. El movimiento posterior reutiliza el bloqueo de esta transacción.
      */
-    private void bloquearSaldosEnOrden(UUID productoId, UUID almacenOrigenId, UUID almacenDestinoId) {
+    private boolean bloquearSaldosEnOrden(UUID productoId, UUID almacenOrigenId, UUID almacenDestinoId) {
         UUID primero = almacenOrigenId.compareTo(almacenDestinoId) <= 0 ? almacenOrigenId : almacenDestinoId;
         UUID segundo = primero.equals(almacenOrigenId) ? almacenDestinoId : almacenOrigenId;
-        stockRepository.findParaActualizar(primero, productoId);
-        stockRepository.findParaActualizar(segundo, productoId);
+        var a = stockRepository.findParaActualizar(primero, productoId).orElse(null);
+        var b = stockRepository.findParaActualizar(segundo, productoId).orElse(null);
+        boolean controlaA = a != null && Boolean.TRUE.equals(a.getControlPiezas());
+        boolean controlaB = b != null && Boolean.TRUE.equals(b.getControlPiezas());
+        if (controlaA != controlaB) throw new IllegalStateException("Activa y verifica el control de piezas en ambos almacenes");
+        if (controlaA) piezas.exigirMismoFormato(a.getId(),b.getId());
+        return controlaA;
     }
 
     private Stock crearStockInicial(Producto producto, Almacen almacen) {
@@ -492,6 +555,47 @@ public class KardexServiceImpl implements KardexService {
         nuevoStock.setAlmacen(almacen);
         nuevoStock.setCantidad(BigDecimal.ZERO);
         return nuevoStock;
+    }
+
+    private UUID sedeConsulta(UUID almacenId, UUID sedeSolicitada) {
+        User usuario = obtenerUsuarioAutenticado();
+        if (usuario == null) throw new AccessDeniedException("Usuario autenticado no válido");
+        boolean admin = usuario.getRol() != null && usuario.getRol().getNombre() == RolNombre.ROLE_ADMIN;
+        if (admin) {
+            if (almacenId != null) almacenConAcceso(almacenId);
+            return sedeSolicitada;
+        }
+        UUID propia = usuario.getSede() != null ? usuario.getSede().getId() : null;
+        if (propia == null) throw new AccessDeniedException("Su usuario no tiene una sede asignada");
+        if (sedeSolicitada != null && !propia.equals(sedeSolicitada)) {
+            throw new AccessDeniedException("Solo puede consultar su propia sede");
+        }
+        if (almacenId != null) almacenConAcceso(almacenId);
+        return propia;
+    }
+
+    private void almacenConAcceso(UUID almacenId) {
+        Almacen almacen = almacenRepository.findWithSedeById(almacenId)
+                .orElseThrow(() -> new ResourceNotFoundException("Almacén no encontrado: " + almacenId));
+        if (!Boolean.TRUE.equals(almacen.getActivo())) throw new AccessDeniedException("El almacén está inactivo");
+        User usuario = obtenerUsuarioAutenticado();
+        boolean admin = usuario != null && usuario.getRol() != null && usuario.getRol().getNombre() == RolNombre.ROLE_ADMIN;
+        if (!admin && (usuario == null || usuario.getSede() == null || almacen.getSede() == null
+                || !usuario.getSede().getId().equals(almacen.getSede().getId()))) {
+            throw new AccessDeniedException("No tiene acceso a un almacén de otra sede");
+        }
+    }
+
+    private void exigirAccesoAlmacen(Almacen almacen) {
+        if (almacen == null) throw new AccessDeniedException("El movimiento no tiene almacén");
+        almacenConAcceso(almacen.getId());
+    }
+
+    private void validarAlmacenOperacion(Almacen almacen) {
+        if (!Boolean.TRUE.equals(almacen.getActivo())) {
+            throw new IllegalArgumentException("El almacén " + almacen.getNombre() + " está inactivo");
+        }
+        exigirAccesoAlmacen(almacen);
     }
 
     private User obtenerUsuarioAutenticado() {

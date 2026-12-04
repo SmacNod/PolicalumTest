@@ -73,7 +73,7 @@ public class CotizacionController {
     }
 
     /** Searches quotations with pagination. */
-    @Operation(summary = "Buscar cotizaciones", description = "Listado paginado por cliente, sede, estado, usuario y rango de fecha-hora. MULTIFUNCIONAL solo ve sus propias cotizaciones.")
+    @Operation(summary = "Buscar cotizaciones", description = "Listado paginado por cliente, sede, estado, usuario y rango de fecha-hora. MULTIFUNCIONAL ve sus cotizaciones y pendientes web de su sede.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK")
     })
@@ -91,9 +91,8 @@ public class CotizacionController {
         User usuario = usuarioAutenticado();
         if (usuario.getRol().getNombre() == RolNombre.ROLE_MULTIFUNCIONAL) {
             userId = usuario.getId();
-            if (usuario.getSede() != null) {
-                sedeId = usuario.getSede().getId();
-            }
+            if (usuario.getSede() == null) throw new org.springframework.security.access.AccessDeniedException("Sede requerida");
+            sedeId = usuario.getSede().getId();
         }
 
         return ResponseEntity.ok(cotizacionService.search(clienteId, sedeId, userId, estado, desde, hasta, pageable));
@@ -134,7 +133,7 @@ public class CotizacionController {
             @ApiResponse(responseCode = "409", description = "Estado inválido o cotización vencida")
     })
     @PostMapping("/{id}/aceptar")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MULTIFUNCIONAL') and @rolePermissionGuard.permite(authentication, 'cotizaciones', 'editar')")
+    @PreAuthorize("hasRole('ADMIN') and @rolePermissionGuard.permite(authentication, 'cotizaciones', 'editar')")
     public ResponseEntity<CotizacionResponseDTO> aceptar(@PathVariable UUID id) {
         return ResponseEntity.ok(cotizacionService.aceptar(id));
     }

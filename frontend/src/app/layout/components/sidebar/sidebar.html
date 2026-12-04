@@ -23,6 +23,10 @@
   <!-- Marca y logotipo -->
   <div class="sidebar-brand">
 
+    <button type="button" class="sidebar-menu-trigger" (click)="toggleSidebar()" aria-label="Abrir o cerrar menú principal" title="Abrir o cerrar menú">
+      <app-icon name="menu"></app-icon>
+    </button>
+
     <img
       class="brand-logo"
       [src]="marca.logoSrc()"

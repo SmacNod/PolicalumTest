@@ -1,0 +1,42 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TokenService } from '../../../services/token.service';
+import { ConversacionService } from './conversacion.service';
+import { AsistenteComponent } from './asistente.component';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+
+describe('Conversación temporal', () => {
+  const session = signal<{id:string}|null>(null);
+  beforeEach(() => {
+    session.set({id:'uno'});
+    TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),
+      {provide:TokenService,useValue:{session,getUser:()=>session(),isAdmin:()=>false}}]});
+  });
+  it('comparte la carga y recibe la respuesta al cambiar de ruta', () => {
+    const lateral=TestBed.createComponent(AsistenteComponent);
+    lateral.componentInstance.texto='consulta';
+    lateral.componentInstance.enviar();
+    const req=TestBed.inject(HttpTestingController).expectOne(r=>r.url.endsWith('/asistente'));
+    lateral.destroy();
+    const centro=TestBed.createComponent(AsistenteComponent);
+    centro.componentRef.setInput('pagina',true);
+    centro.detectChanges();
+    expect(centro.componentInstance.cargando).toBe(true);
+    req.flush({respuesta:'resultado privado'});
+    centro.detectChanges();
+    expect(centro.nativeElement.textContent).toContain('resultado privado');
+    expect(centro.nativeElement.textContent).not.toContain('UUID');
+  });
+  it('aísla una respuesta tardía y acota los mensajes de cada sesión', () => {
+    const svc=TestBed.inject(ConversacionService);
+    const previo=svc.actual().chat;
+    for(let i=0;i<50;i++) previo.agregar({usuario:true,texto:String(i)});
+    expect(previo.mensajes().length).toBe(40);
+    session.set(null);
+    expect(svc.actual().chat.mensajes()).toEqual([]);
+    session.set({id:'dos'});
+    previo.agregar({usuario:false,texto:'tarde'});
+    expect(svc.actual().chat.mensajes()).toEqual([]);
+  });
+});

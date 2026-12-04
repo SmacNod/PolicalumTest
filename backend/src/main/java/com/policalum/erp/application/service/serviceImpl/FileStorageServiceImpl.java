@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.util.Locale;
@@ -154,7 +155,51 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw new FileStorageException("Extensión no permitida: ." + extension
                     + ". Permitidas: " + props.getAllowedExtensions());
         }
+        validarContenido(archivo, extension);
         return extension;
+    }
+
+    private void validarContenido(MultipartFile archivo, String extension) {
+        try (InputStream entrada = archivo.getInputStream()) {
+            byte[] cabecera = entrada.readNBytes(12);
+            boolean valido = switch (extension) {
+                case "pdf" -> empiezaCon(cabecera, "%PDF-".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                case "png" -> Arrays.equals(Arrays.copyOf(cabecera, Math.min(cabecera.length, 8)),
+                        new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A});
+                case "jpg", "jpeg" -> cabecera.length >= 3
+                        && (cabecera[0] & 0xFF) == 0xFF && (cabecera[1] & 0xFF) == 0xD8
+                        && (cabecera[2] & 0xFF) == 0xFF;
+                case "webp" -> cabecera.length >= 12
+                        && empiezaCon(cabecera, new byte[]{'R', 'I', 'F', 'F'})
+                        && cabecera[8] == 'W' && cabecera[9] == 'E'
+                        && cabecera[10] == 'B' && cabecera[11] == 'P';
+                default -> false;
+            };
+            if (!valido) {
+                throw new FileStorageException("El contenido no corresponde a la extensión declarada: ." + extension);
+            }
+            String mime = archivo.getContentType();
+            if (mime != null && !mime.isBlank() && !mimeCompatible(mime, extension)) {
+                throw new FileStorageException("El MIME declarado no corresponde a la extensión: " + mime);
+            }
+        } catch (IOException e) {
+            throw new FileStorageException("No se pudo validar el contenido del archivo", e);
+        }
+    }
+
+    private boolean mimeCompatible(String mime, String extension) {
+        String normalizado = mime.toLowerCase(Locale.ROOT).split(";", 2)[0].trim();
+        return switch (extension) {
+            case "pdf" -> normalizado.equals("application/pdf");
+            case "png" -> normalizado.equals("image/png");
+            case "jpg", "jpeg" -> normalizado.equals("image/jpeg");
+            case "webp" -> normalizado.equals("image/webp");
+            default -> false;
+        };
+    }
+
+    private boolean empiezaCon(byte[] valor, byte[] prefijo) {
+        return valor.length >= prefijo.length && Arrays.equals(Arrays.copyOf(valor, prefijo.length), prefijo);
     }
 
     /** Copia el flujo del multipart. No usa Part.write, que en Tomcat ignora la ruta absoluta. */

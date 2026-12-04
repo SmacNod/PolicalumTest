@@ -21,6 +21,9 @@ import java.util.UUID;
 @Repository
 public interface CompraRepository extends JpaRepository<Compra, UUID> {
 
+    @Query(value="select id from compras where id=:id for update",nativeQuery=true)
+    Optional<UUID> bloquearRecepcion(@Param("id") UUID id);
+
     @EntityGraph(attributePaths = {"proveedor", "sede", "user"})
     @Query("SELECT c FROM Compra c WHERE " +
             "(CAST(:proveedorId AS string) IS NULL OR c.proveedor.id = :proveedorId) AND " +

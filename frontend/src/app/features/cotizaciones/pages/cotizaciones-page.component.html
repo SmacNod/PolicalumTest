@@ -13,17 +13,22 @@
   <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay cotizaciones" emptyMessage="Emite una cotización para un cliente." emptyAction="Nueva cotización" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
       <button type="button" class="btn btn-ghost btn-sm" (click)="ver(row)">Ver</button>
+      <button type="button" class="btn btn-ghost btn-sm" *ngIf="esGestionable(row) || puedeConvertir(row)" (click)="consultarCobertura(row)">Cobertura</button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="descargar(row, 'pdf')" [disabled]="documentoId === row.id">PDF</button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="descargar(row, 'xlsx')" [disabled]="documentoId === row.id">Excel</button>
       <button type="button" class="btn btn-ghost btn-sm" *ngIf="esEmitida(row)" (click)="abrirEditar(row)">Editar</button>
       <button type="button" class="btn btn-ghost btn-sm" *ngIf="esGestionable(row)" (click)="noComprada(row)">No compró</button>
-      <button type="button" class="btn btn-ghost btn-sm" *ngIf="esGestionable(row)" (click)="aceptar(row)">Aceptar</button>
+      <button type="button" class="btn btn-ghost btn-sm" *ngIf="tokens.isAdmin() && esGestionable(row)" (click)="aceptar(row)">Aceptar</button>
       <button type="button" class="btn btn-ghost btn-sm" *ngIf="esGestionable(row)" (click)="abrirRechazar(row)">Rechazar</button>
       <button type="button" class="btn btn-primary btn-sm" *ngIf="puedeConvertir(row)" (click)="abrirConvertir(row)">Convertir</button>
       <button type="button" class="btn btn-danger btn-sm" *ngIf="esEmitida(row)" (click)="pedirEliminar(row)">Eliminar</button>
     </ng-template>
   </app-data-table>
 </section>
+<app-modal [open]="cobertura !== null" title="Cobertura de la cotización" size="lg" (closed)="cobertura=null">
+  <p>Demanda potencial sin reserva. Comprueba la disponibilidad por pieza antes de despachar.</p>
+  <app-respuesta-ia [texto]="cobertura || ''"></app-respuesta-ia>
+</app-modal>
 
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar cotización' : 'Nueva cotización'" size="lg" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">

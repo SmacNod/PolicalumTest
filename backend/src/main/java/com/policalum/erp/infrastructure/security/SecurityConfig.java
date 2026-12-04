@@ -50,7 +50,7 @@ public class SecurityConfig {
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         // camera=(self): la marcación por QR usa la cámara del propio origen.
                         // Sin esto el navegador deniega getUserMedia y el lector QR no arranca.
-                        .permissionsPolicy(policy -> policy.policy("camera=(self), microphone=(), geolocation=()"))
+                        .permissionsPolicy(policy -> policy.policy("camera=(self), microphone=(self), geolocation=()"))
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))

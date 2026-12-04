@@ -42,10 +42,14 @@ public class CanalWebNotificador {
     }
 
     public void cotizacion(CotizacionResponseDTO cotizacion) {
-        String cliente = cotizacion.clienteNombre() == null ? "un cliente web" : cotizacion.clienteNombre();
-        String distrito = cotizacion.cargos() == null || cotizacion.cargos().distrito() == null ? "" : " hacia " + cotizacion.cargos().distrito();
-        avisar("WEB-COT-" + cotizacion.id(), "COTIZACION_WEB", "Tienes una nueva cotización para visualizar",
-                cliente + " envió una cotización por " + cotizacion.total() + distrito, "/modules/cotizaciones");
+        String clave = "WEB-COT-" + cotizacion.id();
+        if (notificacionRepository.findByClave(clave).isEmpty()) {
+            notificacionRepository.save(Notificacion.builder().clave(clave).sedeId(cotizacion.sedeId())
+                    .tipo("COTIZACION_WEB").titulo("Cotización web pendiente")
+                    .detalle("Revisar la solicitud en Cotizaciones. La aprobación corresponde a administración.")
+                    .ruta("/modules/cotizaciones").build());
+            refrescar();
+        }
     }
 
     public void compraWhatsapp(UUID id, String detalle) {
@@ -96,16 +100,8 @@ public class CanalWebNotificador {
 
     /** Al abrir el mensaje, la campana deja de contarlo. */
     public void leerAvisoDe(UUID mensajeId) {
-        boolean cambio = false;
-        for (String clave : java.util.List.of("WEB-LEAD-" + mensajeId, "WEB-WSP-" + mensajeId)) {
-            var aviso = notificacionRepository.findByClave(clave).orElse(null);
-            if (aviso == null || aviso.isLeida()) continue;
-            aviso.setLeida(true);
-            aviso.setLeidaAt(java.time.LocalDateTime.now());
-            notificacionRepository.save(aviso);
-            cambio = true;
-        }
-        if (cambio) refrescar();
+        // La lectura se registra por destinatario en la campana.
+        refrescar();
     }
 
     /** Al borrar el mensaje, el aviso deja de existir. */

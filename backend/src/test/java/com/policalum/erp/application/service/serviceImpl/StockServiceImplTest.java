@@ -20,6 +20,7 @@ import com.policalum.erp.domain.model.User;
 import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.AlmacenRepository;
 import com.policalum.erp.infrastructure.repository.StockRepository;
+import com.policalum.erp.infrastructure.repository.ProductoRepository;
 import com.policalum.erp.infrastructure.repository.UserRepository;
 import jakarta.validation.ValidationException;
 import java.math.BigDecimal;
@@ -38,6 +39,7 @@ import org.springframework.data.domain.*;
 class StockServiceImplTest {
 
     @Mock StockRepository stockRepository;
+    @Mock ProductoRepository productoRepository;
     @Mock StockMapper stockMapper;
     @Mock KardexService kardexService;
     @Mock AlmacenRepository almacenRepository;
@@ -60,6 +62,7 @@ class StockServiceImplTest {
                 new UsernamePasswordAuthenticationToken(actual.getEmail(), "test"));
         lenient().when(userRepository.findByEmailAndActivoTrue(actual.getEmail())).thenReturn(Optional.of(actual));
         lenient().when(almacenRepository.findWithSedeById(almacen.getId())).thenReturn(Optional.of(almacen));
+        lenient().when(productoRepository.findById(producto.getId())).thenReturn(Optional.of(producto));
         lenient().when(stockRepository.save(any())).thenAnswer(i -> i.getArgument(0));
     }
 
@@ -72,7 +75,7 @@ class StockServiceImplTest {
     void saveOrUpdate_filaExistente_mueveLaDiferenciaPorKardex() {
         Stock s = Stock.builder().producto(producto).almacen(almacen).cantidad(new BigDecimal("3"))
                 .stockMinimo(new BigDecimal("1")).updatedAt(LocalDateTime.now().minusDays(1)).build();
-        when(stockRepository.findByAlmacen_IdAndProducto_Id(almacen.getId(), producto.getId())).thenReturn(Optional.of(s));
+        when(stockRepository.findParaActualizar(almacen.getId(), producto.getId())).thenReturn(Optional.of(s));
         doAnswer(invocacion -> {
             KardexMovimientoRequestDTO movimiento = invocacion.getArgument(0);
             s.setCantidad(s.getCantidad().add(movimiento.cantidadMovida()));
@@ -96,7 +99,7 @@ class StockServiceImplTest {
     @Test
     void saveOrUpdate_sinMinimo_conservaElAnterior() {
         Stock s = Stock.builder().producto(producto).almacen(almacen).cantidad(BigDecimal.ONE).stockMinimo(new BigDecimal("5")).build();
-        when(stockRepository.findByAlmacen_IdAndProducto_Id(any(), any())).thenReturn(Optional.of(s));
+        when(stockRepository.findParaActualizar(any(), any())).thenReturn(Optional.of(s));
         doAnswer(invocacion -> {
             KardexMovimientoRequestDTO movimiento = invocacion.getArgument(0);
             s.setCantidad(movimiento.tipoMovimiento() == TipoMovimiento.SALIDA
@@ -114,7 +117,7 @@ class StockServiceImplTest {
     @Test
     void saveOrUpdate_mismaCantidad_noRegistraMovimiento() {
         Stock s = Stock.builder().producto(producto).almacen(almacen).cantidad(new BigDecimal("4")).stockMinimo(BigDecimal.ONE).build();
-        when(stockRepository.findByAlmacen_IdAndProducto_Id(any(), any())).thenReturn(Optional.of(s));
+        when(stockRepository.findParaActualizar(any(), any())).thenReturn(Optional.of(s));
 
         service.saveOrUpdate(new StockRequestDTO(producto, almacen, new BigDecimal("4.00"), new BigDecimal("3"), null));
 
@@ -132,7 +135,7 @@ class StockServiceImplTest {
     @Test
     void saveOrUpdate_sinFila_creaLaEntradaPorKardex() {
         Stock creado = Stock.builder().producto(producto).almacen(almacen).cantidad(BigDecimal.ZERO).build();
-        when(stockRepository.findByAlmacen_IdAndProducto_Id(any(), any())).thenReturn(Optional.empty(), Optional.of(creado));
+        when(stockRepository.findParaActualizar(any(), any())).thenReturn(Optional.empty(), Optional.of(creado));
         doAnswer(invocacion -> {
             creado.setCantidad(new BigDecimal("4"));
             return null;

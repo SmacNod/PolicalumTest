@@ -13,6 +13,6 @@ public record CotizacionRequestDTO(
         UUID clienteId,
         LocalDate fechaVigencia,
         @Size(max = 2000) String observaciones,
-        @NotEmpty List<@Valid DetalleCotizacionCommandDTO> lineas
+        @NotEmpty @Size(max = 40) List<@Valid DetalleCotizacionCommandDTO> lineas
 ) {
 }

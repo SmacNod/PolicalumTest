@@ -1,3 +1,5 @@
+import { RespuestaIaComponent } from '../../../shared/components/asistente/respuesta-ia.component';
+import { TokenService } from '../../../services/token.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, effect, inject, untracked, ChangeDetectionStrategy } from '@angular/core';
@@ -36,7 +38,7 @@ import { CotizacionesApiService } from '../data-access/cotizaciones.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-cotizaciones-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, PenPipe, IconComponent],
+  imports: [RespuestaIaComponent, CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, PenPipe, IconComponent],
   templateUrl: './cotizaciones-page.component.html',
   styleUrls: ['./cotizaciones-page.component.css'],
 })
@@ -44,6 +46,7 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly caja = inject(CajaSessionService);
   private readonly inventario = inject(InventarioSyncService);
+  readonly tokens = inject(TokenService);
   private readonly fraccionesApi = inject(CatalogoFraccionesApiService);
   private readonly destroy$ = new Subject<void>();
   private readonly canal = inject(CanalWebAvisos);
@@ -333,12 +336,23 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
     return estado === 'PENDIENTE' || estado === 'EMITIDA';
   }
 
+  cobertura: string | null = null;
+  consultarCobertura(row: unknown): void {
+    const id = (row as Api.CotizacionListadoDTO).id;
+    if (!id || this.cobertura !== null) return;
+    this.cobertura = 'Calculando disponibilidad…';
+    this.http.post<{respuesta:string}>(environment.apiUrl+'/api/v1/asistente', {mensaje:'cobertura '+id})
+      .pipe(takeUntil(this.destroy$)).subscribe({
+        next: r => this.cobertura = r.respuesta,
+        error: e => this.cobertura = problemText(e)
+      });
+  }
   esEmitida(row: unknown): boolean { return (row as Api.CotizacionListadoDTO).estado === 'EMITIDA'; }
   esGestionable(row: unknown): boolean {
     const estado = (row as Api.CotizacionListadoDTO).estado;
     return estado === 'EMITIDA' || estado === 'PENDIENTE';
   }
-  puedeConvertir(row: unknown): boolean { const estado = (row as Api.CotizacionListadoDTO).estado; return estado === 'EMITIDA' || estado === 'ACEPTADA'; }
+  puedeConvertir(row: unknown): boolean { const estado = (row as Api.CotizacionListadoDTO).estado; return estado === 'ACEPTADA'; }
   agregarLinea(): void { this.lineas.push(this.linea()); this.fraccionesLinea.push([]); }
   quitarLinea(index: number): void { if (this.lineas.length > 1) { this.lineas.removeAt(index); this.fraccionesLinea.splice(index, 1); } }
   errorDe(nombre: 'sedeId' | 'observaciones'): string | null { return fieldError(this.form.controls[nombre]); }

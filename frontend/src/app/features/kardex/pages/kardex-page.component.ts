@@ -106,7 +106,7 @@ export class KardexPageComponent implements OnInit, OnDestroy {
     ];
     if (this.tab === 'valorizacion') return [
       { key: 'productoNombre', label: 'Producto' }, { key: 'cantidad', label: 'Cantidad', kind: 'number', align: 'end' },
-      { key: 'costoUnitario', label: 'Precio compra', kind: 'money', align: 'end' },
+      ...(this.esAdmin ? [{ key: 'costoUnitario', label: 'Precio compra', kind: 'money' as const, align: 'end' as const }] : []),
       { key: 'precioVenta', label: 'Precio venta', kind: 'money', align: 'end' },
       { key: 'gananciaEstimada', label: 'Ganancia', kind: 'money', align: 'end' },
       { key: 'valorTotal', label: 'Valor', kind: 'money', align: 'end' },
@@ -118,10 +118,13 @@ export class KardexPageComponent implements OnInit, OnDestroy {
     return [
       { key: 'createdAt', label: 'Fecha', kind: 'date' }, { key: 'productoNombre', label: 'Producto' }, { key: 'almacenNombre', label: 'Almacén' },
       { key: 'tipoMovimiento', label: 'Movimiento', kind: 'badge', badge: { ENTRADA: 'success', SALIDA: 'danger' } },
-      { key: 'tipoReferencia', label: 'Origen', kind: 'badge' }, { key: 'cantidadMovida', label: 'Cantidad', kind: 'number', align: 'end' },
-      { key: 'costoUnitario', label: 'Precio compra', kind: 'money', align: 'end' },
+      { key: 'tipoReferencia', label: 'Origen', kind: 'badge' }, { key: 'presentacionHistorica', label: 'Presentación' },
+      { key: 'cantidadComercial', label: 'Cant. comercial', kind: 'number', align: 'end' },
+      { key: 'factorHistorico', label: 'Factor', kind: 'number', align: 'end' },
+      { key: 'cantidadMovida', label: 'Cant. base', kind: 'number', align: 'end' },
+      ...(this.esAdmin ? [{ key: 'costoUnitario', label: 'Precio compra', kind: 'money' as const, align: 'end' as const }] : []),
       { key: 'precioVenta', label: 'Precio venta', kind: 'money', align: 'end' },
-      { key: 'margenUnitario', label: 'Margen', kind: 'money', align: 'end' },
+      ...(this.esAdmin ? [{ key: 'margenUnitario', label: 'Margen', kind: 'money' as const, align: 'end' as const }] : []),
       { key: 'stockResultante', label: 'Saldo', kind: 'number', align: 'end' },
     ];
   }

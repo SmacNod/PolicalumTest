@@ -110,8 +110,16 @@ class ProductoServiceImplTest {
     }
 
     @Test
-    void create_fraccionableSinFracciones_generaLos4CortesEstandarConPrecioProporcional() {
+    void create_divisibleGenericoNoRecibeCortesDePlancha() {
         mapeado("PC-6", true, "150.00");
+        when(productoRepository.findByCodigoSkuIgnoreCase(any())).thenReturn(Optional.empty());
+        service.create(request("PC-6", true, null));
+        assertTrue(guardado().getFracciones().isEmpty());
+    }
+
+    @Test
+    void create_fraccionableSinFracciones_generaLos4CortesEstandarConPrecioProporcional() {
+        mapeado("PC-6", true, "150.00").setUnidad("PLANCHA");
         when(productoRepository.findByCodigoSkuIgnoreCase(any())).thenReturn(Optional.empty());
 
         service.create(request("PC-6", true, null));

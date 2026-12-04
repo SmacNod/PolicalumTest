@@ -122,14 +122,14 @@ public class DevolucionServiceImpl implements DevolucionService {
                         + disponible.stripTrailingZeros().toPlainString() + " por devolver (vendido "
                         + dv.getCantidad().stripTrailingZeros().toPlainString() + ")");
             }
-            BigDecimal factor = dv.getFraccion() != null && dv.getFraccion().getFactorDescuentoKardex() != null
-                    ? dv.getFraccion().getFactorDescuentoKardex() : BigDecimal.ONE;
+            var eq = com.policalum.erp.application.service.Equivalencia.historica(dv.getId(), dv.getFraccion(),
+                    l.cantidad(), dv.getFactorHistorico(), dv.getPresentacionHistorica());
             BigDecimal subtotal = dv.getPrecioUnitarioConIgv().multiply(l.cantidad()).setScale(2, RoundingMode.HALF_UP);
             total = total.add(subtotal);
             detalles.add(DetalleDevolucion.builder()
                     .detalleVenta(dv).producto(dv.getProducto()).fraccion(dv.getFraccion())
                     .cantidadDevuelta(l.cantidad())
-                    .cantidadStock(l.cantidad().multiply(factor).setScale(4, RoundingMode.HALF_UP))
+                    .cantidadStock(eq.base())
                     .precioUnitarioRef(dv.getPrecioUnitarioConIgv())
                     .subtotal(subtotal)
                     .estadoProducto(l.estadoProducto())
@@ -214,15 +214,29 @@ public class DevolucionServiceImpl implements DevolucionService {
             }
             d.setAlmacen(almacen);
             BigDecimal cantidad = d.getCantidadStock();
-            kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(d.getProducto(), almacen, dev.getId(),
-                    TipoReferencia.DEVOLUCION, TipoMovimiento.ENTRADA, cantidad, BigDecimal.ZERO, admin,
-                    "Devolución " + dev.getCodigo() + " (" + d.getEstadoProducto() + ") de venta " + venta.getSerieCorrelativo()));
+            var origen = d.getDetalleVenta();
+            var eq = origen == null || origen.getFactorHistorico() == null ? null :
+                    com.policalum.erp.application.service.Equivalencia.historica(origen.getId(), d.getFraccion(),
+                            d.getCantidadDevuelta(), origen.getFactorHistorico(), origen.getPresentacionHistorica());
+            kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(
+                    d.getProducto().getId(),
+                    almacen.getId(),
+                    dev.getId(),
+                    TipoReferencia.DEVOLUCION,
+                    TipoMovimiento.ENTRADA,
+                    cantidad,
+                    "Devolución " + dev.getCodigo() + " (" + d.getEstadoProducto() + ") de venta " + venta.getSerieCorrelativo(), eq));
             if (d.getEstadoProducto() == EstadoProducto.BUENO) {
                 reingresado = reingresado.add(cantidad);
             } else {
-                kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(d.getProducto(), almacen, dev.getId(),
-                        TipoReferencia.MERMA, TipoMovimiento.SALIDA, cantidad, BigDecimal.ZERO, admin,
-                        "Merma por devolución " + dev.getCodigo() + ": producto " + d.getEstadoProducto()));
+                kardexService.registrarMovimiento(new KardexMovimientoRequestDTO(
+                        d.getProducto().getId(),
+                        almacen.getId(),
+                        dev.getId(),
+                        TipoReferencia.MERMA,
+                        TipoMovimiento.SALIDA,
+                        cantidad,
+                        "Merma por devolución " + dev.getCodigo() + ": producto " + d.getEstadoProducto(), eq));
                 merma = merma.add(cantidad);
             }
         }

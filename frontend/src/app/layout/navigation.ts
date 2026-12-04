@@ -21,6 +21,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Inicio',
     items: [
       { id: 'dashboard',      label: 'Dashboard',       path: '/inicio',                 icon: 'home', roles: AMBOS },
+      { id: 'asistente',      label: 'Asistente IA',    path: '/asistente',              icon: 'star', roles: AMBOS },
       { id: 'notificaciones', label: 'Notificaciones',  path: '/modules/notificaciones', icon: 'bell', roles: AMBOS },
     ],
   },

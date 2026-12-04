@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { HTTP_SILENCIOSO } from '../../../core/interceptors/api-error.interceptor';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -146,6 +147,7 @@ export class MultifuncionalDashboardComponent implements OnInit, OnDestroy {
      CARGA PRINCIPAL
   ========================================================= */
 
+  incidencias: string[] = [];
   cargar(): void {
     this.cargando = true;
     this.error = null;
@@ -166,9 +168,15 @@ export class MultifuncionalDashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const fallo = (campo: string, e: {status: number}) => {
+      if (campo !== 'legajo' || e.status !== 404)
+        this.incidencias.push(campo + ' (' + (e.status || 'sin conexión') + ')');
+      return of(null);
+    };
+    this.incidencias = [];
     forkJoin({
-      estadoDia: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/asistencias/estado-dia`).pipe(catchError(() => of(null))),
-      ultimaMarca: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/asistencias/ultima-marcacion`).pipe(catchError(() => of(null))),
+      estadoDia: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/asistencias/estado-dia`).pipe(catchError(e => fallo('estadoDia', e))),
+      ultimaMarca: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/asistencias/ultima-marcacion`, { context: new HttpContext().set(HTTP_SILENCIOSO, true) }).pipe(catchError(e => fallo('ultimaMarca', e))),
       asistenciasHoy: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/asistencias/mis-asistencias`, {
         params: { fechaInicio: hoy, fechaFin: hoy, page: 0, size: 50, sort: 'fechaHora,asc' },
       }).pipe(catchError(() => of(null))),
@@ -187,7 +195,7 @@ export class MultifuncionalDashboardComponent implements OnInit, OnDestroy {
       // NOTA: el endpoint puede devolver array plano o página paginada; procesarComisiones lo maneja.
       comisiones: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/comisiones/empleado/${userId}`).pipe(catchError(() => of([]))),
       // NOTA: /legajos/me NO acepta sedeId; quitamos el parámetro.
-      legajo: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/legajos/me`).pipe(catchError(() => of(null))),
+      legajo: this.http.get<any>(`${environment.apiUrl}/api/v1/rrhh/legajos/me`, { context: new HttpContext().set(HTTP_SILENCIOSO, true) }).pipe(catchError(e => fallo('legajo', e))),
       preformas: this.http.get<any>(`${environment.apiUrl}/api/v1/preformas/abiertas`).pipe(catchError(() => of(null))),
       cotizaciones: this.http.get<any>(`${environment.apiUrl}/api/v1/cotizaciones`, {
         params: { userId, estado: 'EMITIDA', page: 0, size: 50 },
@@ -197,7 +205,8 @@ export class MultifuncionalDashboardComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
-          this.procesarEstadoDia(data.estadoDia, data.ultimaMarca);
+          if (data.estadoDia == null) { this.estadoDia = 'Estado no disponible'; this.estadoDiaDesde = ''; }
+          else this.procesarEstadoDia(data.estadoDia, data.ultimaMarca);
           this.procesarAsistencias(data.asistenciasHoy, data.asistenciasSemana);
           this.procesarVentasHoy(data.ventasHoy);
           this.procesarVentasMes(data.ventasMes);

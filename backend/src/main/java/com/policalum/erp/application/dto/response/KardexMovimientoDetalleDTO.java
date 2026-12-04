@@ -32,4 +32,12 @@ public record KardexMovimientoDetalleDTO(
         String observacion,
         BigDecimal costoUnitario,
         BigDecimal precioVenta,
-        BigDecimal margenUnitario) { }
+        BigDecimal margenUnitario, UUID detalleOrigenId, UUID fraccionHistoricaId,
+        String presentacionHistorica, BigDecimal cantidadComercial, BigDecimal factorHistorico) {
+    public KardexMovimientoDetalleDTO sinCostos() {
+        return new KardexMovimientoDetalleDTO(id,createdAt,tipoMovimiento,tipoReferencia,referenciaId,productoId,
+                productoNombre,codigoSku,unidad,almacenId,almacenNombre,sedeId,sedeNombre,cantidadMovida,
+                stockAnterior,stockResultante,userId,userNombre,observacion,null,precioVenta,null,detalleOrigenId,
+                fraccionHistoricaId,presentacionHistorica,cantidadComercial,factorHistorico);
+    }
+}

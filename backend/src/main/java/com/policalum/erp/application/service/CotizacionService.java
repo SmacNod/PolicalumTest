@@ -25,6 +25,9 @@ public interface CotizacionService {
     /** Creates a new quotation and calculates all commercial amounts in the server. */
     CotizacionResponseDTO create(CotizacionRequestDTO request);
 
+    /** Calcula una cotización interna sin guardarla, usando las mismas reglas que create. */
+    VistaCotizacionDTO vistaInterna(CotizacionRequestDTO request);
+
     /** Recibe un carrito del portal, recalcula precios y la deja pendiente para ventas. */
     CotizacionResponseDTO crearDesdeWeb(CotizacionWebRequestDTO request);
 

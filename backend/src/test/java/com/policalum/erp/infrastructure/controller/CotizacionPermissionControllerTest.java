@@ -55,13 +55,13 @@ class CotizacionPermissionControllerTest {
 
     @Test
     @WithMockUser(username = "operador@policalum.com", roles = "MULTIFUNCIONAL")
-    void consultarCotizacionesNoConcedePermisoParaCambiarSuEstado() throws Exception {
+    void editarNoAutorizaAprobar() throws Exception {
         User operador = User.builder()
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("cotizaciones", Map.of(
                                 "leer", true,
-                                "editar", false)))
+                                "editar", true)))
                         .build())
                 .build();
         when(userRepository.findPerfilByEmail("operador@policalum.com")).thenReturn(Optional.of(operador));

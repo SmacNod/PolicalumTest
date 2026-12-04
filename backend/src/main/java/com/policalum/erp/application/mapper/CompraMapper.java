@@ -30,8 +30,8 @@ public interface CompraMapper {
     @Mapping(target = "productoSku", source = "producto.codigoSku")
     @Mapping(target = "productoNombre", source = "producto.nombre")
     @Mapping(target = "fraccionId", source = "fraccion.id")
-    @Mapping(target = "fraccionNombre", source = "fraccion.nombreFraccion")
-    @Mapping(target = "factorFraccion", source = "fraccion.factorDescuentoKardex")
+    @Mapping(target = "fraccionNombre", source = "presentacionHistorica")
+    @Mapping(target = "factorFraccion", source = "factorHistorico")
     @Mapping(target = "almacenId", source = "almacen.id")
     @Mapping(target = "almacenNombre", source = "almacen.nombre")
     DetalleCompraResponseDTO toDetalleResponseDto(DetalleCompra detalle);

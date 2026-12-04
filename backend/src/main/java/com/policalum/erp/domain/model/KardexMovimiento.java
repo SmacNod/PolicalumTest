@@ -63,6 +63,17 @@ public class KardexMovimiento {
     @Column(name = "cantidad_movida", nullable = false, precision = 12, scale = 4)
     private BigDecimal cantidadMovida;
 
+    @Column(name="factor_historico", precision=5, scale=4)
+    private BigDecimal factorHistorico;
+    @Column(name="presentacion_historica", length=50)
+    private String presentacionHistorica;
+    @Column(name="detalle_origen_id")
+    private UUID detalleOrigenId;
+    @Column(name="fraccion_historica_id")
+    private UUID fraccionHistoricaId;
+    @Column(name="cantidad_comercial", precision=12, scale=4)
+    private BigDecimal cantidadComercial;
+
     @Column(name = "stock_resultante", nullable = false, precision = 12, scale = 4)
     private BigDecimal stockResultante;
 

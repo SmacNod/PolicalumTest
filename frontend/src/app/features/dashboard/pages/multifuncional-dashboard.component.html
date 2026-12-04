@@ -11,6 +11,9 @@
       <small *ngIf="estadoDiaDesde">desde {{ estadoDiaDesde }}</small>
     </div>
   </header>
+  @if (incidencias.length) {
+    <p class="alert" role="alert">Datos incompletos en {{ incidencias.join(', ') }}. <button type="button" (click)="cargar()" [disabled]="cargando">Reintentar</button></p>
+  }
 
   <!-- ═══════════════ BANNER DE PAGO ═══════════════ -->
   <div

@@ -30,6 +30,9 @@ public class Notificacion {
     @Column(nullable = false, unique = true, length = 160)
     private String clave;
 
+    @Column(name="sede_id")
+    private UUID sedeId;
+
     @Column(nullable = false, length = 40)
     private String tipo;
 

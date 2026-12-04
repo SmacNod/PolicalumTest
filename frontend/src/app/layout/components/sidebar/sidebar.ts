@@ -78,6 +78,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
     });
   }
 
+  toggleSidebar(): void {
+    if (window.innerWidth <= 640) this.layout.closeMobile();
+    else if (window.innerWidth <= 1024) this.layout.toggleMobile();
+    else this.layout.toggleCollapsed();
+  }
+
   private readGroups(): Record<string, boolean> {
     if (typeof localStorage === 'undefined') return {};
     try {

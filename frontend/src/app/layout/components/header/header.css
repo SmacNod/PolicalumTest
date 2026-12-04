@@ -1747,3 +1747,4 @@
     width: min(290px, calc(100vw - 24px));
   }
 }
+@media (min-width: 641px) { .header-menu { display: none !important; } }

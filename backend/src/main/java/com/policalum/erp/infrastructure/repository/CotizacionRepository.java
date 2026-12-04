@@ -26,7 +26,8 @@ public interface CotizacionRepository extends JpaRepository<Cotizacion, UUID> {
     @Query("SELECT c FROM Cotizacion c WHERE "
             + "(CAST(:clienteId AS string) IS NULL OR c.cliente.id = :clienteId) AND "
             + "(CAST(:sedeId AS string) IS NULL OR c.sede.id = :sedeId) AND "
-            + "(CAST(:userId AS string) IS NULL OR c.user.id = :userId) AND "
+            + "(CAST(:userId AS string) IS NULL OR c.user.id = :userId "
+            + "OR (c.canal = com.policalum.erp.domain.enums.CanalCotizacion.WEB AND c.estado = com.policalum.erp.domain.enums.EstadoCotizacion.PENDIENTE AND c.sede.id = :sedeId)) AND "
             + "(CAST(:estado AS string) IS NULL OR c.estado = :estado) AND "
             + "(CAST(:desde AS string) IS NULL OR c.createdAt >= CAST(CAST(:desde AS string) AS timestamp)) AND "
             + "(CAST(:hasta AS string) IS NULL OR c.createdAt <= CAST(CAST(:hasta AS string) AS timestamp))")
