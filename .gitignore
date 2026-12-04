@@ -19,3 +19,8 @@ __pycache__/
 
 # Runtime files
 uploads/
+
+# Configuracion JVM local y binarios del wrapper.
+application-local.properties
+application-dev.properties
+**/.mvn/wrapper/maven-wrapper.jar

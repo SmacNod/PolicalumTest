@@ -1,6 +1,6 @@
 # Asistente de IA
 
-Consulta primero la [guía de despliegue y prueba de IA y Kardex](IA-KARDEX.md). El asistente usa OpenRouter desde el backend para preguntas abiertas, interpretación de texto y análisis de adjuntos. En PowerShell, define las variables antes de iniciar Spring Boot en la misma terminal:
+Consulta primero la [guía de despliegue y prueba de IA y Kardex](IA-KARDEX.md). El asistente usa OpenRouter desde el backend para preguntas abiertas, interpretación de texto y análisis de adjuntos. Desde backend/ en PowerShell, define las variables antes de iniciar Spring Boot en la misma terminal:
 
 ```powershell
 $env:OPENROUTER_API_KEY = 'TU_CLAVE'

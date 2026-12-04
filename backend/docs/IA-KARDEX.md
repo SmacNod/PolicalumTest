@@ -2,7 +2,7 @@
 
 ## Antes del despliegue
 
-Usar el backend de la raíz que compila el Dockerfile y Angular en frontend. Validar primero con una copia aislada del esquema y datos de prueba. Hacer respaldo y coordinar un despliegue sin escritores de la versión anterior. La configuración de Hibernate por defecto permite actualizar el esquema al iniciar, pero las tablas JDBC requieren scripts explícitos. Para controlar el esquema manualmente, revisar DDL_AUTO antes de arrancar.
+Usar el backend de backend/ que compila backend/Dockerfile y Angular en frontend/. Validar primero con una copia aislada del esquema y datos de prueba. Hacer respaldo y coordinar un despliegue sin escritores de la versión anterior. La configuración de Hibernate por defecto permite actualizar el esquema al iniciar, pero las tablas JDBC requieren scripts explícitos. Para controlar el esquema manualmente, revisar DDL_AUTO antes de arrancar.
 
 Aplicar una vez por base, dentro de una transacción y con parada ante error, los siguientes archivos aditivos de la carpeta sql. El orden sugerido es el siguiente.
 
@@ -61,7 +61,7 @@ En el control físico, el consumo automático selecciona por factor exacto y can
 
 ## Pruebas reproducibles
 
-Desde la raíz, con Java 17, ejecutar la selección unitaria en PowerShell.
+Desde backend/, con Java 17, ejecutar la selección unitaria en PowerShell.
 
 ```powershell
 .\mvnw.cmd test "-Dtest=EquivalenciaTest,AsistenteServiceTest,PropuestaCotizacionServiceTest,StockServiceImplTest,StockOperacionServiceImplTest,CatalogoFraccionServiceImplTest,CalculoCotizacionTest,CotizacionServiceImplTest,KardexServiceImplTest,CompraServiceImplTest,VentaServiceImplTest,DevolucionServiceImplTest,AvisosTest,CotizacionPermissionControllerTest,NotificacionPermissionControllerTest,ProductoServiceImplTest"

@@ -1,5 +1,5 @@
 # Usar como contexto la carpeta que contiene este Dockerfile, pom.xml y src/.
-# Checkout actual: ERP/. En main: backend/.
+# Desde la raiz del repositorio: docker build -f backend/Dockerfile backend
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /build
 
