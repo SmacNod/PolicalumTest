@@ -35,3 +35,6 @@ header{background:linear-gradient(120deg,color-mix(in srgb,var(--color-primary) 
 .quote{overflow:auto;max-height:36dvh}
 .bubble{overflow-wrap:anywhere;overflow-x:auto}
 @media(max-width:640px){.ancho{display:none}.panel{width:100vw;border-radius:0}.panel header{flex-shrink:0}.composer{max-height:40dvh;overflow:auto}}
+
+/* Organización del chat y la preparación comercial */
+.document-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-raised);font-size:12px}.document-context span{flex:1;min-width:140px;overflow-wrap:anywhere}.document-context button{border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text);padding:7px 10px}.quote>div{margin:12px 0;padding:14px;border:1px solid var(--color-border);border-radius:12px}.fraction-disabled{padding:9px 12px;border-radius:8px;background:var(--color-surface-raised);color:var(--color-text-muted)}.composer textarea{min-height:70px}.messages{scroll-behavior:smooth}.quote label{margin-top:12px}.tools{gap:10px}.quote button:focus-visible,.document-context button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}

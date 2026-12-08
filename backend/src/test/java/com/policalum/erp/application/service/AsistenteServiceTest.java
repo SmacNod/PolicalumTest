@@ -28,6 +28,23 @@ class AsistenteServiceTest {
     private final UserRepository usuarios = mock(UserRepository.class);
     private final AsistenteService servicio = new AsistenteService(productos, stock, cotizaciones, usuarios, permisos, mock(ClienteService.class), mock(ProveedorService.class), mock(ServicioService.class), mock(CatalogoFraccionService.class));
 
+    @Test void stockRespetaSedeDelEmpleadoYAdminVeAmbas() throws Exception {
+        var sede = UUID.randomUUID(); var otra = UUID.randomUUID(); var producto = UUID.randomUUID();
+        var empleado = User.builder().rol(Rol.builder().nombre(RolNombre.ROLE_MULTIFUNCIONAL).build()).sede(Sede.builder().id(sede).build()).build();
+        var admin = User.builder().rol(Rol.builder().nombre(RolNombre.ROLE_ADMIN).build()).build();
+        when(permisos.permite(auth,"inventario","leer")).thenReturn(true);
+        var a = new com.policalum.erp.application.dto.response.ProductoStockResumenDTO(UUID.randomUUID(), UUID.randomUUID(), "Propio", sede, "Sede propia", java.math.BigDecimal.ONE, java.math.BigDecimal.ONE, java.math.BigDecimal.TEN, java.math.BigDecimal.ONE);
+        var b = new com.policalum.erp.application.dto.response.ProductoStockResumenDTO(UUID.randomUUID(), UUID.randomUUID(), "Ajeno", otra, "Otra sede", java.math.BigDecimal.TEN, java.math.BigDecimal.ONE, java.math.BigDecimal.TEN, java.math.BigDecimal.ONE);
+        when(stock.findResumenPorProducto(producto)).thenReturn(java.util.List.of(a,b));
+        var args = new ObjectMapper().readTree("{\"productoId\":\"" + producto + "\"}");
+        for (String herramienta : java.util.List.of("consultar_stock", "revisar_reposicion")) {
+            Object limitado = ReflectionTestUtils.invokeMethod(servicio,"ejecutar",herramienta,args,auth,empleado);
+            assertTrue(limitado.toString().contains("Propio")); assertFalse(limitado.toString().contains("Ajeno"));
+            Object completo = ReflectionTestUtils.invokeMethod(servicio,"ejecutar",herramienta,args,auth,admin);
+            assertTrue(completo.toString().contains("Ajeno"));
+        }
+    }
+
     @Test void ventasDeniegaAntesDeInvocarReporte() throws Exception {
         var reportes = mock(ReporteService.class);
         ReflectionTestUtils.setField(servicio, "reportes", reportes);

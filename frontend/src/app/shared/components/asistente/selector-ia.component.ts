@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { Subscription } from 'rxjs';
 
-interface Opcion { id:string; nombre?:string; nombreFraccion?:string; codigoSku?:string; numeroDocumento?:string; activo?:boolean; }
+interface Opcion { id:string; nombre?:string; nombreFraccion?:string; codigoSku?:string; numeroDocumento?:string; activo?:boolean; esFraccionable?:boolean; }
 
 @Component({
   selector:'app-selector-ia', standalone:true,
@@ -28,6 +28,7 @@ export class SelectorIaComponent implements OnChanges {
   readonly valor = input('');
   readonly inicial = input('');
   readonly cambio = output<string>();
+  readonly seleccion = output<Opcion | null>();
   readonly opciones = signal<Opcion[]>([]);
   readonly estado = signal('');
   private readonly http = inject(HttpClient);
@@ -43,7 +44,7 @@ export class SelectorIaComponent implements OnChanges {
     return [op.nombre || op.nombreFraccion, op.codigoSku, op.numeroDocumento ? '••••' + op.numeroDocumento.slice(-4) : ''].filter(Boolean).join(' · ');
   }
   buscar(q:string) {
-    this.cancelar(); this.texto=q; this.cambio.emit(''); this.opciones.set([]);
+    this.cancelar(); this.texto=q; this.cambio.emit(''); this.seleccion.emit(null); this.opciones.set([]);
     this.espera=setTimeout(()=>this.consultar(q),250);
   }
   consultar(q:string) {
@@ -59,7 +60,7 @@ export class SelectorIaComponent implements OnChanges {
       },error:()=>this.estado.set('No se pudo consultar el catálogo.')
     });
   }
-  elegir(op: Opcion) { this.texto=this.nombre(op); this.cambio.emit(op.id); this.opciones.set([]); this.estado.set(''); }
+  elegir(op: Opcion) { this.texto=this.nombre(op); this.cambio.emit(op.id); this.seleccion.emit(op); this.opciones.set([]); this.estado.set(''); }
   cancelar() { clearTimeout(this.espera); this.peticion?.unsubscribe(); }
   ngOnDestroy() { this.cancelar(); }
 }

@@ -49,4 +49,26 @@ describe('Conversación temporal', () => {
     session.set({id:'uno'});
     expect(svc.actual().chat.mensajes()).toEqual([]);
   });
+  it('envía el extracto solo al preguntar por el documento y lo borra al cerrar sesión', () => {
+    const svc=TestBed.inject(ConversacionService);
+    svc.actual().chat.documento={nombre:'prueba.xlsx',contenido:'SKU FICTICIO'};
+    const componente=TestBed.createComponent(AsistenteComponent).componentInstance;
+    componente.texto='Hola'; componente.enviar();
+    const http=TestBed.inject(HttpTestingController);
+    const normal=http.expectOne(r=>r.url.endsWith('/asistente'));
+    expect(normal.request.body.mensaje).toBe('Hola'); normal.flush({respuesta:'Hola'});
+    componente.texto='¿Qué dice el documento?'; componente.enviar();
+    const contextual=http.expectOne(r=>r.url.endsWith('/asistente'));
+    expect(contextual.request.body.mensaje).toContain('SKU FICTICIO'); contextual.flush({respuesta:'Revisado'});
+    session.set(null); expect(svc.actual().chat.documento).toBeNull();
+  });
+  it('impide calcular un producto fraccionable sin selección', () => {
+    const componente=TestBed.createComponent(AsistenteComponent).componentInstance;
+    componente.sedeId='sede';
+    componente.lineas=[{tipo:'producto',id:'producto',fraccionId:'',fraccionable:true,cantidad:1}];
+    componente.prepararCotizacion();
+    TestBed.inject(HttpTestingController).expectNone(r=>r.url.endsWith('/propuestas'));
+    expect(componente.mensajes.at(-1)?.texto).toContain('fracción disponible');
+  });
+
 });

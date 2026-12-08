@@ -5,6 +5,7 @@ export class Conversacion {
   readonly mensajes = signal<{usuario:boolean; texto:string}[]>([]);
   readonly cargando = signal(false);
   texto = '';
+  documento: { nombre: string; contenido: string } | null = null;
   agregar(m: {usuario:boolean; texto:string}) {
     this.mensajes.update(items => [...items.slice(-39), m]);
   }
