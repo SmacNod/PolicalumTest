@@ -53,7 +53,7 @@ interface Reconocimiento {
         <textarea id="asistente-mensaje" name="mensaje" [(ngModel)]="texto" maxlength="1000" rows="2" placeholder="Escribe tu consulta aquí…" [disabled]="cargando"></textarea>
         <div class="composer-actions"><button class="action" type="button" (click)="dictar()" [disabled]="escuchando || cargando">{{ escuchando ? '● Escuchando…' : '◉ Dictar' }}</button><label class="voice"><input type="checkbox" name="voz" [(ngModel)]="leerEnVoz"> Leer respuestas</label><button class="send" type="submit" [disabled]="cargando || !texto.trim()">Enviar <span>↑</span></button></div>
         <div class="tools"><label class="file-picker" for="asistente-imagen">＋ {{ imagen ? imagen.name : 'Adjuntar PDF o imagen' }}</label><input id="asistente-imagen" class="sr-only" type="file" accept="image/png,image/jpeg,application/pdf" (change)="seleccionarImagen($event)" [disabled]="cargando"><button type="button" (click)="leerImagen()" [disabled]="!imagen || cargando">Analizar</button><button type="button" (click)="interpretarCotizacion()" [disabled]="!texto.trim() || cargando || !!propuesta">Interpretar cotización</button></div>
-        <p class="disclaimer">Los resultados del ERP quedan aquí. Las preguntas abiertas, los adjuntos para analizar y el texto para interpretar se envían a OpenRouter.</p>
+        <p class="disclaimer">Las preguntas abiertas y hasta tres preguntas anteriores, los adjuntos y el texto para interpretar se envían a OpenRouter. Las respuestas del ERP no se envían.</p>
       </form>
     </section>`,
   styleUrl: './asistente.component.css',
@@ -84,9 +84,10 @@ export class AsistenteComponent {
     if (!this.sesionVigente) return;
     const mensaje = this.texto.trim();
     if (!mensaje || this.cargando) return;
+    const historial = this.mensajes.filter(m => m.usuario).slice(-3).map(m => ({ rol: 'user', contenido: m.texto.slice(0, 1000) }));
     this.chat.agregar({ usuario: true, texto: mensaje });
     this.texto = ''; this.cargando = true;
-    this.http.post<{ respuesta: string }>(`${environment.apiUrl}/api/v1/asistente`, { mensaje, pantalla: this.pagina ? 'centro' : 'lateral' }).subscribe({
+    this.http.post<{ respuesta: string }>(`${environment.apiUrl}/api/v1/asistente`, { mensaje, historial, pantalla: this.pagina ? 'centro' : 'lateral' }).subscribe({
       next: r => { this.chat.agregar({ usuario: false, texto: r.respuesta }); this.cargando = false; if (this.chat === this.conversaciones.actual().chat && this.leerEnVoz && 'speechSynthesis' in window) { const voz = new SpeechSynthesisUtterance(r.respuesta); voz.lang = 'es-PE'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(voz); } },
       error: e => { this.chat.agregar({ usuario: false, texto: e.status === 403 ? 'No tienes acceso a esa consulta.' : e.status === 429 ? 'Se alcanzó el límite de consultas. Intenta más tarde.' : e.status === 504 ? 'El proveedor tardó demasiado. Prueba una consulta local de stock.' : e.status === 503 ? 'El asistente aún no está configurado.' : 'No se pudo completar la consulta. Intenta de nuevo.' }); this.cargando = false; },
     });

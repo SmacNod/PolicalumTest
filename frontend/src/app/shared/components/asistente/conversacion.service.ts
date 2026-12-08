@@ -15,7 +15,7 @@ export class ConversacionService {
   private readonly tokens = inject(TokenService);
   private readonly identidad = computed(() => {
     const user = this.tokens.session();
-    return JSON.stringify([user?.id,user?.sedeId,user?.rol]);
+    return JSON.stringify([this.tokens.sessionGeneration(),user?.id,user?.sedeId,user?.rol]);
   });
   readonly actual = linkedSignal(() => {
     return { usuario: this.identidad(), chat: new Conversacion() };

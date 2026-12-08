@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class AsistenteService {
     @org.springframework.beans.factory.annotation.Autowired private IndicadoresIa indicadores;
+    @org.springframework.beans.factory.annotation.Autowired private ReporteService reportes;
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AsistenteService.class);
     private static final String SYSTEM_PROMPT_VERSION = "policalum-v1";
     private final ProductoService productos;
@@ -81,6 +82,8 @@ public class AsistenteService {
             case "vencimientos" -> "vencimientos";
             case "clientes frecuentes" -> "clientes_frecuentes";
             case "seguimiento" -> "seguimiento_cotizaciones";
+            case "reporte de mis ventas de este mes", "mis ventas de este mes" -> "ventas_mes";
+            case "resumen de cotizaciones", "resumen de mis cotizaciones" -> "resumen_cotizaciones";
             default -> normal.startsWith("cobertura ") ? "cobertura_cotizacion" :
                     normal.startsWith("despacho ") ? "simular_despacho" :
                     normal.startsWith("fracciones ") ? "listar_fracciones" :
@@ -88,6 +91,7 @@ public class AsistenteService {
         };
         if (directa != null) {
             var argumentos = json.createObjectNode();
+            if (directa.equals("ventas_mes")) argumentos.put("mis_ventas", true);
             if (directa.equals("consultar_stock")) argumentos.put("productoId",texto.strip().substring(normal.startsWith("stock ") ? 6 : "consulta el stock del producto ".length()).trim());
             if (directa.equals("cobertura_cotizacion")) argumentos.put("cotizacionId",normal.substring(10).strip());
             if (directa.equals("listar_fracciones")) argumentos.put("productoId",texto.strip().substring(11).strip());
@@ -129,15 +133,21 @@ public class AsistenteService {
         }
         if (habilitado.test("ventas") && habilitado.test("clientes"))
             tools.add(tool("clientes_frecuentes","Clientes con compras recurrentes en 90 días",null));
+        if (permisos.permite(auth,"finanzas","ver_reportes"))
+            tools.add(tool("ventas_mes","Resumen de ventas completadas por periodo ISO; por defecto mes actual. mis_ventas limita al usuario actual",null));
+        if (habilitado.test("cotizaciones"))
+            tools.add(tool("resumen_cotizaciones","Resumen de cotizaciones por estado y página de clientes; pagina comienza en 1",null));
         if (texto.toLowerCase(Locale.ROOT).trim().matches("[¿¡]?(qué puedes hacer|que puedes hacer|cuáles son tus capacidades|capacidades|en qué puedes ayudarme)( por mí)?[?!.]*"))
             return tools.isEmpty() ? "No tienes consultas habilitadas." : "Puedes consultar con tus permisos:\n" +
                     tools.stream().map(t -> "• " + ((Map<?,?>)t.get("function")).get("description")).collect(java.util.stream.Collectors.joining("\n"));
         if (apiKey == null || apiKey.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Asistente no configurado");
         List<Object> mensajes = new ArrayList<>();
         mensajes.add(Map.of("role", "system", "content", promptSistema(usuario) + " Sede: " + (IndicadoresIa.sede(usuario)==null ? "todas" : "sede asignada") +
-                ". Vista: " + ("centro".equals(pantalla) ? "centro" : "panel lateral") +
+                ". Fecha actual: " + java.time.LocalDate.now() + ". Vista: " + ("centro".equals(pantalla) ? "centro" : "panel lateral") +
                 ". Para stock, fracciones y despacho envía el nombre o SKU literal en productoId. Nunca inventes identificadores. No deduzcas piezas enteras de saldos equivalentes."));
-        // Los turnos previos pueden contener resultados privados del ERP.
+        // Solo preguntas anteriores del usuario, nunca resultados privados del ERP.
+        if (historial != null) historial.stream().filter(t -> "user".equals(t.rol())).skip(Math.max(0, historial.stream().filter(t -> "user".equals(t.rol())).count() - 3)).forEach(t ->
+                mensajes.add(Map.of("role", "user", "content", "Pregunta anterior del usuario, como contexto: " + t.contenido())));
         mensajes.add(Map.of("role", "user", "content", texto));
         try {
                 Map<String, Object> body = new HashMap<>();
@@ -157,21 +167,35 @@ public class AsistenteService {
                     if (respuesta.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "El proveedor no devolvió una respuesta");
                     return respuesta;
                 }
-                if (calls.size() > 5) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Demasiadas herramientas solicitadas");
+                int restantes = 5;
                 var local = new StringJoiner("\n\n");
                 for (JsonNode call : calls) {
+                    if (restantes-- == 0) break;
                     String nombre = call.path("function").path("name").asText();
-                    JsonNode args = json.readTree(call.path("function").path("arguments").asText("{}"));
                     if (tools.stream().noneMatch(t -> nombre.equals(((Map<?,?>)t.get("function")).get("name"))))
                         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Herramienta no autorizada");
                     var actual = usuarios.findByEmailAndActivoTrue(auth.getName()).orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
                     IndicadoresIa.sede(actual);
                     long inicio = System.nanoTime();
-                    Object datos = ejecutar(nombre, args, auth, actual);
+                    Object datos;
+                    try {
+                        String argumentos = call.path("function").path("arguments").asText("{}");
+                        if (argumentos.length() > 4000) throw new IllegalArgumentException("Argumentos demasiado extensos");
+                        JsonNode args = json.readTree(argumentos);
+                        datos = ejecutar(nombre, args, auth, actual);
+                    } catch (org.springframework.security.access.AccessDeniedException ex) {
+                        datos = "No tienes permiso para esta consulta.";
+                    } catch (com.fasterxml.jackson.core.JsonProcessingException | IllegalArgumentException ex) {
+                        datos = "La consulta contiene parámetros inválidos. Intenta reformularla.";
+                    } catch (Exception ex) {
+                        LOG.warn("evento=ia_tool_error ejecucion={} herramienta={} tipo={}", ejecucion, nombre, ex.getClass().getSimpleName());
+                        datos = "Ocurrió un error al consultar. Inténtalo nuevamente.";
+                    }
                     LOG.info("evento=ia_tool ejecucion={} herramienta={} ms={}",ejecucion,nombre,(System.nanoTime()-inicio)/1000000);
                     if (json.writeValueAsBytes(datos).length > 24000) datos = "Acota la búsqueda";
-                    local.add(formatoLocal(datos));
+                    local.add("**" + nombre.replace('_', ' ') + "**\n" + formatoLocal(datos));
                 }
+                if (calls.size() > 5) local.add("Se muestran las primeras cinco consultas. Pide los demás temas por separado.");
                 return local.toString();
         } catch (ResponseStatusException ex) { throw ex; }
         catch (java.net.http.HttpTimeoutException ex) { throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT,"Tiempo de espera de IA agotado"); }
@@ -254,6 +278,73 @@ public class AsistenteService {
     }
 
     private Object ejecutar(String nombre, JsonNode args, Authentication auth, User usuario) {
+        if (nombre.equals("ventas_mes")) {
+            if (!permisos.permite(auth,"finanzas","ver_reportes")) throw new org.springframework.security.access.AccessDeniedException("Sin permiso de reportes");
+            if (args == null || !args.isObject()) return "Parámetros inválidos";
+            var camposVentas = Set.of("desde","hasta","mis_ventas","sedeId","vendedorId");
+            var nombresVentas = args.fieldNames();
+            while (nombresVentas.hasNext()) if (!camposVentas.contains(nombresVentas.next())) return "Parámetro no permitido";
+            var hoy = java.time.LocalDate.now();
+            java.time.LocalDate desde, hasta;
+            try {
+                desde = args.hasNonNull("desde") ? java.time.LocalDate.parse(args.get("desde").asText()) : hoy.withDayOfMonth(1);
+                hasta = args.hasNonNull("hasta") ? java.time.LocalDate.parse(args.get("hasta").asText()) : hoy;
+                if (desde.isAfter(hasta) || java.time.temporal.ChronoUnit.DAYS.between(desde,hasta)>366 || args.has("mis_ventas") && !args.get("mis_ventas").isBoolean()) return "Indica fechas válidas con un máximo de 366 días.";
+            } catch (java.time.DateTimeException ex) { return "Indica las fechas en formato AAAA-MM-DD."; }
+            boolean empleado = usuario.getRol().getNombre() == RolNombre.ROLE_MULTIFUNCIONAL;
+            boolean propias = empleado || args.path("mis_ventas").asBoolean(false);
+            UUID sedeFiltro, vendedorFiltro;
+            try {
+                sedeFiltro = args.hasNonNull("sedeId") && args.get("sedeId").isTextual() ? UUID.fromString(args.get("sedeId").asText()) : null;
+                vendedorFiltro = args.hasNonNull("vendedorId") && args.get("vendedorId").isTextual() ? UUID.fromString(args.get("vendedorId").asText()) : null;
+                if (args.hasNonNull("sedeId") && sedeFiltro == null || args.hasNonNull("vendedorId") && vendedorFiltro == null) return "Identificador inválido.";
+            } catch (IllegalArgumentException ex) { return "Identificador de sede o vendedor inválido."; }
+            if (empleado && (sedeFiltro != null && !sedeFiltro.equals(IndicadoresIa.sede(usuario)) || vendedorFiltro != null && !vendedorFiltro.equals(usuario.getId())))
+                throw new org.springframework.security.access.AccessDeniedException("Alcance no autorizado");
+            if (propias && vendedorFiltro != null && !vendedorFiltro.equals(usuario.getId())) return "Los filtros de vendedor son incompatibles.";
+            var filtro = new com.policalum.erp.application.dto.request.FiltroVentasReporteDTO(desde, hasta,
+                    empleado ? IndicadoresIa.sede(usuario) : sedeFiltro, propias ? usuario.getId() : vendedorFiltro, null,null,null,null);
+            var r = reportes.resumenVentas(filtro, com.policalum.erp.domain.enums.AgrupacionReporte.DIA);
+            Map<String,Object> resultado = new LinkedHashMap<>();
+            resultado.put("desde",r.desde().toString()); resultado.put("hasta",r.hasta().toString());
+            resultado.put("ventas",r.cantidad()); resultado.put("total_con_igv",r.total());
+            resultado.put("ticket_promedio",r.ticketPromedio() == null ? "Sin ventas" : r.ticketPromedio());
+            resultado.put("advertencias",String.join("; ",r.advertencias()));
+            return List.of(resultado);
+        }
+        if (nombre.equals("resumen_cotizaciones")) {
+            if (!permisos.permite(auth,"cotizaciones","leer")) throw new org.springframework.security.access.AccessDeniedException("Sin permiso de cotizaciones");
+            if (args == null || !args.isObject()) return "Parámetros inválidos";
+            var campos = args.fieldNames();
+            while (campos.hasNext()) if (!Set.of("pagina","estado").contains(campos.next())) return "Parámetros inválidos";
+            if (args.has("pagina") && (!args.get("pagina").isIntegralNumber() || args.get("pagina").asInt() < 1 || args.get("pagina").asInt() > 100)) return "Indica una página entre 1 y 100.";
+            int paginaNumero = args.has("pagina") ? args.get("pagina").asInt() : 1;
+            EstadoCotizacion estadoFiltro = null;
+            if (args.has("estado")) {
+                if (!args.get("estado").isTextual()) return "Estado inválido.";
+                try { estadoFiltro = EstadoCotizacion.valueOf(args.get("estado").asText().toUpperCase(Locale.ROOT)); }
+                catch (IllegalArgumentException ex) { return "Estado inválido. Usa pendiente, emitida, aceptada, rechazada, no_comprado, vencida o convertida."; }
+            }
+            boolean propio = usuario.getRol().getNombre() == RolNombre.ROLE_MULTIFUNCIONAL;
+            UUID sede = propio ? IndicadoresIa.sede(usuario) : null;
+            UUID user = propio ? usuario.getId() : null;
+            boolean clientesPermitidos = permisos.permite(auth,"clientes","leer");
+            var salida = new StringBuilder();
+            for (var estado : EstadoCotizacion.values()) {
+                if (estadoFiltro != null && estado != estadoFiltro) continue;
+                var pagina = cotizaciones.search(null,sede,user,estado,null,null,PageRequest.of(paginaNumero-1,10,org.springframework.data.domain.Sort.by("createdAt").descending()));
+                salida.append("\n").append(estado.name()).append(" · ").append(pagina.getTotalElements()).append(" registros · página ").append(paginaNumero).append(" de ").append(Math.max(1,pagina.getTotalPages())).append("\n");
+                var detalles = pagina.getContent().stream().map(c -> {
+                    Map<String,Object> detalle = new LinkedHashMap<>();
+                    detalle.put("id",c.id().toString()); detalle.put("total",c.total()); detalle.put("vigencia",Objects.toString(c.fechaVigencia(),"sin fecha"));
+                    if (clientesPermitidos) detalle.put("cliente",Objects.toString(c.clienteNombre(),"sin cliente"));
+                    return detalle;
+                }).toList();
+                salida.append(formatoLocal(detalles)).append("\n");
+            }
+            if (!clientesPermitidos) salida.append("\nClientes omitidos por permisos.");
+            return salida.toString().trim();
+        }
         String campo = switch (nombre) {
             case "buscar_servicios","buscar_clientes","buscar_proveedores","buscar_productos" -> "termino";
             case "listar_fracciones","consultar_stock","revisar_reposicion","simular_despacho" -> "productoId";
@@ -354,6 +445,8 @@ public class AsistenteService {
         esquema.put("type", "object"); esquema.put("additionalProperties", false);
         esquema.put("properties", parametro == null ? Map.of() : Map.of(parametro, Map.of("type", "string")));
         esquema.put("required", parametro == null ? List.of() : List.of(parametro));
+        if (nombre.equals("ventas_mes")) esquema.put("properties",Map.of("desde",Map.of("type","string","description","Fecha inicial AAAA-MM-DD"),"hasta",Map.of("type","string","description","Fecha final AAAA-MM-DD"),"mis_ventas",Map.of("type","boolean"),"sedeId",Map.of("type","string","description","Identificador de sede si fue proporcionado"),"vendedorId",Map.of("type","string","description","Identificador de vendedor si fue proporcionado")));
+        if (nombre.equals("resumen_cotizaciones")) esquema.put("properties",Map.of("pagina",Map.of("type","integer","minimum",1,"maximum",100),"estado",Map.of("type","string","enum",Arrays.stream(EstadoCotizacion.values()).map(Enum::name).toList())));
         if (nombre.equals("simular_despacho")) {
             esquema.put("properties",Map.of("productoId",Map.of("type","string"),"cantidad",Map.of("type","number","exclusiveMinimum",0,"maximum",99999999)));
             esquema.put("required",List.of("productoId","cantidad"));
@@ -391,7 +484,7 @@ public class AsistenteService {
 
     String formatoLocal(Object datos) {
         if (!(datos instanceof List<?> filas)) return String.valueOf(datos);
-        if (filas.isEmpty()) return "Sin resultados para tu consulta y permisos.";
+        if (filas.isEmpty()) return "No hay datos para los filtros y el alcance consultados.";
         if (!(filas.get(0) instanceof Map<?,?> primera)) return "Sin datos tabulares";
         var columnas = primera.keySet().stream().map(Object::toString).sorted().toList();
         var salida = new StringBuilder("| ").append(String.join(" | ",columnas)).append(" |\n|")

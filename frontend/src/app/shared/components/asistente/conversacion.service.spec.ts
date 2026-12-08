@@ -8,10 +8,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 describe('Conversación temporal', () => {
   const session = signal<{id:string}|null>(null);
+  const sessionGeneration = signal(0);
   beforeEach(() => {
     session.set({id:'uno'});
+    sessionGeneration.set(0);
     TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),
-      {provide:TokenService,useValue:{session,getUser:()=>session(),isAdmin:()=>false}}]});
+      {provide:TokenService,useValue:{session,sessionGeneration,getUser:()=>session(),isAdmin:()=>false}}]});
   });
   it('comparte la carga y recibe la respuesta al cambiar de ruta', () => {
     const lateral=TestBed.createComponent(AsistenteComponent);
@@ -37,6 +39,14 @@ describe('Conversación temporal', () => {
     expect(svc.actual().chat.mensajes()).toEqual([]);
     session.set({id:'dos'});
     previo.agregar({usuario:false,texto:'tarde'});
+    expect(svc.actual().chat.mensajes()).toEqual([]);
+  });
+  it('descarta la conversación si el mismo usuario vuelve a iniciar sesión antes de leer el estado', () => {
+    const svc = TestBed.inject(ConversacionService);
+    svc.actual().chat.agregar({usuario: false, texto: 'dato privado'});
+    session.set(null);
+    sessionGeneration.update(value => value + 1);
+    session.set({id:'uno'});
     expect(svc.actual().chat.mensajes()).toEqual([]);
   });
 });

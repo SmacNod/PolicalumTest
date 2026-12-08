@@ -8,6 +8,7 @@ export class TokenService {
   private readonly refreshKey = 'auth_refresh';
   private readonly userKey = 'user_data';
   readonly session = signal<User | null>(null);
+  readonly sessionGeneration = signal(0);
 
   constructor(private readonly router: Router) {
     this.session.set(this.getUser());
@@ -73,10 +74,12 @@ export class TokenService {
   }
 
   clearStorage(): void {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.refreshKey);
-    localStorage.removeItem(this.userKey);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(this.tokenKey);
+      localStorage.removeItem(this.refreshKey);
+      localStorage.removeItem(this.userKey);
+    }
     this.session.set(null);
+    this.sessionGeneration.update(value => value + 1);
   }
 }
