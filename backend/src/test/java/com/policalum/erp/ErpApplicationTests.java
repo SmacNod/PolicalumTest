@@ -31,7 +31,7 @@ import org.springframework.boot.test.context.SpringBootTest;
         "spring.datasource.url=${POLICALUM_TEST_DB_URL:jdbc:postgresql://127.0.0.1:5432/ERPpoli}",
         "spring.datasource.username=${POLICALUM_TEST_DB_USERNAME:postgres}",
         "spring.datasource.password=${POLICALUM_TEST_DB_PASSWORD:postgre}",
-        "spring.jpa.hibernate.ddl-auto=validate",
+        "spring.jpa.hibernate.ddl-auto=${POLICALUM_TEST_DDL_AUTO:validate}",
         "spring.jpa.show-sql=false",
         "app.seed.enabled=false"
 })

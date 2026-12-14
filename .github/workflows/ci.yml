@@ -31,11 +31,12 @@ jobs:
       - name: Pruebas del backend
         working-directory: backend
         env:
+          POLICALUM_TEST_DDL_AUTO: create
           DB_URL: jdbc:postgresql://localhost:5432/ERPpoli
           DB_USERNAME: postgres
           DB_PASSWORD: postgre
           JWT_SECRET: ci-only-jwt-secret-please-rotate-32bytes
-          TOTP_PUBLIC_SECRET: ci-only-totp-secret
+          TOTP_PUBLIC_SECRET: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
         run: chmod +x mvnw && ./mvnw clean test
 
   frontend:

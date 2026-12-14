@@ -398,6 +398,7 @@ public class RrhhAsistenciaImpl implements RrhhAsistenciaService {
     }
 
     @Override
+    @Transactional
     public RrhhAsistenciaResponseDTO obtenerUltimaMarcacion(UUID empleadoId) {
         RrhhAsistencia ultima = asistenciaRepository.findUltimaMarcacion(empleadoId);
         if (ultima == null) {

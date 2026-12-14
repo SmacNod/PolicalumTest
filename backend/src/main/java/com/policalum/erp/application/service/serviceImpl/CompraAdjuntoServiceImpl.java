@@ -112,7 +112,7 @@ public class CompraAdjuntoServiceImpl implements CompraAdjuntoService {
         CompraAdjunto adjunto = adjuntoRepository.findById(adjuntoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Adjunto no encontrado: " + adjuntoId));
         if (!adjunto.getCompra().getId().equals(compraId)) {
-            throw new FileStorageException("El adjunto no pertenece a la compra indicada");
+            throw new ResourceNotFoundException("Adjunto no encontrado: " + adjuntoId);
         }
         return adjunto;
     }

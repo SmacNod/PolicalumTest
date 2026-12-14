@@ -14,6 +14,10 @@ describe('transferencia de selección al POS', () => {
     const c = pos(2, 5); c.usarSeleccionAsistente();
     expect(c.carrito).toHaveLength(1); expect(c.carrito[0].cantidad).toBe(2);
   });
+  it('rechaza cantidades inválidas sin modificar el carrito', () => {
+    const c = pos(0, 5); c.usarSeleccionAsistente();
+    expect(c.carrito).toEqual([]); expect(c.error).toContain('cantidades');
+  });
   it('no deja una línea parcial cuando la cantidad excede el stock', () => {
     const c = pos(6, 5); c.usarSeleccionAsistente();
     expect(c.carrito).toEqual([]); expect(c.error).toContain('stock');

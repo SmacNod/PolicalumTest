@@ -177,6 +177,7 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
   usarSeleccionAsistente(): void {
     const seleccion = this.conversacion.actual().chat.seleccion();
     if (!seleccion.length) { this.toast.error('No hay productos seleccionados en el asistente.'); return; }
+    if (seleccion.some(l => !Number.isFinite(l.cantidad) || l.cantidad <= 0)) { this.toast.error('Revisa las cantidades de la selección del asistente.'); return; }
     if (seleccion.some(l => !this.lookup.productos.some(p => p.id === l.id))) { this.toast.error('Actualiza el catálogo y revisa los productos seleccionados.'); return; }
     this.abrirCrear(); this.lineas.clear(); this.fraccionesLinea = [];
     for (const item of seleccion) this.lineas.push(this.linea(item.id, '', item.cantidad, item.fraccionId));
@@ -392,6 +393,7 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
       if (index >= 0) this.fraccionesLinea[index] = [];
       return;
     }
+    if (conservar && fraccionActual) group.controls.fraccionId.setValue('', { emitEvent: false });
     group.controls.fraccionId.addValidators(Validators.required);
     group.controls.fraccionId.updateValueAndValidity({ emitEvent: false });
     this.fraccionesApi.GetApiV1CatalogoFraccionesProductoProductoIdDisponibles({ productoId }).pipe(takeUntil(this.destroy$)).subscribe((rows) => {
@@ -399,6 +401,7 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
       const current = this.lineas.controls.indexOf(group);
       if (current >= 0) this.fraccionesLinea[current] = (rows ?? []).filter((row) => row.id).map((row) => ({ value: row.id as string, label: row.nombreFraccion ?? 'Fracción' }));
       if (conservar && fraccionActual && (rows ?? []).some((row) => row.id === fraccionActual)) group.controls.fraccionId.setValue(fraccionActual, { emitEvent: false });
+      else if (conservar && fraccionActual) this.errorFormulario = 'La fracción seleccionada ya no está disponible. Elige otra antes de guardar.';
     });
   }
 

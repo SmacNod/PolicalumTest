@@ -442,6 +442,7 @@ export class PosComponent implements OnInit, OnDestroy {
   usarSeleccionAsistente(): void {
     const seleccion = this.conversacion.actual().chat.seleccion();
     if (!seleccion.length) { this.error = 'No hay productos seleccionados en el asistente.'; return; }
+    if (seleccion.some(l => !Number.isFinite(l.cantidad) || l.cantidad <= 0)) { this.error = 'Revisa las cantidades de la selección del asistente.'; return; }
     const previo = this.carrito.map(l => ({...l}));
     for (const item of seleccion) {
       const producto = this.productos.find(p => p.id === item.id);

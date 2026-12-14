@@ -58,11 +58,11 @@ describe('sitio', () => {
     const component = fixture.componentInstance;
     expect(dom.querySelectorAll('app-galeria-materiales')).toHaveLength(1);
     expect(dom.querySelectorAll('.reel-item:not([aria-hidden])')).toHaveLength(6);
-    expect(dom.querySelector('.hero-banner img')?.getAttribute('src')).toBe(component.clips[0].poster);
+    expect(dom.querySelector('.hero-banner [role=img]')?.getAttribute('aria-label')).toContain(component.clips[0].titulo);
     component.avanzar(-1);
     fixture.detectChanges();
     expect(component.banner()).toBe(2);
-    expect(dom.querySelector('.hero-banner img')?.getAttribute('src')).toBe(component.clips[2].poster);
+    expect(dom.querySelector('.hero-banner [role=img]')?.getAttribute('aria-label')).toContain(component.clips[2].titulo);
     component.cine.set(true);
     fixture.detectChanges();
     expect(dom.querySelector('.hero-banner video')?.getAttribute('src')).toBe(component.clips[2].src);
