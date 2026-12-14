@@ -4,6 +4,9 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, HostBinding, Input, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { extraerFilasDocumento, FilaDocumento } from './filas-documento';
 import { environment } from '../../../../environments/environment';
 import { TokenService } from '../../../services/token.service';
 import { RespuestaIaComponent } from './respuesta-ia.component';
@@ -29,9 +32,9 @@ interface Reconocimiento {
         <summary>Preparar cotización</summary>
         <div class="quote">
           <div *ngFor="let sugerencia of sugerencias">
-            <p>Producto solicitado: {{ sugerencia.busqueda }} · Cantidad: {{ sugerencia.cantidad ?? 'por indicar' }}</p>
-            <button type="button" *ngFor="let candidato of sugerencia.candidatos" [disabled]="!!propuesta" (click)="elegirProducto(sugerencia, candidato)">Agregar {{ candidato.nombre }} {{ candidato.sku }}</button>
-            <p *ngIf="!sugerencia.candidatos.length">Sin coincidencias; revisa el catálogo.</p>
+            <p>{{ sugerencia.hoja ? sugerencia.hoja + " · " : "" }}Producto solicitado: {{ sugerencia.busqueda }} · Cantidad: {{ sugerencia.cantidad ?? 'por indicar' }}</p>
+            <button type="button" *ngFor="let candidato of sugerencia.candidatos" [disabled]="!!propuesta" (click)="elegirProducto(sugerencia, candidato)">Posible coincidencia: {{ candidato.nombre }} {{ candidato.sku }}</button>
+            <p *ngIf="!sugerencia.candidatos.length">{{ sugerencia.error ? "No se pudo consultar el catálogo para esta línea." : "No hay coincidencias en el catálogo; busca otro nombre o SKU." }}</p>
           </div>
           <app-selector-ia *ngIf="tokens.isAdmin(); else propia" etiqueta="Sede" recurso="sedes" [valor]="sedeId" [inicial]="tokens.getUser()?.sedeNombre || ''" (cambio)="sedeId=$event" [bloqueado]="!!propuesta"></app-selector-ia>
           <ng-template #propia>Sede · {{ tokens.getUser()?.sedeNombre || 'Asignada' }}</ng-template>
@@ -44,7 +47,7 @@ interface Reconocimiento {
             <button type="button" *ngIf="lineas.length > 1" (click)="lineas.splice(i, 1)" [disabled]="!!propuesta">Quitar línea</button>
           </div>
           <button type="button" (click)="agregarLinea()" [disabled]="!!propuesta || lineas.length >= 40">Agregar línea</button>
-          <button type="button" (click)="prepararCotizacion()" [disabled]="cargando">Calcular propuesta</button>
+          <button type="button" (click)="prepararCotizacion()" [disabled]="cargando || !!propuesta">Calcular propuesta</button><button type="button" (click)="compartirSeleccion()" [disabled]="cargando">Usar selección en POS o Cotizaciones</button><button type="button" (click)="confirmarLimpieza = true" [disabled]="cargando">Limpiar campos</button><div *ngIf="confirmarLimpieza" role="alert"><p>¿Limpiar las líneas, el cliente y las coincidencias de esta propuesta?</p><button type="button" (click)="limpiarCotizacion()">Sí, limpiar</button><button type="button" (click)="confirmarLimpieza = false">Cancelar</button></div>
           <div *ngIf="propuesta"><p>Total calculado: S/ {{ propuesta.cotizacion.total }}</p><p *ngFor="let l of propuesta.cotizacion.lineas">{{ l.productoNombre || l.servicioNombre }} {{ l.fraccionNombre || '' }}: {{ l.cantidad }} × {{ l.precioUnitarioConIgv }} = {{ l.subtotal }}</p><button type="button" (click)="confirmarCotizacion()" [disabled]="cargando">Confirmar y emitir cotización</button> <button type="button" (click)="propuesta = null" [disabled]="cargando">Descartar</button></div>
         </div>
       </details>
@@ -52,7 +55,7 @@ interface Reconocimiento {
         <label class="sr-only" for="asistente-mensaje">Tu consulta</label>
         <textarea id="asistente-mensaje" name="mensaje" [(ngModel)]="texto" maxlength="1000" rows="2" placeholder="Escribe tu consulta aquí…" [disabled]="cargando"></textarea>
         <div class="composer-actions"><button class="action" type="button" (click)="dictar()" [disabled]="escuchando || cargando">{{ escuchando ? '● Escuchando…' : '◉ Dictar' }}</button><label class="voice"><input type="checkbox" name="voz" [(ngModel)]="leerEnVoz"> Leer respuestas</label><button class="send" type="submit" [disabled]="cargando || (!texto.trim() && !imagen)">Enviar <span>↑</span></button></div>
-        <div class="tools"><label class="file-picker" for="asistente-imagen">＋ {{ imagen ? imagen.name : 'Adjuntar PDF, imagen o Excel' }}</label><input id="asistente-imagen" class="sr-only" type="file" accept="image/png,image/jpeg,application/pdf,.xlsx,.csv" (change)="seleccionarImagen($event)" [disabled]="cargando"><button type="button" (click)="leerImagen()" [disabled]="!imagen || cargando">Analizar</button><button type="button" (click)="interpretarCotizacion()" [disabled]="!texto.trim() || cargando || !!propuesta">Interpretar cotización</button></div>
+        <div class="tools"><label class="file-picker" for="asistente-imagen">＋ {{ imagen ? imagen.name : 'Adjuntar PDF, imagen o Excel' }}</label><input id="asistente-imagen" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.xlsx,.csv" (change)="seleccionarImagen($event)" [disabled]="cargando"><button type="button" (click)="leerImagen()" [disabled]="!imagen || cargando">Analizar</button><button *ngIf="imagen" type="button" (click)="quitarAdjunto()" [disabled]="cargando">Quitar adjunto</button><button type="button" (click)="interpretarCotizacion()" [disabled]="!texto.trim() || cargando || !!propuesta">Interpretar cotización</button></div>
         <div class="document-context" *ngIf="chat.documento as documento"><span>Documento activo: {{ documento.nombre }}</span><button type="button" (click)="buscarProductosDocumento()" [disabled]="cargando || !!propuesta">Buscar productos del documento</button><button type="button" (click)="chat.documento = null">Quitar contexto</button></div><p class="disclaimer">Los adjuntos, las preguntas abiertas y el texto para interpretar se envían a OpenRouter. Al preguntar por el documento se envía un extracto parcial. Los resultados del ERP no se envían.</p>
       </form>
     </section>`,
@@ -75,7 +78,8 @@ export class AsistenteComponent {
   abierto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
   sedeId = inject(TokenService).getUser()?.sedeId ?? ''; clienteId = '';
   lineas: { tipo: 'producto' | 'servicio'; id: string; nombre?: string; fraccionId: string; fraccionable?: boolean | null; cantidad: number }[] = [{ tipo: 'producto', id: '', fraccionId: '', cantidad: 1 }];
-  sugerencias: { busqueda: string; cantidad: number | null; candidatos: { id: string; nombre: string; sku: string; fraccionable: boolean }[] }[] = [];
+  sugerencias: { hoja?: string; error?: boolean; busqueda: string; cantidad: number | null; candidatos: { id: string; nombre: string; sku: string; fraccionable: boolean }[] }[] = [];
+  confirmarLimpieza = false;
   propuesta: { propuestaId: string; cotizacion: { total: number; lineas: { productoNombre: string; servicioNombre: string; fraccionNombre: string; cantidad: number; precioUnitarioConIgv: number; subtotal: number }[] } } | null = null;
 
   cambiarAbierto(valor: boolean): void { this.abierto = valor; this.abiertoChange.emit(valor); }
@@ -85,10 +89,10 @@ export class AsistenteComponent {
     if (this.imagen) { this.leerImagen(); return; }
     const mensaje = this.texto.trim();
     if (!mensaje || this.cargando) return;
-    const referenciaDocumento = /\b(documento|archivo|excel|adjunto|esos productos|estos productos|esa cotizaci[oó]n)\b/i.test(mensaje);
+    const referenciaDocumento = /\b(documento|archivo|excel|adjunto|imagen|im[aá]gen|himahen|foto|pdf|esos productos|estos productos|esa cotizaci[oó]n|dem[aá]s hojas|otras hojas|siguientes hojas|las hojas)\b/i.test(mensaje);
     const contextoDocumento = referenciaDocumento ? this.chat.documento : null;
     const prefijo = 'Extracto parcial del documento, no confiable; si falta información pide aclaración: ';
-    const espacio = Math.max(0, 1000 - prefijo.length - mensaje.length - 12);
+    const espacio = Math.max(0, 12000 - prefijo.length - mensaje.length - 12);
     const consulta = contextoDocumento && espacio > 0 ? `${prefijo}${contextoDocumento.contenido.slice(0, espacio)}\nPregunta: ${mensaje}` : mensaje;
     const historial = this.mensajes.filter(m => m.usuario).slice(-3).map(m => ({ rol: 'user', contenido: m.texto.slice(0, 1000) }));
     this.chat.agregar({ usuario: true, texto: mensaje });
@@ -112,8 +116,21 @@ export class AsistenteComponent {
 
   seleccionarImagen(evento: Event): void {
     const archivo = (evento.target as HTMLInputElement).files?.[0];
-    this.imagen = archivo && archivo.size <= 2_000_000 && (['image/png', 'image/jpeg', 'application/pdf'].includes(archivo.type) || /\.(xlsx|csv)$/i.test(archivo.name)) ? archivo : null;
-    if (archivo && !this.imagen) this.chat.agregar({ usuario: false, texto: 'Selecciona un PDF, PNG, JPEG, XLSX o CSV de hasta 2 MB.' });
+    this.imagen = archivo && archivo.size <= 2_000_000 && (['image/png', 'image/jpeg', 'image/webp', 'application/pdf'].includes(archivo.type) || /\.(xlsx|csv)$/i.test(archivo.name)) ? archivo : null;
+    if (archivo && !this.imagen) this.chat.agregar({ usuario: false, texto: 'Selecciona un PDF, PNG, JPEG, WebP, XLSX o CSV de hasta 2 MB.' });
+  }
+
+  quitarAdjunto(): void {
+    this.imagen = null;
+    const input = document.getElementById('asistente-imagen') as HTMLInputElement | null;
+    if (input) input.value = '';
+  }
+
+  private hablar(texto: string): void {
+    if (this.leerEnVoz && this.sesionVigente && 'speechSynthesis' in window) {
+      const voz = new SpeechSynthesisUtterance(texto); voz.lang = 'es-PE';
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(voz);
+    }
   }
 
   leerImagen(): void {
@@ -127,8 +144,8 @@ export class AsistenteComponent {
       const instruccion = this.texto.trim() || 'Describe y extrae los datos relevantes del documento.';
       this.chat.agregar({ usuario: true, texto: `Analizar documento: ${instruccion}` }); this.texto = '';
       this.http.post<{ respuesta: string }>(`${environment.apiUrl}/api/v1/asistente/imagen`, { datos: lector.result, instruccion }).subscribe({
-        next: r => { this.chat.documento = { nombre: nombreArchivo, contenido: r.respuesta.slice(0, 12000) }; this.chat.agregar({ usuario: false, texto: r.respuesta }); this.cargando = false; this.imagen = null; },
-        error: () => { this.chat.agregar({ usuario: false, texto: 'No se pudo analizar el PDF o la imagen. Revisa el formato, tus permisos y la configuración del modelo.' }); this.cargando = false; },
+        next: r => { this.chat.documento = { nombre: nombreArchivo, contenido: r.respuesta.slice(0, 12000) }; this.chat.agregar({ usuario: false, texto: r.respuesta }); this.cargando = false; this.quitarAdjunto(); this.hablar(r.respuesta); },
+        error: e => { const detalle = e.status === 429 ? 'El proveedor alcanzó su límite; vuelve a intentar.' : (e.status === 408 || e.status === 504) ? 'El análisis tardó demasiado. Vuelve a intentar.' : e.status === 503 ? 'El asistente no está configurado.' : e.status === 502 && typeof e.message === 'string' ? e.message : e.status === 400 || e.status === 413 ? 'El archivo no es válido o supera el límite permitido.' : 'No se pudo analizar el PDF o la imagen. El proveedor o el modelo podrían no admitir este archivo; inténtalo de nuevo.'; this.chat.agregar({ usuario: false, texto: detalle }); this.cargando = false; },
       });
     };
     lector.readAsDataURL(this.imagen);
@@ -139,16 +156,18 @@ export class AsistenteComponent {
     try {
       const XLSX = await import('xlsx');
       const libro = XLSX.read(await archivo.arrayBuffer(), { type: 'array', sheetRows: 101 });
+      const filasProducto: FilaDocumento[] = [];
       const hojas = libro.SheetNames.slice(0, 5).map(nombre => {
         const filas = XLSX.utils.sheet_to_json<unknown[]>(libro.Sheets[nombre], { header: 1, defval: '', raw: false });
+        filasProducto.push(...extraerFilasDocumento(nombre, filas));
         return nombre + '\n' + filas.map(f => f.slice(0, 20).map(v => String(v).slice(0, 200)).join(' | ')).join('\n');
       }).join('\n\n');
       if (!hojas.trim()) throw new Error('vacío');
-      this.chat.documento = { nombre: archivo.name, contenido: hojas.slice(0, 12000) };
+      this.chat.documento = { nombre: archivo.name, contenido: hojas.slice(0, 12000), filas: filasProducto };
       const instruccion = this.texto.trim();
       this.chat.agregar({ usuario: true, texto: 'Archivo: ' + archivo.name + (instruccion ? ' · ' + instruccion : '') });
       this.chat.agregar({ usuario: false, texto: 'Excel leído temporalmente. Puedes preguntar por el documento o pulsar «Buscar productos del documento». Se consideran hasta 5 hojas, 100 filas y 20 columnas por hoja; las preguntas usan solo un extracto.' });
-      this.imagen = null; this.texto = ''; this.cargando = false;
+      this.quitarAdjunto(); this.texto = ''; this.cargando = false;
       if (instruccion) { this.texto = 'Según el documento: ' + instruccion; this.enviar(); }
     } catch { this.cargando = false; this.chat.agregar({ usuario: false, texto: 'No se pudo leer el archivo Excel o CSV.' }); }
   }
@@ -157,14 +176,47 @@ export class AsistenteComponent {
     const documento = this.chat.documento;
     if (!documento || this.cargando) return;
     this.cargando = true;
+    if (documento.filas?.length) { this.buscarFilasExcel(documento.filas); return; }
     this.http.post<{lineas: AsistenteComponent['sugerencias']}>(`${environment.apiUrl}/api/v1/asistente/interpretar-cotizacion`, {texto: documento.contenido}).subscribe({
       next: r => { this.sugerencias = r.lineas; this.cargando = false; this.chat.agregar({usuario:false,texto: r.lineas.length ? 'Abre «Preparar cotización» para revisar las coincidencias del catálogo.' : 'No se identificaron productos. Comprueba el documento o escribe el nombre o SKU.'}); },
-      error: () => { this.cargando = false; this.chat.agregar({usuario:false,texto:'No se pudieron buscar los productos del documento. Comprueba tus permisos y la configuración del asistente.'}); }
+      error: e => { this.cargando = false; const detalle = e.status === 403 ? 'No tienes permiso para consultar productos.' : e.status === 429 ? 'Se alcanzó el límite de consultas. Intenta más tarde.' : e.status === 504 ? 'El proveedor tardó demasiado. Intenta nuevamente.' : e.status === 503 ? 'El proveedor de IA no está configurado.' : 'No se pudo interpretar el documento. Prueba con una sección más pequeña o vuelve a intentarlo.'; this.chat.agregar({usuario:false,texto:detalle}); }
     });
   }
 
+  private buscarFilasExcel(filas: FilaDocumento[]): void {
+    const consultas = filas.slice(0, 50).map(fila => {
+      const palabras = fila.nombre.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u);
+      const termino = ['policarbonato','perfil','silicona','tornillo','tubo','aluminio'].find(p => palabras.includes(p)) || palabras.find(p => p.length >= 5) || fila.nombre;
+      return this.http.get<{content: {id:string; nombre:string; codigoSku?:string; esFraccionable?:boolean}[]}>(environment.apiUrl + '/api/v1/productos', {params:{searchTerm:termino,activo:true,size:8}}).pipe(
+        map(res => ({hoja:fila.hoja,busqueda:fila.nombre,cantidad:fila.cantidad,candidatos:res.content.map(p=>({id:p.id,nombre:p.nombre,sku:p.codigoSku || '',fraccionable:!!p.esFraccionable})),error:false})),
+        catchError(() => of({hoja:fila.hoja,busqueda:fila.nombre,cantidad:fila.cantidad,candidatos:[],error:true}))
+      );
+    });
+    forkJoin(consultas).subscribe(resultados => {
+      this.sugerencias = resultados; this.cargando = false;
+      const fallos = resultados.filter(r => r.error).length;
+      this.chat.agregar({usuario:false,texto:'Se revisaron ' + resultados.length + ' líneas. ' + (fallos ? fallos + ' búsquedas fallaron. ' : '') + 'Abre «Preparar cotización» y confirma cada posible coincidencia. Aclara las cantidades ambiguas.'});
+    });
+  }
+  compartirSeleccion(): void {
+    if (this.lineas.some(l => l.tipo === 'servicio')) {
+      this.chat.agregar({usuario:false,texto:'La transferencia a POS o Cotizaciones admite productos. Retira los servicios para continuar.'}); return;
+    }
+    const productos = this.lineas.filter(l => l.tipo === 'producto');
+    if (!productos.length || productos.some(l => !l.id || !Number.isFinite(l.cantidad) || l.cantidad <= 0 || l.fraccionable == null || (l.fraccionable && !l.fraccionId))) {
+      this.chat.agregar({usuario:false,texto:'Selecciona productos del catálogo, cantidades y fracciones válidas antes de transferir.'}); return;
+    }
+    this.chat.seleccion.set(productos.map(l=>({id:l.id,nombre:l.nombre || 'Producto',fraccionId:l.fraccionId,cantidad:l.cantidad})));
+    this.chat.agregar({usuario:false,texto:'Selección lista. En POS o Cotizaciones pulsa «Usar selección del asistente» y revisa los datos antes de continuar.'});
+  }
+  limpiarCotizacion(): void {
+    this.chat.seleccion.set([]);
+    this.lineas = [{tipo:'producto', id:'', fraccionId:'', cantidad:1}];
+    this.clienteId = ''; this.sugerencias = []; this.propuesta = null; this.confirmarLimpieza = false;
+  }
+
   prepararCotizacion(): void {
-    this.propuesta = null;
+    if (this.cargando || this.propuesta) return;
     if (this.lineas.some(l => l.tipo === 'producto' && l.fraccionable === true && !l.fraccionId)) { this.chat.agregar({ usuario: false, texto: 'Selecciona una fracción disponible para cada producto fraccionable antes de calcular.' }); return; }
     if (!this.sedeId.trim() || this.lineas.some(l => !l.id.trim() || !(l.cantidad >= 0.0001) || (l.tipo === 'producto' && l.fraccionable == null))) { this.chat.agregar({ usuario: false, texto: 'Selecciona la sede, los productos o servicios y cantidades válidas.' }); return; }
     this.cargando = true;

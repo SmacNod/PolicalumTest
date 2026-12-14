@@ -71,4 +71,19 @@ describe('Conversación temporal', () => {
     expect(componente.mensajes.at(-1)?.texto).toContain('fracción disponible');
   });
 
+  it('mantiene las filas del documento que superan los primeros 650 caracteres', () => {
+    const svc=TestBed.inject(ConversacionService);
+    svc.actual().chat.documento={nombre:'prueba.xlsx',contenido:'x'.repeat(900)+' PRODUCTO FINAL'};
+    const componente=TestBed.createComponent(AsistenteComponent).componentInstance;
+    componente.texto='¿Qué contiene el documento?'; componente.enviar();
+    const req=TestBed.inject(HttpTestingController).expectOne(r=>r.url.endsWith('/asistente'));
+    expect(req.request.body.mensaje).toContain('PRODUCTO FINAL'); req.flush({respuesta:'OK'});
+  });
+  it('permite quitar un archivo seleccionado', () => {
+    const componente=TestBed.createComponent(AsistenteComponent).componentInstance;
+    componente.imagen=new File(['prueba'],'prueba.pdf',{type:'application/pdf'});
+    componente.quitarAdjunto();
+    expect(componente.imagen).toBeNull();
+  });
+
 });

@@ -1,3 +1,4 @@
+import { ConversacionService } from '../../../shared/components/asistente/conversacion.service';
 import { RespuestaIaComponent } from '../../../shared/components/asistente/respuesta-ia.component';
 import { TokenService } from '../../../services/token.service';
 import { CommonModule } from '@angular/common';
@@ -43,6 +44,7 @@ import { CotizacionesApiService } from '../data-access/cotizaciones.api';
   styleUrls: ['./cotizaciones-page.component.css'],
 })
 export class CotizacionesPageComponent implements OnInit, OnDestroy {
+  readonly conversacion = inject(ConversacionService);
   private readonly fb = inject(FormBuilder);
   private readonly caja = inject(CajaSessionService);
   private readonly inventario = inject(InventarioSyncService);
@@ -172,6 +174,15 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
     this.modal = true;
   }
 
+  usarSeleccionAsistente(): void {
+    const seleccion = this.conversacion.actual().chat.seleccion();
+    if (!seleccion.length) { this.toast.error('No hay productos seleccionados en el asistente.'); return; }
+    if (seleccion.some(l => !this.lookup.productos.some(p => p.id === l.id))) { this.toast.error('Actualiza el catálogo y revisa los productos seleccionados.'); return; }
+    this.abrirCrear(); this.lineas.clear(); this.fraccionesLinea = [];
+    for (const item of seleccion) this.lineas.push(this.linea(item.id, '', item.cantidad, item.fraccionId));
+    this.form.controls.sedeId.setValue(this.sedeFiltro.sedeId() || this.tokens.getUser()?.sedeId || '');
+    this.errorFormulario = 'Revisa sede, cantidades y fracciones antes de guardar.';
+  }
   abrirEditar(row: unknown): void {
     const item = row as Api.CotizacionListadoDTO;
     if (!item.id || item.estado !== 'EMITIDA') return;

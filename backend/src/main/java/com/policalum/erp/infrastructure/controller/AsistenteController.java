@@ -24,10 +24,10 @@ public class AsistenteController {
     private final PropuestaCotizacionService propuestas;
 
     public record Turno(@NotBlank @Size(max = 12) String rol, @NotBlank @Size(max = 1000) String contenido) {}
-    public record Consulta(@NotBlank @Size(max = 1000) String mensaje, @Size(max = 8) List<@jakarta.validation.constraints.NotNull @Valid Turno> historial, @Size(max=50) String pantalla) {}
+    public record Consulta(@NotBlank @Size(max = 12000) String mensaje, @Size(max = 8) List<@jakarta.validation.constraints.NotNull @Valid Turno> historial, @Size(max=50) String pantalla) {}
     public record Respuesta(String respuesta) {}
     public record Imagen(@NotBlank @Size(max = 2800000) String datos, @NotBlank @Size(max = 1000) String instruccion) {}
-    public record Interpretacion(@NotBlank @Size(max = 1000) String texto) {}
+    public record Interpretacion(@NotBlank @Size(max = 12000) String texto) {}
 
     @PostMapping
     public Respuesta consultar(@Valid @RequestBody Consulta consulta, Authentication autenticacion) {
@@ -51,7 +51,7 @@ public class AsistenteController {
     }
 
     @PostMapping("/interpretar-cotizacion")
-    @PreAuthorize("hasAnyRole('ADMIN','MULTIFUNCIONAL') and @rolePermissionGuard.permite(authentication, 'cotizaciones', 'crear') and @rolePermissionGuard.permite(authentication, 'productos', 'leer')")
+    @PreAuthorize("hasAnyRole('ADMIN','MULTIFUNCIONAL') and @rolePermissionGuard.permite(authentication, 'productos', 'leer')")
     public Object interpretar(@Valid @RequestBody Interpretacion solicitud, Authentication auth) {
         return asistente.interpretarCotizacion(solicitud.texto(), auth);
     }

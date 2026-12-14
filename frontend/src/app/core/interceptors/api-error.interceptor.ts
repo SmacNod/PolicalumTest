@@ -13,6 +13,7 @@ export const HTTP_SILENCIOSO = new HttpContextToken<boolean>(() => false);
 
 const REQUEST_TIMEOUT_MS = 20000;
 const EXPORT_TIMEOUT_MS = 60000;
+const ASISTENTE_TIMEOUT_MS = 130000;
 
 const TECNICO = /jdbc|sql\s*\[|psql|syntax error|no se pudo determinar el tipo|could not determine data type|exception|nullpointer|stacktrace/i;
 
@@ -109,7 +110,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (request, next) => {
   const tokenService = inject(TokenService);
   const toast = inject(ToastService);
   const backend = inject(HttpBackend);
-  const limite = esperaLarga(request.url) ? EXPORT_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+  const limite = request.url.includes('/api/v1/asistente') ? ASISTENTE_TIMEOUT_MS : esperaLarga(request.url) ? EXPORT_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
   return next(request).pipe(
     timeout(limite),
     catchError((error: unknown) => {

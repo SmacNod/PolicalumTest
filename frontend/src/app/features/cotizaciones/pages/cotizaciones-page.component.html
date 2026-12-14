@@ -1,5 +1,6 @@
 <section class="module-page">
   <app-page-header title="Cotizaciones" subtitle="La cotización no mueve stock. Si el cliente no compra queda como no comprada; si acepta, se convierte en venta con la caja abierta." actionLabel="Nueva cotización" (action)="abrirCrear()"></app-page-header>
+  <button type="button" class="btn btn-ghost" (click)="usarSeleccionAsistente()">Usar selección del asistente</button>
   <div *ngIf="nuevasWeb > 0" class="alert">Tienes una nueva cotización para visualizar.</div>
   <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
   <app-filter-bar *ngIf="tab === 'lista'">

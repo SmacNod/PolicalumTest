@@ -1,5 +1,6 @@
+import { ConversacionService } from '../../shared/components/asistente/conversacion.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, effect, untracked } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, effect, untracked, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EMPTY, forkJoin, Observable, of, Subject } from 'rxjs';
@@ -59,6 +60,7 @@ function redondear(valor: number, decimales = 2): number {
   styleUrls: ['./pos.component.css', './pos.component.part2.css', './pos.component.part3.css'],
 })
 export class PosComponent implements OnInit, OnDestroy {
+  readonly conversacion = inject(ConversacionService);
   @ViewChild('buscador') buscador?: ElementRef<HTMLInputElement>;
 
   productos: Producto[] = [];
@@ -437,6 +439,24 @@ export class PosComponent implements OnInit, OnDestroy {
   enOferta(producto: Producto): boolean { return ofertaVigente(producto); }
   precioDe(producto: Producto): number { return precioVigente(Number(producto.precioVentaBase), producto); }
 
+  usarSeleccionAsistente(): void {
+    const seleccion = this.conversacion.actual().chat.seleccion();
+    if (!seleccion.length) { this.error = 'No hay productos seleccionados en el asistente.'; return; }
+    const previo = this.carrito.map(l => ({...l}));
+    for (const item of seleccion) {
+      const producto = this.productos.find(p => p.id === item.id);
+      if (!producto) { this.carrito = previo; this.error = 'Un producto seleccionado no está disponible en el catálogo del POS.'; return; }
+      const fraccion = item.fraccionId ? this.fraccionesDe(producto).find(f => f.id === item.fraccionId) : undefined;
+      if ((producto.esFraccionable && !fraccion) || (!producto.esFraccionable && item.fraccionId)) { this.carrito = previo; this.error = 'Revisa la fracción del producto seleccionado.'; return; }
+      const anterior = this.cantidadEnTicket(producto.id, fraccion?.id);
+      this.agregarProducto(producto, fraccion);
+      if (this.error) { this.carrito = previo; return; }
+      const index = this.carrito.findIndex(l => l.tipo === 'PRODUCTO' && l.id === producto.id && (l.fraccion?.id || '') === (fraccion?.id || ''));
+      this.fijarCantidad(index, anterior + item.cantidad);
+      if (this.error) { this.carrito = previo; return; }
+    }
+    this.mensaje = 'Selección agregada. Revisa las cantidades y precios antes de cobrar.';
+  }
   agregarProducto(producto: Producto, fraccion?: Fraccion): void {
     if (producto.esFraccionable && !fraccion) {
       this.error = 'Elige la medida del producto. Cada botón agrega ese corte al ticket.';
