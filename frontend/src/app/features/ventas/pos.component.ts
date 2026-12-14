@@ -124,6 +124,10 @@ export class PosComponent implements OnInit, OnDestroy {
     private readonly cdr: ChangeDetectorRef,
     private readonly sedeFiltro: SedeFiltroService,
   ) {
+    effect(() => {
+      const seleccion = this.conversacion.actual().chat.seleccion();
+      if (seleccion.length) untracked(() => this.aplicarSeleccionAutomatica());
+    });
     let revisionInventario = this.inventario.revision();
     effect(() => {
       const revision = this.inventario.revision();
@@ -292,6 +296,7 @@ export class PosComponent implements OnInit, OnDestroy {
       if (!servicios) this.error = this.error || 'No se pudieron cargar los servicios.';
       else this.servicios = servicios;
       this.catalogoCargando = false;
+      this.aplicarSeleccionAutomatica();
       this.refrescar();
     });
   }
@@ -439,10 +444,15 @@ export class PosComponent implements OnInit, OnDestroy {
   enOferta(producto: Producto): boolean { return ofertaVigente(producto); }
   precioDe(producto: Producto): number { return precioVigente(Number(producto.precioVentaBase), producto); }
 
+  private aplicarSeleccionAutomatica(): void {
+    if (!this.stockListo || this.catalogoCargando || !this.almacenId || !this.productos.length || !this.conversacion.actual().chat.seleccion().length) return;
+    this.usarSeleccionAsistente();
+  }
   usarSeleccionAsistente(): void {
     const seleccion = this.conversacion.actual().chat.seleccion();
     if (!seleccion.length) { this.error = 'No hay productos seleccionados en el asistente.'; return; }
     if (seleccion.some(l => !Number.isFinite(l.cantidad) || l.cantidad <= 0)) { this.error = 'Revisa las cantidades de la selección del asistente.'; return; }
+    this.error = '';
     const previo = this.carrito.map(l => ({...l}));
     for (const item of seleccion) {
       const producto = this.productos.find(p => p.id === item.id);
@@ -456,6 +466,7 @@ export class PosComponent implements OnInit, OnDestroy {
       this.fijarCantidad(index, anterior + item.cantidad);
       if (this.error) { this.carrito = previo; return; }
     }
+    this.conversacion.actual().chat.seleccion.set([]);
     this.mensaje = 'Selección agregada. Revisa las cantidades y precios antes de cobrar.';
   }
   agregarProducto(producto: Producto, fraccion?: Fraccion): void {
@@ -753,6 +764,7 @@ export class PosComponent implements OnInit, OnDestroy {
     this.stock = siguiente;
     this.stockListo = true;
     this.stockError = false;
+    this.aplicarSeleccionAutomatica();
     this.refrescar();
   }
 

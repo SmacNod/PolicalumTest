@@ -4,7 +4,7 @@ import { PosComponent } from './pos.component';
 describe('transferencia de selección al POS', () => {
   function pos(cantidad: number, stock: number) {
     const c = Object.create(PosComponent.prototype) as PosComponent;
-    Object.defineProperty(c, 'conversacion', {value:{ actual: () => ({chat: {seleccion: () => [{id:'p1',nombre:'Producto',fraccionId:'',cantidad}]}}) }});
+    Object.defineProperty(c, 'conversacion', {value:{ actual: () => ({chat: {seleccion: Object.assign(() => [{id:'p1',nombre:'Producto',fraccionId:'',cantidad}], {set: vi.fn()})}}) }});
     c.productos = [{id:'p1',nombre:'Producto',esFraccionable:false,precioVentaBase:10,unidad:'UNID'}] as never;
     c.fracciones = {}; c.stock = {p1:stock}; c.stockListo = true; c.almacenId = 'a'; c.carrito = []; c.error = ''; c.mensaje = '';
     (c as unknown as {resaltar: () => void}).resaltar = vi.fn();

@@ -38,3 +38,13 @@ header{background:linear-gradient(120deg,color-mix(in srgb,var(--color-primary) 
 
 /* Organización del chat y la preparación comercial */
 .document-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-raised);font-size:12px}.document-context span{flex:1;min-width:140px;overflow-wrap:anywhere}.document-context button{border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text);padding:7px 10px}.quote>div{margin:12px 0;padding:14px;border:1px solid var(--color-border);border-radius:12px}.fraction-disabled{padding:9px 12px;border-radius:8px;background:var(--color-surface-raised);color:var(--color-text-muted)}.composer textarea{min-height:70px}.messages{scroll-behavior:smooth}.quote label{margin-top:12px}.tools{gap:10px}.quote button:focus-visible,.document-context button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+
+/* Controles amplios y panel comercial ajustable para uso continuo. */
+.preparacion[open]{height:clamp(150px, 30dvh, 420px);min-height:110px;max-height:60dvh;resize:vertical;overflow:auto}
+.preparacion .quote{max-height:none;overflow:visible}
+.resize-hint{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--color-text-muted)}
+.tools button,.file-picker,.action,.document-context button,.quote button{box-sizing:border-box;min-height:44px;padding:10px 14px;font-size:14px}
+.file-picker{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-raised);white-space:normal;overflow-wrap:anywhere}
+.tools button{border:1px solid var(--color-border);color:var(--color-text);background:var(--color-surface-raised)}
+button:focus-visible,summary:focus-visible,.file-picker:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+@media(max-width:640px){.preparacion[open]{max-height:45dvh}.tools{gap:8px}.file-picker{flex:1 1 100%}}

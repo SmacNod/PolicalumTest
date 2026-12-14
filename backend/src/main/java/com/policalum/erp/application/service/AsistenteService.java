@@ -67,7 +67,7 @@ public class AsistenteService {
     }
 
     public String consultar(String texto, List<Turno> historial, Authentication auth, String pantalla) {
-        validarTexto(texto, 12000);
+        validarTexto(texto, 24000);
         UUID ejecucion = UUID.randomUUID();
         long fin = System.nanoTime() + timeout().toNanos();
         User usuario = usuarios.findByEmailAndActivoTrue(auth.getName())
@@ -214,7 +214,7 @@ public class AsistenteService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La instrucción no puede superar 1000 caracteres");
         try {
             byte[] imagen = Base64.getDecoder().decode(datos.substring(datos.indexOf(',') + 1));
-            if (imagen.length > 2_000_000 || imagen.length < 8) throw new IllegalArgumentException();
+            if (imagen.length > 3_000_000 || imagen.length < 8) throw new IllegalArgumentException();
             boolean png = (imagen[0] & 255) == 0x89 && imagen[1] == 0x50 && imagen[2] == 0x4e && imagen[3] == 0x47;
             boolean jpeg = (imagen[0] & 255) == 0xff && (imagen[1] & 255) == 0xd8 && (imagen[2] & 255) == 0xff;
             boolean webp = imagen.length >= 12 && imagen[0] == 'R' && imagen[1] == 'I' && imagen[2] == 'F' && imagen[3] == 'F' && imagen[8] == 'W' && imagen[9] == 'E' && imagen[10] == 'B' && imagen[11] == 'P';
@@ -236,7 +236,7 @@ public class AsistenteService {
             if (resultado.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "length".equals(eleccion.path("finish_reason").asText()) ? "El modelo agotó el límite antes de responder; intenta nuevamente." : "El proveedor no devolvió texto visible; intenta nuevamente.");
             if ("length".equals(eleccion.path("finish_reason").asText())) resultado += "\n\nLa extracción quedó incompleta porque el proveedor alcanzó su límite de respuesta; verifica los datos y vuelve a intentar con una sección más pequeña.";
             return resultado;
-        } catch (IllegalArgumentException ex) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Imagen inválida o mayor de 2 MB"); }
+        } catch (IllegalArgumentException ex) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Imagen inválida o mayor de 3 MB"); }
         catch (ResponseStatusException ex) { throw ex; }
         catch (java.net.http.HttpTimeoutException ex) { throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT,"Tiempo de espera de IA agotado"); }
         catch (org.springframework.security.access.AccessDeniedException ex) { throw new ResponseStatusException(HttpStatus.FORBIDDEN); }
@@ -246,7 +246,7 @@ public class AsistenteService {
 
     /** Interpreta texto, resuelve coincidencias exactas en catálogo y nunca persiste. */
     public Map<String, Object> interpretarCotizacion(String texto, Authentication auth) {
-        validarTexto(texto, 12_000);
+        validarTexto(texto, 24_000);
         if (apiKey == null || apiKey.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Asistente no configurado");
         if (!permisos.permite(auth, "productos", "leer") || usuarios.findByEmailAndActivoTrue(auth.getName()).isEmpty())
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
