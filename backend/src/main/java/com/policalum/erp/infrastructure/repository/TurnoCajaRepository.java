@@ -14,6 +14,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface TurnoCajaRepository extends JpaRepository<TurnoCaja, UUID> {
+    boolean existsByUser_IdAndEstado(UUID userId, EstadoTurno estado);
+
     Optional<TurnoCaja> findByUser_IdAndSede_IdAndEstado(UUID userId, UUID sedeId, EstadoTurno estado);
 
     @Query("SELECT t FROM TurnoCaja t JOIN FETCH t.sede JOIN FETCH t.user WHERE t.user.id = :userId AND t.estado = com.policalum.erp.domain.enums.EstadoTurno.ABIERTO ORDER BY t.fechaApertura DESC")
