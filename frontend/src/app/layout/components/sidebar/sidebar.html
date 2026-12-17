@@ -2,7 +2,6 @@
 <!-- ============================================================
      BACKDROP: CAPA OSCURA SOBRE TODA LA APLICACIÓN
      ============================================================ -->
-
 <div
   class="sidebar-backdrop"
   *ngIf="layout.mobileOpen()"
@@ -10,11 +9,9 @@
   (click)="layout.closeMobile()">
 </div>
 
-
 <!-- ============================================================
      SIDEBAR PRINCIPAL
      ============================================================ -->
-
 <aside
   class="app-sidebar"
   [class.mobile-overlay-open]="layout.mobileOpen()"
@@ -22,7 +19,6 @@
 
   <!-- Marca y logotipo -->
   <div class="sidebar-brand">
-
     <button type="button" class="sidebar-menu-trigger" (click)="toggleSidebar()" aria-label="Abrir o cerrar menú principal" title="Abrir o cerrar menú">
       <app-icon name="menu"></app-icon>
     </button>
@@ -35,22 +31,18 @@
     />
 
     <span class="brand-name">
-      <strong>{{ marca.nombre() }}</strong>
+      <strong>POLICALUM</strong>
       <span class="text-xs">ERP</span>
     </span>
-
   </div>
-
 
   <!-- Navegación desplazable -->
   <nav
     class="sidebar-scroll"
     aria-label="Módulos del ERP">
-
     <section
       *ngFor="let section of sections"
       class="nav-group">
-
       <!-- Encabezado de sección -->
       <button
         type="button"
@@ -58,21 +50,16 @@
         (click)="toggleGroup(section.id)"
         [title]="section.label"
         [attr.aria-expanded]="isOpen(section.id)">
-
         <span>{{ section.label }}</span>
-
         <app-icon
           [name]="isOpen(section.id) ? 'chevronDown' : 'chevron'">
         </app-icon>
-
       </button>
-
 
       <!-- Opciones de navegación -->
       <div
         class="nav-items"
         *ngIf="isOpen(section.id) || layout.collapsed()">
-
         <a
           *ngFor="let item of section.items"
           class="nav-link"
@@ -82,30 +69,17 @@
           [title]="item.label"
           [attr.aria-label]="item.label"
           (click)="layout.closeMobile()">
-
-          <!-- Icono -->
           <app-icon [name]="item.icon"></app-icon>
-
-          <!-- Nombre del módulo -->
           <span class="nav-label">
             {{ item.label }}
           </span>
-
-          <!-- Notificaciones -->
           <span
             class="nav-aviso"
             *ngIf="item.id === 'mensajes-web' && bandeja.total() > 0">
-
             {{ bandeja.total() > 99 ? '99+' : bandeja.total() }}
-
           </span>
-
         </a>
-
       </div>
-
     </section>
-
   </nav>
-
 </aside>

@@ -1,6 +1,29 @@
 <section class="module-page catalogo">
   <app-page-header title="Productos" subtitle="Administra el catálogo, precios, imágenes y existencias por sede y almacén."></app-page-header>
 
+  <div class="catalogo-resumen" *ngIf="!state.loading" aria-label="Resumen del inventario">
+    <article class="resumen-indicador">
+      <span>Total SKU</span>
+      <strong>{{ state.totalElements }}</strong>
+      <small>Productos en catálogo</small>
+    </article>
+    <article class="resumen-indicador">
+      <span>Con stock</span>
+      <strong>{{ dashboard?.productosConStock ?? 0 }}</strong>
+      <small>Productos con existencias</small>
+    </article>
+    <article class="resumen-indicador">
+      <span>Valor del inventario</span>
+      <strong>{{ dashboard?.valorInventario | pen }}</strong>
+      <small>Valor total en almacén</small>
+    </article>
+    <article class="resumen-indicador resumen-alertas">
+      <span>Bajo stock</span>
+      <strong>{{ dashboard?.alertasBajoMinimo ?? alertas.length }}</strong>
+      <small>Productos por debajo del mínimo</small>
+    </article>
+  </div>
+
   <div class="catalogo-layout">
     <div class="catalogo-main">
       <div class="card filtros">
@@ -37,12 +60,18 @@
       <div class="card tabla-card">
         <div class="card-header">
           <h2>Catálogo de productos</h2>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="limpiar()">Limpiar filtros</button>
+          <div class="catalogo-acciones-vista">
+            <div class="catalogo-vista-selector" role="group" aria-label="Cambiar vista del catálogo">
+              <button type="button" class="catalogo-vista-btn" [class.active]="catalogView.view === 'tarjetas'" [attr.aria-pressed]="catalogView.view === 'tarjetas'" title="Vista de tarjetas" aria-label="Vista de tarjetas" (click)="catalogView.select('tarjetas')"><app-icon name="grid"></app-icon><span>Tarjetas</span></button>
+              <button type="button" class="catalogo-vista-btn" [class.active]="catalogView.view === 'tabla'" [attr.aria-pressed]="catalogView.view === 'tabla'" title="Vista de tabla" aria-label="Vista de tabla" (click)="catalogView.select('tabla')"><app-icon name="report"></app-icon><span>Tabla</span></button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="limpiar()">Limpiar filtros</button>
+          </div>
         </div>
         <div class="estado" *ngIf="state.loading">Cargando catálogo…</div>
         <div class="estado error" *ngIf="state.error">{{ state.error }} <button type="button" class="btn btn-ghost btn-sm" (click)="cargar()">Reintentar</button></div>
         <div class="estado" *ngIf="!state.loading && !state.error && !filas.length">{{ filtros.controls.searchTerm.value ? 'No hay resultados' : 'No hay productos con estos filtros.' }}</div>
-        <div class="table-scroll" *ngIf="filas.length">
+        <div class="table-scroll" *ngIf="filas.length && catalogView.view === 'tabla'">
           <table class="table catalogo-tabla">
             <thead>
               <tr>
@@ -99,14 +128,60 @@
                   <span class="minimo" *ngIf="fila.minimo > 0">Mínimo {{ fila.minimo | number:'1.0-2' }}</span>
                 </td>
                 <td class="acciones">
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="verKardex(fila.producto)">Kardex</button>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="abrirEditar(fila.producto)">Editar</button>
-                  <button type="button" class="btn btn-danger btn-sm" *ngIf="fila.producto?.activo !== false" (click)="pedirDesactivar(fila.producto)">Desactivar</button>
-                  <button type="button" class="btn btn-danger btn-sm" *ngIf="fila.producto?.activo === false" (click)="pedirEliminar(fila.producto)">Eliminar</button>
+                  <button type="button" class="btn btn-ghost btn-sm table-action-icon" title="Ver kardex" aria-label="Ver kardex" (click)="verKardex(fila.producto)"><app-icon name="clock"></app-icon></button>
+                  <button type="button" class="btn btn-ghost btn-sm table-action-icon" title="Editar producto" aria-label="Editar producto" (click)="abrirEditar(fila.producto)"><app-icon name="edit"></app-icon></button>
+                  <button type="button" class="btn btn-ghost btn-sm table-action-icon danger" *ngIf="fila.producto?.activo !== false" title="Desactivar producto" aria-label="Desactivar producto" (click)="pedirDesactivar(fila.producto)"><app-icon name="x"></app-icon></button>
+                  <button type="button" class="btn btn-ghost btn-sm table-action-icon danger" *ngIf="fila.producto?.activo === false" title="Eliminar producto" aria-label="Eliminar producto" (click)="pedirEliminar(fila.producto)"><app-icon name="trash"></app-icon></button>
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+        <div class="productos-grid" *ngIf="filas.length && catalogView.view === 'tarjetas'" aria-label="Productos del catálogo en tarjetas">
+          <article class="producto-card" *ngFor="let fila of filas">
+            <div class="producto-card-imagen">
+              <img *ngIf="vistaDe(fila.producto) as foto" [src]="foto" [alt]="fila.producto?.nombre || 'Imagen de producto'" loading="lazy" (error)="ocultarVista(fila.producto)" />
+              <span *ngIf="!vistaDe(fila.producto)" class="producto-card-sin-imagen" aria-hidden="true">{{ iniciales(fila.producto?.nombre) }}</span>
+              <span class="producto-card-sku">{{ fila.producto?.codigoSku || 'Sin SKU' }}</span>
+            </div>
+            <div class="producto-card-contenido">
+              <div class="producto-card-titulo">
+                <h3>{{ fila.producto?.nombre || 'Sin nombre' }}</h3>
+                <span class="badge badge-info" *ngIf="fila.producto?.categoria?.nombre">{{ fila.producto?.categoria?.nombre }}</span>
+              </div>
+              <p class="producto-card-descripcion">{{ fila.producto?.descripcion || 'Sin descripción disponible.' }}</p>
+              <div class="producto-card-estados">
+                <span class="badge" [class.badge-success]="fila.estado === 'optimo'" [class.badge-warning]="fila.estado === 'minimo'" [class.badge-danger]="fila.estado === 'agotado'" [class.badge-neutral]="fila.estado === 'inactivo'">{{ fila.estadoLabel }}</span>
+                <span class="badge badge-success" *ngIf="fila.producto?.activo !== false">Activo</span>
+                <span class="badge badge-info" *ngIf="fila.producto?.destacado">Destacado</span>
+                <span class="badge badge-warning" *ngIf="fila.producto?.oferta || fila.producto?.precioOferta">Oferta</span>
+              </div>
+              <div class="producto-card-stock">
+                <div><span>Stock disponible</span><strong>{{ fila.cantidad | number:'1.0-2' }} {{ fila.unidad }}</strong></div>
+                <div class="barra"><span [style.width.%]="fila.ancho" [class.warn]="fila.estado === 'minimo'" [class.empty]="fila.estado === 'agotado'"></span></div>
+                <small *ngIf="fila.minimo > 0">Mínimo {{ fila.minimo | number:'1.0-2' }}</small>
+              </div>
+              <div class="producto-card-ubicacion">
+                <span>Sede <strong>{{ fila.sede }}</strong></span>
+                <span>Almacén <strong>{{ fila.almacen }}</strong></span>
+                <span *ngIf="fila.otrosAlmacenes">{{ fila.otrosAlmacenes }} ubicación(es) adicional(es)</span>
+              </div>
+              <div class="producto-card-cortes">
+                <h4>Precios y equivalencias</h4>
+                <div class="producto-card-corte" *ngFor="let corte of fila.cortes">
+                  <div><span>{{ corte.nombre }}</span><strong>{{ corte.precio | pen }}</strong></div>
+                  <small>{{ corte.equivalentes | number:'1.0-2' }} equivalente(s) del saldo base</small>
+                </div>
+                <p class="ayuda" *ngIf="fila.producto?.esFraccionable">Las equivalencias son informativas; el stock se controla desde el saldo base.</p>
+              </div>
+              <div class="producto-card-acciones" aria-label="Acciones del producto">
+                <button type="button" class="table-action-icon" title="Ver kardex" aria-label="Ver kardex" (click)="verKardex(fila.producto)"><app-icon name="clock"></app-icon></button>
+                <button type="button" class="table-action-icon" title="Editar producto" aria-label="Editar producto" (click)="abrirEditar(fila.producto)"><app-icon name="edit"></app-icon></button>
+                <button type="button" class="table-action-icon danger" *ngIf="fila.producto?.activo !== false" title="Desactivar producto" aria-label="Desactivar producto" (click)="pedirDesactivar(fila.producto)"><app-icon name="x"></app-icon></button>
+                <button type="button" class="table-action-icon danger" *ngIf="fila.producto?.activo === false" title="Eliminar producto" aria-label="Eliminar producto" (click)="pedirEliminar(fila.producto)"><app-icon name="trash"></app-icon></button>
+              </div>
+            </div>
+          </article>
         </div>
         <app-pagination [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)"></app-pagination>
       </div>

@@ -7,6 +7,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { ExportButtonsComponent } from '../../../shared/components/export-buttons/export-buttons.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -23,7 +24,7 @@ import { ClientesApiService } from '../data-access/clientes.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-clientes-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, IconComponent],
   templateUrl: './clientes-page.component.html',
   styleUrls: ['./clientes-page.component.css'],
 })

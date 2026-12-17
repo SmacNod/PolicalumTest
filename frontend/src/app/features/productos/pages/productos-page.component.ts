@@ -111,6 +111,14 @@ interface CargaCatalogo {
   pagina: Api.PageProductoResponseDTO | null;
 }
 
+export class ProductCatalogViewState {
+  view: 'tabla' | 'tarjetas' = 'tabla';
+
+  select(view: 'tabla' | 'tarjetas'): void {
+    this.view = view;
+  }
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-productos-page',
@@ -229,6 +237,8 @@ export class ProductosPageComponent implements OnInit, OnDestroy {
   /* =========================================================
      ESTADOS DE INTERFAZ
   ========================================================= */
+
+  readonly catalogView = new ProductCatalogViewState();
 
   modal = false;
   editando = false;

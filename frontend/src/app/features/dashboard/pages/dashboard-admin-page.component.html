@@ -1,10 +1,40 @@
-<section class="panel">
-  <header class="panel-title">
-    <h1>Panel</h1>
-    <button *ngIf="error" type="button" class="btn btn-ghost btn-sm" (click)="cargar()">Reintentar</button>
+<section class="dashboard-page" aria-labelledby="dashboard-title">
+  <header class="dashboard-heading">
+    <div class="dashboard-intro">
+      <span class="dashboard-eyebrow">Centro de operaciones</span>
+      <h1 id="dashboard-title">Dashboard</h1>
+      <p class="dashboard-greeting">
+        ¡Bienvenido, <strong>{{ nombreUsuario }}</strong>! Son las
+        <time>{{ horaActual }}</time>. Que tengas una linda jornada de trabajo.
+      </p>
+    </div>
+    <button *ngIf="error" type="button" class="btn btn-ghost btn-sm dashboard-retry" (click)="cargar()">Reintentar</button>
   </header>
   <p *ngIf="cargando" class="text-muted">Cargando indicadores…</p>
   <p *ngIf="error" class="alert alert-error">{{ error }}</p>
+
+  <div class="panel-kpis" *ngIf="!cargando && !error" aria-label="Indicadores principales">
+    <article class="dashboard-kpi">
+      <span>Ventas netas de hoy</span>
+      <strong>{{ (ventasHoy?.neto ?? ventasHoy?.total ?? 0) | pen }}</strong>
+      <small>Ventas registradas durante el día</small>
+    </article>
+    <article class="dashboard-kpi" *ngIf="esAdmin">
+      <span>Utilidad neta real</span>
+      <strong>{{ (kpis?.utilidadNeta ?? ganancia?.empresaUtilidadNeta ?? 0) | pen }}</strong>
+      <small>Resultado financiero del periodo</small>
+    </article>
+    <article class="dashboard-kpi">
+      <span>Inventario valorizado</span>
+      <strong>{{ (stock?.valorInventario ?? 0) | pen }}</strong>
+      <small>Valor actual del stock</small>
+    </article>
+    <article class="dashboard-kpi">
+      <span>Alertas de stock</span>
+      <strong>{{ stock?.alertasBajoMinimo ?? 0 }}</strong>
+      <small>{{ stock?.productosConStock ?? 0 }} productos con existencias</small>
+    </article>
+  </div>
 
   <div class="panel-grid">
     <article class="tile tile-utilidad">

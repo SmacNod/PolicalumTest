@@ -20,7 +20,15 @@ interface Reconocimiento {
 @Component({
   selector: 'app-asistente', standalone: true, imports: [CommonModule, FormsModule, RespuestaIaComponent, SelectorIaComponent],
   template: `
-    <button *ngIf="!pagina && !abierto" class="launcher" type="button" (click)="cambiarAbierto(true)" [attr.aria-expanded]="abierto" aria-controls="asistente-panel"><span class="launcher-icon">✦</span>Asistente IA</button>
+    <div *ngIf="!pagina && !abierto" class="launcher-dock" [class.launcher-collapsed]="lanzadorOculto">
+      <ng-container *ngIf="!lanzadorOculto; else restaurarLanzador">
+        <button class="launcher" type="button" (click)="cambiarAbierto(true)" [attr.aria-expanded]="abierto" aria-controls="asistente-panel" aria-label="Abrir Asistente IA"><span class="launcher-star" aria-hidden="true">✦</span></button>
+        <button class="launcher-dismiss" type="button" (click)="ocultarLanzador()" aria-label="Ocultar el botón flotante de IA"><span aria-hidden="true">×</span></button>
+      </ng-container>
+      <ng-template #restaurarLanzador>
+        <button class="launcher-restore" type="button" aria-label="Mostrar el botón de IA; arrástralo hacia la izquierda o activa este botón" title="Arrastra hacia la izquierda o pulsa para mostrar el asistente" (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrarLanzador($event)" (pointerup)="finalizarArrastre()" (pointercancel)="finalizarArrastre()" (lostpointercapture)="finalizarArrastre()" (click)="mostrarLanzador()"><span aria-hidden="true">←</span></button>
+      </ng-template>
+    </div>
     <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" aria-label="Asistente del ERP">
       <header><div class="brand-icon">✦</div><div><span class="eyebrow">POLICALUM · ASISTENTE IA</span><strong>¿En qué puedo ayudarte?</strong><small>Tu apoyo para inventario y gestión comercial</small></div><button *ngIf="!pagina" class="close" type="button" (click)="cambiarAbierto(false)" aria-label="Cerrar asistente">×</button></header>
       <input *ngIf="!pagina" class="ancho" type="range" min="320" max="680" value="480" aria-label="Ancho del asistente" (input)="ancho.emit($any($event.target).valueAsNumber)">
@@ -76,7 +84,8 @@ export class AsistenteComponent {
   get cargando() { return this.chat.cargando(); }
   set cargando(v:boolean) { this.chat.cargando.set(v); }
   get mensajes() { return this.conversaciones.actual().chat.mensajes(); }
-  abierto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
+  abierto = false; lanzadorOculto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
+  private arrastreInicioX: number | null = null;
   sedeId = inject(TokenService).getUser()?.sedeId ?? ''; clienteId = '';
   lineas: { tipo: 'producto' | 'servicio'; id: string; nombre?: string; fraccionId: string; fraccionable?: boolean | null; cantidad: number }[] = [{ tipo: 'producto', id: '', fraccionId: '', cantidad: 1 }];
   sugerencias: { hoja?: string; sku?: string; error?: boolean; busqueda: string; cantidad: number | null; candidatos: { id: string; nombre: string; sku: string; fraccionable: boolean }[] }[] = [];
@@ -84,6 +93,30 @@ export class AsistenteComponent {
   propuesta: { propuestaId: string; cotizacion: { total: number; lineas: { productoNombre: string; servicioNombre: string; fraccionNombre: string; cantidad: number; precioUnitarioConIgv: number; subtotal: number }[] } } | null = null;
 
   cambiarAbierto(valor: boolean): void { this.abierto = valor; this.abiertoChange.emit(valor); }
+
+  ocultarLanzador(): void {
+    this.arrastreInicioX = null;
+    this.lanzadorOculto = true;
+  }
+
+  mostrarLanzador(): void {
+    this.arrastreInicioX = null;
+    this.lanzadorOculto = false;
+  }
+
+  iniciarArrastre(evento: PointerEvent): void {
+    this.arrastreInicioX = evento.clientX;
+    const elemento = evento.currentTarget as HTMLElement | null;
+    if (elemento && typeof elemento.setPointerCapture === 'function') elemento.setPointerCapture(evento.pointerId);
+  }
+
+  arrastrarLanzador(evento: PointerEvent): void {
+    if (this.arrastreInicioX !== null && this.arrastreInicioX - evento.clientX >= 56) this.mostrarLanzador();
+  }
+
+  finalizarArrastre(): void {
+    this.arrastreInicioX = null;
+  }
 
   enviar(): void {
     if (!this.sesionVigente) return;

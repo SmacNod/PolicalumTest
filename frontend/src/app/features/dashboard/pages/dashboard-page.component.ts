@@ -33,5 +33,5 @@ export class DashboardPageComponent {
 }
 
 export const DASHBOARD_ROUTES: Routes = [
-  { path: '', component: DashboardPageComponent, title: 'Panel', data: { section: 'Inicio', breadcrumb: 'Panel' } },
+  { path: '', component: DashboardPageComponent, title: 'Dashboard', data: { section: 'Inicio', breadcrumb: 'Dashboard' } },
 ];

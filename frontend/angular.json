@@ -33,6 +33,7 @@
             "styles": [
               "src/styles/theme.css",
               "src/styles.css",
+              "src/styles/policalum-visual-system.css",
               "node_modules/leaflet/dist/leaflet.css"
             ]
           },

@@ -523,3 +523,85 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* POS · superficies y estados del lenguaje visual compartido. */
+:host { color: var(--color-text); }
+
+.pos {
+  --pos-bg: var(--color-bg);
+  --pos-surface: var(--color-surface);
+  --pos-surface-2: var(--color-surface-raised);
+  --pos-surface-3: var(--color-surface-solid);
+  --pos-border: var(--color-border);
+  --pos-border-strong: var(--color-border-strong);
+  --pos-text: var(--color-text);
+  --pos-muted: var(--color-text-muted);
+  --pos-primary: var(--color-primary);
+  --pos-primary-hover: var(--color-primary);
+  --pos-primary-soft: var(--color-primary-soft);
+  --pos-success: var(--color-success);
+  --pos-success-soft: var(--color-success-bg);
+  --pos-danger: var(--color-danger);
+  --pos-warning: var(--color-warning);
+  --pos-radius: 10px;
+  --pos-radius-sm: 8px;
+  --pos-shadow: var(--shadow-sm);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 14px;
+  color: var(--color-text);
+  animation: none;
+}
+
+.pos .pasos,
+.pos .contexto,
+.pos .catalogo,
+.pos .ticket-bloque {
+  color: var(--pos-text);
+  background: var(--pos-surface);
+  border-color: var(--pos-border);
+  border-radius: var(--pos-radius);
+  box-shadow: none;
+}
+
+.pos .pasos { padding: 5px; }
+.pos .pasos li button { min-height: 58px; flex-direction: row; justify-content: flex-start; gap: 9px; }
+.pos .pasos li button > span:first-child { width: 32px; height: 32px; flex-basis: 32px; color: var(--pos-text); background: var(--pos-surface-2); }
+.pos .pasos .paso-texto { text-align: left; color: inherit; }
+.pos .pasos li.hecho button { color: var(--pos-success); background: var(--pos-success-soft); border-color: var(--pos-success-soft); }
+.pos .pasos li.hecho button > span:first-child { color: #ffffff; background: var(--pos-success); box-shadow: none; }
+
+.pos .contexto select,
+.pos .referencia input,
+.pos .stepper {
+  color: var(--pos-text);
+  background: var(--pos-surface-solid);
+  border-color: var(--pos-border-strong);
+}
+
+.pos .contexto select option { color: var(--pos-text); background: var(--pos-surface-solid); }
+.pos .caja-abierta,
+.pos .banner.ok,
+.pos .venta-exito { color: var(--pos-success); background: var(--pos-success-soft); border-color: var(--pos-border); }
+.pos .caja-pendiente,
+.pos .bloqueo { color: var(--pos-warning); background: var(--color-warning-bg); border-color: var(--pos-border); }
+.pos .banner.bad { color: var(--pos-danger); background: var(--color-danger-bg); border-color: var(--pos-border); }
+.pos .quitar { color: var(--pos-danger); background: var(--color-danger-bg); border-color: var(--pos-border); }
+.pos .simple > strong,
+.pos .corte strong,
+.pos .ticket-head > strong,
+.pos .totales .gran-total strong { color: var(--pos-primary); }
+.pos .simple s { color: var(--pos-muted); }
+.pos .totales .gran-total { color: var(--pos-text); background: var(--pos-primary-soft); border-color: var(--pos-border); }
+.pos .stepper input { color: var(--pos-text); background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.pos .agregar { color: #ffffff; background: var(--pos-primary); border-color: var(--pos-primary); }
+.pos .agregar:hover:not(:disabled) { background: var(--pos-primary-hover); box-shadow: none; }
+.pos .corte.en-ticket { border-color: var(--pos-success); }
+.pos .corte:hover:not(:disabled) { color: var(--pos-text); background: var(--pos-primary-soft); border-color: var(--pos-primary); }
+
+@media (max-width: 768px) {
+  .pos .pasos li button { flex-direction: column; justify-content: center; gap: 5px; }
+  .pos .pasos .paso-texto { text-align: center; }
+}

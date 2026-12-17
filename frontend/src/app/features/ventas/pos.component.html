@@ -166,7 +166,8 @@
           #buscador
           type="search"
           [(ngModel)]="busqueda"
-          placeholder="Buscar por nombre, código o medida (F2)" />
+          placeholder="Buscar por nombre, código o medida (F2)"
+          aria-label="Buscar productos o servicios por nombre, código o medida" />
       </label>
 
 
@@ -307,6 +308,9 @@
               [class.on]="esFavorito(producto.id)"
               (click)="alternarFavorito(producto.id)"
               [attr.aria-label]="esFavorito(producto.id)
+                ? 'Quitar de favoritos'
+                : 'Marcar favorito'"
+              [attr.title]="esFavorito(producto.id)
                 ? 'Quitar de favoritos'
                 : 'Marcar favorito'">
 
@@ -472,7 +476,8 @@
               class="pin"
               [class.on]="esFavorito(servicio.id)"
               (click)="alternarFavorito(servicio.id)"
-              aria-label="Favorito">
+              [attr.aria-label]="esFavorito(servicio.id) ? 'Quitar de favoritos' : 'Marcar favorito'"
+              [attr.title]="esFavorito(servicio.id) ? 'Quitar de favoritos' : 'Marcar favorito'">
 
               <app-icon name="star"></app-icon>
 
@@ -575,7 +580,7 @@
                 <button
                   type="button"
                   (click)="ajustar(i, -1)"
-                  aria-label="Disminuir">
+                  [attr.aria-label]="'Disminuir cantidad de ' + linea.nombre">
                   −
                 </button>
 
@@ -590,7 +595,7 @@
                 <button
                   type="button"
                   (click)="ajustar(i, 1)"
-                  aria-label="Aumentar">
+                  [attr.aria-label]="'Aumentar cantidad de ' + linea.nombre">
                   +
                 </button>
 

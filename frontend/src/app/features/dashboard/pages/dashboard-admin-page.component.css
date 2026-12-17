@@ -699,8 +699,8 @@
 
 /* Pulido SaaS: KPI y tarjetas con jerarquía visual */
 .panel { gap: clamp(1rem, 1.8vw, 1.5rem); }
-.panel-title h1 { font-size: clamp(1.55rem, 3vw, 2.25rem); letter-spacing: -.035em; }
-.tile { border-color: var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-sm); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast); }
+.panel-title h1 { font-size: clamp(22px, 1.8vw, 28px); letter-spacing: -.025em; }
+.tile { border-color: var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface-solid); box-shadow: var(--shadow-sm); transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast); }
 .tile:hover { transform: translateY(-2px); border-color: var(--color-border-strong); box-shadow: var(--shadow-glow); }
 .tile-head h2 { letter-spacing: -.02em; }
 .mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .7rem; }
@@ -720,4 +720,139 @@
 @media (prefers-reduced-motion: reduce) {
   .tile, .mini { transition: none; }
   .tile:hover, .mini:hover { transform: none; }
+}
+
+
+/* Resumen ejecutivo: cuatro indicadores compactos antes del detalle. */
+.panel-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.dashboard-kpi {
+  display: flex;
+  min-width: 0;
+  min-height: 106px;
+  padding: 13px 15px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-kpi > span {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.dashboard-kpi > strong {
+  color: var(--color-text);
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-kpi > small {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 1024px) {
+  .panel-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 420px) {
+  .panel-kpis { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-kpi { min-height: 88px; }
+}
+
+
+/* Cabecera de Dashboard: superficie limpia, jerarquía clara y saludo amable. */
+.dashboard-page {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-heading {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  padding: 8px 3.5rem;
+  text-align: center;
+}
+
+.dashboard-intro {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: min(100%, 54rem);
+}
+
+.dashboard-eyebrow {
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.dashboard-heading h1 {
+  margin: 0;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.dashboard-greeting {
+  max-width: 68ch;
+  color: var(--color-text-muted);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.dashboard-greeting strong {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.dashboard-greeting time {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dashboard-retry {
+  position: absolute;
+  top: 8px;
+  right: 0;
+}
+
+.dashboard-kpi {
+  background: var(--color-surface-solid);
+}
+
+@media (max-width: 640px) {
+  .dashboard-heading {
+    gap: 12px;
+    padding: 4px 0;
+  }
+
+  .dashboard-retry {
+    position: static;
+    justify-self: center;
+  }
 }

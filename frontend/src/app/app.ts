@@ -1,8 +1,10 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, OnDestroy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AvisoSistemaHostComponent } from './shared/components/aviso-sistema/aviso-sistema-host.component';
 import { ToastHostComponent } from './shared/components/toast/toast-host.component';
 import { MarcaService } from './shared/services/marca.service';
+import { ScrollEdgeService } from './shared/services/scroll-edge.service';
+import { ThemeService } from './shared/services/theme.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -12,9 +14,17 @@ import { MarcaService } from './shared/services/marca.service';
   template: `<router-outlet></router-outlet><app-toast-host></app-toast-host><app-aviso-sistema-host></app-aviso-sistema-host>`,
   styleUrls: ['./app.css']
 })
-export class App {
+export class App implements OnDestroy {
   title = 'POLICALUM';
+  private readonly scrollEdge = inject(ScrollEdgeService);
+
   constructor() {
+    inject(ThemeService);
     inject(MarcaService).cargar();
+    this.scrollEdge.start();
+  }
+
+  ngOnDestroy(): void {
+    this.scrollEdge.stop();
   }
 }

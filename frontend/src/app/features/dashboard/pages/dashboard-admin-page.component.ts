@@ -37,6 +37,8 @@ interface FraccionPanel { nombre: string; etiqueta: string; ancho: number; }
 })
 export class DashboardAdminPageComponent implements OnDestroy {
   readonly esAdmin: boolean;
+  nombreUsuario = 'usuario';
+  horaActual = '';
   cargando = true;
   error: string | null = null;
   ventasHoy: Api.VentasResumenDTO | null = null;
@@ -61,6 +63,7 @@ export class DashboardAdminPageComponent implements OnDestroy {
   ganancia: GananciaPersonalResponseDTO | null = null;
   private readonly destroy$ = new Subject<void>();
   private carga = 0;
+  private reloj: number | null = null;
 
   constructor(
     private readonly token: TokenService,
@@ -79,13 +82,30 @@ export class DashboardAdminPageComponent implements OnDestroy {
     private readonly http: HttpClient,
   ) {
     this.esAdmin = this.token.getRol() === 'ROLE_ADMIN';
+    this.nombreUsuario = this.token.getUser()?.nombre?.trim().split(/\s+/)[0] || 'usuario';
+    this.actualizarHora();
+    if (typeof window !== 'undefined') {
+      this.reloj = window.setInterval(() => this.actualizarHora(), 60_000);
+    }
     effect(() => {
       const sedeId = this.sedeFiltro.sedeId();
       untracked(() => this.cargar(sedeId));
     });
   }
 
-  ngOnDestroy(): void { this.destroy$.next(); this.destroy$.complete(); }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    if (this.reloj !== null && typeof window !== 'undefined') window.clearInterval(this.reloj);
+  }
+
+  private actualizarHora(): void {
+    this.horaActual = new Intl.DateTimeFormat('es-PE', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(new Date());
+  }
 
   get cajaEstado(): string {
     const turno = this.caja.turno();

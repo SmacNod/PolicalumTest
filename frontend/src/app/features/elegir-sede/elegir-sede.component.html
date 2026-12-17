@@ -5,7 +5,7 @@
 
   <header class="bienvenida">
     <div class="marca-linea">
-      <span class="marca-orb"><img class="logo" [src]="marca.logoSrc()" [alt]="marca.nombre()" /></span>
+      <span class="marca-orb"><img class="logo" [src]="marca.logoSrc()" alt="" (error)="marca.usarRespaldo()" /></span>
       <span class="empresa">{{ marca.nombre() }}</span>
     </div>
     <p class="eyebrow">Espacio de trabajo</p>

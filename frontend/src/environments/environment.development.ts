@@ -3,8 +3,8 @@ export const environment = {
 
   // URL pública de tu backend en la nube
   //apiUrl: 'https://policalumtest.onrender.com',
-  apiUrl: 'http://localhost:8080',
+apiUrl: 'https://policalumtest.onrender.com',
 
-  // URL de tu frontend en Vercel (puedes actualizarla cuando Vercel te dé tu enlace final)
-  sitioWebUrl: 'https://policalum-test.vercel.app',
+  // Aplicación pública Angular del proyecto (sitio_web/angular.json configura el puerto 4201).
+  sitioWebUrl: 'http://localhost:4201',
 };

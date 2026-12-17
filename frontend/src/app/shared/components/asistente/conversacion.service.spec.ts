@@ -15,6 +15,58 @@ describe('Conversación temporal', () => {
     TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),
       {provide:TokenService,useValue:{session,sessionGeneration,getUser:()=>session(),isAdmin:()=>false}}]});
   });
+  it('muestra el lanzador flotante solo con la estrella y una etiqueta accesible', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.detectChanges();
+    const launcher = fixture.nativeElement.querySelector('.launcher') as HTMLButtonElement;
+
+    expect(launcher.textContent?.trim()).toBe('✦');
+    expect(launcher.getAttribute('aria-label')).toBe('Abrir Asistente IA');
+    fixture.destroy();
+  });
+
+  it('pliega el acceso junto al borde y lo restaura al arrastrar hacia afuera', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const ocultar = root.querySelector('.launcher-dismiss') as HTMLButtonElement | null;
+    expect(ocultar).not.toBeNull();
+    ocultar!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.launcher')).toBeNull();
+
+    const asa = root.querySelector('.launcher-restore') as HTMLButtonElement;
+    const pointer = (type: string, clientX: number) => {
+      const event = new Event(type, { bubbles: true });
+      Object.defineProperty(event, 'clientX', { value: clientX });
+      Object.defineProperty(event, 'pointerId', { value: 1 });
+      return event;
+    };
+    asa.dispatchEvent(pointer('pointerdown', 380));
+    asa.dispatchEvent(pointer('pointermove', 340));
+    fixture.detectChanges();
+    expect(root.querySelector('.launcher')).toBeNull();
+    asa.dispatchEvent(pointer('pointermove', 315));
+    fixture.detectChanges();
+    expect(root.querySelector('.launcher')).not.toBeNull();
+    fixture.destroy();
+  });
+
+  it('permite revelar el acceso plegado también mediante activación de botón', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const ocultar = root.querySelector('.launcher-dismiss') as HTMLButtonElement | null;
+    expect(ocultar).not.toBeNull();
+    ocultar?.click();
+    fixture.detectChanges();
+    const asa = root.querySelector('.launcher-restore') as HTMLButtonElement | null;
+    expect(asa).not.toBeNull();
+    asa?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.launcher')).not.toBeNull();
+    fixture.destroy();
+  });
   it('comparte la carga y recibe la respuesta al cambiar de ruta', () => {
     const lateral=TestBed.createComponent(AsistenteComponent);
     lateral.componentInstance.texto='consulta';

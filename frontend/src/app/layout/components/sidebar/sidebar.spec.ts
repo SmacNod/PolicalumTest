@@ -28,6 +28,12 @@ describe('Sidebar', () => {
     expect(component).toBeTruthy();
   });
 
+  it('muestra POLICALUM sin el sufijo societario en la marca del sidebar', () => {
+    fixture.detectChanges();
+    const marca = fixture.nativeElement.querySelector('.brand-name strong') as HTMLElement;
+    expect(marca.textContent?.trim()).toBe('POLICALUM');
+  });
+
   it('keeps profile and session actions out of the side navigation', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Mi perfil');
     expect(fixture.nativeElement.textContent).not.toContain('Cerrar sesión');

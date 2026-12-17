@@ -1,1 +1,48 @@
 :host { display: block; min-width: 0; }
+
+.cliente-form-seccion {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+}
+
+.cliente-form-seccion h3 {
+  margin: 0 0 12px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cliente-form-seccion .form-grid {
+  gap: 12px;
+}
+
+:host ::ng-deep app-data-table .table-wrap {
+  min-width: 0;
+  border-radius: 8px;
+}
+
+:host ::ng-deep app-data-table .desktop-table tbody td:first-child {
+  font-weight: 600;
+}
+
+:host ::ng-deep app-data-table .col-actions {
+  min-width: 1%;
+  text-align: right;
+}
+
+:host ::ng-deep app-data-table .table-action-icon {
+  vertical-align: middle;
+}
+
+:host ::ng-deep app-data-table .mobile-record-title {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .cliente-form-seccion { padding: 11px; }
+}

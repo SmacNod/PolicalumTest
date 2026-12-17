@@ -32,6 +32,8 @@
     [totalPages]="state.totalPages"
     [sortField]="state.sort.split(',')[0]"
     [sortDirection]="state.sort.endsWith('desc') ? 'desc' : 'asc'"
+    mobileTitleKey="nombre"
+    mobileSubtitleKey="numeroDocumento"
     emptyTitle="No hay clientes"
     emptyMessage="Registra el primer cliente para usarlo en ventas y cotizaciones."
     emptyAction="Nuevo cliente"
@@ -41,10 +43,10 @@
     (retry)="cargar()"
     (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <a class="btn btn-ghost btn-sm" [routerLink]="['/modules/mensajes-web']" [queryParams]="{ correo: row.email }" *ngIf="row.email">Mensaje</a>
-      <a class="btn btn-ghost btn-sm" *ngIf="row.celular" [href]="enlaceCelular(row.celular)" target="_blank" rel="noopener noreferrer">Celular</a>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="abrirEditar(row)">Editar</button>
-      <button type="button" class="btn btn-danger btn-sm" (click)="pedirEliminar(row)">Eliminar</button>
+      <a class="table-action-icon" [routerLink]="['/modules/mensajes-web']" [queryParams]="{ correo: row.email }" *ngIf="row.email" title="Enviar mensaje" [attr.aria-label]="'Enviar mensaje a ' + (row.nombre || 'cliente')"><app-icon name="mail"></app-icon></a>
+      <a class="table-action-icon" *ngIf="row.celular" [href]="enlaceCelular(row.celular)" target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp" [attr.aria-label]="'Abrir WhatsApp para ' + (row.nombre || 'cliente')"><app-icon name="phone"></app-icon></a>
+      <button type="button" class="table-action-icon" title="Editar cliente" [attr.aria-label]="'Editar ' + (row.nombre || 'cliente')" (click)="abrirEditar(row)"><app-icon name="edit"></app-icon></button>
+      <button type="button" class="table-action-icon danger" title="Eliminar cliente" [attr.aria-label]="'Eliminar ' + (row.nombre || 'cliente')" (click)="pedirEliminar(row)"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>
@@ -52,29 +54,39 @@
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar cliente' : 'Nuevo cliente'" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Nombre" inputId="cli-nombre" [required]="true" [error]="errorDe('nombre')">
-      <input id="cli-nombre" class="input" formControlName="nombre" />
-    </app-form-field>
-    <app-form-field label="Tipo" inputId="cli-tipo" [required]="true" [error]="errorDe('tipoDocumento')">
-      <select id="cli-tipo" class="select" formControlName="tipoDocumento">
-        <option value="DNI">DNI</option>
-        <option value="RUC">RUC</option>
-        <option value="CE">Carné de extranjería</option>
-        <option value="PASAPORTE">Pasaporte</option>
-      </select>
-    </app-form-field>
-    <app-form-field label="Número" inputId="cli-doc" [required]="true" [error]="errorDe('numeroDocumento')" hint="DNI: 8 dígitos. RUC: 11 dígitos.">
-      <input id="cli-doc" class="input" formControlName="numeroDocumento" />
-    </app-form-field>
-    <app-form-field label="Celular" inputId="cli-cel" [error]="errorDe('celular')">
-      <input id="cli-cel" class="input" formControlName="celular" inputmode="numeric" />
-    </app-form-field>
-    <app-form-field label="Correo" inputId="cli-email" [error]="errorDe('email')">
-      <input id="cli-email" class="input" type="email" formControlName="email" />
-    </app-form-field>
-    <app-form-field class="span-2" label="Dirección" inputId="cli-dir" [error]="errorDe('direccion')">
-      <input id="cli-dir" class="input" formControlName="direccion" />
-    </app-form-field>
+    <section class="cliente-form-seccion span-2" aria-labelledby="cliente-identificacion">
+      <h3 id="cliente-identificacion">Identificación</h3>
+      <div class="form-grid">
+        <app-form-field class="span-2" label="Nombre" inputId="cli-nombre" [required]="true" [error]="errorDe('nombre')">
+          <input id="cli-nombre" class="input" formControlName="nombre" />
+        </app-form-field>
+        <app-form-field label="Tipo" inputId="cli-tipo" [required]="true" [error]="errorDe('tipoDocumento')">
+          <select id="cli-tipo" class="select" formControlName="tipoDocumento">
+            <option value="DNI">DNI</option>
+            <option value="RUC">RUC</option>
+            <option value="CE">Carné de extranjería</option>
+            <option value="PASAPORTE">Pasaporte</option>
+          </select>
+        </app-form-field>
+        <app-form-field label="Número" inputId="cli-doc" [required]="true" [error]="errorDe('numeroDocumento')" hint="DNI: 8 dígitos. RUC: 11 dígitos.">
+          <input id="cli-doc" class="input" formControlName="numeroDocumento" />
+        </app-form-field>
+      </div>
+    </section>
+    <section class="cliente-form-seccion span-2" aria-labelledby="cliente-contacto">
+      <h3 id="cliente-contacto">Contacto</h3>
+      <div class="form-grid">
+        <app-form-field label="Celular" inputId="cli-cel" [error]="errorDe('celular')">
+          <input id="cli-cel" class="input" formControlName="celular" inputmode="numeric" />
+        </app-form-field>
+        <app-form-field label="Correo" inputId="cli-email" [error]="errorDe('email')">
+          <input id="cli-email" class="input" type="email" formControlName="email" />
+        </app-form-field>
+        <app-form-field class="span-2" label="Dirección" inputId="cli-dir" [error]="errorDe('direccion')">
+          <input id="cli-dir" class="input" formControlName="direccion" />
+        </app-form-field>
+      </div>
+    </section>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="modal = false" [disabled]="guardando">Cancelar</button>

@@ -96,10 +96,32 @@ export class ElegirSedeComponent implements OnInit, OnDestroy {
   }
 
   private entrar(): void {
-    void this.router.navigateByUrl(this.administrador ? '/modules/turnos-caja' : '/inicio');
+    void this.router.navigateByUrl('/modules/turnos-caja');
   }
 
   private cargarFotos(): void {
+    if (!this.sedes.some((sede) => sede.id && !sede.imagen)) {
+      this.cargarFotosDeSedes();
+      return;
+    }
+    this.ubicacion.mapa().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (puntos) => {
+        const imagenes = new Map<string, string>();
+        for (const punto of puntos ?? []) {
+          if (punto.id && punto.imagen && !imagenes.has(punto.id)) imagenes.set(punto.id, punto.imagen);
+        }
+        this.sedes = this.sedes.map((sede) => {
+          if (sede.imagen || !sede.id) return sede;
+          const imagen = imagenes.get(sede.id);
+          return imagen ? { ...sede, imagen } : sede;
+        });
+        this.cargarFotosDeSedes();
+      },
+      error: () => this.cargarFotosDeSedes(),
+    });
+  }
+
+  private cargarFotosDeSedes(): void {
     for (const sede of this.sedes) {
       const ruta = sede.imagen;
       const id = sede.id;

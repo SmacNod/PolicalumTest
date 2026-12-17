@@ -1,4 +1,4 @@
-﻿
+
 
 
 /* ============================================================
@@ -137,7 +137,7 @@
   }
 
   .catalogo .tabla-card .card-header .btn {
-    min-height: 36px;
+    min-height: 44px;
     padding: 0.45rem 0.65rem;
     font-size: 0.75rem;
   }
