@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { DataTableComponent } from './data-table.component';
 
 @Component({
@@ -15,27 +16,76 @@ import { DataTableComponent } from './data-table.component';
   `,
 })
 class DataTableHostComponent {
-  columns = [{ key: 'nombre', label: 'Nombre' }];
-  rows = [{ id: 1, nombre: 'Registro de prueba' }];
+  columns = [
+    { key: 'nombre', label: 'Cliente' },
+    { key: 'correo', label: 'Correo' },
+    { key: 'telefono', label: 'Teléfono' },
+    { key: 'estado', label: 'Estado', kind: 'badge' as const, badge: { ACTIVO: 'success' as const } },
+    { key: 'saldo', label: 'Saldo', kind: 'money' as const, align: 'end' as const },
+  ];
+  rows = [{ id: 1, nombre: 'Ana Pérez', correo: 'ana@example.test', telefono: '555-1010', estado: 'ACTIVO', saldo: 120.5 }];
 }
 
-describe('DataTableComponent acciones', () => {
+function setMobileMode(fixture: ReturnType<typeof TestBed.createComponent>, mode: 'cards' | 'sheet' | 'matrix'): void {
+  const component = fixture.debugElement.query(By.directive(DataTableComponent)).componentInstance as DataTableComponent;
+  (component as unknown as { mobileMode: 'cards' | 'sheet' | 'matrix' }).mobileMode = mode;
+  fixture.detectChanges();
+}
+
+describe('DataTableComponent responsive', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [DataTableHostComponent] }).compileComponents();
   });
 
-  it('mantiene las acciones agrupadas en una sola fila en escritorio y en la tarjeta móvil', () => {
+  it('shows key data, status, and actions on a card before expanding the remaining fields', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.detectChanges();
+    const mobile = fixture.nativeElement.querySelector('.mobile-table') as HTMLElement;
     const root = fixture.nativeElement as HTMLElement;
+    const statusBadge = mobile.querySelector('.mobile-record-status .badge');
+    const mobileActions = mobile.querySelector('.mobile-record-actions .table-actions');
 
-    const desktopActions = root.querySelector('.desktop-table td.col-actions > .table-actions');
-    expect(desktopActions?.querySelectorAll('button')).toHaveLength(2);
-
-    root.querySelector<HTMLButtonElement>('.mobile-record-header')?.click();
-    fixture.detectChanges();
-    const mobileActions = root.querySelector('.mobile-record-actions > .table-actions');
+    expect(statusBadge).not.toBeNull();
+    expect(statusBadge?.textContent ?? '').toContain('ACTIVO');
+    expect(mobileActions).not.toBeNull();
     expect(mobileActions?.querySelectorAll('button')).toHaveLength(2);
+    expect(root.querySelector('.desktop-table td.col-actions > .table-actions')?.querySelectorAll('button')).toHaveLength(2);
+    expect(mobile.textContent).toContain('Ver más');
+    expect(mobile.textContent).not.toContain('555-1010');
+
+    mobile.querySelector<HTMLButtonElement>('.mobile-record-more')?.click();
+    fixture.detectChanges();
+    expect(mobile.querySelector('.mobile-record-details')?.textContent).toContain('555-1010');
     fixture.destroy();
   });
+
+  it('opens a bottom sheet with every field and action from a compact financial row', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    setMobileMode(fixture, 'sheet');
+    const root = fixture.nativeElement as HTMLElement;
+    const row = root.querySelector<HTMLButtonElement>('.mobile-compact-row');
+
+    expect(row).not.toBeNull();
+    row!.click();
+    fixture.detectChanges();
+
+    const sheet = root.querySelector('.mobile-sheet-backdrop');
+    expect(sheet?.textContent).toContain('555-1010');
+    expect(sheet?.querySelectorAll('.mobile-sheet-actions button')).toHaveLength(2);
+    sheet?.querySelector<HTMLButtonElement>('[aria-label="Cerrar detalles"]')?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.mobile-sheet-backdrop')).toBeNull();
+    fixture.destroy();
+  });
+
+  it('keeps a matrix table available with a horizontal-scroll hint', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    setMobileMode(fixture, 'matrix');
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('.table-wrap.is-matrix .desktop-table')).not.toBeNull();
+    expect(root.querySelector('.table-scroll-hint')?.textContent).toContain('Desliza horizontalmente');
+    fixture.destroy();
+  });
+
 });

@@ -8,7 +8,6 @@ import { BreadcrumbsComponent } from '../shared/components/breadcrumbs/breadcrum
 import { AvatarService } from '../shared/services/avatar.service';
 import { CajaGateService } from '../shared/services/caja-gate.service';
 import { LayoutService } from '../shared/services/layout.service';
-import { FooterComponent } from './components/footer/footer';
 import { HeaderComponent } from './components/header/header';
 import { NavbarComponent } from './components/navbar/navbar';
 import { SidebarComponent } from './components/sidebar/sidebar';
@@ -18,7 +17,7 @@ import { AsistenteComponent } from '../shared/components/asistente/asistente.com
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-authenticated-layout',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, NavbarComponent, SidebarComponent, FooterComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent],
+  imports: [CommonModule, HeaderComponent, NavbarComponent, SidebarComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent],
   template: `
     <div class="app-shell" [style.--ancho-ia]="anchoIa+'px'" [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()" [class.asistente-abierto]="asistenteAbierto && !enPaginaAsistente()">
       <app-sidebar></app-sidebar>
@@ -29,7 +28,6 @@ import { AsistenteComponent } from '../shared/components/asistente/asistente.com
           <app-breadcrumbs></app-breadcrumbs>
           <router-outlet></router-outlet>
         </main>
-        <app-footer></app-footer>
       </div>
       @for (contexto of [conversacion.actual()]; track contexto) {
       <app-asistente (ancho)="anchoIa=$event" *ngIf="!enPaginaAsistente()" (abiertoChange)="asistenteAbierto = $event"></app-asistente>

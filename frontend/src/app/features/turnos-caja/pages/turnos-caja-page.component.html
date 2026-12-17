@@ -37,17 +37,19 @@
       <app-form-field label="Detalle" inputId="chica-detalle"><input id="chica-detalle" class="input" formControlName="detalle" /></app-form-field>
       <div class="filter-actions"><button type="submit" class="btn btn-primary" [disabled]="cajaChica.invalid || guardando">Registrar movimiento</button></div>
     </form>
-    <table class="table table-compact" *ngIf="movimientos.length">
-      <thead><tr><th>Tipo</th><th>Concepto</th><th>Detalle</th><th>Monto</th></tr></thead>
-      <tbody>
-        <tr *ngFor="let movimiento of movimientos">
-          <td>{{ movimiento.tipo }}</td>
-          <td>{{ movimiento.concepto }}</td>
-          <td>{{ movimiento.detalle || '—' }}</td>
-          <td>{{ movimiento.monto | pen }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-scroll" *ngIf="movimientos.length">
+      <table class="table table-compact">
+        <thead><tr><th>Tipo</th><th>Concepto</th><th>Detalle</th><th>Monto</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let movimiento of movimientos">
+            <td>{{ movimiento.tipo }}</td>
+            <td>{{ movimiento.concepto }}</td>
+            <td>{{ movimiento.detalle || '—' }}</td>
+            <td>{{ movimiento.monto | pen }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <p *ngIf="!movimientos.length" class="text-muted">Este turno todavía no tiene movimientos de caja chica.</p>
   </article>
   <article class="card card-body">

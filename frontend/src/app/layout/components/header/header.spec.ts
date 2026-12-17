@@ -24,6 +24,20 @@ describe('HeaderComponent', () => {
     await fixture.whenStable();
   });
 
+  it('shows the ERP summary between the module search and website link', () => {
+    fixture.detectChanges();
+    const header = fixture.nativeElement as HTMLElement;
+    const search = header.querySelector('.search-shell');
+    const summary = header.querySelector('.header-context');
+    const actions = header.querySelector('.header-actions');
+
+    expect(summary).not.toBeNull();
+    expect(summary?.textContent).toContain('Sistema de gestión');
+    expect(summary?.textContent).toContain('Ventas, inventario, compras y finanzas');
+    expect(search!.compareDocumentPosition(summary!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(summary!.compareDocumentPosition(actions!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

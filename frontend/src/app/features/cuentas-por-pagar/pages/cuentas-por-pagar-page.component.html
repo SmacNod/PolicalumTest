@@ -13,7 +13,7 @@
     <app-form-field label="Vencidas" inputId="cxp-venc"><select id="cxp-venc" class="select" [formControl]="filtros.controls.soloVencidas"><option value="">Todas</option><option value="true">Solo vencidas</option></select></app-form-field>
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
-  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay cuentas por pagar" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()">
+  <app-data-table mobileMode="sheet" mobileTitleKey="proveedorNombre" mobileSubtitleKey="saldoPendiente" [mobileSummaryKeys]="['proveedorNombre','saldoPendiente','estado']" [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay cuentas por pagar" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()">
     <ng-template #rowActions let-row>
       <button type="button" (click)="abrirPago(row)" [disabled]="row.estado === 'PAGADO'" class="table-action-icon success" title="Pagar" aria-label="Pagar"><app-icon name="cash"></app-icon></button>
     </ng-template>

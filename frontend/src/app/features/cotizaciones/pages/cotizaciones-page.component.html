@@ -62,10 +62,13 @@
       <button type="button" class="btn btn-ghost btn-sm" (click)="descargar(detalle, 'pdf')"><app-icon name="file"></app-icon> Descargar PDF</button>
       <button type="button" class="btn btn-ghost btn-sm" (click)="descargar(detalle, 'xlsx')"><app-icon name="chart"></app-icon> Descargar Excel</button>
     </div>
-    <table class="table table-compact"><thead><tr><th>Ítem</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>
+    <div class="table-scroll">
+      <table class="table table-compact"><thead><tr><th>Ítem</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>
       <tbody><tr *ngFor="let linea of detalle.lineas"><td>{{ linea.productoNombre || linea.servicioNombre }}</td><td>{{ linea.cantidad }}</td><td>{{ linea.precioUnitarioConIgv | pen }}</td><td>{{ linea.subtotal | pen }}</td></tr></tbody>
-    </table>
-    <table class="table table-compact" *ngIf="detalle.cargos">
+      </table>
+    </div>
+    <div class="table-scroll" *ngIf="detalle.cargos">
+      <table class="table table-compact">
       <tbody>
         <tr><td>Materiales</td><td>{{ detalle.cargos.subtotalMateriales | pen }}</td></tr>
         <tr><td>Utilidad {{ detalle.cargos.utilidadPorcentaje }}%</td><td>{{ detalle.cargos.utilidadMonto | pen }}</td></tr>
@@ -73,7 +76,8 @@
         <tr><td>Otros cargos</td><td>{{ detalle.cargos.otrosMonto | pen }}</td></tr>
         <tr *ngIf="detalle.cargos.otrosDetalle"><td colspan="2">{{ detalle.cargos.otrosDetalle }}</td></tr>
       </tbody>
-    </table>
+      </table>
+    </div>
     <div *ngIf="detalle.cargos?.modificada" class="alert">La empresa modificó esta cotización. {{ detalle.cargos?.notaCambio }}</div>
     <form *ngIf="puedeAjustar()" class="form-grid" [formGroup]="ajuste">
       <p class="span-2">Si el cálculo no cuadra, ajusta utilidad, pasaje u otros cargos y escribe qué cambió.</p>
