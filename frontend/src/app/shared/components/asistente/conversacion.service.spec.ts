@@ -138,4 +138,32 @@ describe('Conversación temporal', () => {
     expect(componente.imagen).toBeNull();
   });
 
+  it('desplaza el chat al mensaje más reciente del usuario y del asistente', async () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.componentRef.setInput('pagina', true);
+    fixture.detectChanges();
+    const viewport = fixture.nativeElement.querySelector('.messages') as HTMLElement;
+    let scrollPosition = 0;
+    let scrollHeight = 480;
+    Object.defineProperty(viewport, 'scrollHeight', { configurable: true, get: () => scrollHeight });
+    Object.defineProperty(viewport, 'scrollTop', {
+      configurable: true,
+      get: () => scrollPosition,
+      set: (value: number) => { scrollPosition = value; },
+    });
+
+    fixture.componentInstance.chat.agregar({ usuario: true, texto: 'Consulta reciente' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(viewport.scrollTop).toBe(480);
+
+    scrollPosition = 0;
+    scrollHeight = 760;
+    fixture.componentInstance.chat.agregar({ usuario: false, texto: 'Respuesta reciente' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(viewport.scrollTop).toBe(760);
+    fixture.destroy();
+  });
+
 });

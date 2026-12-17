@@ -7,6 +7,7 @@ import { RoleGuard } from '../../guards/role.guard';
 import { environment } from '../../../environments/environment';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ToastService } from '../../shared/services/toast.service';
 import { problemText } from '../../shared/utils/feedback';
 import { TokenService } from '../../services/token.service';
@@ -52,7 +53,7 @@ interface CuerpoProyecto {
 @Component({
   selector: 'app-portafolio-web-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, FormFieldComponent],
+  imports: [CommonModule, ReactiveFormsModule, IconComponent, PageHeaderComponent, FormFieldComponent],
   templateUrl: './portafolio-web-page.component.html',
   styleUrls: ['./portafolio-web-page.component.css', './portafolio-web-page.component.part2.css'],
 })

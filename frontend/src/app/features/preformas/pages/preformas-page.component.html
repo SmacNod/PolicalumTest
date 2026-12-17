@@ -109,48 +109,38 @@
       (empty)="abrirCrear()">
 
       <ng-template #rowActions let-row>
-        <div class="filter-actions" role="group" aria-label="Acciones del borrador">
+        
 
           <button
             type="button"
-            class="btn btn-ghost btn-sm"
-            (click)="ver(row)">
-            Ver
-          </button>
+           
+            (click)="ver(row)" class="table-action-icon info" title="Ver" aria-label="Ver"><app-icon name="eye"></app-icon></button>
 
           <button
             type="button"
-            class="btn btn-ghost btn-sm"
+           
             *ngIf="esAbierta(row)"
-            (click)="abrirEditar(row)">
-            Editar
-          </button>
+            (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
 
           <button
             type="button"
-            class="btn btn-primary btn-sm"
+           
             *ngIf="esAbierta(row)"
-            (click)="abrirConfirmar(row)">
-            Confirmar
-          </button>
+            (click)="abrirConfirmar(row)" class="table-action-icon success" title="Confirmar" aria-label="Confirmar"><app-icon name="check"></app-icon></button>
 
           <button
             type="button"
-            class="btn btn-ghost btn-sm"
+           
             *ngIf="esAbierta(row)"
-            (click)="abrirCancelar(row)">
-            Cancelar
-          </button>
+            (click)="abrirCancelar(row)" class="table-action-icon warning" title="Cancelar" aria-label="Cancelar"><app-icon name="x"></app-icon></button>
 
           <button
             type="button"
-            class="btn btn-danger btn-sm"
+           
             *ngIf="esAbierta(row)"
-            (click)="pedirEliminar(row)">
-            Eliminar
-          </button>
+            (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
 
-        </div>
+        
       </ng-template>
 
     </app-data-table>

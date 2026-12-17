@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Routes } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -24,7 +25,7 @@ import { MovilidadesApiService } from '../../movilidades/data-access/movilidades
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-despachos-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, StatCardComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, StatCardComponent],
   templateUrl: './despachos-page.component.html',
   styleUrls: ['./despachos-page.component.css'],
 })

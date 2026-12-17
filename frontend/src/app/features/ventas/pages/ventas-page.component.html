@@ -14,11 +14,11 @@
   </app-filter-bar>
   <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" [sortField]="state.sort.split(',')[0]" [sortDirection]="state.sort.endsWith('desc') ? 'desc' : 'asc'" emptyTitle="No hay ventas" emptyMessage="Registra una venta o usa el punto de venta." emptyAction="Registrar venta" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <div class="venta-acciones">
-        <button type="button" class="btn btn-ghost btn-sm" (click)="verResumen(row)">Ver resumen</button>
-        <button type="button" class="btn btn-secondary btn-sm" (click)="verTicket(row)">Ver ticket</button>
-        <button type="button" class="btn btn-danger btn-sm" *ngIf="puedeAnular(row)" (click)="abrirAnular(row)">Anular</button>
-      </div>
+      
+        <button type="button" (click)="verResumen(row)" class="table-action-icon info" title="Ver resumen" aria-label="Ver resumen"><app-icon name="file"></app-icon></button>
+        <button type="button" (click)="verTicket(row)" class="table-action-icon info" title="Ver ticket" aria-label="Ver ticket"><app-icon name="receipt"></app-icon></button>
+        <button type="button" *ngIf="puedeAnular(row)" (click)="abrirAnular(row)" class="table-action-icon danger" title="Anular" aria-label="Anular"><app-icon name="x"></app-icon></button>
+      
     </ng-template>
   </app-data-table>
 </section>

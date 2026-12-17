@@ -7,6 +7,7 @@ import * as Api from '../../../core/api/openapi.types';
 import { RoleGuard } from '../../../guards/role.guard';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -377,7 +378,7 @@ function esMapa(valor: unknown): valor is Record<string, unknown> {
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-roles-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, ModalComponent, FormFieldComponent, LoaderComponent, EmptyStateComponent],
+  imports: [CommonModule, ReactiveFormsModule, IconComponent, PageHeaderComponent, ModalComponent, FormFieldComponent, LoaderComponent, EmptyStateComponent],
   templateUrl: './roles-page.component.html',
   styleUrls: ['./roles-page.component.css'],
 })

@@ -6,6 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
 import { AuthService } from '../../../services/auth.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -30,7 +31,7 @@ import { PreformasApiService } from '../data-access/preformas.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-preformas-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, StatCardComponent, PenPipe],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, StatCardComponent, PenPipe],
   templateUrl: './preformas-page.component.html',
   styleUrls: ['./preformas-page.component.css'],
 })

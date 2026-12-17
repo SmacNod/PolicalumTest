@@ -5,6 +5,7 @@ import { Routes } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -23,7 +24,7 @@ import { AlmacenesApiService } from '../data-access/almacenes.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-almacenes-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent],
   templateUrl: './almacenes-page.component.html',
   styleUrls: ['./almacenes-page.component.css'],
 })

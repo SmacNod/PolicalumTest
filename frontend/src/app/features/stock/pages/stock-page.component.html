@@ -1,7 +1,7 @@
 <section class="module-page">
   <app-page-header title="Stock" subtitle="Existencias, ajustes firmados y transferencias entre almacenes.">
     <app-export-buttons modulo="stock"></app-export-buttons>
-    <div class="page-header-toolbar">
+    <div class="cluster">
       <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
       <button type="button" class="btn btn-ghost" (click)="abrirTransferencia()">Transferir</button>
       <button type="button" class="btn btn-primary" (click)="abrirAjuste()">Ajustar stock</button>

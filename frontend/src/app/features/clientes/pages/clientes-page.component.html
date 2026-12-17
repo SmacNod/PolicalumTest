@@ -43,8 +43,8 @@
     (retry)="cargar()"
     (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <a class="table-action-icon" [routerLink]="['/modules/mensajes-web']" [queryParams]="{ correo: row.email }" *ngIf="row.email" title="Enviar mensaje" [attr.aria-label]="'Enviar mensaje a ' + (row.nombre || 'cliente')"><app-icon name="mail"></app-icon></a>
-      <a class="table-action-icon" *ngIf="row.celular" [href]="enlaceCelular(row.celular)" target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp" [attr.aria-label]="'Abrir WhatsApp para ' + (row.nombre || 'cliente')"><app-icon name="phone"></app-icon></a>
+      <a class="table-action-icon info" [routerLink]="['/modules/mensajes-web']" [queryParams]="{ correo: row.email }" *ngIf="row.email" title="Enviar mensaje" [attr.aria-label]="'Enviar mensaje a ' + (row.nombre || 'cliente')"><app-icon name="mail"></app-icon></a>
+      <a class="table-action-icon success" *ngIf="row.celular" [href]="enlaceCelular(row.celular)" target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp" [attr.aria-label]="'Abrir WhatsApp para ' + (row.nombre || 'cliente')"><app-icon name="phone"></app-icon></a>
       <button type="button" class="table-action-icon" title="Editar cliente" [attr.aria-label]="'Editar ' + (row.nombre || 'cliente')" (click)="abrirEditar(row)"><app-icon name="edit"></app-icon></button>
       <button type="button" class="table-action-icon danger" title="Eliminar cliente" [attr.aria-label]="'Eliminar ' + (row.nombre || 'cliente')" (click)="pedirEliminar(row)"><app-icon name="trash"></app-icon></button>
     </ng-template>

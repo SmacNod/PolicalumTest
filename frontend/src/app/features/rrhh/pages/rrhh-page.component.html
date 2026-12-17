@@ -13,7 +13,7 @@
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
   <app-data-table *ngIf="tab === 'legajos'" [columns]="colLegajos" [rows]="legajos.rows" [loading]="legajos.loading" [error]="legajos.error" [status]="legajos.status" [page]="legajos.page" [size]="legajos.size" [totalElements]="legajos.totalElements" [totalPages]="legajos.totalPages" emptyTitle="No hay legajos" emptyMessage="Crea el legajo de un empleado." emptyAction="Nuevo legajo" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()" (empty)="abrirCrear()">
-    <ng-template #rowActions let-row><button type="button" class="btn btn-ghost btn-sm" (click)="editarLegajo(row)">Editar</button><button type="button" class="btn btn-ghost btn-sm" (click)="abrirHistorial(row)">Historial</button></ng-template>
+    <ng-template #rowActions let-row><button type="button" (click)="editarLegajo(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button><button type="button" (click)="abrirHistorial(row)" class="table-action-icon info" title="Historial" aria-label="Historial"><app-icon name="clock"></app-icon></button></ng-template>
   </app-data-table>
 
   <!-- Asistencias: los 4 modos del admin + historial filtrable debajo -->
@@ -36,7 +36,7 @@
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
   <app-data-table *ngIf="tab === 'turnos'" [columns]="colTurnos" [rows]="turnos.rows" [loading]="turnos.loading" [error]="turnos.error" [status]="turnos.status" [page]="turnos.page" [size]="turnos.size" [totalElements]="turnos.totalElements" [totalPages]="turnos.totalPages" emptyTitle="No hay turnos" emptyMessage="Programa el horario de un empleado." emptyAction="Nuevo turno" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()" (empty)="abrirCrear()">
-    <ng-template #rowActions let-row><button type="button" class="btn btn-ghost btn-sm" (click)="editarTurno(row)">Editar</button><button type="button" class="btn btn-danger btn-sm" (click)="pedirEliminar(row)">Eliminar</button></ng-template>
+    <ng-template #rowActions let-row><button type="button" (click)="editarTurno(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button><button type="button" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button></ng-template>
   </app-data-table>
 
   <app-filter-bar *ngIf="tab === 'nominas'">
@@ -47,9 +47,9 @@
   </app-filter-bar>
   <app-data-table *ngIf="tab === 'nominas'" [columns]="colNominas" [rows]="nominas.rows" [loading]="nominas.loading" [error]="nominas.error" [status]="nominas.status" [page]="nominas.page" [size]="nominas.size" [totalElements]="nominas.totalElements" [totalPages]="nominas.totalPages" emptyTitle="No hay nóminas" emptyMessage="Genera la planilla del periodo." emptyAction="Generar" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <button type="button" class="btn btn-ghost btn-sm" *ngIf="estadoPendiente(row)" (click)="aprobarNomina(row)">Aprobar</button>
-      <button type="button" class="btn btn-primary btn-sm" *ngIf="estadoAprobada(row)" (click)="abrirPago(row)">Pagar</button>
-      <button type="button" class="btn btn-danger btn-sm" *ngIf="estadoPendiente(row)" (click)="pedirEliminar(row)">Eliminar</button>
+      <button type="button" *ngIf="estadoPendiente(row)" (click)="aprobarNomina(row)" class="table-action-icon success" title="Aprobar" aria-label="Aprobar"><app-icon name="check"></app-icon></button>
+      <button type="button" *ngIf="estadoAprobada(row)" (click)="abrirPago(row)" class="table-action-icon success" title="Pagar" aria-label="Pagar"><app-icon name="cash"></app-icon></button>
+      <button type="button" *ngIf="estadoPendiente(row)" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 
@@ -60,7 +60,7 @@
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
   <app-data-table *ngIf="tab === 'comisiones'" [columns]="colComisiones" [rows]="comisiones.rows" [loading]="comisiones.loading" [error]="comisiones.error" [status]="comisiones.status" [page]="comisiones.page" [size]="comisiones.size" [totalElements]="comisiones.totalElements" [totalPages]="comisiones.totalPages" emptyTitle="No hay comisiones" emptyMessage="Calcula las comisiones del periodo." emptyAction="Calcular" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()" (empty)="abrirCrear()">
-    <ng-template #rowActions let-row><button type="button" class="btn btn-ghost btn-sm" *ngIf="comisionCalculada(row)" (click)="aprobarComision(row)">Aprobar</button></ng-template>
+    <ng-template #rowActions let-row><button type="button" *ngIf="comisionCalculada(row)" (click)="aprobarComision(row)" class="table-action-icon success" title="Aprobar" aria-label="Aprobar"><app-icon name="check"></app-icon></button></ng-template>
   </app-data-table>
 
   <app-mi-regimen *ngIf="tab === 'mi-regimen'"></app-mi-regimen>

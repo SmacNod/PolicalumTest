@@ -752,29 +752,29 @@
             <!-- ACCIONES -->
             <td *ngIf="esAdmin">
 
-              <div class="portfolio-actions">
+              <div class="table-actions" aria-label="Acciones del proyecto">
 
                 <button
                   type="button"
-                  class="btn btn-ghost btn-sm"
+                  class="table-action-icon"
+                  title="Editar proyecto"
+                  aria-label="Editar proyecto"
                   (click)="editar(proyecto)"
                   [disabled]="guardando || !!eliminandoId"
                 >
-                  Editar
+                  <app-icon name="edit"></app-icon>
                 </button>
 
 
                 <button
                   type="button"
-                  class="btn btn-danger btn-sm"
+                  class="table-action-icon danger"
+                  title="Eliminar proyecto"
+                  [attr.aria-label]="eliminandoId === proyecto.id ? 'Eliminando proyecto' : 'Eliminar proyecto'"
                   (click)="eliminar(proyecto)"
                   [disabled]="!!eliminandoId"
                 >
-                  {{
-                    eliminandoId === proyecto.id
-                      ? 'Eliminando…'
-                      : 'Eliminar'
-                  }}
+                  <app-icon name="trash"></app-icon>
                 </button>
 
               </div>

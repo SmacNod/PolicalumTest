@@ -5,6 +5,7 @@ import { Routes } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
 import { RoleGuard } from '../../../guards/role.guard';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -23,7 +24,7 @@ import { FormatoCotizacionComponent } from './formato-cotizacion.component';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-configuracion-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, TabsComponent, FormFieldComponent, SelectComponent, DataTableComponent, FormatoCotizacionComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, TabsComponent, FormFieldComponent, SelectComponent, DataTableComponent, FormatoCotizacionComponent],
   templateUrl: './configuracion-page.component.html',
   styleUrls: ['./configuracion-page.component.css'],
 })

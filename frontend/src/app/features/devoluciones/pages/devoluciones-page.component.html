@@ -16,9 +16,9 @@
   </div>
   <app-data-table *ngIf="tab === 'lista'" [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay devoluciones" emptyMessage="Registra una devolución a partir de una venta completada." emptyAction="Nueva devolución" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="ver(row)">Ver</button>
-      <button type="button" class="btn btn-primary btn-sm" *ngIf="admin && pendiente(row)" (click)="abrirAprobar(row)">Aprobar</button>
-      <button type="button" class="btn btn-danger btn-sm" *ngIf="admin && pendiente(row)" (click)="abrirRechazar(row)">Rechazar</button>
+      <button type="button" (click)="ver(row)" class="table-action-icon info" title="Ver" aria-label="Ver"><app-icon name="eye"></app-icon></button>
+      <button type="button" *ngIf="admin && pendiente(row)" (click)="abrirAprobar(row)" class="table-action-icon success" title="Aprobar" aria-label="Aprobar"><app-icon name="check"></app-icon></button>
+      <button type="button" *ngIf="admin && pendiente(row)" (click)="abrirRechazar(row)" class="table-action-icon danger" title="Rechazar" aria-label="Rechazar"><app-icon name="x"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>

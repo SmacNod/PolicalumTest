@@ -5,6 +5,7 @@ import { RouterLink, Routes } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -32,7 +33,7 @@ import { VentasApiService } from '../data-access/ventas.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-ventas-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, PenPipe, VentaTicketComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, PenPipe, VentaTicketComponent],
   templateUrl: './ventas-page.component.html',
   styleUrls: ['./ventas-page.component.css', './ventas-page.component.part2.css'],
 })

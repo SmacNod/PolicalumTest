@@ -100,7 +100,7 @@
       <div class="filter-actions"><button type="button" class="btn btn-ghost" (click)="agregarSerie()" [disabled]="serie.invalid">Agregar</button><button type="button" class="btn btn-primary" (click)="guardarSeries()" [disabled]="guardando">Guardar series</button></div>
     </form>
     <app-data-table [columns]="columnas" [rows]="series" [loading]="cargando" [totalElements]="series.length" [totalPages]="series.length ? 1 : 0" emptyTitle="Sin series" emptyMessage="Agrega una serie por sede y tipo de comprobante.">
-      <ng-template #rowActions let-row><button type="button" class="btn btn-danger btn-sm" (click)="quitarSerie(row)">Quitar</button></ng-template>
+      <ng-template #rowActions let-row><button type="button" (click)="quitarSerie(row)" class="table-action-icon danger" title="Quitar" aria-label="Quitar"><app-icon name="trash"></app-icon></button></ng-template>
     </app-data-table>
   </ng-container>
   <app-formato-cotizacion *ngIf="tab === 'cotizacion'"></app-formato-cotizacion>

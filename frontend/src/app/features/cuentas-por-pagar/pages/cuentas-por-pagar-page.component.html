@@ -15,7 +15,7 @@
   </app-filter-bar>
   <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay cuentas por pagar" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()">
     <ng-template #rowActions let-row>
-      <button type="button" class="btn btn-primary btn-sm" (click)="abrirPago(row)" [disabled]="row.estado === 'PAGADO'">Pagar</button>
+      <button type="button" (click)="abrirPago(row)" [disabled]="row.estado === 'PAGADO'" class="table-action-icon success" title="Pagar" aria-label="Pagar"><app-icon name="cash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>

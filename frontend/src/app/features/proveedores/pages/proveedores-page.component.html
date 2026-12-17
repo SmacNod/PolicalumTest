@@ -7,8 +7,8 @@
   </app-filter-bar>
   <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" [sortField]="state.sort.split(',')[0]" [sortDirection]="state.sort.endsWith('desc') ? 'desc' : 'asc'" emptyTitle="No hay proveedores" emptyAction="Nuevo proveedor" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="abrirEditar(row)">Editar</button>
-      <button type="button" class="btn btn-danger btn-sm" (click)="pedirEliminar(row)">Eliminar</button>
+      <button type="button" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+      <button type="button" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>

@@ -13,16 +13,16 @@
   </app-filter-bar>
   <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay cotizaciones" emptyMessage="Emite una cotización para un cliente." emptyAction="Nueva cotización" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="ver(row)">Ver</button>
-      <button type="button" class="btn btn-ghost btn-sm" *ngIf="esGestionable(row) || puedeConvertir(row)" (click)="consultarCobertura(row)">Cobertura</button>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="descargar(row, 'pdf')" [disabled]="documentoId === row.id">PDF</button>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="descargar(row, 'xlsx')" [disabled]="documentoId === row.id">Excel</button>
-      <button type="button" class="btn btn-ghost btn-sm" *ngIf="esEmitida(row)" (click)="abrirEditar(row)">Editar</button>
-      <button type="button" class="btn btn-ghost btn-sm" *ngIf="esGestionable(row)" (click)="noComprada(row)">No compró</button>
-      <button type="button" class="btn btn-ghost btn-sm" *ngIf="tokens.isAdmin() && esGestionable(row)" (click)="aceptar(row)">Aceptar</button>
-      <button type="button" class="btn btn-ghost btn-sm" *ngIf="esGestionable(row)" (click)="abrirRechazar(row)">Rechazar</button>
-      <button type="button" class="btn btn-primary btn-sm" *ngIf="puedeConvertir(row)" (click)="abrirConvertir(row)">Convertir</button>
-      <button type="button" class="btn btn-danger btn-sm" *ngIf="esEmitida(row)" (click)="pedirEliminar(row)">Eliminar</button>
+      <button type="button" (click)="ver(row)" class="table-action-icon info" title="Ver" aria-label="Ver"><app-icon name="eye"></app-icon></button>
+      <button type="button" *ngIf="esGestionable(row) || puedeConvertir(row)" (click)="consultarCobertura(row)" class="table-action-icon info" title="Cobertura" aria-label="Cobertura"><app-icon name="shield"></app-icon></button>
+      <button type="button" (click)="descargar(row, 'pdf')" [disabled]="documentoId === row.id" class="table-action-icon info" title="PDF" aria-label="PDF"><app-icon name="file"></app-icon></button>
+      <button type="button" (click)="descargar(row, 'xlsx')" [disabled]="documentoId === row.id" class="table-action-icon success" title="Excel" aria-label="Excel"><app-icon name="grid"></app-icon></button>
+      <button type="button" *ngIf="esEmitida(row)" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+      <button type="button" *ngIf="esGestionable(row)" (click)="noComprada(row)" class="table-action-icon warning" title="No compró" aria-label="No compró"><app-icon name="x"></app-icon></button>
+      <button type="button" *ngIf="tokens.isAdmin() && esGestionable(row)" (click)="aceptar(row)" class="table-action-icon success" title="Aceptar" aria-label="Aceptar"><app-icon name="check"></app-icon></button>
+      <button type="button" *ngIf="esGestionable(row)" (click)="abrirRechazar(row)" class="table-action-icon danger" title="Rechazar" aria-label="Rechazar"><app-icon name="x"></app-icon></button>
+      <button type="button" *ngIf="puedeConvertir(row)" (click)="abrirConvertir(row)" class="table-action-icon success" title="Convertir" aria-label="Convertir"><app-icon name="cart"></app-icon></button>
+      <button type="button" *ngIf="esEmitida(row)" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>

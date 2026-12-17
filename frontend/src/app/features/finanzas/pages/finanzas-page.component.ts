@@ -10,6 +10,7 @@ import * as Api from '../../../core/api/openapi.types';
 import { RoleGuard } from '../../../guards/role.guard';
 import { BarChartComponent, ChartPoint } from '../../../shared/components/bar-chart/bar-chart.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -32,7 +33,7 @@ import { FinanzasApiService } from '../data-access/finanzas.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-finanzas-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, ExportButtonsComponent, TabsComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, StatCardComponent, BarChartComponent, PenPipe],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, ExportButtonsComponent, TabsComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, StatCardComponent, BarChartComponent, PenPipe],
   templateUrl: './finanzas-page.component.html',
   styleUrls: ['./finanzas-page.component.css'],
 })

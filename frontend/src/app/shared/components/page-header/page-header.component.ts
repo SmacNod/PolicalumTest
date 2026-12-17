@@ -23,10 +23,9 @@ import { IconComponent } from '../icon/icon.component';
         <p *ngIf="subtitle">{{ subtitle }}</p>
       </div>
       <div class="page-header-actions">
-        <div *ngIf="contextItems.length" class="page-header-context" role="group" aria-label="Contexto de la vista">
-          <span *ngFor="let item of contextItems" class="page-header-context-item" [attr.data-tone]="item.tone || 'neutral'">
-            <span class="page-header-context-label">{{ item.label }}</span>
-            <strong>{{ item.value }}</strong>
+        <div *ngIf="contextItems.length" class="page-header-context cluster" role="group" aria-label="Contexto de la vista">
+          <span *ngFor="let item of contextItems" class="badge" [ngClass]="'badge-' + (item.tone || 'neutral')">
+            {{ item.label }}: <strong>{{ item.value }}</strong>
           </span>
         </div>
         <ng-content></ng-content>

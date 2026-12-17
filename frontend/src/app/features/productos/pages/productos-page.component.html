@@ -128,10 +128,12 @@
                   <span class="minimo" *ngIf="fila.minimo > 0">Mínimo {{ fila.minimo | number:'1.0-2' }}</span>
                 </td>
                 <td class="acciones">
-                  <button type="button" class="btn btn-ghost btn-sm table-action-icon" title="Ver kardex" aria-label="Ver kardex" (click)="verKardex(fila.producto)"><app-icon name="clock"></app-icon></button>
-                  <button type="button" class="btn btn-ghost btn-sm table-action-icon" title="Editar producto" aria-label="Editar producto" (click)="abrirEditar(fila.producto)"><app-icon name="edit"></app-icon></button>
-                  <button type="button" class="btn btn-ghost btn-sm table-action-icon danger" *ngIf="fila.producto?.activo !== false" title="Desactivar producto" aria-label="Desactivar producto" (click)="pedirDesactivar(fila.producto)"><app-icon name="x"></app-icon></button>
-                  <button type="button" class="btn btn-ghost btn-sm table-action-icon danger" *ngIf="fila.producto?.activo === false" title="Eliminar producto" aria-label="Eliminar producto" (click)="pedirEliminar(fila.producto)"><app-icon name="trash"></app-icon></button>
+                  <div class="table-actions">
+                    <button type="button" class="btn btn-ghost btn-sm table-action-icon info" title="Ver kardex" aria-label="Ver kardex" (click)="verKardex(fila.producto)"><app-icon name="clock"></app-icon></button>
+                    <button type="button" class="btn btn-ghost btn-sm table-action-icon" title="Editar producto" aria-label="Editar producto" (click)="abrirEditar(fila.producto)"><app-icon name="edit"></app-icon></button>
+                    <button type="button" class="btn btn-ghost btn-sm table-action-icon warning" *ngIf="fila.producto?.activo !== false" title="Desactivar producto" aria-label="Desactivar producto" (click)="pedirDesactivar(fila.producto)"><app-icon name="x"></app-icon></button>
+                    <button type="button" class="btn btn-ghost btn-sm table-action-icon danger" *ngIf="fila.producto?.activo === false" title="Eliminar producto" aria-label="Eliminar producto" (click)="pedirEliminar(fila.producto)"><app-icon name="trash"></app-icon></button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -175,9 +177,9 @@
                 <p class="ayuda" *ngIf="fila.producto?.esFraccionable">Las equivalencias son informativas; el stock se controla desde el saldo base.</p>
               </div>
               <div class="producto-card-acciones" aria-label="Acciones del producto">
-                <button type="button" class="table-action-icon" title="Ver kardex" aria-label="Ver kardex" (click)="verKardex(fila.producto)"><app-icon name="clock"></app-icon></button>
+                <button type="button" class="table-action-icon info" title="Ver kardex" aria-label="Ver kardex" (click)="verKardex(fila.producto)"><app-icon name="clock"></app-icon></button>
                 <button type="button" class="table-action-icon" title="Editar producto" aria-label="Editar producto" (click)="abrirEditar(fila.producto)"><app-icon name="edit"></app-icon></button>
-                <button type="button" class="table-action-icon danger" *ngIf="fila.producto?.activo !== false" title="Desactivar producto" aria-label="Desactivar producto" (click)="pedirDesactivar(fila.producto)"><app-icon name="x"></app-icon></button>
+                <button type="button" class="table-action-icon warning" *ngIf="fila.producto?.activo !== false" title="Desactivar producto" aria-label="Desactivar producto" (click)="pedirDesactivar(fila.producto)"><app-icon name="x"></app-icon></button>
                 <button type="button" class="table-action-icon danger" *ngIf="fila.producto?.activo === false" title="Eliminar producto" aria-label="Eliminar producto" (click)="pedirEliminar(fila.producto)"><app-icon name="trash"></app-icon></button>
               </div>
             </div>

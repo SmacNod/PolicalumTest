@@ -4,6 +4,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { Routes } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -31,7 +32,7 @@ import { PenPipe } from '../../../shared/pipes/format.pipes';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-rrhh-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, ExportButtonsComponent, TabsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, ConfirmDialogComponent, AsistenciaAdminComponent, MiRegimenComponent, PenPipe],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, ExportButtonsComponent, TabsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, ConfirmDialogComponent, AsistenciaAdminComponent, MiRegimenComponent, PenPipe],
   templateUrl: './rrhh-page.component.html',
   styleUrls: ['./rrhh-page.component.css'],
 })

@@ -403,6 +403,7 @@ app-stat-card .card {
   width: 100%;
   min-width: 720px;
   border-collapse: collapse;
+  table-layout: auto;
 }
 
 .table th,
@@ -411,7 +412,8 @@ app-stat-card .card {
   text-align: left;
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .table th {
@@ -453,6 +455,24 @@ app-stat-card .card {
 .col-actions {
   width: 1%;
   text-align: right;
+  white-space: nowrap;
+}
+
+.table-actions {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.table-actions > * {
+  flex: 0 0 auto;
+  margin: 0 !important;
 }
 
 .sortable {
@@ -1853,53 +1873,11 @@ button .icon {
 .desktop-table .table {
   width: 100%;
   min-width: 0 !important;
-  table-layout: fixed;
+  table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
   background: var(--dt-bg);
   color: var(--dt-text);
-}
-
-/* Distribución de las 8 columnas */
-
-.desktop-table th:nth-child(1),
-.desktop-table td:nth-child(1) {
-  width: 19%;
-}
-
-.desktop-table th:nth-child(2),
-.desktop-table td:nth-child(2) {
-  width: 16%;
-}
-
-.desktop-table th:nth-child(3),
-.desktop-table td:nth-child(3) {
-  width: 8%;
-}
-
-.desktop-table th:nth-child(4),
-.desktop-table td:nth-child(4) {
-  width: 8%;
-}
-
-.desktop-table th:nth-child(5),
-.desktop-table td:nth-child(5) {
-  width: 11%;
-}
-
-.desktop-table th:nth-child(6),
-.desktop-table td:nth-child(6) {
-  width: 16%;
-}
-
-.desktop-table th:nth-child(7),
-.desktop-table td:nth-child(7) {
-  width: 9%;
-}
-
-.desktop-table th:nth-child(8),
-.desktop-table td:nth-child(8) {
-  width: 13%;
 }
 
 .desktop-table th {
@@ -1913,7 +1891,7 @@ button .icon {
   text-transform: uppercase;
   letter-spacing: .035em;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   border-bottom: 1px solid var(--dt-border);
 }
 
@@ -1923,7 +1901,7 @@ button .icon {
   font-size: 13px;
   line-height: 1.5;
   vertical-align: middle;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   word-break: normal;
   border-bottom: 1px solid var(--dt-border);
 }
@@ -1972,9 +1950,10 @@ button .icon {
 ===================================================== */
 
 .desktop-table .col-actions {
-  text-align: center;
-  white-space: normal;
-  overflow: hidden;
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+  overflow: visible;
 }
 
 .desktop-table td.col-actions {
@@ -1983,8 +1962,8 @@ button .icon {
 
 /* Elementos proyectados dentro de Acciones */
 
-.desktop-table .col-actions > * {
-  max-width: 100%;
+.desktop-table .col-actions > .table-actions {
+  max-width: none;
 }
 
 /* Botones de acciones */
@@ -1992,17 +1971,18 @@ button .icon {
 .desktop-table .col-actions button,
 .desktop-table .col-actions .btn {
   display: inline-flex;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 34px;
-  margin: 3px 2px;
-  padding: 7px 9px;
+  width: auto;
+  max-width: none;
+  min-width: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
   justify-content: center;
   align-items: center;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font-size: 11px;
-  line-height: 1.25;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  line-height: 1;
 }
 
 /* =====================================================
@@ -2012,9 +1992,6 @@ button .icon {
 
 @media (min-width: 768px) and (max-width: 1199px) {
 
-  .desktop-table .table {
-    table-layout: fixed;
-  }
 
   .desktop-table th,
   .desktop-table td {
@@ -2026,53 +2003,23 @@ button .icon {
     font-size: 10px;
   }
 
-  .desktop-table th:nth-child(1),
-  .desktop-table td:nth-child(1) {
-    width: 17%;
-  }
 
-  .desktop-table th:nth-child(2),
-  .desktop-table td:nth-child(2) {
-    width: 14%;
-  }
 
-  .desktop-table th:nth-child(3),
-  .desktop-table td:nth-child(3) {
-    width: 7%;
-  }
 
-  .desktop-table th:nth-child(4),
-  .desktop-table td:nth-child(4) {
-    width: 7%;
-  }
 
-  .desktop-table th:nth-child(5),
-  .desktop-table td:nth-child(5) {
-    width: 10%;
-  }
 
-  .desktop-table th:nth-child(6),
-  .desktop-table td:nth-child(6) {
-    width: 16%;
-  }
 
-  .desktop-table th:nth-child(7),
-  .desktop-table td:nth-child(7) {
-    width: 9%;
-  }
 
-  .desktop-table th:nth-child(8),
-  .desktop-table td:nth-child(8) {
-    width: 20%;
-  }
 
-  .desktop-table .col-actions button,
-  .desktop-table .col-actions .btn {
-    width: 100%;
-    margin: 2px 0;
-    padding: 6px 4px;
-    font-size: 10px;
-  }
+
+
+
+
+
+
+
+
+
 }
 
 /* =====================================================
@@ -2090,8 +2037,8 @@ button .icon {
 
   .desktop-table .col-actions button,
   .desktop-table .col-actions .btn {
-    width: 100%;
-    margin: 3px 0;
+    width: auto;
+    margin: 0;
   }
 }
 
@@ -2318,12 +2265,21 @@ button .icon {
 
   .mobile-record-actions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
     margin-top: 15px;
     padding-top: 13px;
     border-top: 1px solid var(--dt-border);
+  }
+
+  .mobile-record-actions .table-actions {
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
 
   .mobile-actions-label {
@@ -2335,8 +2291,8 @@ button .icon {
     letter-spacing: .04em;
   }
 
-  .mobile-record-actions button,
-  .mobile-record-actions .btn {
+  .mobile-record-actions > button,
+  .mobile-record-actions > .btn {
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;

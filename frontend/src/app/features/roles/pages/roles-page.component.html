@@ -32,7 +32,7 @@
                 </div>
                 <div class="rol-acciones">
                   <span class="badge badge-info" *ngIf="rol.nombre === 'ROLE_ADMIN'" title="El backend concede acceso completo al rol Administrador antes de leer este mapa.">Acceso completo</span>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="abrirEditar(rol)">Editar</button>
+                  <button type="button" class="table-action-icon" title="Editar rol" aria-label="Editar rol" (click)="abrirEditar(rol)"><app-icon name="edit"></app-icon></button>
                 </div>
               </div>
             </td>

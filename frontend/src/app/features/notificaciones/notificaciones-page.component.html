@@ -1,10 +1,10 @@
 <section class="module-page">
   <app-page-header title="Notificaciones" subtitle="Alertas de stock mínimo y crítico. Las pasadas siguen visibles y se borran de forma permanente a los 30 días.">
-    <div class="filtros-avisos page-header-filter-group" role="group" aria-label="Filtrar notificaciones">
-      <button type="button" [class.activo]="filtro === 'hoy'" (click)="filtro = 'hoy'">Hoy <span>{{ cantidadHoy }}</span></button>
-      <button type="button" [class.activo]="filtro === 'todas'" (click)="filtro = 'todas'">Todas</button>
-      <button type="button" [class.activo]="filtro === 'eliminadas'" (click)="filtro = 'eliminadas'">Eliminadas</button>
-      <button type="button" [class.activo]="filtro === 'pasadas'" (click)="filtro = 'pasadas'">Pasadas</button>
+    <div class="tabs page-header-context" role="group" aria-label="Filtrar notificaciones">
+      <button type="button" class="tab" [class.active]="filtro === 'hoy'" [attr.aria-pressed]="filtro === 'hoy'" (click)="filtro = 'hoy'">Hoy <span>{{ cantidadHoy }}</span></button>
+      <button type="button" class="tab" [class.active]="filtro === 'todas'" [attr.aria-pressed]="filtro === 'todas'" (click)="filtro = 'todas'">Todas</button>
+      <button type="button" class="tab" [class.active]="filtro === 'eliminadas'" [attr.aria-pressed]="filtro === 'eliminadas'" (click)="filtro = 'eliminadas'">Eliminadas</button>
+      <button type="button" class="tab" [class.active]="filtro === 'pasadas'" [attr.aria-pressed]="filtro === 'pasadas'" (click)="filtro = 'pasadas'">Pasadas</button>
     </div>
   </app-page-header>
   <div class="filtros-avisos">

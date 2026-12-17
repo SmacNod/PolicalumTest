@@ -6,6 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
 import { RoleGuard } from '../../../guards/role.guard';
 import { BarChartComponent, ChartPoint } from '../../../shared/components/bar-chart/bar-chart.component';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -25,7 +26,7 @@ import { AuditoriaApiService } from '../data-access/auditoria.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-auditoria-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, FormFieldComponent, SelectComponent, DataTableComponent, StatCardComponent, BarChartComponent, ModalComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, FormFieldComponent, SelectComponent, DataTableComponent, StatCardComponent, BarChartComponent, ModalComponent],
   templateUrl: './auditoria-page.component.html',
   styleUrls: ['./auditoria-page.component.css'],
 })

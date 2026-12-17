@@ -1,4 +1,4 @@
-﻿
+
 
 
 /* ============================================================
@@ -338,13 +338,7 @@
     min-width: 1050px;
   }
 
-  .acciones {
-    grid-template-columns: 1fr;
-  }
 
-  .acciones .btn {
-    width: 100%;
-  }
 }
 
 

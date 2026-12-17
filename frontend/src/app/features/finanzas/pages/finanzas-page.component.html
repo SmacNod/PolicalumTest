@@ -37,15 +37,15 @@
       <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="cargarGastos()">Filtrar</button></div>
     </app-filter-bar>
     <app-data-table [columns]="columnasGastos" [rows]="gastos.rows" [loading]="gastos.loading" [error]="gastos.error" [status]="gastos.status" [page]="gastos.page" [size]="gastos.size" [totalElements]="gastos.totalElements" [totalPages]="gastos.totalPages" emptyTitle="No hay gastos" emptyMessage="Registra alquiler, agua, luz, personal u otro gasto del periodo." emptyAction="Registrar gasto" (pageChange)="cambiarPaginaGastos($event)" (sizeChange)="cambiarTamanoGastos($event)" (retry)="cargarGastos()" (empty)="abrirGasto()">
-      <ng-template #rowActions let-row><button type="button" class="btn btn-danger btn-sm" (click)="anularGasto(row)">Anular</button></ng-template>
+      <ng-template #rowActions let-row><button type="button" (click)="anularGasto(row)" class="table-action-icon danger" title="Anular" aria-label="Anular"><app-icon name="x"></app-icon></button></ng-template>
     </app-data-table>
   </ng-container>
 
   <app-data-table *ngIf="tab === 'cuentas'" [columns]="columnasCuentas" [rows]="cuentasState.rows" [loading]="cuentasState.loading" [error]="cuentasState.error" [status]="cuentasState.status" [totalElements]="cuentasState.totalElements" [totalPages]="cuentasState.totalPages" emptyTitle="No hay cuentas" emptyMessage="Registra efectivo, bancos o billeteras." emptyAction="Nueva cuenta" (retry)="cargarCuentas()" (empty)="abrirCuenta()">
     <ng-template #rowActions let-row>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="editarCuenta(row)">Editar</button>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="abrirSaldo(row)">Saldo</button>
-      <button type="button" class="btn btn-danger btn-sm" (click)="pedirEliminar(row)">Eliminar</button>
+      <button type="button" (click)="editarCuenta(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+      <button type="button" (click)="abrirSaldo(row)" class="table-action-icon info" title="Saldo" aria-label="Saldo"><app-icon name="wallet"></app-icon></button>
+      <button type="button" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 
@@ -59,7 +59,7 @@
       <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrarRetiros()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiarRetiros()">Limpiar</button></div>
     </app-filter-bar>
     <app-data-table [columns]="columnasRetiros" [rows]="retiros.rows" [loading]="retiros.loading" [error]="retiros.error" [status]="retiros.status" [page]="retiros.page" [size]="retiros.size" [totalElements]="retiros.totalElements" [totalPages]="retiros.totalPages" emptyTitle="No hay retiros" emptyMessage="Los retiros de socios aparecen aquí." emptyAction="Registrar retiro" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargarRetiros()" (empty)="abrirRetiro()">
-      <ng-template #rowActions let-row><button type="button" class="btn btn-danger btn-sm" *ngIf="puedeAnular(row)" (click)="abrirAnular(row)">Anular</button></ng-template>
+      <ng-template #rowActions let-row><button type="button" *ngIf="puedeAnular(row)" (click)="abrirAnular(row)" class="table-action-icon danger" title="Anular" aria-label="Anular"><app-icon name="x"></app-icon></button></ng-template>
     </app-data-table>
   </ng-container>
 </section>

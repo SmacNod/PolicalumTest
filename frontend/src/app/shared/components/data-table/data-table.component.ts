@@ -124,9 +124,11 @@ import { PaginationComponent } from '../pagination/pagination.component';
                 class="col-actions"
                 (click)="$event.stopPropagation()"
               >
-                <ng-container
-                  *ngTemplateOutlet="actions; context: { $implicit: row }"
-                ></ng-container>
+                <div class="table-actions">
+                  <ng-container
+                    *ngTemplateOutlet="actions; context: { $implicit: row }"
+                  ></ng-container>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -242,9 +244,11 @@ import { PaginationComponent } from '../pagination/pagination.component';
                 Acciones disponibles
               </span>
 
-              <ng-container
-                *ngTemplateOutlet="actions; context: { $implicit: row }"
-              ></ng-container>
+              <div class="table-actions">
+                <ng-container
+                  *ngTemplateOutlet="actions; context: { $implicit: row }"
+                ></ng-container>
+              </div>
             </div>
 
             <!-- VER REGISTRO -->
