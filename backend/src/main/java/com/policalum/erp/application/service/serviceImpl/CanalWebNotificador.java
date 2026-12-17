@@ -6,6 +6,9 @@ import com.policalum.erp.domain.model.Notificacion;
 import java.util.UUID;
 import com.policalum.erp.infrastructure.config.SoltarConexion;
 import com.policalum.erp.infrastructure.repository.NotificacionRepository;
+import com.policalum.erp.infrastructure.repository.LecturaAvisoRepository;
+import com.policalum.erp.infrastructure.repository.UserRepository;
+import org.springframework.security.core.context.SecurityContextHolder;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -22,6 +25,8 @@ public class CanalWebNotificador {
 
     private static final long TIMEOUT_MS = 15 * 60 * 1000L;
     private final NotificacionRepository notificacionRepository;
+    private final LecturaAvisoRepository lecturas;
+    private final UserRepository usuarios;
     private final EnvioPushService push;
     private final SoltarConexion soltarConexion;
     private final CopyOnWriteArrayList<SseEmitter> emisores = new CopyOnWriteArrayList<>();
@@ -100,7 +105,14 @@ public class CanalWebNotificador {
 
     /** Al abrir el mensaje, la campana deja de contarlo. */
     public void leerAvisoDe(UUID mensajeId) {
-        // La lectura se registra por destinatario en la campana.
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) throw new org.springframework.security.access.AccessDeniedException("Sesión inactiva");
+        var usuario = usuarios.findByEmailAndActivoTrue(auth.getName()).orElseThrow(() ->
+                new org.springframework.security.access.AccessDeniedException("Sesión inactiva"));
+        for (String clave : List.of("WEB-LEAD-" + mensajeId, "WEB-WSP-" + mensajeId)) {
+            notificacionRepository.findByClave(clave).ifPresent(aviso ->
+                    lecturas.marcar(UUID.randomUUID(), aviso.getId(), usuario.getId(), false));
+        }
         refrescar();
     }
 
