@@ -93,6 +93,7 @@ export interface LineaCarrito {
   cantidad: number;
   imagenUrl?: string;
   unidad: string;
+  disponible?: boolean;
 }
 
 export interface LineaCotizacion {

@@ -1,0 +1,38 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CmsStore } from '../core/cms.store';
+import { PortalApi } from '../core/portal.api';
+import { CatalogoComponent } from './catalogo.component';
+
+describe('CatalogoComponent', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    localStorage.removeItem('policalum-vista');
+  });
+
+  it('reloads products when public ERP data changes', () => {
+    const cambiosPublicos = signal(0);
+    const api = {
+      categorias: vi.fn(() => of([])),
+      productos: vi.fn(() => of({ content: [], totalPages: 0, totalElements: 0 })),
+      destacados: vi.fn(() => of([])),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PortalApi, useValue: api },
+        { provide: CmsStore, useValue: { cambiosPublicos } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+      ],
+    });
+    const component = TestBed.runInInjectionContext(() => new CatalogoComponent());
+    component.ngOnInit();
+
+    cambiosPublicos.set(1);
+    TestBed.flushEffects();
+
+    expect(api.productos).toHaveBeenCalledTimes(2);
+  });
+});

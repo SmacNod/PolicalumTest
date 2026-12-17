@@ -1,8 +1,9 @@
-import { Component, DestroyRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FichaProductoComponent } from '../components/ficha-producto.component';
+import { CmsStore } from '../core/cms.store';
 import { CategoriaPublica, ProductoPublico } from '../core/models';
 import { PortalApi, mensajeError } from '../core/portal.api';
 
@@ -78,6 +79,7 @@ function esUltima(producto: ProductoPublico): boolean {
 })
 export class CatalogoComponent implements OnInit {
   private readonly api = inject(PortalApi);
+  private readonly cms = inject(CmsStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -132,6 +134,18 @@ export class CatalogoComponent implements OnInit {
   readonly hayFiltro = computed(() =>
     this.vista() === 'ofertas' || this.soloStock() || this.soloDestacado() || this.soloCorte() || this.soloUltimas()
     || Boolean(this.tipo() || this.material() || this.presentacion() || this.color() || this.espesor()));
+
+  constructor() {
+    effect(() => {
+      if (this.cms.cambiosPublicos() > 0) {
+        this.api.categorias().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: (lista) => this.categorias.set(lista),
+          error: () => undefined,
+        });
+        this.cargar(true);
+      }
+    });
+  }
   readonly visibles = computed(() => {
     let lista = [...this.productos()];
     if (this.vista() === 'ofertas') lista = lista.filter((producto) => producto.oferta);
@@ -189,11 +203,6 @@ export class CatalogoComponent implements OnInit {
     this.color.set('');
     this.espesor.set('');
     if (this.vista() === 'ofertas') this.verOfertas(false);
-  }
-
-  @HostListener('document:visibilitychange')
-  alVolver(): void {
-    if (document.visibilityState === 'visible') this.cargar(true);
   }
 
   mover(delta: number): void {

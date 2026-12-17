@@ -1,5 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { CmsStore } from '../core/cms.store';
 import { ServicioPublico } from '../core/models';
 import { PortalApi, pen, mensajeError } from '../core/portal.api';
 
@@ -35,21 +37,39 @@ import { PortalApi, pen, mensajeError } from '../core/portal.api';
 })
 export class ServiciosComponent implements OnInit {
   private readonly api = inject(PortalApi);
+  private readonly cms = inject(CmsStore);
+  private solicitud?: Subscription;
   readonly pen = pen;
   readonly servicios = signal<ServicioPublico[]>([]);
   readonly cargando = signal(true);
   readonly error = signal('');
 
+  constructor() {
+    effect(() => {
+      if (this.cms.cambiosPublicos() > 0) this.cargar(true);
+    });
+  }
+
   ngOnInit(): void {
     this.cargar();
   }
 
-  cargar(): void {
-    this.cargando.set(true);
-    this.error.set('');
-    this.api.servicios().subscribe({
-      next: (lista) => { this.servicios.set(lista); this.cargando.set(false); },
-      error: (error: unknown) => { this.error.set(mensajeError(error)); this.cargando.set(false); },
+  cargar(silencioso = false): void {
+    if (!silencioso) {
+      this.cargando.set(true);
+      this.error.set('');
+    }
+    this.solicitud?.unsubscribe();
+    this.solicitud = this.api.servicios().subscribe({
+      next: (lista) => {
+        this.servicios.set(lista);
+        this.error.set('');
+        this.cargando.set(false);
+      },
+      error: (error: unknown) => {
+        if (!silencioso || !this.servicios().length) this.error.set(mensajeError(error));
+        this.cargando.set(false);
+      },
     });
   }
 }

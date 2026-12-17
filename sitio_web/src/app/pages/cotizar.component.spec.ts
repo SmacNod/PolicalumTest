@@ -1,9 +1,11 @@
+import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CarritoService } from '../core/carrito.service';
+import { CmsStore } from '../core/cms.store';
 import { EmpresaStore } from '../core/empresa.store';
-import { LineaCarrito, VistaCotizacion } from '../core/models';
+import { FormatoCotizacion, LineaCarrito, VistaCotizacion } from '../core/models';
 import { PortalApi } from '../core/portal.api';
 import { CotizarComponent } from './cotizar.component';
 
@@ -11,12 +13,15 @@ describe('CotizarComponent', () => {
   let component: CotizarComponent;
   let lineas: LineaCarrito[];
   let api: {
+    formatoCotizacion: ReturnType<typeof vi.fn>;
     vistaCotizacion: ReturnType<typeof vi.fn>;
     cotizar: ReturnType<typeof vi.fn>;
   };
   let carrito: { snapshot: () => LineaCarrito[]; vaciar: ReturnType<typeof vi.fn> };
+  let cambiosPublicos: WritableSignal<number>;
 
   beforeEach(() => {
+    cambiosPublicos = signal(0);
     lineas = [{
       productoId: 'producto-1',
       nombre: 'Producto',
@@ -25,7 +30,9 @@ describe('CotizarComponent', () => {
       unidad: 'unidad',
     }];
     const vista: VistaCotizacion = { total: 20, cargos: { distrito: 'Trujillo' }, lineas: [] };
+    const formato: FormatoCotizacion = { utilidadPorcentaje: 10, distritos: [], conceptos: [] };
     api = {
+      formatoCotizacion: vi.fn(() => of(formato)),
       vistaCotizacion: vi.fn(() => of(vista)),
       cotizar: vi.fn(() => of({ id: 'cotizacion-1', estado: 'PENDIENTE', total: 20, lineas: [] })),
     };
@@ -35,6 +42,7 @@ describe('CotizarComponent', () => {
         { provide: PortalApi, useValue: api },
         { provide: CarritoService, useValue: carrito },
         { provide: EmpresaStore, useValue: {} },
+        { provide: CmsStore, useValue: { cambiosPublicos } },
       ],
     });
     component = TestBed.runInInjectionContext(() => new CotizarComponent());
@@ -80,5 +88,20 @@ describe('CotizarComponent', () => {
       lineas: [{ productoId: 'producto-1', fraccionId: undefined, cantidad: 2 }],
     }));
     expect(carrito.vaciar).toHaveBeenCalled();
+  });
+
+  it('invalidates a quote preview when ERP pricing rules change', () => {
+    const actualizacion: FormatoCotizacion = { utilidadPorcentaje: 12, distritos: [], conceptos: [] };
+    component.ngOnInit();
+    component.realizar();
+    api.formatoCotizacion.mockReturnValue(of(actualizacion));
+
+    cambiosPublicos.set(1);
+    TestBed.flushEffects();
+
+    expect(api.formatoCotizacion).toHaveBeenCalledTimes(2);
+    expect(component.formato()?.utilidadPorcentaje).toBe(12);
+    expect(component.vista()).toBeNull();
+    expect(component.error()).toContain('Recalcula antes de enviar');
   });
 });

@@ -1,0 +1,52 @@
+{
+  "id": "/",
+  "name": "POLICALUM | Policarbonatos y cubiertas",
+  "short_name": "POLICALUM",
+  "description": "Catálogo de policarbonatos, perfiles y accesorios. Consulta productos y solicita cotizaciones a POLICALUM.",
+  "lang": "es-PE",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "scope": "/",
+  "start_url": "/",
+  "theme_color": "#075591",
+  "background_color": "#0b071b",
+  "categories": ["shopping", "business"],
+  "icons": [
+    {
+      "src": "icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorar el catálogo",
+      "short_name": "Catálogo",
+      "description": "Busca policarbonatos, perfiles y accesorios.",
+      "url": "/catalogo",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Solicitar cotización",
+      "short_name": "Cotizar",
+      "description": "Cotiza materiales para tu proyecto.",
+      "url": "/cotizar",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

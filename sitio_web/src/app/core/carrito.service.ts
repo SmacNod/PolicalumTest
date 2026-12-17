@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, map } from 'rxjs';
-import { LineaCarrito } from './models';
+import { LineaCarrito, ProductoPublico } from './models';
 
 const CLAVE = 'policalum-carrito';
 const CLAVE_DIA = 'policalum-carrito-dia';
@@ -44,6 +44,31 @@ export class CarritoService {
 
   tiene(productoId: string): boolean {
     return this.lineas$.value.some((linea) => linea.productoId === productoId);
+  }
+
+  actualizarProducto(producto: ProductoPublico): void {
+    const actual = this.lineas$.value;
+    const actualizadas = actual.map((linea) => {
+      if (linea.productoId !== producto.id) return linea;
+      const fraccion = linea.fraccionId
+        ? producto.fracciones.find((item) => item.id === linea.fraccionId)
+        : undefined;
+      const disponible = producto.disponible && (!linea.fraccionId || !!fraccion);
+      const actualizada: LineaCarrito = {
+        ...linea,
+        nombre: producto.nombre,
+        precio: fraccion?.precio ?? (linea.fraccionId ? linea.precio : producto.precioPublico),
+        fraccionNombre: fraccion?.nombre ?? linea.fraccionNombre,
+        imagenUrl: producto.imagenUrl,
+        unidad: producto.unidad || linea.unidad,
+        disponible,
+      };
+      return Object.keys(actualizada).every((clave) =>
+        Reflect.get(actualizada, clave) === Reflect.get(linea, clave))
+        ? linea
+        : actualizada;
+    });
+    if (actualizadas.some((linea, indice) => linea !== actual[indice])) this.publicar(actualizadas);
   }
 
   /** El carrito quedó de otro día y conviene preguntar si se descarta. */

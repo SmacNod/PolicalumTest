@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, switchMap } from 'rxjs';
 import { Meta, Title } from '@angular/platform-browser';
@@ -7,6 +7,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FichaProductoComponent } from '../components/ficha-producto.component';
 import { VisorProductoComponent } from '../components/visor-producto.component';
 import { CarritoService } from '../core/carrito.service';
+import { CmsStore } from '../core/cms.store';
 import { PortalApi, cortePalabras, media, mensajeError, pen } from '../core/portal.api';
 import { ProductoPublico } from '../core/models';
 import { SeoService } from '../core/seo.service';
@@ -18,6 +19,7 @@ import { SeoService } from '../core/seo.service';
 })
 export class ProductoComponent implements OnInit {
   private readonly api = inject(PortalApi);
+  private readonly cms = inject(CmsStore);
   private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly titulo = inject(Title);
@@ -36,14 +38,9 @@ export class ProductoComponent implements OnInit {
     cantidad: [1, [Validators.required, Validators.min(0.0001)]],
   });
 
-  @HostListener('document:visibilitychange')
-  alVolver(): void {
-    if (document.visibilityState !== 'visible') return;
-    const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
-    this.api.producto(id).subscribe({
-      next: (producto) => this.producto.set(producto),
-      error: () => undefined,
+  constructor() {
+    effect(() => {
+      if (this.cms.cambiosPublicos() > 0) this.refrescarActual();
     });
   }
 
@@ -61,17 +58,35 @@ export class ProductoComponent implements OnInit {
       }),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-        next: (producto) => {
-          this.producto.set(producto);
-          this.seo.product(producto);
-          this.titulo.setTitle(`${producto.nombre} | POLICALUM`);
-          const resumen = cortePalabras(producto.descripcion, 24) || `${producto.nombre} con precio y stock publicados desde el almacén.`;
-          this.meta.updateTag({ name: 'description', content: resumen });
-          const primera = producto.fracciones[0]?.id ?? '';
-          this.form.patchValue({ fraccionId: producto.esFraccionable ? primera : '', cantidad: 1 });
-          this.cargarCercanos(producto);
-        },
+      next: (producto) => this.aplicarProducto(producto, false),
     });
+  }
+
+  private refrescarActual(): void {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!id) return;
+    this.api.producto(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (producto) => this.aplicarProducto(producto, true),
+      error: () => undefined,
+    });
+  }
+
+  private aplicarProducto(producto: ProductoPublico, preservarFormulario: boolean): void {
+    this.producto.set(producto);
+    this.seo.product(producto);
+    this.titulo.setTitle(`${producto.nombre} | POLICALUM`);
+    const resumen = cortePalabras(producto.descripcion, 24) || `${producto.nombre} con precio y stock publicados desde el almacén.`;
+    this.meta.updateTag({ name: 'description', content: resumen });
+    const fraccionActual = this.form.controls.fraccionId.value;
+    const fraccionDisponible = producto.fracciones.some((fraccion) => fraccion.id === fraccionActual);
+    const fraccionInicial = producto.fracciones[0]?.id ?? '';
+    this.form.patchValue({
+      fraccionId: producto.esFraccionable
+        ? preservarFormulario ? (fraccionDisponible ? fraccionActual : '') : fraccionInicial
+        : '',
+      cantidad: preservarFormulario ? this.form.controls.cantidad.value : 1,
+    });
+    this.cargarCercanos(producto);
   }
 
   private cargarCercanos(actual: ProductoPublico): void {

@@ -48,6 +48,7 @@ export class App implements OnDestroy {
   readonly pen = pen;
   readonly menu = signal(false);
   readonly desplazando = signal(false);
+  readonly enLinea = signal(navigator.onLine);
   readonly modalAviso = signal(false);
   readonly angosto = signal(false);
   private readonly consultaAncho = window.matchMedia('(max-width: 991px)');
@@ -81,6 +82,8 @@ export class App implements OnDestroy {
     if (evento.relatedTarget === null) this.detenerDesplazamientoPorBorde();
   };
   private readonly alPerderFoco = (): void => this.detenerDesplazamientoPorBorde();
+  private readonly alConectar = (): void => this.enLinea.set(true);
+  private readonly alDesconectar = (): void => this.enLinea.set(false);
   private readonly desplazarPorBorde = (marca: number): void => {
     this.cuadroBorde = 0;
     const puntero = this.punteroBorde;
@@ -128,6 +131,8 @@ export class App implements OnDestroy {
       document.addEventListener('pointerout', this.alSalirPuntero);
       window.addEventListener('blur', this.alPerderFoco);
     });
+    window.addEventListener('online', this.alConectar);
+    window.addEventListener('offline', this.alDesconectar);
     this.navegacion = this.router.events.pipe(
       filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
     ).subscribe((evento) => {
@@ -142,8 +147,10 @@ export class App implements OnDestroy {
     });
     this.aplicarAncho();
     this.consultaAncho.addEventListener('change', this.alCambiarAncho);
-    this.api.categorias().subscribe({ next: (lista) => this.categorias.set(lista), error: () => undefined });
-    this.api.sedes().subscribe({ next: (lista) => this.sedes.set(lista), error: () => undefined });
+    this.cargarDatosPublicos();
+    effect(() => {
+      if (this.cms.cambiosPublicos() > 0) this.cargarDatosPublicos();
+    });
     this.preguntarCarrito.set(this.carrito.deOtroDia());
     effect(() => {
       const paquete = this.cms.paquete();
@@ -154,10 +161,6 @@ export class App implements OnDestroy {
       }
       this.modalAviso.set(localStorage.getItem('policalum-aviso') !== imagen);
     });
-    this.api.productos({ page: 0 }).subscribe({
-      next: (pagina) => this.vitrina.set(pagina.content ?? []),
-      error: () => undefined,
-    });
   }
 
   ngOnDestroy(): void {
@@ -167,6 +170,8 @@ export class App implements OnDestroy {
     document.removeEventListener('pointermove', this.alMoverPuntero);
     document.removeEventListener('pointerout', this.alSalirPuntero);
     window.removeEventListener('blur', this.alPerderFoco);
+    window.removeEventListener('online', this.alConectar);
+    window.removeEventListener('offline', this.alDesconectar);
     this.detenerDesplazamientoPorBorde();
     document.body.style.overflow = '';
   }
@@ -220,6 +225,21 @@ export class App implements OnDestroy {
 
   private bloquearFondo(): void {
     document.body.style.overflow = this.angosto() && this.menu() ? 'hidden' : '';
+  }
+
+  private cargarDatosPublicos(): void {
+    this.api.categorias().subscribe({ next: (lista) => this.categorias.set(lista), error: () => undefined });
+    this.api.sedes().subscribe({ next: (lista) => this.sedes.set(lista), error: () => undefined });
+    this.api.productos({ page: 0 }).subscribe({
+      next: (pagina) => this.vitrina.set(pagina.content ?? []),
+      error: () => undefined,
+    });
+    for (const productoId of new Set(this.carrito.snapshot().map((linea) => linea.productoId))) {
+      this.api.producto(productoId).subscribe({
+        next: (producto) => this.carrito.actualizarProducto(producto),
+        error: () => undefined,
+      });
+    }
   }
 
   consulta(): URLSearchParams {

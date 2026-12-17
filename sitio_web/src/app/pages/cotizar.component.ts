@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CarritoService } from '../core/carrito.service';
+import { CmsStore } from '../core/cms.store';
 import { EmpresaStore } from '../core/empresa.store';
 import { CotizacionCreada, FormatoCotizacion, LineaCarrito, VistaCotizacion } from '../core/models';
 import { PortalApi, mensajeError, pen } from '../core/portal.api';
@@ -13,6 +14,7 @@ import { PortalApi, mensajeError, pen } from '../core/portal.api';
 })
 export class CotizarComponent implements OnInit {
   private readonly api = inject(PortalApi);
+  private readonly cms = inject(CmsStore);
   readonly carrito = inject(CarritoService);
   readonly marca = inject(EmpresaStore);
   readonly pen = pen;
@@ -33,10 +35,30 @@ export class CotizarComponent implements OnInit {
     website: [''],
   });
 
+  constructor() {
+    effect(() => {
+      if (this.cms.cambiosPublicos() > 0) untracked(() => this.cargarFormato(true));
+    });
+  }
+
   ngOnInit(): void {
+    this.cargarFormato();
+  }
+
+  private cargarFormato(silencioso = false): void {
     this.api.formatoCotizacion().subscribe({
-      next: (formato) => this.formato.set(formato),
-      error: () => this.error.set('No se pudo cargar el formato de cotización del ERP.'),
+      next: (formato) => {
+        const anterior = this.formato();
+        if (silencioso && anterior && JSON.stringify(anterior) !== JSON.stringify(formato) && this.vista()) {
+          this.vista.set(null);
+          this.vistaPayload = null;
+          this.error.set('Las reglas de cotización cambiaron en el ERP. Recalcula antes de enviar.');
+        }
+        this.formato.set(formato);
+      },
+      error: () => {
+        if (!silencioso) this.error.set('No se pudo cargar el formato de cotización del ERP.');
+      },
     });
   }
 

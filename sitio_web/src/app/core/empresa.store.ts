@@ -22,13 +22,11 @@ export class EmpresaStore {
     const nombre = this.empresa().nombreComercial?.trim() || 'POLICALUM';
     // Route titles are managed by Angular and SeoService, not asynchronous branding.
     const icono = this.logo() || 'favicon.svg';
-    document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach((nodo) => nodo.remove());
-    for (const rel of ['icon', 'apple-touch-icon']) {
-      const enlace = document.createElement('link');
-      enlace.rel = rel;
-      enlace.href = icono;
-      document.head.appendChild(enlace);
-    }
+    document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach((nodo) => nodo.remove());
+    const enlace = document.createElement('link');
+    enlace.rel = 'icon';
+    enlace.href = icono;
+    document.head.appendChild(enlace);
   }
 
   constructor() {

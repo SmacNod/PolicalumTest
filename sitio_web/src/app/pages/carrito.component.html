@@ -19,6 +19,7 @@
           <div>
             <strong>{{ linea.nombre }}</strong>
             <p class="muted">{{ linea.fraccionNombre || linea.unidad }} · {{ pen(linea.precio) }}</p>
+            @if (linea.disponible === false) { <p class="stock-estado" role="status">Este producto ya no está disponible. Quítalo para continuar.</p> }
             <input class="input qty" [attr.aria-label]="'Cantidad de ' + linea.nombre" type="number" min="0.0001" step="0.0001" [value]="linea.cantidad" (change)="carrito.cambiarCantidad($index, +$any($event.target).value)" />
           </div>
           <div>
@@ -32,10 +33,14 @@
       <div class="section-head" style="margin-top:1rem">
         <h2>Total aproximado {{ pen(total) }}</h2>
         <div class="hero-actions no-print">
-          <button type="button" class="btn btn-wa" (click)="compra.comprar(total)" [disabled]="compra.enviando()">
+          <button type="button" class="btn btn-wa" (click)="compra.comprar(total)" [disabled]="compra.enviando() || hayNoDisponibles(lineas)">
             {{ compra.enviando() ? 'Avisando a ventas…' : 'Comprar por WhatsApp' }}
           </button>
-          <a class="btn btn-primary" routerLink="/cotizar">Solicitar cotización</a>
+          @if (hayNoDisponibles(lineas)) {
+            <span class="btn btn-primary" aria-disabled="true">Solicitar cotización</span>
+          } @else {
+            <a class="btn btn-primary" routerLink="/cotizar">Solicitar cotización</a>
+          }
         </div>
         @if (compra.aviso()) { <p class="okbox">{{ compra.aviso() }}</p> }
       </div>

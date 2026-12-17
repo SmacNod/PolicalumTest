@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 
 export interface PaletaPublica {
@@ -51,34 +51,55 @@ export interface CmsPublico {
 @Injectable({ providedIn: 'root' })
 export class CmsStore {
   private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
   readonly paquete = signal<CmsPublico | null>(null);
   readonly revision = signal(0);
   readonly cambiosPublicos = signal(0);
   private eventos?: EventSource;
   private estilo?: HTMLStyleElement;
+  private cargaEnCurso = false;
+  private readonly alCambiarVisibilidad = (): void => {
+    if (document.visibilityState === 'visible') this.refrescarPublicos();
+  };
 
   constructor() {
     this.cargar();
     this.escuchar();
+    const temporizador = window.setInterval(() => {
+      if (document.visibilityState === 'visible') this.refrescarPublicos();
+    }, 30_000);
+    document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
+    this.destroyRef.onDestroy(() => {
+      window.clearInterval(temporizador);
+      document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
+      this.eventos?.close();
+    });
   }
 
   cargar(): void {
+    if (this.cargaEnCurso) return;
+    this.cargaEnCurso = true;
     this.http.get<CmsPublico>(`${environment.apiUrl}/api/v1/public/cms`).subscribe({
       next: (paquete) => {
         this.paquete.set(paquete);
         this.aplicar(paquete);
         this.revision.update((valor) => valor + 1);
       },
-      error: () => undefined,
+      error: () => { this.cargaEnCurso = false; },
+      complete: () => { this.cargaEnCurso = false; },
     });
+  }
+
+  private refrescarPublicos(): void {
+    this.cambiosPublicos.update((valor) => valor + 1);
+    this.cargar();
   }
 
   private escuchar(): void {
     if (typeof EventSource === 'undefined') return;
     this.eventos = new EventSource(`${environment.apiUrl}/api/v1/public/cms/eventos`);
     this.eventos.addEventListener('cms', () => {
-      this.cambiosPublicos.update((valor) => valor + 1);
-      this.cargar();
+      if (document.visibilityState === 'visible') this.refrescarPublicos();
     });
     this.eventos.onerror = () => undefined;
   }
