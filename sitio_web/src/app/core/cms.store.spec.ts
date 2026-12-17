@@ -39,7 +39,9 @@ describe('ERP palette', () => {
     const store = TestBed.inject(CmsStore);
     flush(response());
     expect(css()).toContain('--accent:#218048');
-    expect(css()).toContain('--paper:#FDFDFD');
+    expect(css()).not.toContain('--paper:#FDFDFD');
+    expect(css()).toContain('[data-tema="noche"]');
+    expect(css()).not.toContain('[data-tema="noche"] { --paper:#FDFDFD');
     store.cargar();
     flush({ baseFontSize: 16 });
     expect(css()).not.toContain('--accent:');

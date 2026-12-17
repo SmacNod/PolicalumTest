@@ -7,6 +7,8 @@ import { CmsStore } from './core/cms.store';
 import { EmpresaStore } from './core/empresa.store';
 import { PortalApi } from './core/portal.api';
 import { InicioComponent } from './pages/inicio.component';
+import { routes } from './app.routes';
+import { App } from './app';
 
 describe('sitio', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.unstubAllGlobals(); });
@@ -69,5 +71,52 @@ describe('sitio', () => {
     expect(dom.querySelector('.hero-banner video')?.getAttribute('poster')).toBe(component.clips[2].poster);
     component.irBanner(1);
     component.ngOnDestroy();
+  });
+
+  it('ofrece una ruta rápida de cotización y contacto de WhatsApp en la home', () => {
+    const { dom } = inicio();
+    expect(dom.querySelector('#cotizador-rapido')).toBeTruthy();
+    expect(dom.querySelector('#cotizador-rapido a[href="/cotizar"]')).toBeTruthy();
+    expect(dom.querySelector('#whatsapp-flotante')).toBeNull();
+  });
+
+  it('expone las rutas legales y de seguimiento requeridas por el sitio', () => {
+    const paths = routes.map((route) => route.path);
+    expect(paths).toContain('cookies');
+    expect(paths).toContain('seguridad');
+    expect(paths).toContain('cambios');
+    expect(paths).toContain('seguimiento');
+  });
+
+  it('atenúa las acciones flotantes mientras se desplaza y las restaura al detenerse', () => {
+    vi.useFakeTimers();
+    const handler = Reflect.get(App.prototype, 'alDesplazar') as ((this: {
+      desplazando: ReturnType<typeof signal<boolean>>;
+      timerDesplazamiento: number;
+    }) => void) | undefined;
+    expect(handler).toBeTypeOf('function');
+    const instancia = { desplazando: signal(false), timerDesplazamiento: 0 };
+    handler?.call(instancia);
+    expect(instancia.desplazando()).toBe(true);
+    vi.advanceTimersByTime(900);
+    expect(instancia.desplazando()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('desplaza en la dirección del borde y se detiene en el centro o al final del contenido', () => {
+    const pasoBorde = Reflect.get(App, 'pasoBorde') as ((
+      coordenada: number,
+      inicio: number,
+      fin: number,
+      desplazamiento: number,
+      contenido: number,
+      visible: number,
+    ) => number) | undefined;
+    expect(pasoBorde).toBeTypeOf('function');
+    expect(pasoBorde?.(980, 0, 1000, 100, 1200, 1000)).toBeCloseTo(6);
+    expect(pasoBorde?.(20, 0, 1000, 100, 1200, 1000)).toBeCloseTo(-6);
+    expect(pasoBorde?.(500, 0, 1000, 100, 1200, 1000)).toBe(0);
+    expect(pasoBorde?.(980, 0, 1000, 100, 1200, 1000)).toBeLessThanOrEqual(12);
+    expect(pasoBorde?.(980, 0, 1000, 200, 1000, 1000)).toBe(0);
   });
 });

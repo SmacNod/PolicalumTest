@@ -133,6 +133,109 @@ export class FaqComponent {
 }
 
 @Component({
+  selector: 'app-cookies',
+  template: `
+    <article class="legal section">
+      <h1>Política de cookies</h1>
+      <p>Este sitio usa únicamente almacenamiento local esencial para recordar el tema visual, el carrito y el consentimiento de cookies.</p>
+      <p>No activamos analítica ni publicidad antes de tu consentimiento. Puedes retirar el consentimiento eliminando los datos de este sitio desde tu navegador.</p>
+      <p><strong>Borrador sujeto a revisión legal.</strong></p>
+    </article>
+  `,
+})
+export class CookiesComponent {}
+
+@Component({
+  selector: 'app-seguridad',
+  template: `
+    <article class="legal section">
+      <h1>Seguridad de pagos y cuentas</h1>
+      <p>Las operaciones de pago se realizan o se habilitarán mediante un proveedor externo. Los datos de tarjeta no deben enviarse a POLICALUM ni almacenarse en este sitio.</p>
+      <p>Las notificaciones deben verificar su firma en el servidor. Las sesiones y credenciales se protegerán con control de acceso, registro de auditoría y límites de intento.</p>
+      <p><strong>Borrador sujeto a revisión técnica y legal.</strong></p>
+    </article>
+  `,
+})
+export class SeguridadComponent {}
+
+@Component({
+  selector: 'app-cambios',
+  template: `
+    <article class="legal section">
+      <h1>Cambios, devoluciones y garantía</h1>
+      <p>Los materiales cortados a medida requieren revisión previa antes de aceptar un cambio o devolución. El producto debe conservar embalaje, medidas y estado de recepción.</p>
+      <p>Si una plancha o accesorio llega defectuoso, registra la incidencia con fotos, número de pedido o cotización y fecha de entrega.</p>
+      <p>Los cambios se aprueban después de verificar el producto y quedan sujetos a los términos acordados con ventas.</p>
+      <p><strong>Borrador sujeto a revisión legal.</strong></p>
+    </article>
+  `,
+})
+export class CambiosComponent {}
+
+@Component({
+  selector: 'app-seguimiento',
+  template: `
+    <article class="legal section seguimiento">
+      <p class="kicker">Seguimiento</p>
+      <h1>Consulta tu pedido</h1>
+      <p>Ingresa el código publicado en tu confirmación para consultar el estado real del ERP.</p>
+      <form class="panel" (submit)="$event.preventDefault()">
+        <label class="field"><span>Código de pedido</span><input class="input" name="codigo" placeholder="Ej. PED-000123" /></label>
+        <button type="submit" class="btn btn-primary">Consultar estado</button>
+      </form>
+      <p class="muted">La consulta segura requiere habilitar el servicio público de seguimiento en el ERP.</p>
+    </article>
+  `,
+})
+export class SeguimientoComponent {}
+
+@Component({
+  selector: 'app-cuenta',
+  template: `
+    <article class="legal section">
+      <p class="kicker">Cuenta</p>
+      <h1>Mi cuenta</h1>
+      <p>Desde esta sección podrás consultar pedidos, cotizaciones, comprobantes, direcciones y datos de facturación.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" routerLink="/seguimiento">Consultar pedido</a>
+        <a class="btn btn-line" routerLink="/cotizar">Ver cotizaciones</a>
+      </div>
+      <p class="muted">El inicio de sesión, registro y descarga de comprobantes se habilitarán al conectar los servicios de identidad del ERP.</p>
+    </article>
+  `,
+  imports: [RouterLink],
+})
+export class CuentaComponent {}
+
+@Component({
+  selector: 'app-not-found',
+  template: `
+    <article class="empty-state">
+      <p class="kicker">Error 404</p>
+      <h1>Esta medida no encaja con la ruta.</h1>
+      <p>La página que buscas no existe o cambió de dirección.</p>
+      <a class="btn btn-primary" routerLink="/">Volver al inicio</a>
+    </article>
+  `,
+  imports: [RouterLink],
+})
+export class NotFoundComponent {}
+
+@Component({
+  selector: 'app-error-500',
+  template: `
+    <article class="empty-state">
+      <p class="kicker">Error 500</p>
+      <h1>El servicio está tomando un descanso.</h1>
+      <p>No pudimos completar la operación. Inténtalo nuevamente; tu carrito y tus datos se conservan en este navegador.</p>
+      <a class="btn btn-primary" routerLink="/">Volver al inicio</a>
+    </article>
+  `,
+  imports: [RouterLink],
+})
+export class Error500Component {}
+
+@Component({
   selector: 'app-blog',
   imports: [RouterLink],
   template: `

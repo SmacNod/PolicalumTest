@@ -17,5 +17,11 @@ export const routes: Routes = [
   { path: 'blog', loadComponent: () => import('./pages/legal.component').then((m) => m.BlogComponent), title: 'Blog y noticias | POLICALUM' },
   { path: 'garantia', loadComponent: () => import('./pages/legal.component').then((m) => m.GarantiaComponent), title: 'Garantía | POLICALUM' },
   { path: 'faq', loadComponent: () => import('./pages/legal.component').then((m) => m.FaqComponent), title: 'Preguntas frecuentes | POLICALUM' },
-  { path: '**', redirectTo: '' },
+  { path: 'cookies', loadComponent: () => import('./pages/legal.component').then((m) => m.CookiesComponent), title: 'Política de cookies | POLICALUM' },
+  { path: 'seguridad', loadComponent: () => import('./pages/legal.component').then((m) => m.SeguridadComponent), title: 'Política de seguridad | POLICALUM' },
+  { path: 'cambios', loadComponent: () => import('./pages/legal.component').then((m) => m.CambiosComponent), title: 'Cambios y devoluciones | POLICALUM' },
+  { path: 'seguimiento', loadComponent: () => import('./pages/legal.component').then((m) => m.SeguimientoComponent), title: 'Seguimiento de pedido | POLICALUM' },
+  { path: 'cuenta', loadComponent: () => import('./pages/legal.component').then((m) => m.CuentaComponent), title: 'Mi cuenta | POLICALUM' },
+  { path: '500', loadComponent: () => import('./pages/legal.component').then((m) => m.Error500Component), title: 'Servicio no disponible | POLICALUM' },
+  { path: '**', loadComponent: () => import('./pages/legal.component').then((m) => m.NotFoundComponent), title: 'Página no encontrada | POLICALUM' },
 ];

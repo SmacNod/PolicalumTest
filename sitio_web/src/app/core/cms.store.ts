@@ -91,7 +91,6 @@ export class CmsStore {
     // Legacy ERP fields apply only when the per-mode palette is absent.
     const legado = [
       hex(paquete.primaryColor, '') ? `--accent:${paquete.primaryColor};--accent-ink:${textoSobre(paquete.primaryColor)}` : '',
-      hex(paquete.secondaryColor, '') ? `--paper:${paquete.secondaryColor};--card:${paquete.secondaryColor}` : '',
     ].filter(Boolean).join(';');
     const css = `:root, [data-tema="dia"] { ${dia ? variables(dia) : legado} } [data-tema="noche"] { ${noche ? variables(noche, true) : legado} }`;
     if (!this.estilo) {
@@ -107,8 +106,10 @@ function variables(paleta: PaletaPublica, noche = false): string {
   const acento = hex(paleta.acento, noche ? '#bba5ff' : '#0d47a1');
   const fondo = hex(paleta.fondo, noche ? '#0b071b' : '#f3f6fb');
   const tarjeta = hex(paleta.tarjeta, noche ? '#171229' : '#ffffff');
-  const texto = hex(paleta.texto, noche ? '#f3f7fb' : '#0c1724');
-  const suave = hex(paleta.textoSuave, noche ? '#b7c6d3' : '#3c4d5c');
+  const textoLeido = hex(paleta.texto, noche ? '#f3f7fb' : '#0c1724');
+  const suaveLeido = hex(paleta.textoSuave, noche ? '#b7c6d3' : '#3c4d5c');
+  const texto = contraste(textoLeido, fondo, tarjeta);
+  const suave = contraste(suaveLeido, fondo, tarjeta);
   const oferta = hex(paleta.oferta, '#c62828');
   const franja = hex(paleta.franja, '#0c1724');
   return [

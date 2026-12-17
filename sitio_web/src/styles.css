@@ -20,7 +20,6 @@
   --danger: #9a3412;
   --trust: #0c1724;
   --trust-ink: #f4f8fb;
-  --scrollbar: #7f93a3;
   --shadow: 0 16px 40px rgb(12 23 36 / 8%);
   --stage: var(--bg);
   --card: var(--paper);
@@ -43,15 +42,16 @@
   --danger: #ffb4a2;
   --trust: #041018;
   --trust-ink: #f3f7fb;
-  --scrollbar: #3ad0ea;
   --shadow: 0 18px 40px rgb(0 0 0 / 35%);
   --stage: var(--bg);
   --card: var(--paper);
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
+html { scroll-behavior: smooth; }
 html, body { min-height: 100%; }
+*, *::before, *::after { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body {
   margin: 0;
   color: var(--ink);
@@ -63,9 +63,6 @@ body {
   font-size: 15px;
   transition: background-color .35s ease, color .35s ease;
 }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 99px; }
-::-webkit-scrollbar-track { background: transparent; }
 a { color: inherit; text-decoration: none; }
 img, video { max-width: 100%; display: block; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -92,6 +89,26 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .atencion.cerrado { background: #7f1d1d; color: #fef2f2; }
 .precio-antes { margin-right: 0.4rem; color: var(--muted, #667); text-decoration: line-through; font-weight: 500; }
 .trust { font-weight: 650; letter-spacing: 0.04em; }
+.cookies-banner {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 45;
+  width: min(520px, calc(100vw - 48px));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.cookies-banner p { margin: 0; font-size: 13px; }
+.cookies-banner > div { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.cookies-banner a { font-size: 12px; text-decoration: underline; }
 .mast {
   position: sticky;
   top: 0;
@@ -169,6 +186,22 @@ img.mark { background: transparent; object-fit: contain; }
 .browse-legal { display: flex; gap: 12px; flex-wrap: wrap; }
 
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.9fr); gap: 22px; align-items: stretch; margin-bottom: 18px; }
+.quick-quote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin: 28px 0;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--paper)), var(--paper));
+}
+.quick-quote h2 { max-width: 20ch; margin: 8px 0 12px; }
+.quick-quote p { max-width: 58ch; }
+.quick-quote-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.quick-quote-actions .btn { min-width: 180px; }
 .hero-copy, .hero-visual, .band article, .tile, .panel, .sheet, .map-card, .service {
   background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
 }
@@ -442,10 +475,18 @@ dialog.visor-obra::backdrop { background: transparent; }
 .flotantes {
   position: fixed; right: 16px; bottom: 16px; z-index: 40;
   display: flex; align-items: flex-end; gap: 10px;
+  transition: opacity .22s ease, transform .22s ease;
 }
 .flotante {
   width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
   box-shadow: var(--shadow);
+  animation: accion-aparece .38s cubic-bezier(.2,.8,.2,1) both;
+}
+.flotante.wa { animation-delay: .08s; }
+.shell.desplazando .flotantes { opacity: .3; transform: scale(.96); }
+@keyframes accion-aparece {
+  from { opacity: 0; transform: translateY(10px) scale(.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .flotante.chat { border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .flotante.wa { background: #25d366; color: #ffffff; border: 0; }
@@ -484,7 +525,7 @@ dialog.visor-obra::backdrop { background: transparent; }
 .materiales { scroll-margin-top: 96px; }
 .reel {
   display: flex; gap: 14px; overflow-x: auto;
-  padding: 4px 2px 12px; scrollbar-width: thin; scroll-behavior: auto;
+  padding: 4px 2px 12px; scroll-behavior: auto;
 }
 .reel-item {
   position: relative; flex: 0 0 230px; height: 408px; scroll-snap-align: start;
@@ -631,7 +672,7 @@ dialog.visor-reel::backdrop { background: transparent; }
   .works { grid-template-columns: 1fr 1fr; }
   .hero-visual { min-height: 280px; }
   .dock {
-    display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     background: var(--paper); border-top: 1px solid var(--line); padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
   }
   .dock a { text-align: center; color: var(--muted); font-size: 12px; font-weight: 700; }
@@ -646,6 +687,18 @@ dialog.visor-reel::backdrop { background: transparent; }
   .hero-actions .btn, .section-head .btn { width: 100%; }
   .service, .line { display: grid; grid-template-columns: 1fr; }
   .works { grid-template-columns: 1fr; }
+  .quick-quote { grid-template-columns: 1fr; }
+  .quick-quote-actions { justify-content: stretch; }
+  .quick-quote-actions .btn { width: 100%; min-width: 0; }
+  .cookies-banner {
+    left: 12px;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: auto;
+    grid-template-columns: 1fr;
+  }
+  .cookies-banner > div { justify-content: stretch; }
+  .cookies-banner .btn { flex: 1; }
 }
 @media (max-width: 575px) {
   .pie-grid, .band { grid-template-columns: 1fr; }
@@ -656,6 +709,8 @@ dialog.visor-reel::backdrop { background: transparent; }
     animation: none !important;
     transition: none !important;
   }
+  .flotante { animation: none !important; }
+  .flotantes { transition: none !important; }
 }
 .roof-fallback { position: absolute; left: 57%; top: 28%; width: 38%; height: 34%; display: flex; transform: perspective(800px) rotateX(48deg) rotateZ(-12deg); border: 5px solid var(--muted); }
 .roof-fallback span { flex: 1; border-inline: 2px solid var(--muted); background: repeating-linear-gradient(90deg, transparent 0 10px, color-mix(in srgb, var(--accent) 28%, transparent) 10px 12px), color-mix(in srgb, var(--paper) 35%, transparent); }

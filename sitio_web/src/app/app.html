@@ -1,5 +1,5 @@
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
-<div class="shell" [class.menu-abierto]="menu()" [class.inicio-cinema]="ruta().split('?')[0].split('#')[0] === '/'">
+<div class="shell" [class.menu-abierto]="menu()" [class.desplazando]="desplazando()" [class.inicio-cinema]="ruta().split('?')[0].split('#')[0] === '/'">
   <div class="marco">
   <aside class="browse" aria-label="Menú" [attr.inert]="menu() ? null : ''" [attr.aria-hidden]="menu() ? null : 'true'">
     <a class="brand side-brand" routerLink="/">@if (marca.logo(); as logo) { <img class="mark" [src]="logo" [alt]="marca.empresa().nombreComercial" /> } @else { <span class="mark">{{ (marca.empresa().nombreComercial || 'P').charAt(0) }}</span> }<span>{{ marca.empresa().nombreComercial }}</span></a>
@@ -28,6 +28,16 @@
 
   <div class="columna">
   @if (bannerVisible()) { <p class="trust">{{ bannerVisible() }}</p> }
+  @if (cookiesPendientes()) {
+    <aside class="cookies-banner" role="dialog" aria-label="Consentimiento de cookies">
+      <p><strong>Tu privacidad</strong><br />Usamos solo almacenamiento esencial para el carrito, el tema y recordar esta decisión.</p>
+      <div>
+        <button type="button" class="btn btn-line btn-sm" (click)="rechazarCookies()">Solo esenciales</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="aceptarCookies()">Aceptar</button>
+        <a routerLink="/cookies">Más información</a>
+      </div>
+    </aside>
+  }
   @if (cms.paquete()?.atencion?.configurado) {
     <p class="atencion" [class.abierto]="cms.paquete()?.atencion?.abiertoAhora" [class.cerrado]="cms.paquete()?.atencion?.configurado && !cms.paquete()?.atencion?.abiertoAhora">{{ cms.paquete()?.atencion?.texto }}</p>
   }
@@ -126,6 +136,9 @@
           <a routerLink="/garantia">Garantía de fábrica</a>
           <a routerLink="/faq">Preguntas frecuentes</a>
           <a routerLink="/envios">Envíos</a>
+          <a routerLink="/cookies">Cookies</a>
+          <a routerLink="/seguridad">Seguridad</a>
+          <a routerLink="/cambios">Cambios y devoluciones</a>
         </div>
         <div>
           <p class="pie-titulo">Contáctanos</p>
@@ -167,5 +180,7 @@
 <nav class="dock" aria-label="Móvil">
   <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
   <a routerLink="/catalogo" routerLinkActive="active">Productos</a>
+  <a routerLink="/cotizar" routerLinkActive="active">Cotizar</a>
   <a routerLink="/carrito" routerLinkActive="active">Carrito</a>
+  <a routerLink="/cuenta" routerLinkActive="active">Cuenta</a>
 </nav>
