@@ -788,17 +788,30 @@
 .dashboard-heading {
   position: relative;
   display: grid;
-  justify-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 45%);
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.75rem);
   min-width: 0;
-  padding: 8px 3.5rem;
-  text-align: center;
+  padding: 8px 0;
+  text-align: left;
 }
 
 .dashboard-intro {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 7px;
-  width: min(100%, 54rem);
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-heading-context {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.dashboard-heading-context .dashboard-kpi {
+  min-height: 90px;
+  padding: 10px 12px;
 }
 
 .dashboard-eyebrow {
@@ -813,7 +826,7 @@
 .dashboard-heading h1 {
   margin: 0;
   color: var(--color-text);
-  text-align: center;
+  text-align: left;
 }
 
 .dashboard-greeting {
@@ -853,6 +866,22 @@
 
   .dashboard-retry {
     position: static;
-    justify-self: center;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-heading-context {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-heading-context {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

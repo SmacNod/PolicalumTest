@@ -1,8 +1,8 @@
 <section class="module-page">
   <app-page-header [title]="tab === 'cuentas' ? 'Cuentas financieras' : tab === 'retiros' ? 'Retiros de socios' : tab === 'gastos' ? 'Gastos empresariales' : 'Finanzas'" [subtitle]="'La utilidad resta nómina y gastos de local: alquiler, agua, luz y personal.'" [actionLabel]="tab === 'cuentas' ? 'Nueva cuenta' : tab === 'retiros' ? 'Registrar retiro' : tab === 'gastos' ? 'Registrar gasto' : ''" (action)="accionCabecera()">
+    <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
     <app-export-buttons modulo="gastos" [filtros]="textoFiltros"></app-export-buttons>
   </app-page-header>
-  <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
 
   <ng-container *ngIf="tab === 'resumen'">
     <app-filter-bar>

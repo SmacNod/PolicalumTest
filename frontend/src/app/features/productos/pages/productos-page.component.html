@@ -1,28 +1,28 @@
 <section class="module-page catalogo">
-  <app-page-header title="Productos" subtitle="Administra el catálogo, precios, imágenes y existencias por sede y almacén."></app-page-header>
-
-  <div class="catalogo-resumen" *ngIf="!state.loading" aria-label="Resumen del inventario">
-    <article class="resumen-indicador">
-      <span>Total SKU</span>
-      <strong>{{ state.totalElements }}</strong>
-      <small>Productos en catálogo</small>
-    </article>
-    <article class="resumen-indicador">
-      <span>Con stock</span>
-      <strong>{{ dashboard?.productosConStock ?? 0 }}</strong>
-      <small>Productos con existencias</small>
-    </article>
-    <article class="resumen-indicador">
-      <span>Valor del inventario</span>
-      <strong>{{ dashboard?.valorInventario | pen }}</strong>
-      <small>Valor total en almacén</small>
-    </article>
-    <article class="resumen-indicador resumen-alertas">
-      <span>Bajo stock</span>
-      <strong>{{ dashboard?.alertasBajoMinimo ?? alertas.length }}</strong>
-      <small>Productos por debajo del mínimo</small>
-    </article>
-  </div>
+  <app-page-header title="Productos" subtitle="Administra el catálogo, precios, imágenes y existencias por sede y almacén.">
+    <div class="catalogo-resumen" *ngIf="!state.loading" aria-label="Resumen del inventario">
+      <article class="resumen-indicador">
+        <span>Total SKU</span>
+        <strong>{{ state.totalElements }}</strong>
+        <small>Productos en catálogo</small>
+      </article>
+      <article class="resumen-indicador">
+        <span>Con stock</span>
+        <strong>{{ dashboard?.productosConStock ?? 0 }}</strong>
+        <small>Productos con existencias</small>
+      </article>
+      <article class="resumen-indicador">
+        <span>Valor del inventario</span>
+        <strong>{{ dashboard?.valorInventario | pen }}</strong>
+        <small>Valor total en almacén</small>
+      </article>
+      <article class="resumen-indicador resumen-alertas">
+        <span>Bajo stock</span>
+        <strong>{{ dashboard?.alertasBajoMinimo ?? alertas.length }}</strong>
+        <small>Productos por debajo del mínimo</small>
+      </article>
+    </div>
+  </app-page-header>
 
   <div class="catalogo-layout">
     <div class="catalogo-main">

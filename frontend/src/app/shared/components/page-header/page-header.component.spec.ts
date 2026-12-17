@@ -13,10 +13,10 @@ describe('PageHeaderComponent', () => {
   it('shows view-specific status and result context beside the page title', () => {
     const fixture = TestBed.createComponent(PageHeaderComponent);
     fixture.componentRef.setInput('title', 'Proveedores');
-    Object.assign(fixture.componentInstance, { contextItems: [
+    fixture.componentRef.setInput('contextItems', [
       { label: 'Estado', value: 'Activos', tone: 'success' },
       { label: 'Resultados', value: 12 },
-    ] });
+    ]);
     fixture.detectChanges();
 
     const header = fixture.nativeElement as HTMLElement;

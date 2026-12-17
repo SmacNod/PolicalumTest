@@ -1185,6 +1185,146 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   line-height: var(--page-title-line-height) !important;
   font-weight: 700;
   letter-spacing: -0.025em;
+  text-align: left;
+  margin-inline: 0;
+}
+
+.app-content .page-header-main {
+  flex: 1 1 20rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.app-content .page-header-actions {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+.app-content .page-header-context {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.app-content .page-header-context-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 10px;
+  color: var(--color-text);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.app-content .page-header-context-label {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.app-content .page-header-context-item strong {
+  color: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.app-content .page-header-context-item[data-tone="info"] {
+  color: var(--color-info);
+  background: var(--color-info-bg);
+  border-color: color-mix(in srgb, var(--color-info) 28%, var(--color-border));
+}
+
+.app-content .page-header-context-item[data-tone="success"] {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  border-color: color-mix(in srgb, var(--color-success) 28%, var(--color-border));
+}
+
+.app-content .page-header-context-item[data-tone="warning"] {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border-color: color-mix(in srgb, var(--color-warning) 28%, var(--color-border));
+}
+
+.app-content .page-header-context-item[data-tone="danger"] {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  border-color: color-mix(in srgb, var(--color-danger) 28%, var(--color-border));
+}
+
+.app-content .page-header-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-content .page-header-actions app-tabs {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app-content .page-header-actions .catalogo-resumen {
+  flex: 0 1 600px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 600px);
+  gap: 8px;
+}
+
+.app-content .page-header-actions .catalogo-resumen .resumen-indicador {
+  min-height: 80px;
+  padding: 10px 12px;
+}
+
+.app-content .page-header-actions .page-header-filter-group {
+  display: flex;
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.app-content .page-header-actions .page-header-filter-group > button {
+  width: auto;
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .app-content .page-header-main {
+    flex: 0 1 auto;
+  }
+
+  .app-content .page-header-actions {
+    justify-content: flex-start;
+  }
+
+  .app-content .page-header-context {
+    justify-content: flex-start;
+    margin-inline-start: 0;
+  }
+
+  .app-content .page-header-actions .page-header-filter-group {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-content .page-header-actions .catalogo-resumen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app-content .error-page h1 {
   text-align: center;
   margin-inline: auto;
 }

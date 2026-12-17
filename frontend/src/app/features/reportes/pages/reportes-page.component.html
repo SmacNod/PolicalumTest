@@ -1,8 +1,8 @@
 <section class="module-page">
   <app-page-header title="Reportes" subtitle="Ventas, rentabilidad, clientes, proveedores y arqueos. PDF y Excel salen con el formato corporativo.">
+    <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
     <app-export-buttons [modulo]="moduloExportacion" [filtros]="filtrosExportacion"></app-export-buttons>
   </app-page-header>
-  <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
   <app-filter-bar>
     <app-form-field label="Desde" inputId="rep-desde"><input id="rep-desde" class="input" type="date" [formControl]="filtros.controls.desde" /></app-form-field>
     <app-form-field label="Hasta" inputId="rep-hasta"><input id="rep-hasta" class="input" type="date" [formControl]="filtros.controls.hasta" /></app-form-field>
