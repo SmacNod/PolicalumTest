@@ -25,10 +25,11 @@
   display: grid;
 
   grid-template-columns:
-    auto
     minmax(0, 1fr)
     minmax(190px, 270px)
     auto;
+
+  grid-template-areas: "search context actions";
 
   align-items: center;
 
@@ -78,10 +79,12 @@
 }
 
 .header-menu {
+  grid-area: menu;
   flex: 0 0 auto;
 }
 
 .header-actions {
+  grid-area: actions;
   justify-content: flex-end;
 
   gap: .45rem;
@@ -96,6 +99,7 @@
 }
 
 .header-context {
+  grid-area: context;
   display: flex;
   align-items: center;
   gap: .7rem;
@@ -233,6 +237,7 @@
    ============================================================ */
 
 .search-shell {
+  grid-area: search;
   position: relative;
 
   display: flex;
@@ -241,7 +246,7 @@
   gap: .7rem;
 
   width: 100%;
-  max-width: 760px;
+  max-width: none;
   min-width: 0;
 
   min-height: 46px;
@@ -1102,7 +1107,8 @@
 
 @media (max-width: 1199px) {
   .app-header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "search actions";
   }
 
   .header-context {
@@ -1795,4 +1801,4 @@
     width: min(290px, calc(100vw - 24px));
   }
 }
-@media (min-width: 641px) { .header-menu { display: none !important; } }
+@media (min-width: 721px) { .header-menu { display: none !important; } }
