@@ -17,6 +17,7 @@ import { ComprobanteSunat, FacturacionElectronicaApiService, FacturacionElectron
 })
 export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   @Input() sedeId = '';
+  @Input() compacto = false;
   panel: FacturacionElectronicaPanel | null = null;
   error: string | null = null;
   private readonly destroy$ = new Subject<void>();
@@ -33,6 +34,11 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   get rucVisible(): string {
     const ruc = this.panel?.ruc?.trim();
     return ruc ? ruc : '20·········';
+  }
+
+  get historialVisible(): ComprobanteSunat[] {
+    const historial = this.panel?.historial ?? [];
+    return this.compacto ? historial.slice(0, 3) : historial;
   }
 
   estadoClase(estado: string | undefined): string { return estado || 'PENDIENTE'; }

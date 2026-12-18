@@ -10,6 +10,7 @@ import { TokenService } from '../../../services/token.service';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { CajaSessionService } from '../../../shared/services/caja-session.service';
 import { SedeFiltroService } from '../../../shared/services/sede-filtro.service';
+import { DashboardPeriodo, obtenerRangoDashboard } from './dashboard-date-range';
 import { CatalogoFraccionesApiService } from '../../catalogo-fracciones/data-access/catalogo-fracciones.api';
 import { ClientesApiService } from '../../clientes/data-access/clientes.api';
 import { ComprasApiService } from '../../compras/data-access/compras.api';
@@ -37,8 +38,12 @@ interface FraccionPanel { nombre: string; etiqueta: string; ancho: number; }
 })
 export class DashboardAdminPageComponent implements OnDestroy {
   readonly esAdmin: boolean;
-  nombreUsuario = 'usuario';
-  horaActual = '';
+  readonly periodos: Array<{ valor: DashboardPeriodo; etiqueta: string }> = [
+    { valor: '30D', etiqueta: '30 días' },
+    { valor: '90D', etiqueta: '90 días' },
+    { valor: '7M', etiqueta: '7 meses' },
+  ];
+  periodo: DashboardPeriodo = '30D';
   cargando = true;
   error: string | null = null;
   ventasHoy: Api.VentasResumenDTO | null = null;
@@ -51,6 +56,7 @@ export class DashboardAdminPageComponent implements OnDestroy {
   etiquetas: string[] = [];
   sedeId = '';
   fracciones: FraccionPanel[] = [];
+  fraccionesActivas = 0;
   productoFraccion = 'Sin fracciones activas';
   clientes = 0;
   cotizaciones = 0;
@@ -63,7 +69,6 @@ export class DashboardAdminPageComponent implements OnDestroy {
   ganancia: GananciaPersonalResponseDTO | null = null;
   private readonly destroy$ = new Subject<void>();
   private carga = 0;
-  private reloj: number | null = null;
 
   constructor(
     private readonly token: TokenService,
@@ -82,11 +87,6 @@ export class DashboardAdminPageComponent implements OnDestroy {
     private readonly http: HttpClient,
   ) {
     this.esAdmin = this.token.getRol() === 'ROLE_ADMIN';
-    this.nombreUsuario = this.token.getUser()?.nombre?.trim().split(/\s+/)[0] || 'usuario';
-    this.actualizarHora();
-    if (typeof window !== 'undefined') {
-      this.reloj = window.setInterval(() => this.actualizarHora(), 60_000);
-    }
     effect(() => {
       const sedeId = this.sedeFiltro.sedeId();
       untracked(() => this.cargar(sedeId));
@@ -96,21 +96,35 @@ export class DashboardAdminPageComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    if (this.reloj !== null && typeof window !== 'undefined') window.clearInterval(this.reloj);
   }
 
-  private actualizarHora(): void {
-    this.horaActual = new Intl.DateTimeFormat('es-PE', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(new Date());
-  }
+  get sedeNombre(): string { return this.sedeFiltro.nombre(); }
 
   get cajaEstado(): string {
     const turno = this.caja.turno();
     if (!turno?.id) return 'Sin turno';
     return turno.estado === 'CERRADO' ? 'Cerrada' : 'Abierta';
+  }
+
+  get maximoProducto(): number {
+    return Math.max(0, ...this.estrella.map((item) => Number(item.ingresoNeto ?? 0)));
+  }
+
+  get maximoVendedor(): number {
+    return Math.max(0, ...this.vendedores.map((vendedor) => Number(vendedor.total ?? 0)));
+  }
+
+  get porcentajeNeto(): number {
+    const total = Number(this.resumen?.total ?? 0);
+    if (!total) return 0;
+    return Math.max(0, Math.min(100, (Number(this.resumen?.neto ?? 0) / total) * 100));
+  }
+
+  get etiquetasVisibles(): string[] {
+    if (this.etiquetas.length <= 5) return this.etiquetas;
+    const ultimo = this.etiquetas.length - 1;
+    const indices = new Set([0, 1, 2, 3, 4].map((paso) => Math.round((ultimo * paso) / 4)));
+    return [...indices].map((indice) => this.etiquetas[indice]);
   }
 
   get variacion(): string {
@@ -122,8 +136,9 @@ export class DashboardAdminPageComponent implements OnDestroy {
 
   puntos(valores: number[]): Array<[number, number]> {
     if (!valores.length) return [];
-    const max = Math.max(...valores, 0);
-    const min = Math.min(...valores, 0);
+    const series = [...this.ingresos, ...this.gastos, ...valores, 0];
+    const max = Math.max(...series);
+    const min = Math.min(...series);
     const span = Math.max(max - min, 1);
     return valores.map((valor, indice) => {
       const x = valores.length === 1 ? 50 : (indice / (valores.length - 1)) * 100;
@@ -155,6 +170,17 @@ export class DashboardAdminPageComponent implements OnDestroy {
     return [1, 0.5, 0].map((factor) => new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 }).format(tope * factor));
   }
 
+  cambiarPeriodo(periodo: DashboardPeriodo): void {
+    if (periodo === this.periodo) return;
+    this.periodo = periodo;
+    this.cargar(this.sedeId);
+  }
+
+  anchoBarra(valor: number, maximo: number): number {
+    if (!Number.isFinite(valor) || !Number.isFinite(maximo) || valor <= 0 || maximo <= 0) return 0;
+    return Math.min(100, Math.round((valor / maximo) * 100));
+  }
+
   cargar(sedeId = this.sedeFiltro.sedeId()): void {
     const ticket = ++this.carga;
     this.cargando = true;
@@ -162,23 +188,23 @@ export class DashboardAdminPageComponent implements OnDestroy {
     this.sedeId = sedeId;
     const sede = sedeId ? { sedeId } : {};
     const hoy = iso(new Date());
-    const desde = new Date();
-    desde.setDate(desde.getDate() - 30);
-    const rango = { ...sede, desde: iso(desde), hasta: hoy, agrupacion: 'DIA' };
+    const seleccion = obtenerRangoDashboard(this.periodo);
+    const fechas = { ...sede, desde: seleccion.desde, hasta: seleccion.hasta };
+    const rango = { ...fechas, agrupacion: seleccion.agrupacion };
     forkJoin({
       hoy: this.reportes.GetApiV1ReportesVentasResumen({ ...sede, desde: hoy, hasta: hoy }).pipe(catchError(() => of(null))),
       resumen: this.reportes.GetApiV1ReportesVentasResumen(rango).pipe(catchError(() => of(null))),
-      stock: this.stockApi.GetApiV1StockDashboard().pipe(catchError(() => of(null))),
-      cxp: this.cxpApi.GetApiV1CuentasPorPagarDashboard().pipe(catchError(() => of(null))),
+      stock: this.stockApi.GetApiV1StockDashboard(sede).pipe(catchError(() => of(null))),
+      cxp: this.cxpApi.GetApiV1CuentasPorPagarDashboard(sede).pipe(catchError(() => of(null))),
       ventas: this.ventasApi.GetApiV1Ventas({ ...sede, page: 0, size: 1, sort: 'createdAt,desc' }).pipe(catchError(() => of(null))),
-      compras: this.comprasApi.GetApiV1Compras({ page: 0, size: 1, sort: 'createdAt,desc' }).pipe(catchError(() => of(null))),
+      compras: this.comprasApi.GetApiV1Compras({ ...sede, page: 0, size: 1, sort: 'createdAt,desc' }).pipe(catchError(() => of(null))),
       fracciones: this.fraccionesApi.GetApiV1CatalogoFracciones({ page: 0, size: 6, activo: true, sort: 'nombreFraccion,asc' }).pipe(catchError(() => of(null))),
-      clientes: this.clientesApi.GetApiV1Clientes({ page: 0, size: 1 }).pipe(catchError(() => of(null))),
+      clientes: this.clientesApi.GetApiV1Clientes({ ...sede, page: 0, size: 1 }).pipe(catchError(() => of(null))),
       cotizaciones: this.cotizacionesApi.GetApiV1Cotizaciones({ ...sede, page: 0, size: 1, sort: 'createdAt,desc' }).pipe(catchError(() => of(null))),
-      kpis: this.esAdmin ? this.finanzas.GetApiV1FinanzasDashboardKpis(rango).pipe(catchError(() => of(null))) : of(null),
-      evolucion: this.esAdmin ? this.finanzas.GetApiV1FinanzasDashboardEvolucionMensual({ ...sede, meses: 7 }).pipe(catchError(() => of(null))) : of(null),
-      estrella: this.reportes.GetApiV1ReportesProductosEstrella({ ...rango, top: 5, criterio: 'CANTIDAD' }).pipe(catchError(() => of(null))),
-      vendedores: this.http.get<Array<{ vendedor: string; ventas: number; total: number }>>(`${environment.apiUrl}/api/v1/reportes/ventas/vendedores`, { params: { desde: iso(desde), hasta: hoy, top: 5 } }).pipe(catchError(() => of([]))),
+      kpis: this.esAdmin ? this.finanzas.GetApiV1FinanzasDashboardKpis(fechas).pipe(catchError(() => of(null))) : of(null),
+      evolucion: this.esAdmin ? this.finanzas.GetApiV1FinanzasDashboardEvolucionMensual({ ...sede, meses: seleccion.meses }).pipe(catchError(() => of(null))) : of(null),
+      estrella: this.reportes.GetApiV1ReportesProductosEstrella({ ...fechas, top: 5, criterio: 'CANTIDAD' }).pipe(catchError(() => of(null))),
+      vendedores: this.http.get<Array<{ vendedor: string; ventas: number; total: number }>>(`${environment.apiUrl}/api/v1/reportes/ventas/vendedores`, { params: { desde: fechas.desde, hasta: fechas.hasta, top: 5, ...(sedeId ? { sedeId } : {}) } }).pipe(catchError(() => of([]))),
       ganancia: this.esAdmin ? this.regimenApi.resumen().pipe(catchError(() => of(null))) : of(null),
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {
@@ -189,22 +215,32 @@ export class DashboardAdminPageComponent implements OnDestroy {
       this.cxp = data.cxp;
       this.kpis = data.kpis?.consolidado ?? null;
       const serie = (data.evolucion?.serie ?? []).filter((mes) => !!mes);
-      if (serie.length) {
+      const periodos = (data.resumen?.periodos ?? []).filter((periodo) => !!periodo);
+      if (this.periodo === '7M' && serie.length) {
         this.ingresos = serie.map((mes) => Number(mes.ventasNetasReales ?? 0) || 0);
-        this.gastos = serie.map((mes) => Number(mes.egresosOperativos ?? 0) || 0);
+        const gastosDisponibles = serie.every((mes) => typeof mes.egresosOperativos === 'number');
+        this.gastos = gastosDisponibles ? serie.map((mes) => Number(mes.egresosOperativos)) : [];
         this.etiquetas = serie.map((mes) => this.mesCorto(mes.periodo ?? ''));
-      } else {
-        const periodos = (data.resumen?.periodos ?? []).filter((periodo) => !!periodo);
+      } else if (periodos.length) {
         this.ingresos = periodos.map((periodo) => Number(periodo.neto ?? periodo.total ?? 0) || 0);
         this.gastos = [];
-        this.etiquetas = periodos.map((periodo) => (periodo.etiqueta ?? '').slice(0, 3));
+        this.etiquetas = periodos.map((periodo) => this.etiquetaPeriodo(periodo.desde ?? periodo.etiqueta ?? ''));
+      } else if (serie.length) {
+        this.ingresos = serie.map((mes) => Number(mes.ventasNetasReales ?? 0) || 0);
+        this.gastos = [];
+        this.etiquetas = serie.map((mes) => this.mesCorto(mes.periodo ?? ''));
+      } else {
+        this.ingresos = [];
+        this.gastos = [];
+        this.etiquetas = [];
       }
       const filas = (data.fracciones?.content ?? []).filter((fila) => !!fila);
-      this.productoFraccion = filas[0]?.productoNombre || this.productoFraccion;
+      this.fraccionesActivas = data.fracciones?.totalElements ?? filas.length;
+      this.productoFraccion = filas[0]?.productoNombre || 'Sin fracciones activas';
       this.fracciones = filas.slice(0, 3).map((fila) => ({
         nombre: fila.productoNombre || 'Producto',
         etiqueta: fila.nombreFraccion || 'Fracción',
-        ancho: Math.max(12, Math.min(100, Math.round(Number(fila.factorDescuentoKardex ?? 0.5) * 100))),
+        ancho: Math.max(0, Math.min(100, Math.round(Number(fila.factorDescuentoKardex ?? 0) * 100))),
       }));
       this.clientes = data.clientes?.totalElements ?? 0;
       this.cotizaciones = data.cotizaciones?.totalElements ?? 0;
@@ -221,5 +257,12 @@ export class DashboardAdminPageComponent implements OnDestroy {
         this.error = 'No hay conexión con el servidor. Reintenta cuando el backend esté disponible.';
       },
     });
+  }
+
+  private etiquetaPeriodo(valor: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+    if (!match) return valor.slice(0, 8);
+    const fecha = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: 'short' }).format(fecha).replace('.', '');
   }
 }

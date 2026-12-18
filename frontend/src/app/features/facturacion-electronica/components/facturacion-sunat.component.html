@@ -1,11 +1,11 @@
 
-<article class="sunat-card">
+<article class="sunat-card" [class.compacto]="compacto">
 
   <!-- ENCABEZADO -->
   <header class="sunat-head">
     <div class="sunat-heading">
       <h2>Facturación electrónica SUNAT - RUC {{ rucVisible }}</h2>
-      <p class="sunat-kicker">
+      <p class="sunat-kicker" *ngIf="!compacto">
         {{ marca.nombre() }} · Los comprobantes mostrados son registros locales; la emisión electrónica aún no está conectada.
       </p>
     </div>
@@ -107,7 +107,7 @@
         <!-- REGISTROS -->
         <div
           class="cdr-row"
-          *ngFor="let row of panel.historial">
+          *ngFor="let row of historialVisible">
 
           <span class="cdr-document" [title]="row.serie || '—'">
             {{ row.serie || '—' }}
@@ -156,7 +156,7 @@
           {{ panel.enlaceMensaje }}
         </p>
 
-        <p class="sunat-note">
+        <p class="sunat-note" *ngIf="!compacto">
           Selecciona un proveedor de facturación y configura sus credenciales en el servidor para emitir y consultar comprobantes.
         </p>
 
