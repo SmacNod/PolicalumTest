@@ -163,6 +163,7 @@
           #buscador
           type="search"
           [(ngModel)]="busqueda"
+          (ngModelChange)="reiniciarPaginaCatalogo()"
           placeholder="Buscar por nombre, código o medida (F2)"
           aria-label="Buscar productos o servicios por nombre, código o medida" />
       </label>
@@ -176,7 +177,7 @@
           role="tab"
           [attr.aria-selected]="catalogo === 'productos'"
           [class.activo]="catalogo === 'productos'"
-          (click)="catalogo = 'productos'">
+          (click)="cambiarCatalogo('productos')">
 
           <app-icon name="box"></app-icon>
           Productos
@@ -189,7 +190,7 @@
           role="tab"
           [attr.aria-selected]="catalogo === 'servicios'"
           [class.activo]="catalogo === 'servicios'"
-          (click)="catalogo = 'servicios'">
+          (click)="cambiarCatalogo('servicios')">
 
           <app-icon name="wrench"></app-icon>
           Servicios
@@ -202,7 +203,7 @@
           role="tab"
           [attr.aria-selected]="catalogo === 'favoritos'"
           [class.activo]="catalogo === 'favoritos'"
-          (click)="catalogo = 'favoritos'">
+          (click)="cambiarCatalogo('favoritos')">
 
           <app-icon name="check"></app-icon>
           Favoritos
@@ -216,7 +217,7 @@
       <div class="catalogo-controles">
         <label class="filtro-categoria" *ngIf="catalogo !== 'servicios'">
           <span>Categoría</span>
-          <select [(ngModel)]="categoriaSeleccionada" aria-label="Filtrar productos por categoría">
+          <select [(ngModel)]="categoriaSeleccionada" (ngModelChange)="reiniciarPaginaCatalogo()" aria-label="Filtrar productos por categoría">
             <option value="">Todas las categorías</option>
             <option *ngFor="let categoria of categoriasDisponibles; trackBy: trackCategoria" [ngValue]="categoria.id">
               {{ categoria.nombre }}
@@ -276,7 +277,7 @@
 
         <article
           class="ficha"
-          *ngFor="let producto of productosVisibles; trackBy: trackProducto">
+          *ngFor="let producto of productosPagina; trackBy: trackProducto">
 
           <!-- INFORMACIÓN DEL PRODUCTO -->
           <div class="ficha-top">
@@ -464,6 +465,17 @@
 
       </div>
 
+      <app-pagination
+        *ngIf="totalPaginasCatalogo > 1"
+        [page]="paginaCatalogo"
+        [size]="tamanoPaginaCatalogo"
+        [totalElements]="productosVisibles.length"
+        [totalPages]="totalPaginasCatalogo"
+        [sizes]="tamanosPaginaCatalogo"
+        pageSizeId="pos-catalogo-page-size"
+        (pageChange)="paginaCatalogo = $event"
+        (sizeChange)="cambiarTamanoPaginaCatalogo($event)">
+      </app-pagination>
 
       <!-- =========================================
            SERVICIOS
@@ -795,10 +807,12 @@
             <button
               type="button"
               *ngFor="let pago of metodos"
-              [attr.aria-pressed]="metodo === pago.id"
-              (click)="metodo = pago.id">
-              <app-icon [name]="pago.icon"></app-icon>
-              {{ pago.label }}
+              [attr.data-payment-method]="pago.code"
+              [attr.aria-label]="pago.label"
+              [attr.title]="pago.label"
+              [attr.aria-pressed]="metodo === pago.code"
+              (click)="metodo = pago.code">
+              <app-icon [name]="pago.icon" aria-hidden="true"></app-icon>
             </button>
           </div>
 

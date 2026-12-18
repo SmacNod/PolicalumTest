@@ -570,6 +570,12 @@
 .pos .pasos li button { min-height: 58px; flex-direction: row; justify-content: flex-start; gap: 9px; }
 .pos .pasos li button > span:first-child { width: 32px; height: 32px; flex-basis: 32px; color: var(--pos-text); background: var(--pos-surface-2); }
 .pos .pasos .paso-texto { text-align: left; color: inherit; }
+.pos .guia { color: var(--pos-text); }
+.pos .media,
+.pos .media.servicio { color: var(--pos-text); }
+.pos .stock-pill.ok { color: var(--pos-success); }
+.pos .sunat-chip,
+.pos .sunat-chip strong { color: var(--pos-success); }
 .pos .pasos li.hecho button { color: var(--pos-success); background: var(--pos-success-soft); border-color: var(--pos-success-soft); }
 .pos .pasos li.hecho button > span:first-child { color: #ffffff; background: var(--pos-success); box-shadow: none; }
 
@@ -1362,15 +1368,17 @@
 }
 
 .pos .fichas.tabla .ficha {
-  grid-template-columns: minmax(0, 1.15fr) minmax(84px, 0.42fr) minmax(190px, 1.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 104px) minmax(176px, 0.85fr);
   min-width: 0;
-  gap: 10px;
-  padding: 10px 12px;
+  align-items: start;
+  gap: 8px;
+  padding: 8px 10px;
 }
 
 .pos .fichas.tabla .ficha-top {
   position: relative;
   grid-column: 1;
+  grid-row: 1;
   align-items: center;
 }
 
@@ -1399,6 +1407,7 @@
 
 .pos .fichas.tabla .precio-base {
   grid-column: 2;
+  grid-row: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
@@ -1406,11 +1415,17 @@
 
 .pos .fichas.tabla .selector-fracciones {
   grid-column: 3;
+  grid-row: 1;
 }
 
-.pos .fichas.tabla .ver-mas-fracciones,
+.pos .fichas.tabla .ver-mas-fracciones {
+  grid-column: 3;
+  grid-row: 2;
+}
+
 .pos .fichas.tabla .fracciones-extra {
   grid-column: 3;
+  grid-row: 3;
 }
 
 .pos .fichas.tabla .resumen-fraccion {
@@ -1436,6 +1451,7 @@
   .pos .fichas.tabla .ver-mas-fracciones,
   .pos .fichas.tabla .fracciones-extra {
     grid-column: 1;
+    grid-row: auto;
   }
 
   .pos .fichas.tabla .ficha-top {

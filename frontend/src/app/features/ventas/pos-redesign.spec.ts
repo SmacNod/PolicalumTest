@@ -1,5 +1,6 @@
-import { signal } from '@angular/core';
+import { Component, ViewEncapsulation, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -16,6 +17,20 @@ import { FacturacionElectronicaApiService } from '../facturacion-electronica/dat
 import { PreformasApiService } from '../preformas/data-access/preformas.api';
 import { VentasApiService as GeneratedVentasApiService } from './data-access/ventas.api';
 import { SedeFiltroService } from '../../shared/services/sede-filtro.service';
+import { IconComponent } from '../../shared/components/icon/icon.component';
+
+@Component({
+  selector: 'pos-global-style-host',
+  standalone: true,
+  imports: [PosComponent],
+  encapsulation: ViewEncapsulation.None,
+  template: `
+    <main class="app-content" style="--color-text:#172b3a; --color-surface-solid:#fff; --color-border-strong:#667788; --color-primary:#15558a; --color-primary-soft:#e8f1fa">
+      <app-pos></app-pos>
+    </main>
+  `,
+})
+class PosGlobalStyleHostComponent {}
 
 type OpcionFraccion = {
   etiqueta: string;
@@ -28,6 +43,11 @@ type OpcionFraccion = {
 
 type PosRedesignApi = PosComponent & {
   categoriaSeleccionada: string;
+  paginaCatalogo: number;
+  tamanoPaginaCatalogo: number;
+  productosPagina: Producto[];
+  totalPaginasCatalogo: number;
+  reiniciarPaginaCatalogo(): void;
   fraccionesMostradas(producto: Producto): Fraccion[];
   alternarFracciones(productoId: string): void;
   checkoutAbierto: boolean;
@@ -56,6 +76,8 @@ function crearPos(productos: Producto[] = []): PosRedesignApi {
   pos.servicios = [];
   pos.catalogo = 'productos';
   pos.busqueda = '';
+  pos.paginaCatalogo = 0;
+  pos.tamanoPaginaCatalogo = 8;
   pos.favoritos = new Set<string>();
   pos.fracciones = {};
   pos.fraccionesExpandidas = new Set<string>();
@@ -79,6 +101,26 @@ describe('rediseño del catálogo y finalización del POS', () => {
     pos.categoriaSeleccionada = 'cat-a';
 
     expect(pos.productosVisibles.map((item) => item.id)).toEqual(['p1']);
+  });
+
+  it('pagina los productos filtrados y vuelve a la primera página al cambiar filtros', () => {
+    const items = Array.from({ length: 20 }, (_, index) => producto(`p${index}`));
+    const pos = crearPos(items);
+    pos.paginaCatalogo = 2;
+
+    expect(pos.productosPagina.map((item) => item.id)).toEqual(['p16', 'p17', 'p18', 'p19']);
+    expect(pos.totalPaginasCatalogo).toBe(3);
+
+    pos.busqueda = 'Producto 1';
+    pos.reiniciarPaginaCatalogo();
+
+    expect(pos.paginaCatalogo).toBe(0);
+    expect(pos.productosPagina.map((item) => item.id)).toHaveLength(8);
+
+    pos.paginaCatalogo = 1;
+    pos.cambiarTamanoPaginaCatalogo(12);
+    expect(pos.paginaCatalogo).toBe(0);
+    expect(pos.productosPagina).toHaveLength(11);
   });
 
   it('reutiliza las opciones de categoría entre detecciones de vista', () => {
@@ -191,6 +233,87 @@ describe('rediseño del catálogo y finalización del POS', () => {
       expect(name.textContent?.trim()).toBe('Policarbonato alveolar transparente de cuatro milímetros');
       expect(getComputedStyle(name).getPropertyValue('-webkit-line-clamp')).not.toBe('2');
       fixture.destroy();
+    });
+
+    it('mantiene la paginación en las vistas de tarjetas y tabla', () => {
+      productosApi = Array.from({ length: 10 }, (_, index) => ({
+        id: `producto-${index}`,
+        nombre: `Producto ${index}`,
+        precioVentaBase: 10,
+        esFraccionable: false,
+      } as Producto));
+      const fixture = TestBed.createComponent(PosComponent);
+      fixture.detectChanges();
+
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelectorAll('.fichas .ficha')).toHaveLength(8);
+      const next = root.querySelector('button[aria-label="Página siguiente"]') as HTMLButtonElement;
+      expect(next).not.toBeNull();
+      next.click();
+      fixture.detectChanges();
+      expect(root.querySelectorAll('.fichas .ficha')).toHaveLength(2);
+      expect(root.textContent).toContain('9–10 de 10');
+
+      const tableButton = Array.from(root.querySelectorAll('.vista-catalogo button'))
+        .find((button) => button.textContent?.includes('Tabla')) as HTMLButtonElement;
+      tableButton.click();
+      fixture.detectChanges();
+      expect(root.querySelector('.fichas.tabla')).not.toBeNull();
+      expect(root.querySelectorAll('.fichas .ficha')).toHaveLength(2);
+      expect(getComputedStyle(root.querySelector('.fichas.tabla .precio-base') as HTMLElement).gridRow).toBe('1');
+      fixture.destroy();
+    });
+
+    it('muestra los métodos de pago como iconos compactos, con nombre accesible y color propio', () => {
+      const fixture = TestBed.createComponent(PosComponent);
+      fixture.componentInstance.checkoutAbierto = true;
+      fixture.detectChanges();
+
+      const buttons = Array.from(fixture.nativeElement.querySelectorAll('.pagos button')) as HTMLButtonElement[];
+      expect(buttons.map((button) => button.getAttribute('data-payment-method'))).toEqual([
+        'EFECTIVO', 'TARJETA', 'YAPE', 'PLIN', 'TRANSFERENCIA', 'SIP_AGORA',
+      ]);
+      expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Efectivo', 'Tarjeta (Izipay)', 'Yape', 'Plin', 'Transferencia', 'Agora',
+      ]);
+      expect(buttons.every((button) => button.querySelector('app-icon') && button.textContent?.trim() === '')).toBe(true);
+      expect(fixture.debugElement.queryAll(By.css('.pagos button app-icon')).map((icon) => (icon.componentInstance as IconComponent).name)).toEqual([
+        'cash', 'card', 'phone', 'qr', 'building', 'wallet',
+      ]);
+      fixture.destroy();
+    });
+
+    it('deja un solo marco en el buscador y conserva un foco visible con contraste', () => {
+      const competingGlobalStyles = document.createElement('style');
+      competingGlobalStyles.textContent = `
+        .app-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+          border: 1px solid red !important;
+          background: red !important;
+          box-shadow: none !important;
+        }
+        .app-content :is(input, select, textarea):focus-visible {
+          outline: 2px solid red !important;
+          box-shadow: 0 0 0 3px red !important;
+        }
+      `;
+      document.head.appendChild(competingGlobalStyles);
+      const fixture = TestBed.createComponent(PosGlobalStyleHostComponent);
+      try {
+        fixture.detectChanges();
+
+        const root = fixture.nativeElement as HTMLElement;
+        const input = root.querySelector('.busqueda input') as HTMLInputElement;
+        const searchBox = root.querySelector('.busqueda') as HTMLElement;
+        const selectedTab = root.querySelector('.tabs button.activo') as HTMLElement;
+
+        expect(getComputedStyle(input).borderTopWidth).toBe('0px');
+        expect(getComputedStyle(selectedTab).color).toBe('var(--pos-text)');
+        input.focus();
+        expect(getComputedStyle(searchBox).boxShadow).not.toBe('none');
+      } finally {
+        fixture.destroy();
+        competingGlobalStyles.remove();
+      }
     });
   });
 

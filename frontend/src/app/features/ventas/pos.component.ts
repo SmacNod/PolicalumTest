@@ -14,12 +14,14 @@ import { InventarioSyncService } from '../../shared/services/inventario-sync.ser
 import { LookupService } from '../../shared/services/lookup.service';
 import { MarcaService } from '../../shared/services/marca.service';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
+import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { CotizacionesApiService } from '../cotizaciones/data-access/cotizaciones.api';
 import { FacturacionElectronicaApiService } from '../facturacion-electronica/data-access/facturacion-electronica.api';
 import { PreformasApiService } from '../preformas/data-access/preformas.api';
 import { TicketVentaData, VentaTicketComponent, ticketDesdeVenta } from './components/venta-ticket.component';
 import { ofertaVigente, precioFraccionVigente, precioVigente } from '../../shared/utils/precio-oferta';
 import { coincideBusqueda } from '../../shared/utils/search-text';
+import { PAYMENT_METHODS, PaymentMethodCode } from '../../shared/utils/payment-methods';
 import * as Api from '../../core/api/openapi.types';
 import { VentasApiService as GeneratedVentasApiService } from './data-access/ventas.api';
 import { Almacen, Cliente, Fraccion, Page, Producto, Sede, Servicio, StockFila, Turno, VentasApiService } from './ventas-api.service';
@@ -27,7 +29,7 @@ import { Almacen, Cliente, Fraccion, Page, Producto, Sede, Servicio, StockFila, 
 type Catalogo = 'productos' | 'servicios' | 'favoritos';
 type VistaCatalogo = 'tarjetas' | 'tabla';
 type Comprobante = 'BOLETA' | 'FACTURA';
-type Metodo = 'EFECTIVO' | 'TARJETA' | 'YAPE' | 'PLIN' | 'TRANSFERENCIA' | 'SIP_AGORA';
+type Metodo = PaymentMethodCode;
 
 interface Linea {
   tipo: 'PRODUCTO' | 'SERVICIO';
@@ -80,7 +82,7 @@ function redondear(valor: number, decimales = 2): number {
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-pos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconComponent, PenPipe, ModalComponent, VentaTicketComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, PenPipe, ModalComponent, VentaTicketComponent, PaginationComponent],
   templateUrl: './pos.component.html',
   styleUrls: ['./pos.component.css', './pos.component.part2.css', './pos.component.part3.css'],
 })
@@ -117,6 +119,9 @@ export class PosComponent implements OnInit, OnDestroy {
   resaltada = '';
   categoriaSeleccionada = '';
   vistaCatalogo: VistaCatalogo = 'tarjetas';
+  paginaCatalogo = 0;
+  tamanoPaginaCatalogo = 8;
+  readonly tamanosPaginaCatalogo = [8, 12, 24];
   fraccionesExpandidas = new Set<string>();
   rucEmpresa = '';
   rucEmpresa20 = false;
@@ -126,14 +131,7 @@ export class PosComponent implements OnInit, OnDestroy {
   ticketAbierto = false;
   ticketDetalleError = '';
 
-  readonly metodos: Array<{ id: Metodo; label: string; icon: string }> = [
-    { id: 'EFECTIVO', label: 'Efectivo', icon: 'cash' },
-    { id: 'TARJETA', label: 'Tarjeta (Izipay)', icon: 'card' },
-    { id: 'YAPE', label: 'Yape', icon: 'cash' },
-    { id: 'PLIN', label: 'Plin', icon: 'cash' },
-    { id: 'TRANSFERENCIA', label: 'Transferencia', icon: 'building' },
-    { id: 'SIP_AGORA', label: 'Agora', icon: 'cash' },
-  ];
+  readonly metodos = PAYMENT_METHODS;
 
   private readonly destroy$ = new Subject<void>();
   private stockToken = 0;
@@ -304,6 +302,29 @@ export class PosComponent implements OnInit, OnDestroy {
     });
   }
 
+  get productosPagina(): Producto[] {
+    const inicio = this.paginaCatalogo * this.tamanoPaginaCatalogo;
+    return this.productosVisibles.slice(inicio, inicio + this.tamanoPaginaCatalogo);
+  }
+
+  get totalPaginasCatalogo(): number {
+    return Math.ceil(this.productosVisibles.length / this.tamanoPaginaCatalogo);
+  }
+
+  reiniciarPaginaCatalogo(): void {
+    this.paginaCatalogo = 0;
+  }
+
+  cambiarCatalogo(catalogo: Catalogo): void {
+    this.catalogo = catalogo;
+    this.reiniciarPaginaCatalogo();
+  }
+
+  cambiarTamanoPaginaCatalogo(tamano: number): void {
+    this.tamanoPaginaCatalogo = tamano;
+    this.reiniciarPaginaCatalogo();
+  }
+
   get serviciosVisibles(): Servicio[] {
     if (this.catalogo === 'productos') return [];
     const consulta = this.normalizar(this.busqueda);
@@ -343,6 +364,7 @@ export class PosComponent implements OnInit, OnDestroy {
   }
 
   cargarCatalogos(): void {
+    this.reiniciarPaginaCatalogo();
     this.catalogoCargando = true;
     forkJoin({
       productos: this.api.productos().pipe(
@@ -611,6 +633,7 @@ export class PosComponent implements OnInit, OnDestroy {
     else siguiente.add(id);
     this.favoritos = siguiente;
     localStorage.setItem(FAVORITOS, JSON.stringify([...siguiente]));
+    this.reiniciarPaginaCatalogo();
   }
 
   enOferta(producto: Producto): boolean { return ofertaVigente(producto); }
@@ -761,7 +784,7 @@ export class PosComponent implements OnInit, OnDestroy {
     }));
     const cliente = this.clienteSeleccionado;
     const sedeNombre = this.sedes.find((sede) => sede.id === this.sedeId)?.nombre;
-    const pagos = [{ metodo: this.metodos.find((metodo) => metodo.id === this.metodo)?.label ?? this.metodo, monto: total, referencia: this.referencia.trim() || undefined }];
+    const pagos = [{ metodo: this.metodo, monto: total, referencia: this.referencia.trim() || undefined }];
     this.guardando = true;
     this.ventasApi.PostApiV1Ventas({}, data).pipe(takeUntil(this.destroy$)).subscribe({
       next: (venta) => {

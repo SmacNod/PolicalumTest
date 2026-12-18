@@ -95,7 +95,7 @@
     <div class="resumen-pie">
       <div class="resumen-pagos">
         <h4>Pagos</h4>
-        <p *ngFor="let pago of detalle.pagos"><span>{{ pago.metodoPago }}<small *ngIf="pago.referencia"> · {{ pago.referencia }}</small></span><strong>{{ pago.monto | pen }}</strong></p>
+        <p *ngFor="let pago of detalle.pagos"><span><app-payment-method [method]="pago.metodoPago"></app-payment-method><small *ngIf="pago.referencia"> · {{ pago.referencia }}</small></span><strong>{{ pago.monto | pen }}</strong></p>
       </div>
       <dl class="resumen-totales">
         <div><dt>Neto</dt><dd>{{ detalle.subtotalNeto | pen }}</dd></div>

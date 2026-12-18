@@ -17,6 +17,7 @@ import { displayText, readPath } from '../../utils/feedback';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
 import { LoaderComponent } from '../loader/loader.component';
 import { PaginationComponent } from '../pagination/pagination.component';
+import { PaymentMethodComponent } from '../payment-method/payment-method.component';
 
 @Component({
   selector: 'app-data-table',
@@ -29,7 +30,8 @@ import { PaginationComponent } from '../pagination/pagination.component';
     NumeroPipe,
     EmptyStateComponent,
     LoaderComponent,
-    PaginationComponent
+    PaginationComponent,
+    PaymentMethodComponent
   ],
   template: `
     <section
@@ -404,6 +406,11 @@ import { PaginationComponent } from '../pagination/pagination.component';
           </span>
 
           <!-- ETIQUETA -->
+          <app-payment-method
+            *ngSwitchCase="'payment'"
+            [method]="text(row, column.key)"
+          ></app-payment-method>
+
           <span
             *ngSwitchCase="'badge'"
             class="badge"

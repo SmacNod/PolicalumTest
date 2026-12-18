@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ColumnDef } from '../../models/ui.models';
 import { DataTableComponent } from './data-table.component';
 
 @Component({
@@ -24,14 +25,14 @@ import { DataTableComponent } from './data-table.component';
 })
 class DataTableHostComponent {
   fourthAction = false;
-  columns = [
+  columns: ColumnDef[] = [
     { key: 'nombre', label: 'Cliente' },
     { key: 'correo', label: 'Correo' },
     { key: 'telefono', label: 'Teléfono' },
     { key: 'estado', label: 'Estado', kind: 'badge' as const, badge: { ACTIVO: 'success' as const } },
     { key: 'saldo', label: 'Saldo', kind: 'money' as const, align: 'end' as const },
   ];
-  rows = [{ id: 1, nombre: 'Ana Pérez', correo: 'ana@example.test', telefono: '555-1010', estado: 'ACTIVO', saldo: 120.5 }];
+  rows = [{ id: 1, nombre: 'Ana Pérez', correo: 'ana@example.test', telefono: '555-1010', estado: 'ACTIVO', saldo: 120.5, metodoPago: 'YAPE' }];
 }
 
 function setMobileMode(fixture: ReturnType<typeof TestBed.createComponent>, mode: 'cards' | 'sheet' | 'matrix'): void {
@@ -97,6 +98,20 @@ describe('DataTableComponent responsive', () => {
 
     expect(root.querySelector('.table-wrap.is-matrix .desktop-table')).not.toBeNull();
     expect(root.querySelector('.table-scroll-hint')?.textContent).toContain('Desliza horizontalmente');
+    fixture.destroy();
+  });
+
+  it('renders payment methods as accessible, color-keyed icons', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.columns = [
+      { key: 'metodoPago', label: 'Método', kind: 'payment' },
+    ];
+    fixture.detectChanges();
+
+    const chip = (fixture.nativeElement as HTMLElement).querySelector('.payment-method-chip');
+    expect(chip?.getAttribute('data-payment-method')).toBe('YAPE');
+    expect(chip?.getAttribute('aria-label')).toBe('Yape');
+    expect(chip?.querySelector('app-icon')).not.toBeNull();
     fixture.destroy();
   });
 

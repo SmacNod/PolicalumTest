@@ -7,7 +7,7 @@ export interface ColumnDef {
   sortKey?: string;
   width?: string;
   align?: 'start' | 'center' | 'end';
-  kind?: 'text' | 'money' | 'date' | 'badge' | 'bool' | 'number';
+  kind?: 'text' | 'money' | 'date' | 'badge' | 'bool' | 'number' | 'payment';
   badge?: Record<string, BadgeTone>;
 }
 

@@ -11,6 +11,7 @@ import { FilterBarComponent } from '../../../shared/components/filter-bar/filter
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { ExportButtonsComponent } from '../../../shared/components/export-buttons/export-buttons.component';
+import { PaymentMethodComponent } from '../../../shared/components/payment-method/payment-method.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
 import { ColumnDef, SelectOption } from '../../../shared/models/ui.models';
@@ -33,7 +34,7 @@ import { VentasApiService } from '../data-access/ventas.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-ventas-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, PenPipe, VentaTicketComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, PenPipe, VentaTicketComponent, PaymentMethodComponent],
   templateUrl: './ventas-page.component.html',
   styleUrls: ['./ventas-page.component.css', './ventas-page.component.part2.css'],
 })

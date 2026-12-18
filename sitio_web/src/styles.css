@@ -23,6 +23,12 @@
   --shadow: 0 16px 40px rgb(12 23 36 / 8%);
   --stage: var(--bg);
   --card: var(--paper);
+  --payment-cash: #176b3e;
+  --payment-card: #b83249;
+  --payment-yape: #702985;
+  --payment-plin: #147c75;
+  --payment-transfer: #243f76;
+  --payment-agora: #16789d;
 }
 [data-tema="noche"] {
   color-scheme: dark;
@@ -45,6 +51,12 @@
   --shadow: 0 18px 40px rgb(0 0 0 / 35%);
   --stage: var(--bg);
   --card: var(--paper);
+  --payment-cash: #75d69a;
+  --payment-card: #ff8293;
+  --payment-yape: #d29ae2;
+  --payment-plin: #69d3c7;
+  --payment-transfer: #a4baff;
+  --payment-agora: #72cbed;
 }
 
 * { box-sizing: border-box; }
@@ -72,6 +84,23 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.payment-method-chip {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: var(--payment-accent, var(--ink));
+  background: color-mix(in srgb, var(--payment-accent, var(--accent)) 10%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--payment-accent, var(--accent)) 30%, var(--line));
+  border-radius: 8px;
+  vertical-align: middle;
+}
+.payment-method-chip[data-payment-method="EFECTIVO"] { --payment-accent: var(--payment-cash); }
+.payment-method-chip[data-payment-method="TARJETA"] { --payment-accent: var(--payment-card); }
+.payment-method-chip[data-payment-method="YAPE"] { --payment-accent: var(--payment-yape); }
+.payment-method-chip[data-payment-method="PLIN"] { --payment-accent: var(--payment-plin); }
+.payment-method-chip[data-payment-method="TRANSFERENCIA"] { --payment-accent: var(--payment-transfer); }
+.payment-method-chip[data-payment-method="SIP_AGORA"] { --payment-accent: var(--payment-agora); }
 .shell, .mast, .stage, .tile, .btn, .panel, .band article, .input, .chat-panel {
   transition: background-color .35s ease, color .35s ease, border-color .35s ease;
 }

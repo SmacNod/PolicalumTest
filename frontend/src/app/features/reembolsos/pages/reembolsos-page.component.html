@@ -35,7 +35,7 @@
 <app-modal [open]="detalleAbierto" title="Detalle de reembolso" (closed)="detalleAbierto = false">
   <div *ngIf="detalle">
     <p>{{ detalle.devolucionCodigo }} · {{ detalle.clienteNombre || 'Sin cliente' }} · {{ detalle.estado }}</p>
-    <p>{{ detalle.metodoReembolso }} · {{ detalle.montoTotalReembolso | pen }} <span *ngIf="detalle.montoMaximo">de {{ detalle.montoMaximo | pen }}</span></p>
+    <p><app-payment-method [method]="detalle.metodoReembolso"></app-payment-method> · {{ detalle.montoTotalReembolso | pen }} <span *ngIf="detalle.montoMaximo">de {{ detalle.montoMaximo | pen }}</span></p>
     <p *ngIf="detalle.motivoAjuste">Ajuste: {{ detalle.motivoAjuste }}</p>
     <p *ngIf="detalle.referencia">Referencia: {{ detalle.referencia }}</p>
     <p *ngIf="detalle.observaciones">{{ detalle.observaciones }}</p>

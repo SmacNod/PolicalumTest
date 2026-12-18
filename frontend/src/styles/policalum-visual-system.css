@@ -293,10 +293,70 @@ html[data-theme="dark"] .app-content :is(.btn-primary) {
   opacity: 1;
 }
 
+.app-content .pos .busqueda input,
+.app-content .pos .busqueda input:focus-visible {
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  color: var(--pos-text) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.app-content .pos .busqueda:focus-within {
+  border-color: var(--pos-primary);
+  box-shadow: 0 0 0 3px var(--pos-primary-soft);
+}
+
 .app-content :is(input, select, textarea, button, .btn):focus-visible {
   outline: 2px solid var(--color-primary) !important;
   outline-offset: 2px;
   box-shadow: 0 0 0 3px var(--color-primary-soft) !important;
+}
+
+:root {
+  --payment-cash: #176b3e;
+  --payment-card: #b83249;
+  --payment-yape: #702985;
+  --payment-plin: #147c75;
+  --payment-transfer: #243f76;
+  --payment-agora: #16789d;
+}
+
+html[data-theme="dark"] {
+  --payment-cash: #75d69a;
+  --payment-card: #ff8293;
+  --payment-yape: #d29ae2;
+  --payment-plin: #69d3c7;
+  --payment-transfer: #a4baff;
+  --payment-agora: #72cbed;
+}
+
+.payment-method-chip {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: var(--payment-accent, var(--color-text));
+  background: color-mix(in srgb, var(--payment-accent, var(--color-primary)) 10%, var(--color-surface-solid));
+  border: 1px solid color-mix(in srgb, var(--payment-accent, var(--color-primary)) 30%, var(--color-border));
+  border-radius: 8px;
+  vertical-align: middle;
+}
+
+.payment-method-chip[data-payment-method="EFECTIVO"] { --payment-accent: var(--payment-cash); }
+.payment-method-chip[data-payment-method="TARJETA"] { --payment-accent: var(--payment-card); }
+.payment-method-chip[data-payment-method="YAPE"] { --payment-accent: var(--payment-yape); }
+.payment-method-chip[data-payment-method="PLIN"] { --payment-accent: var(--payment-plin); }
+.payment-method-chip[data-payment-method="TRANSFERENCIA"] { --payment-accent: var(--payment-transfer); }
+.payment-method-chip[data-payment-method="SIP_AGORA"] { --payment-accent: var(--payment-agora); }
+
+.payment-method-chip app-icon {
+  display: grid;
+  place-items: center;
 }
 
 /* Tablas tipo catálogo: encabezado suave, filas nítidas, desplazamiento conservado. */

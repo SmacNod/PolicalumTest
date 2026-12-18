@@ -6,6 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
 import { AuthService } from '../../../services/auth.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { PaymentMethodComponent } from '../../../shared/components/payment-method/payment-method.component';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
@@ -26,7 +27,7 @@ import { ReembolsosApiService } from '../data-access/reembolsos.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-reembolsos-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, PenPipe],
+  imports: [IconComponent, PaymentMethodComponent, CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, PenPipe],
   templateUrl: './reembolsos-page.component.html',
   styleUrls: ['./reembolsos-page.component.css'],
 })
@@ -39,7 +40,7 @@ export class ReembolsosPageComponent implements OnInit, OnDestroy {
   readonly columns: ColumnDef[] = [
     { key: 'devolucionCodigo', label: 'Devolución' },
     { key: 'clienteNombre', label: 'Cliente' },
-    { key: 'metodoReembolso', label: 'Método', kind: 'badge', badge: { EFECTIVO: 'success', YAPE: 'info', PLIN: 'info', TARJETA: 'neutral', TRANSFERENCIA: 'warning' } },
+    { key: 'metodoReembolso', label: 'Método', kind: 'payment' },
     { key: 'estado', label: 'Estado', kind: 'badge', badge: { PENDIENTE: 'warning', PROCESADO: 'success' } },
     { key: 'createdAt', label: 'Registro', kind: 'date', sortable: true },
     { key: 'montoTotalReembolso', label: 'Monto', kind: 'money', align: 'end' },
