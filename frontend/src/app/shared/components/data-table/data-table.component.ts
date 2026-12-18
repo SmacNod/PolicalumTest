@@ -130,16 +130,28 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
               <td
                 *ngIf="actions"
                 class="col-actions"
-                (click)="$event.stopPropagation()"
+                (click)="$event.stopPropagation(); closeActionMenu()"
               >
-                <details class="table-actions-menu">
-                  <summary aria-label="Acciones del registro" title="Acciones">⋮</summary>
-                  <div class="table-actions">
+                <div
+                  class="table-actions-menu"
+                  [class.is-open]="isActionMenuOpen(row, index, 'desktop')"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button
+                    type="button"
+                    class="table-actions-trigger"
+                    aria-label="Acciones del registro"
+                    title="Acciones"
+                    [attr.aria-expanded]="isActionMenuOpen(row, index, 'desktop')"
+                    [attr.aria-controls]="actionMenuId(row, index, 'desktop')"
+                    (click)="toggleActionMenu(row, index, 'desktop')"
+                  >⋮</button>
+                  <div class="table-actions" [id]="actionMenuId(row, index, 'desktop')" (click)="closeActionMenu()">
                     <ng-container
                       *ngTemplateOutlet="actions; context: { $implicit: row }"
                     ></ng-container>
                   </div>
-                </details>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -219,14 +231,26 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
               </div>
             </div>
 
-            <div class="mobile-record-actions" *ngIf="actions" (click)="$event.stopPropagation()">
+            <div class="mobile-record-actions" *ngIf="actions">
               <span class="mobile-actions-label">Acciones</span>
-              <details class="table-actions-menu">
-                <summary aria-label="Acciones del registro" title="Acciones">⋮</summary>
-                <div class="table-actions">
+              <div
+                class="table-actions-menu"
+                [class.is-open]="isActionMenuOpen(row, index, 'mobile')"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="table-actions-trigger"
+                  aria-label="Acciones del registro"
+                  title="Acciones"
+                  [attr.aria-expanded]="isActionMenuOpen(row, index, 'mobile')"
+                  [attr.aria-controls]="actionMenuId(row, index, 'mobile')"
+                  (click)="toggleActionMenu(row, index, 'mobile')"
+                >⋮</button>
+                <div class="table-actions" [id]="actionMenuId(row, index, 'mobile')" (click)="closeActionMenu()">
                   <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }"></ng-container>
                 </div>
-              </details>
+              </div>
             </div>
 
             <button
@@ -355,14 +379,26 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
               </div>
             </div>
 
-            <div class="mobile-sheet-actions" *ngIf="actions" (click)="$event.stopPropagation()">
+            <div class="mobile-sheet-actions" *ngIf="actions">
               <span class="mobile-actions-label">Acciones disponibles</span>
-              <details class="table-actions-menu">
-                <summary aria-label="Acciones del registro" title="Acciones">⋮</summary>
-                <div class="table-actions">
+              <div
+                class="table-actions-menu"
+                [class.is-open]="isActionMenuOpen(sheetRow, 0, 'sheet')"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="table-actions-trigger"
+                  aria-label="Acciones del registro"
+                  title="Acciones"
+                  [attr.aria-expanded]="isActionMenuOpen(sheetRow, 0, 'sheet')"
+                  [attr.aria-controls]="actionMenuId(sheetRow, 0, 'sheet')"
+                  (click)="toggleActionMenu(sheetRow, 0, 'sheet')"
+                >⋮</button>
+                <div class="table-actions" [id]="actionMenuId(sheetRow, 0, 'sheet')" (click)="closeActionMenu()">
                   <ng-container *ngTemplateOutlet="actions; context: { $implicit: sheetRow }"></ng-container>
                 </div>
-              </details>
+              </div>
             </div>
 
             <button *ngIf="rowClickable" type="button" class="mobile-record-view" (click)="rowClick.emit(sheetRow)">
@@ -516,10 +552,32 @@ export class DataTableComponent {
    * Identificador del registro actualmente expandido.
    */
   expandedKey: string | null = null;
+  private openActionMenuKey: string | null = null;
   private static nextInstanceId = 0;
   readonly instanceId = `data-table-${DataTableComponent.nextInstanceId++}`;
   mobileSheetOpen = false;
   mobileSheetRow: unknown = null;
+
+  isActionMenuOpen(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): boolean {
+    return this.openActionMenuKey === this.actionMenuKey(row, index, context);
+  }
+
+  toggleActionMenu(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): void {
+    const key = this.actionMenuKey(row, index, context);
+    this.openActionMenuKey = this.openActionMenuKey === key ? null : key;
+  }
+
+  closeActionMenu(): void {
+    this.openActionMenuKey = null;
+  }
+
+  actionMenuId(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): string {
+    return `${this.instanceId}-${context}-actions-${this.track(index, row)}`;
+  }
+
+  private actionMenuKey(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): string {
+    return `${context}:${this.track(index, row)}`;
+  }
 
   /**
    * Obtiene el valor de una propiedad, incluso si es anidada.
@@ -717,6 +775,12 @@ export class DataTableComponent {
   @HostListener('document:keydown.escape')
   onDocumentEscape(): void {
     if (this.mobileSheetOpen) this.closeMobileSheet();
+    this.closeActionMenu();
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.closeActionMenu();
   }
 
   /**

@@ -52,13 +52,13 @@ describe('DataTableComponent responsive', () => {
     const mobile = fixture.nativeElement.querySelector('.mobile-table') as HTMLElement;
     const root = fixture.nativeElement as HTMLElement;
     const statusBadge = mobile.querySelector('.mobile-record-status .badge');
-    const mobileMenu = mobile.querySelector<HTMLDetailsElement>('.mobile-record-actions .table-actions-menu');
-    const desktopMenu = root.querySelector<HTMLDetailsElement>('.desktop-table td.col-actions .table-actions-menu');
+    const mobileMenu = mobile.querySelector<HTMLElement>('.mobile-record-actions .table-actions-menu');
+    const desktopMenu = root.querySelector<HTMLElement>('.desktop-table td.col-actions .table-actions-menu');
 
     expect(statusBadge).not.toBeNull();
     expect(statusBadge?.textContent ?? '').toContain('ACTIVO');
-    expect(mobileMenu?.open).toBe(false);
-    expect(mobileMenu?.querySelector('summary')?.getAttribute('aria-label')).toBe('Acciones del registro');
+    expect(mobileMenu?.classList.contains('is-open')).toBe(false);
+    expect(mobileMenu?.querySelector('.table-actions-trigger')?.getAttribute('aria-label')).toBe('Acciones del registro');
     expect(mobileMenu?.querySelectorAll('.table-actions button')).toHaveLength(3);
     expect(desktopMenu?.querySelectorAll('.table-actions button')).toHaveLength(3);
     expect(mobile.textContent).toContain('Ver más');
@@ -81,9 +81,9 @@ describe('DataTableComponent responsive', () => {
     fixture.detectChanges();
 
     const sheet = root.querySelector('.mobile-sheet-backdrop');
-    const actionsMenu = sheet?.querySelector<HTMLDetailsElement>('.mobile-sheet-actions .table-actions-menu');
+    const actionsMenu = sheet?.querySelector<HTMLElement>('.mobile-sheet-actions .table-actions-menu');
     expect(sheet?.textContent).toContain('555-1010');
-    expect(actionsMenu?.open).toBe(false);
+    expect(actionsMenu?.classList.contains('is-open')).toBe(false);
     expect(actionsMenu?.querySelectorAll('.table-actions button')).toHaveLength(3);
     sheet?.querySelector<HTMLButtonElement>('[aria-label="Cerrar detalles"]')?.click();
     fixture.detectChanges();
@@ -119,11 +119,13 @@ describe('DataTableComponent responsive', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
-    const menu = root.querySelector<HTMLDetailsElement>('.desktop-table .table-actions-menu')!;
-    const summary = menu.querySelector('summary')!;
+    const menu = root.querySelector<HTMLElement>('.desktop-table .table-actions-menu')!;
+    const trigger = menu.querySelector<HTMLButtonElement>('.table-actions-trigger')!;
     const actions = menu.querySelector<HTMLElement>('.table-actions')!;
 
-    expect(getComputedStyle(summary).display).toBe('none');
+    expect(menu.tagName).toBe('DIV');
+    expect(menu.closest('details')).toBeNull();
+    expect(getComputedStyle(trigger).display).toBe('none');
     expect(getComputedStyle(actions).display).toBe('flex');
     expect(getComputedStyle(actions).position).toBe('static');
     expect(getComputedStyle(actions).flexDirection).toBe('row');
@@ -133,20 +135,25 @@ describe('DataTableComponent responsive', () => {
     const manyActionsFixture = TestBed.createComponent(DataTableHostComponent);
     manyActionsFixture.componentInstance.fourthAction = true;
     manyActionsFixture.detectChanges();
-    const manyActionsMenu = (manyActionsFixture.nativeElement as HTMLElement).querySelector<HTMLDetailsElement>('.desktop-table .table-actions-menu')!;
-    const manyActionsSummary = manyActionsMenu.querySelector('summary')!;
+    const manyActionsMenu = (manyActionsFixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.desktop-table .table-actions-menu')!;
+    const manyActionsTrigger = manyActionsMenu.querySelector<HTMLButtonElement>('.table-actions-trigger')!;
     const manyActions = manyActionsMenu.querySelector<HTMLElement>('.table-actions')!;
     expect(manyActions.querySelectorAll(':scope > *')).toHaveLength(4);
-    expect(manyActionsMenu.open).toBe(false);
-    expect(manyActionsMenu.matches('.table-actions-menu:has(> .table-actions > :nth-child(4)):not([open])')).toBe(true);
-    expect(getComputedStyle(manyActionsSummary).display).toBe('grid');
+    expect(manyActionsMenu.classList.contains('is-open')).toBe(false);
+    expect(manyActionsMenu.matches('.table-actions-menu:has(> .table-actions > :nth-child(4)):not(.is-open)')).toBe(true);
+    expect(getComputedStyle(manyActionsTrigger).display).toBe('grid');
     expect(getComputedStyle(manyActions).display).toBe('none');
 
-    manyActionsMenu.open = true;
+    manyActionsTrigger.click();
     manyActionsFixture.detectChanges();
+    expect(manyActionsMenu.classList.contains('is-open')).toBe(true);
     expect(getComputedStyle(manyActions).top).toBe('auto');
     expect(getComputedStyle(manyActions).bottom).toBe('calc(100% + 5px)');
     expect(getComputedStyle(manyActions).position).toBe('absolute');
+
+    document.body.dispatchEvent(new Event('click', { bubbles: true }));
+    manyActionsFixture.detectChanges();
+    expect(manyActionsMenu.classList.contains('is-open')).toBe(false);
     manyActionsFixture.destroy();
   });
 

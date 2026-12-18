@@ -60,6 +60,27 @@ app-venta-ticket {
   max-width: 100%;
 }
 
+:host ::ng-deep app-page-header.ventas-page-header .page-header-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  width: auto;
+}
+
+:host ::ng-deep app-page-header.ventas-page-header .page-header-actions > app-export-buttons {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: max-content;
+}
+
+:host ::ng-deep app-page-header.ventas-page-header .page-header-actions > .btn,
+:host ::ng-deep app-page-header.ventas-page-header .page-header-actions app-export-buttons .btn {
+  width: auto;
+}
+
 /* =========================================================
    2. BARRA DE ACCESO Y FILTROS
    ========================================================= */

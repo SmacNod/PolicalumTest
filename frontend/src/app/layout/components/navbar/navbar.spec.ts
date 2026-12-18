@@ -38,6 +38,14 @@ describe('NavbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('renders an icon and label for every quick-link navigation item', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const links = Array.from(root.querySelectorAll('.app-navbar > a'));
+
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.every((link) => link.querySelector('app-icon') && link.querySelector('.quick-link-label'))).toBe(true);
+  });
+
   it('orders quick links by how often the user visits each module', async () => {
     const router = TestBed.inject(Router);
 

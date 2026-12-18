@@ -110,3 +110,7 @@ button:focus-visible,summary:focus-visible,.file-picker:focus-within,input:focus
   :host(.pagina) .assistant-row .bubble,:host(.pagina) .user-row .bubble{max-width:calc(100% - 44px);padding:12px}
   :host(.pagina) .composer{padding:10px 12px}
 }
+
+@media(max-width:767px){
+  .launcher-dock{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 88px)}
+}

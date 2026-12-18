@@ -1083,12 +1083,13 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   vertical-align: middle;
 }
 
-.app-content .table-actions-menu > summary {
-  display: grid;
-  width: 44px;
-  min-width: 44px;
-  min-height: 44px;
+.app-content .table-actions-trigger {
+  display: grid !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
   place-items: center;
+  padding: 0;
   list-style: none;
   color: var(--color-primary);
   background: var(--color-primary-soft);
@@ -1100,14 +1101,11 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   line-height: 1;
 }
 
-.app-content .table-actions-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.app-content .table-actions-menu[open] > .table-actions {
+.app-content .table-actions-menu.is-open:has(> .table-actions > :nth-child(4)) > .table-actions {
   position: absolute;
-  z-index: 20;
-  top: calc(100% + 5px);
+  z-index: 40;
+  top: auto;
+  bottom: calc(100% + 5px);
   right: 0;
   display: flex;
   min-width: 48px;
@@ -1123,7 +1121,7 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   box-shadow: var(--shadow-lg);
 }
 
-.app-content .table-actions-menu[open] > .table-actions > * {
+.app-content .table-actions-menu.is-open > .table-actions > * {
   display: flex;
   width: 100%;
   min-width: 40px;
@@ -1135,20 +1133,20 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-.app-content .table-actions-menu[open] > .table-actions > *[title]::after {
+.app-content .table-actions-menu.is-open > .table-actions > *[title]::after {
   content: attr(title);
   font-size: 12px;
   font-weight: 650;
 }
 
-.app-content .table-actions-menu[open] > .table-actions > *.danger {
-  color: var(--color-danger) !important;
-  background: var(--color-danger-bg) !important;
-  border-color: color-mix(in srgb, var(--color-danger) 22%, var(--color-border)) !important;
+.app-content .table-actions-menu.is-open > .table-actions > *.danger {
+  color: var(--color-primary-contrast) !important;
+  background: var(--color-danger) !important;
+  border-color: var(--color-danger) !important;
 }
 
-.app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > summary {
-  display: none;
+.app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > .table-actions-trigger {
+  display: none !important;
 }
 
 .app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > .table-actions {
@@ -1166,22 +1164,16 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   box-shadow: none;
 }
 
+.app-content .table-actions-menu:has(> .table-actions > :nth-child(4)):not(.is-open) > .table-actions {
+  display: none;
+}
+
 .app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > .table-actions > * {
   width: 36px;
   min-width: 36px;
   min-height: 36px;
   justify-content: center;
   padding: 0;
-}
-
-.app-content .table-actions-menu:has(> .table-actions > :nth-child(4)):not([open]) > .table-actions {
-  display: none;
-}
-
-.app-content .table-actions-menu[open]:has(> .table-actions > :nth-child(4)) > .table-actions {
-  top: auto;
-  bottom: calc(100% + 5px);
-  z-index: 40;
 }
 
 /* Reutilizable en acciones que ya tengan icono, tooltip y nombre accesible. */
@@ -1212,27 +1204,27 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
 }
 
 .app-content .table-action-icon.info {
-  color: var(--color-info) !important;
-  background: var(--color-info-bg) !important;
-  border-color: color-mix(in srgb, var(--color-info) 22%, var(--color-border)) !important;
+  color: var(--color-primary-contrast) !important;
+  background: var(--color-info) !important;
+  border-color: var(--color-info) !important;
 }
 
 .app-content .table-action-icon.success {
-  color: var(--color-success) !important;
-  background: var(--color-success-bg) !important;
-  border-color: color-mix(in srgb, var(--color-success) 22%, var(--color-border)) !important;
+  color: var(--color-primary-contrast) !important;
+  background: var(--color-success) !important;
+  border-color: var(--color-success) !important;
 }
 
 .app-content .table-action-icon.warning {
-  color: var(--color-warning) !important;
-  background: var(--color-warning-bg) !important;
-  border-color: color-mix(in srgb, var(--color-warning) 22%, var(--color-border)) !important;
+  color: var(--color-primary-contrast) !important;
+  background: var(--color-warning) !important;
+  border-color: var(--color-warning) !important;
 }
 
 .app-content .table-action-icon.danger {
-  color: var(--color-danger) !important;
-  background: var(--color-danger-bg) !important;
-  border-color: color-mix(in srgb, var(--color-danger) 22%, var(--color-border)) !important;
+  color: var(--color-primary-contrast) !important;
+  background: var(--color-danger) !important;
+  border-color: var(--color-danger) !important;
 }
 
 .app-content :where(.badge-success, .status-success) {
@@ -1482,5 +1474,11 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
 @media (max-width: 359px) {
   .app-content app-filter-bar .filter-bar {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .app-content {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
 }

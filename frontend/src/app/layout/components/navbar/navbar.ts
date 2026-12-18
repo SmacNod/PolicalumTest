@@ -6,12 +6,13 @@ import { filter } from 'rxjs';
 import { TokenService } from '../../../services/token.service';
 import { QUICK_LINKS } from '../../navigation';
 import { QuickLinkUsageService } from '../../quick-link-usage.service';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, IconComponent],
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.css'],
 })
