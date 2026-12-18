@@ -53,6 +53,16 @@
               ],
               "outputHashing": "all"
             },
+            "fiscal-piloto": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.fiscal-piloto.ts"
+                }
+              ],
+              "optimization": false,
+              "sourceMap": true
+            },
             "development": {
               "fileReplacements": [
                 {
@@ -82,6 +92,10 @@
           "configurations": {
             "production": {
               "buildTarget": "poliFront:build:production"
+            },
+            "fiscal-piloto": {
+              "buildTarget": "poliFront:build:fiscal-piloto",
+              "host": "localhost"
             },
             "development": {
               "buildTarget": "poliFront:build:development"

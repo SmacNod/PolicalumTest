@@ -1,19 +1,18 @@
 package com.policalum.erp.application.service;
 
-/**
- * Punto de extensión de la API de SUNAT.
- * La implementación actual no llama a ningún servicio externo.
- * Cuando llegue la API, se reemplaza este componente sin cambiar el panel.
- */
+import java.util.Map;
+import java.util.UUID;
+
+/** Contrato interno. El identificador se conserva entre emisión, consulta y reintentos del cliente. */
 public interface SunatFacturacionClient {
+    Map<UUID, Emisor> emisores();
+    Resultado emitir(Solicitud solicitud);
+    Resultado consultar(Solicitud solicitud);
 
-    EnlaceSunat enlace();
+    record Emisor(String ruc, String razonSocial) {}
+    record Solicitud(UUID id, UUID sedeId, Emisor emisor, String tipo, String datos, Escenario escenario) {}
+    record Resultado(Estado estado, String mensaje) {}
 
-    /** Emisión electrónica. La implementación pendiente explica que la API aún no está conectada. */
-    void emitir();
-
-    /** Consulta de validez de un comprobante. La implementación pendiente no contacta a SUNAT. */
-    void consultarValidez(String serie, String documentoCliente);
-
-    record EnlaceSunat(String codigo, String mensaje) {}
+    enum Escenario { ACEPTACION, OBSERVACION, RECHAZO, RESPUESTA_PERDIDA }
+    enum Estado { INCIERTO, ACEPTADO, CON_OBSERVACION, RECHAZADO }
 }

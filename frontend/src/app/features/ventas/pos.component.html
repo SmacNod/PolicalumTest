@@ -725,11 +725,7 @@
         <p class="sunat-chip">
 
           <span>
-            {{
-              rucEmpresa20
-                ? 'RUC 20 de la SUNAT'
-                : (rucEmpresa ? 'RUC ' + rucEmpresa : 'RUC pendiente')
-            }}
+            {{ rucEmpresa ? 'RUC ' + rucEmpresa : 'RUC pendiente' }}
           </span>
 
           <strong>SUNAT</strong>

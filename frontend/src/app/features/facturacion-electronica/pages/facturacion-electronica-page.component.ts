@@ -10,8 +10,8 @@ import { FacturacionSunatComponent } from '../components/facturacion-sunat.compo
   imports: [PageHeaderComponent, FacturacionSunatComponent],
   template: `
     <section class="module-page">
-      <app-page-header title="Facturación electrónica SUNAT" subtitle="Comprobantes locales de la empresa con RUC 20. La emisión externa espera la API."></app-page-header>
-      <app-facturacion-sunat></app-facturacion-sunat>
+      <app-page-header title="Facturación electrónica SUNAT"></app-page-header>
+      <app-facturacion-sunat [operable]="true"></app-facturacion-sunat>
     </section>
   `,
   styles: [':host { display: block; min-width: 0; }'],

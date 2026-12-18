@@ -1,36 +1,69 @@
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { BackendApiService, QueryMap } from '../../../core/api/backend-api.service';
-import { ENDPOINT_BY_ID } from '../../../core/api/api-endpoints.generated';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { environment } from '../../../../environments/environment';
+import { OMITIR_FILTRO_SEDE } from '../../../core/interceptors/sede.interceptor';
+
+export type EscenarioFiscal = 'ACEPTACION' | 'OBSERVACION' | 'RECHAZO' | 'RESPUESTA_PERDIDA';
+export type EstadoFiscal = 'INCIERTO' | 'ACEPTADO' | 'CON_OBSERVACION' | 'RECHAZADO';
+export type EvidenciaFiscal = 'pdf' | 'xml' | 'cdr';
 
 export interface ComprobanteSunat {
-  serie?: string;
-  documentoCliente?: string;
-  estadoCdr?: string;
-  monto?: number;
+  id: string;
+  ventaId: string;
+  sedeId: string;
+  ruc: string;
+  tipo: string;
+  referencia: string;
+  estado: EstadoFiscal;
+  mensaje: string;
+  monto: number;
+  evidencias: EvidenciaFiscal[];
+}
+
+export interface EmisorSede {
+  sedeId: string;
+  sede: string;
+  ruc: string;
+  razonSocial: string;
 }
 
 export interface FacturacionElectronicaPanel {
-  ruc?: string;
-  rucEmpresa20?: boolean;
-  razonSocial?: string;
-  enlaceCodigo?: string;
-  enlaceMensaje?: string;
-  boletas?: number;
-  facturas?: number;
-  notasCredito?: number;
-  aceptados?: number;
-  conObservacion?: number;
-  rechazados?: number;
-  historial?: ComprobanteSunat[];
+  piloto: boolean;
+  mensaje: string;
+  emisores: EmisorSede[];
+  totales: {
+    facturas: number;
+    boletas: number;
+    aceptados: number;
+    conObservacion: number;
+    rechazados: number;
+    inciertos: number;
+  };
+  historial: ComprobanteSunat[];
+  ventas: Array<{ id: string; referencia: string; tipo: string; monto: number }>;
 }
 
 @Injectable({ providedIn: 'root' })
 export class FacturacionElectronicaApiService {
-  constructor(private readonly api: BackendApiService) {}
+  private readonly http = inject(HttpClient);
+  private readonly base = environment.apiUrl.replace(/\/+$/, '') + '/api/v1/facturacion-electronica';
 
-  panel(params: QueryMap = {}): Observable<FacturacionElectronicaPanel> {
-    return this.api.execute<FacturacionElectronicaPanel>(ENDPOINT_BY_ID['GET_api_v1_facturacion_electronica_panel'], params, params);
+  panel(sedeId = '') {
+    return this.http.get<FacturacionElectronicaPanel>(this.base + '/panel', {
+      params: sedeId ? { sedeId } : {},
+      context: new HttpContext().set(OMITIR_FILTRO_SEDE, true),
+    });
   }
 
+  emitir(ventaId: string, escenario: EscenarioFiscal) {
+    return this.http.post<ComprobanteSunat>(this.base + '/emitir', { ventaId, escenario });
+  }
+
+  consultar(id: string) {
+    return this.http.post<ComprobanteSunat>(this.base + '/' + encodeURIComponent(id) + '/consultar', {});
+  }
+
+  evidencia(id: string, formato: EvidenciaFiscal) {
+    return this.http.get(this.base + '/' + encodeURIComponent(id) + '/evidencias/' + formato, { responseType: 'blob' });
+  }
 }

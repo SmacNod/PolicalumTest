@@ -46,7 +46,21 @@ import com.policalum.erp.infrastructure.repository.SedeRepository;
 import com.policalum.erp.infrastructure.repository.SerieComprobanteRepository;
 import com.policalum.erp.infrastructure.repository.StockRepository;
 import com.policalum.erp.infrastructure.repository.UserRepository;
+import com.policalum.erp.application.service.FacturacionElectronicaService;
+import com.policalum.erp.application.service.SunatFacturacionClient;
+import com.policalum.erp.application.service.SunatFacturacionClient.Emisor;
+import com.policalum.erp.application.service.SunatFacturacionClient.Estado;
+import com.policalum.erp.application.service.SunatFacturacionClient.Escenario;
+import com.policalum.erp.application.service.SunatFacturacionClient.Resultado;
 import java.math.BigDecimal;
+
+
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import javax.sql.DataSource;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -95,6 +109,10 @@ class FlujoComercialIT {
 
     @MockitoBean
     DataLoader dataLoader;
+
+    @MockitoBean SunatFacturacionClient proveedorFiscal;
+    @Autowired FacturacionElectronicaService facturacion;
+    @Autowired DataSource dataSource;
 
     @Autowired CompraService compraService;
     @Autowired CatalogoFraccionService catalogoFraccionService;
@@ -184,6 +202,26 @@ class FlujoComercialIT {
                 List.of(new PagoVentaCommandDTO(MetodoPago.EFECTIVO, new BigDecimal("20.00"), null))));
 
         assertThat(venta.total()).isEqualByComparingTo("20.00");
+        assertThat(cantidad()).isEqualByComparingTo("8");
+        assertThat(kardexRepository.findByReferenciaIdAndTipoReferencia(venta.id(), TipoReferencia.VENTA)).hasSize(1);
+        assertThat(turnoCajaService.resumen(turno.id()).ventasEfectivo()).isEqualByComparingTo("20.00");
+        assertThat(turnoCajaService.resumen(turno.id()).esperado()).isEqualByComparingTo("120.00");
+
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261217_facturacion_piloto.sql")).execute(dataSource);
+        when(proveedorFiscal.emisores()).thenReturn(Map.of(sede.getId(), new Emisor("10000000000", "Emisor IT")));
+        when(proveedorFiscal.emitir(any())).thenReturn(new Resultado(Estado.INCIERTO, "Respuesta perdida"));
+        when(proveedorFiscal.consultar(any())).thenReturn(new Resultado(Estado.ACEPTADO, "Aceptación recuperada"));
+
+        var intento = facturacion.emitir(email, venta.id(), Escenario.RESPUESTA_PERDIDA);
+        assertThat(intento.estado()).isEqualTo(Estado.INCIERTO);
+        assertThat(intento.evidencias()).isEmpty();
+        assertThat(facturacion.emitir(email, venta.id(), Escenario.RESPUESTA_PERDIDA).id()).isEqualTo(intento.id());
+        assertThat(facturacion.consultar(email, intento.id()).estado()).isEqualTo(Estado.ACEPTADO);
+        assertThat(facturacion.evidencia(email, intento.id(), "xml").tipo()).isEqualTo("application/xml");
+        assertThat(facturacion.evidencia(email, intento.id(), "pdf").contenido()).startsWith((byte) '%', (byte) 'P', (byte) 'D', (byte) 'F');
+        assertThat(facturacion.panel(email, sede.getId()).totales().aceptados()).isEqualTo(1);
+        verify(proveedorFiscal).emitir(any());
+
         assertThat(cantidad()).isEqualByComparingTo("8");
         assertThat(kardexRepository.findByReferenciaIdAndTipoReferencia(venta.id(), TipoReferencia.VENTA)).hasSize(1);
         assertThat(turnoCajaService.resumen(turno.id()).ventasEfectivo()).isEqualByComparingTo("20.00");

@@ -1,8 +1,9 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpContextToken, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { SedeFiltroService } from '../../shared/services/sede-filtro.service';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const OMITIR_FILTRO_SEDE = new HttpContextToken(() => false);
 
 /** Estas lecturas son de la empresa, no de una sede. */
 const SIN_SEDE = [
@@ -24,6 +25,7 @@ const SIN_SEDE = [
  */
 export const sedeInterceptor: HttpInterceptorFn = (request, next) => {
   if (request.method !== 'GET' || !request.url.includes('/api/v1/')) return next(request);
+  if (request.context.get(OMITIR_FILTRO_SEDE)) return next(request);
   if (SIN_SEDE.some((ruta) => request.url.includes(ruta))) return next(request);
   const sedeId = inject(SedeFiltroService).sedeId();
   if (!UUID.test(sedeId) || request.params.get('sedeId')) return next(request);

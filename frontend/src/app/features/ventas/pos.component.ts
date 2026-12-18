@@ -15,7 +15,7 @@ import { LookupService } from '../../shared/services/lookup.service';
 import { MarcaService } from '../../shared/services/marca.service';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { CotizacionesApiService } from '../cotizaciones/data-access/cotizaciones.api';
-import { FacturacionElectronicaApiService } from '../facturacion-electronica/data-access/facturacion-electronica.api';
+import { ConfiguracionApiService } from '../configuracion/data-access/configuracion.api';
 import { PreformasApiService } from '../preformas/data-access/preformas.api';
 import { TicketVentaData, VentaTicketComponent, ticketDesdeVenta } from './components/venta-ticket.component';
 import { ofertaVigente, precioFraccionVigente, precioVigente } from '../../shared/utils/precio-oferta';
@@ -91,7 +91,6 @@ export class PosComponent implements OnInit, OnDestroy {
   stockError = false;
   resaltada = '';
   rucEmpresa = '';
-  rucEmpresa20 = false;
   ventaRegistrada: TicketVentaData | null = null;
   ticketAbierto = false;
   ticketDetalleError = '';
@@ -119,7 +118,7 @@ export class PosComponent implements OnInit, OnDestroy {
     private readonly lookup: LookupService,
     private readonly preformas: PreformasApiService,
     private readonly cotizaciones: CotizacionesApiService,
-    private readonly sunat: FacturacionElectronicaApiService,
+    private readonly configuracion: ConfiguracionApiService,
     readonly marca: MarcaService,
     private readonly cdr: ChangeDetectorRef,
     private readonly sedeFiltro: SedeFiltroService,
@@ -165,9 +164,8 @@ export class PosComponent implements OnInit, OnDestroy {
     });
     this.cargarCatalogos();
     this.api.clientes().pipe(takeUntil(this.destroy$)).subscribe((page) => { this.clientes = page.content; this.refrescar(); });
-    this.sunat.panel().pipe(takeUntil(this.destroy$), catchError(() => of(null))).subscribe((panel) => {
-      this.rucEmpresa = panel?.ruc?.trim() ?? '';
-      this.rucEmpresa20 = panel?.rucEmpresa20 === true;
+    this.configuracion.GetApiV1ConfiguracionEmpresa().pipe(takeUntil(this.destroy$), catchError(() => of(null))).subscribe((empresa) => {
+      this.rucEmpresa = empresa?.ruc?.trim() ?? '';
       this.refrescar();
     });
   }

@@ -1,26 +1,24 @@
 package com.policalum.erp.application.service.serviceImpl;
 
 import com.policalum.erp.application.service.SunatFacturacionClient;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
-/** Cliente de reserva hasta que se configure la API real de facturación electrónica. */
 @Component
+@Profile("!fiscal-piloto | prod")
 public class SunatFacturacionClientPendiente implements SunatFacturacionClient {
-
-    static final String MENSAJE = "La API de SUNAT todavía no está conectada. El panel usa los comprobantes locales.";
+    @Override
+    public Map<UUID, Emisor> emisores() { return Map.of(); }
 
     @Override
-    public EnlaceSunat enlace() {
-        return new EnlaceSunat("PENDIENTE", MENSAJE);
+    public Resultado emitir(Solicitud solicitud) {
+        throw new IllegalStateException("La emisión fiscal está deshabilitada.");
     }
 
     @Override
-    public void emitir() {
-        throw new IllegalStateException(MENSAJE);
-    }
-
-    @Override
-    public void consultarValidez(String serie, String documentoCliente) {
-        throw new IllegalStateException(MENSAJE);
+    public Resultado consultar(Solicitud solicitud) {
+        throw new IllegalStateException("La consulta fiscal está deshabilitada.");
     }
 }

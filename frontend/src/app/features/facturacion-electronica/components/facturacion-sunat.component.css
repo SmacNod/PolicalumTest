@@ -111,8 +111,7 @@
 
   grid-template-columns:
     minmax(0, 0.9fr)
-    minmax(0, 1.4fr)
-    minmax(0, 0.9fr);
+    minmax(0, 1.4fr);
 
   gap: 18px;
   align-items: stretch;
@@ -134,6 +133,42 @@
   background: var(--color-bg-subtle);
 
   overflow: hidden;
+}
+
+.fiscal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.fiscal-controls label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fiscal-controls select {
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: inherit;
+  background: var(--color-surface);
+}
+
+.fiscal-history {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fiscal-history li {
+  padding-block: 8px;
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
 }
 
 .sunat-section h3 {

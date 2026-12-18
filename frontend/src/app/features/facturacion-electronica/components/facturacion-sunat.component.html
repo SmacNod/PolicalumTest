@@ -1,169 +1,90 @@
-
 <article class="sunat-card">
-
-  <!-- ENCABEZADO -->
   <header class="sunat-head">
     <div class="sunat-heading">
-      <h2>Facturación electrónica SUNAT - RUC {{ rucVisible }}</h2>
-      <p class="sunat-kicker">
-        {{ marca.nombre() }} · Los comprobantes mostrados son registros locales; la emisión electrónica aún no está conectada.
-      </p>
+      <h2>Comprobantes electrónicos</h2>
+      <p class="sunat-kicker" *ngIf="panel?.piloto">Entorno de prueba · Sin validez tributaria</p>
     </div>
-
-    <a routerLink="/modules/facturacion-electronica" class="sunat-link">
-      Indicadores
-    </a>
+    <a *ngIf="!operable" routerLink="/modules/facturacion-electronica" class="sunat-link">Ver facturación</a>
   </header>
 
-  <!-- ERRORES -->
-  <p *ngIf="error" class="alert alert-error">
+  <p *ngIf="cargando" role="status">Cargando comprobantes…</p>
+  <p *ngIf="error" role="alert" class="alert alert-error">
     {{ error }}
-    <button
-      type="button"
-      class="btn btn-ghost btn-sm"
-      (click)="cargar()">
-      Reintentar
-    </button>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="cargar()">Actualizar panel</button>
   </p>
+  <p *ngIf="resultado" role="status">{{ resultado }}</p>
 
-  <!-- CONTENIDO -->
-  <div class="sunat-grid" *ngIf="panel">
-
-    <!-- ESTADO DE COMPROBANTES -->
-    <section class="sunat-section sunat-status">
-
-      <h3>Estado de envío de comprobantes</h3>
-
-      <div class="count-list">
-        <div class="count-line">
-          <span>Boletas</span>
-          <strong>{{ panel.boletas ?? 0 }}</strong>
-        </div>
-
-        <div class="count-line">
-          <span>Facturas</span>
-          <strong>{{ panel.facturas ?? 0 }}</strong>
-        </div>
-
-        <div class="count-line">
-          <span>Notas de crédito</span>
-          <strong>{{ panel.notasCredito ?? 0 }}</strong>
-        </div>
+  <ng-container *ngIf="panel as datos">
+    <p class="sunat-note">{{ datos.mensaje }}</p>
+    <ng-container *ngIf="datos.piloto">
+      <div *ngIf="operable && sedes.length" class="fiscal-controls">
+        <label>
+          Sede
+          <select #sede [value]="sedeActiva" [disabled]="ocupado || cargando" (change)="seleccionarSede(sede.value)">
+            <option value="">Selecciona una sede</option>
+            <option *ngFor="let emisor of sedes" [value]="emisor.sedeId">{{ emisor.sede }} · {{ emisor.ruc }}</option>
+          </select>
+        </label>
       </div>
-
-      <div class="sunat-mark">SUNAT</div>
-
-      <div class="count-list count-list-bottom">
-        <div class="count-line">
-          <span>Aceptados</span>
-          <strong>{{ panel.aceptados ?? 0 }}</strong>
-        </div>
-
-        <div class="count-line">
-          <span>Con observación</span>
-          <strong>{{ panel.conObservacion ?? 0 }}</strong>
-        </div>
-      </div>
-
-      <p class="enlace">
-        <span
-          class="dot"
-          [class.activo]="panel.enlaceCodigo === 'ACTIVO'">
-        </span>
-
-        <span>
-          Enlace síncrono SUNAT:
-          <strong>
-            {{ panel.enlaceCodigo === 'ACTIVO' ? 'Activo' : 'Pendiente de API' }}
-          </strong>
-        </span>
+      <p *ngFor="let emisor of datos.emisores" class="sunat-note">
+        {{ emisor.sede }} · {{ emisor.razonSocial }} · RUC {{ emisor.ruc }}
       </p>
 
-    </section>
-
-    <!-- HISTORIAL -->
-    <section class="sunat-section sunat-history">
-
-      <div class="sunat-block-head">
-        <h3>Historial de transacciones de facturación</h3>
-      </div>
-
-      <p *ngIf="!panel.historial?.length" class="sunat-note">
-        Todavía no hay comprobantes locales.
-      </p>
-
-      <div
-        class="cdr-table"
-        *ngIf="panel.historial?.length">
-
-        <!-- ENCABEZADOS -->
-        <div class="cdr-row cdr-header">
-          <span>Comprobante</span>
-          <span>RUC/DNI cliente</span>
-          <span>Estado</span>
-          <span class="text-right">Monto</span>
+      <section class="sunat-section" *ngIf="operable && sedeActiva">
+        <h3>Simular emisión</h3>
+        <p class="sunat-note" *ngIf="!datos.ventas.length && !cargando">No hay ventas recientes disponibles para probar.</p>
+        <div class="fiscal-controls" *ngIf="datos.ventas.length">
+          <label>
+            Venta de prueba
+            <select #venta [value]="ventaId" [disabled]="ocupado || cargando" (change)="ventaId = venta.value">
+              <option value="">Selecciona una venta</option>
+              <option *ngFor="let opcion of datos.ventas" [value]="opcion.id">
+                {{ opcion.referencia }} · {{ opcion.tipo }} · {{ opcion.monto | pen }}
+              </option>
+            </select>
+          </label>
+          <label>
+            Respuesta del simulador
+            <select #simulacion [value]="escenario" [disabled]="ocupado || cargando" (change)="seleccionarEscenario(simulacion.value)">
+              <option *ngFor="let opcion of escenarios" [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-primary" (click)="emitir()" [disabled]="!ventaId || ocupado || cargando">
+            Simular emisión
+          </button>
         </div>
+      </section>
 
-        <!-- REGISTROS -->
-        <div
-          class="cdr-row"
-          *ngFor="let row of panel.historial">
+      <div class="sunat-grid">
+        <section class="sunat-section sunat-status">
+          <h3>Totales de prueba</h3>
+          <div class="count-list">
+            <div class="count-line"><span>Facturas</span><strong>{{ datos.totales.facturas }}</strong></div>
+            <div class="count-line"><span>Boletas</span><strong>{{ datos.totales.boletas }}</strong></div>
+            <div class="count-line"><span>Aceptados</span><strong>{{ datos.totales.aceptados }}</strong></div>
+            <div class="count-line"><span>Con observaciones</span><strong>{{ datos.totales.conObservacion }}</strong></div>
+            <div class="count-line"><span>Rechazados</span><strong>{{ datos.totales.rechazados }}</strong></div>
+            <div class="count-line"><span>Por verificar</span><strong>{{ datos.totales.inciertos }}</strong></div>
+          </div>
+        </section>
 
-          <span class="cdr-document" [title]="row.serie || '—'">
-            {{ row.serie || '—' }}
-          </span>
-
-          <span class="cdr-client">
-            {{ row.documentoCliente || '—' }}
-          </span>
-
-          <strong
-            class="estado"
-            [ngClass]="estadoClase(row.estadoCdr)">
-
-            {{ row.estadoCdr === 'ACEPTADO'
-              ? 'Aceptado'
-              : row.estadoCdr === 'RECHAZADO'
-                ? 'Rechazado'
-                : row.estadoCdr === 'ANULADO'
-                  ? 'Anulado'
-                  : 'Pendiente' }}
-
-          </strong>
-
-          <strong
-            class="cdr-amount"
-            [class]="montoClase(row)">
-
-            {{ row.monto | pen }}
-
-          </strong>
-
-        </div>
-
+        <section class="sunat-section sunat-history">
+          <h3>Historial de prueba</h3>
+          <p *ngIf="!datos.historial.length" class="sunat-note">Todavía no hay documentos simulados.</p>
+          <ul *ngIf="datos.historial.length" class="fiscal-history">
+            <li *ngFor="let row of datos.historial">
+              <strong>{{ row.referencia }} · {{ row.tipo }} · {{ row.monto | pen }}</strong>
+              <p><strong>{{ estados[row.estado] }}</strong> · {{ row.mensaje }}</p>
+              <div class="fiscal-controls" *ngIf="operable">
+                <button *ngIf="row.estado === 'INCIERTO'" type="button" class="btn btn-ghost btn-sm"
+                  [disabled]="ocupado || cargando" (click)="consultar(row)">Consultar resultado</button>
+                <button *ngFor="let formato of row.evidencias" type="button" class="btn btn-ghost btn-sm"
+                  [disabled]="ocupado" (click)="descargar(row, formato)">Descargar {{ formato | uppercase }} de prueba</button>
+              </div>
+            </li>
+          </ul>
+        </section>
       </div>
-
-    </section>
-
-    <!-- EMISIÓN ELECTRÓNICA -->
-    <section class="sunat-section sunat-emission">
-
-      <h3>Emisión electrónica</h3>
-
-      <div class="emission-content">
-
-        <p class="sunat-note">
-          {{ panel.enlaceMensaje }}
-        </p>
-
-        <p class="sunat-note">
-          Selecciona un proveedor de facturación y configura sus credenciales en el servidor para emitir y consultar comprobantes.
-        </p>
-
-      </div>
-
-    </section>
-
-  </div>
-
+    </ng-container>
+  </ng-container>
 </article>

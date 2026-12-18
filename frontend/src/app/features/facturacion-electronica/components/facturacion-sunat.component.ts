@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
-import { MarcaService } from '../../../shared/services/marca.service';
 import { problemText } from '../../../shared/utils/feedback';
-import { ComprobanteSunat, FacturacionElectronicaApiService, FacturacionElectronicaPanel } from '../data-access/facturacion-electronica.api';
+import {
+  ComprobanteSunat, EmisorSede, EscenarioFiscal, EstadoFiscal, EvidenciaFiscal,
+  FacturacionElectronicaApiService, FacturacionElectronicaPanel,
+} from '../data-access/facturacion-electronica.api';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -17,33 +19,114 @@ import { ComprobanteSunat, FacturacionElectronicaApiService, FacturacionElectron
 })
 export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   @Input() sedeId = '';
+  @Input() operable = false;
   panel: FacturacionElectronicaPanel | null = null;
+  sedes: EmisorSede[] = [];
+  sedeActiva = '';
+  ventaId = '';
+  escenario: EscenarioFiscal = 'ACEPTACION';
+  readonly escenarios: Array<{ valor: EscenarioFiscal; etiqueta: string }> = [
+    { valor: 'ACEPTACION', etiqueta: 'Aceptación' },
+    { valor: 'OBSERVACION', etiqueta: 'Aceptación con observaciones' },
+    { valor: 'RECHAZO', etiqueta: 'Rechazo' },
+    { valor: 'RESPUESTA_PERDIDA', etiqueta: 'Pérdida de respuesta' },
+  ];
+  readonly estados: Record<EstadoFiscal, string> = {
+    ACEPTADO: 'Aceptado',
+    CON_OBSERVACION: 'Con observaciones',
+    RECHAZADO: 'Rechazado',
+    INCIERTO: 'Por verificar',
+  };
   error: string | null = null;
+  resultado: string | null = null;
+  cargando = false;
+  ocupado = false;
+  private iniciado = false;
   private readonly destroy$ = new Subject<void>();
   private readonly recarga$ = new Subject<void>();
 
-  private iniciado = false;
-
-  constructor(private readonly api: FacturacionElectronicaApiService, readonly marca: MarcaService) {}
+  constructor(private readonly api: FacturacionElectronicaApiService) {}
 
   ngOnInit(): void { this.iniciado = true; this.cargar(); }
   ngOnChanges(): void { if (this.iniciado) this.cargar(); }
-  ngOnDestroy(): void { this.recarga$.next(); this.recarga$.complete(); this.destroy$.next(); this.destroy$.complete(); }
-
-  get rucVisible(): string {
-    const ruc = this.panel?.ruc?.trim();
-    return ruc ? ruc : '20·········';
+  ngOnDestroy(): void {
+    this.recarga$.next();
+    this.recarga$.complete();
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  estadoClase(estado: string | undefined): string { return estado || 'PENDIENTE'; }
-  montoClase(row: ComprobanteSunat): string { return row.estadoCdr === 'RECHAZADO' || row.estadoCdr === 'ANULADO' ? 'monto-bad' : 'monto-ok'; }
+  seleccionarSede(sedeId: string): void {
+    this.sedeActiva = sedeId;
+    this.ventaId = '';
+    this.resultado = null;
+    this.cargar();
+  }
+
+  seleccionarEscenario(valor: string): void {
+    const escenario = this.escenarios.find(opcion => opcion.valor === valor);
+    if (escenario) this.escenario = escenario.valor;
+  }
 
   cargar(): void {
+    const sede = this.sedeId || this.sedeActiva;
     this.recarga$.next();
-    this.api.panel(this.sedeId ? { sedeId: this.sedeId } : {}).pipe(takeUntil(this.recarga$), takeUntil(this.destroy$)).subscribe({
-      next: (panel) => { this.panel = panel; this.error = null; },
-      error: (error: unknown) => { this.error = problemText(error); },
+    this.cargando = true;
+    this.error = null;
+    this.api.panel(sede).pipe(
+      takeUntil(this.recarga$), takeUntil(this.destroy$), finalize(() => this.cargando = false),
+    ).subscribe({
+      next: panel => {
+        this.panel = panel;
+        if (!sede) this.sedes = panel.emisores ?? [];
+        if (!panel.ventas?.some(venta => venta.id === this.ventaId)) this.ventaId = '';
+      },
+      error: error => {
+        this.panel = null;
+        this.error = problemText(error);
+      },
     });
   }
 
+  emitir(): void {
+    if (this.operable && this.panel?.piloto && this.ventaId && !this.ocupado) {
+      this.operacion(this.api.emitir(this.ventaId, this.escenario));
+    }
+  }
+
+  consultar(row: ComprobanteSunat): void {
+    if (this.operable && !this.ocupado) this.operacion(this.api.consultar(row.id));
+  }
+
+  descargar(row: ComprobanteSunat, formato: EvidenciaFiscal): void {
+    if (!this.operable || this.ocupado) return;
+    this.ocupado = true;
+    this.error = null;
+    this.api.evidencia(row.id, formato).pipe(
+      takeUntil(this.destroy$), finalize(() => this.ocupado = false),
+    ).subscribe({
+      next: archivo => {
+        const url = URL.createObjectURL(archivo);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = formato === 'cdr' ? row.referencia + '-cdr.xml' : row.referencia + '.' + formato;
+        enlace.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: (error: unknown) => this.error = problemText(error),
+    });
+  }
+
+  private operacion(request: Observable<ComprobanteSunat>): void {
+    this.ocupado = true;
+    this.error = null;
+    this.resultado = null;
+    request.pipe(takeUntil(this.destroy$), finalize(() => this.ocupado = false)).subscribe({
+      next: row => {
+        this.resultado = row.referencia + ' · ' + row.mensaje;
+        this.cargar();
+      },
+      error: (error: unknown) => this.error = problemText(error),
+    });
+  }
 }
