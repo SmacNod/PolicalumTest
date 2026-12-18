@@ -9,8 +9,8 @@ import { DataTableComponent } from './data-table.component';
   template: `
     <app-data-table [columns]="columns" [rows]="rows" [totalElements]="rows.length" [totalPages]="1">
       <ng-template #rowActions>
-        <button type="button" class="table-action-icon" aria-label="Editar">Editar</button>
-        <button type="button" class="table-action-icon danger" aria-label="Eliminar">Eliminar</button>
+        <button type="button" class="table-action-icon" title="Editar" aria-label="Editar">Editar</button>
+        <button type="button" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar">Eliminar</button>
       </ng-template>
     </app-data-table>
   `,
@@ -43,13 +43,15 @@ describe('DataTableComponent responsive', () => {
     const mobile = fixture.nativeElement.querySelector('.mobile-table') as HTMLElement;
     const root = fixture.nativeElement as HTMLElement;
     const statusBadge = mobile.querySelector('.mobile-record-status .badge');
-    const mobileActions = mobile.querySelector('.mobile-record-actions .table-actions');
+    const mobileMenu = mobile.querySelector<HTMLDetailsElement>('.mobile-record-actions .table-actions-menu');
+    const desktopMenu = root.querySelector<HTMLDetailsElement>('.desktop-table td.col-actions .table-actions-menu');
 
     expect(statusBadge).not.toBeNull();
     expect(statusBadge?.textContent ?? '').toContain('ACTIVO');
-    expect(mobileActions).not.toBeNull();
-    expect(mobileActions?.querySelectorAll('button')).toHaveLength(2);
-    expect(root.querySelector('.desktop-table td.col-actions > .table-actions')?.querySelectorAll('button')).toHaveLength(2);
+    expect(mobileMenu?.open).toBe(false);
+    expect(mobileMenu?.querySelector('summary')?.getAttribute('aria-label')).toBe('Acciones del registro');
+    expect(mobileMenu?.querySelectorAll('.table-actions button')).toHaveLength(2);
+    expect(desktopMenu?.querySelectorAll('.table-actions button')).toHaveLength(2);
     expect(mobile.textContent).toContain('Ver más');
     expect(mobile.textContent).not.toContain('555-1010');
 
@@ -70,8 +72,10 @@ describe('DataTableComponent responsive', () => {
     fixture.detectChanges();
 
     const sheet = root.querySelector('.mobile-sheet-backdrop');
+    const actionsMenu = sheet?.querySelector<HTMLDetailsElement>('.mobile-sheet-actions .table-actions-menu');
     expect(sheet?.textContent).toContain('555-1010');
-    expect(sheet?.querySelectorAll('.mobile-sheet-actions button')).toHaveLength(2);
+    expect(actionsMenu?.open).toBe(false);
+    expect(actionsMenu?.querySelectorAll('.table-actions button')).toHaveLength(2);
     sheet?.querySelector<HTMLButtonElement>('[aria-label="Cerrar detalles"]')?.click();
     fixture.detectChanges();
     expect(root.querySelector('.mobile-sheet-backdrop')).toBeNull();

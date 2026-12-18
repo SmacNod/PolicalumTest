@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Routes } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
 import { BarChartComponent, ChartPoint } from '../../../shared/components/bar-chart/bar-chart.component';
@@ -163,6 +162,4 @@ export class ReportesPageComponent implements OnInit, OnDestroy {
   cambiarTamano(size: number): void { this.ventas.size = size; this.ventas.page = 0; this.cargar(); }
 }
 
-export const REPORTES_ROUTES: Routes = [
-  { path: '', component: ReportesPageComponent, title: 'Reportes', data: { section: 'Análisis', breadcrumb: 'Reportes' } },
-];
+export { REPORTES_ROUTES } from '../reportes.routes';

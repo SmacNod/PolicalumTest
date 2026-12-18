@@ -188,12 +188,12 @@ export const MODULE_ROUTES: Routes = [
     data: { expectedRoles: ADMIN },
   },
 
-  // ─────────────── Reportes (SOLO ADMIN) ───────────────
+  // ─────────────── Reportes ───────────────
   {
     path: 'modules/reportes',
-    loadChildren: () => import('./features/reportes/pages/reportes-page.component').then((m) => m.REPORTES_ROUTES),
+    loadChildren: () => import('./features/reportes/reportes.routes').then((m) => m.REPORTES_ROUTES),
     canActivate: [RoleGuard],
-    data: { expectedRoles: ADMIN },
+    data: { expectedRoles: OPERACION },
   },
 
   // ─────────────── Auditoría (SOLO ADMIN) ───────────────

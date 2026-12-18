@@ -27,11 +27,11 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: 'ventas',
-    label: 'Operativa Diaria',
+    label: 'Operaciones',
     items: [
       { id: 'pos', label: 'POS', path: '/ventas/pos', icon: 'cash', roles: AMBOS },
       { id: 'preformas', label: 'Borrador POS', path: '/modules/preformas', icon: 'file', roles: AMBOS },
-      { id: 'turnos-caja', label: 'Turnos de Caja', path: '/modules/turnos-caja', icon: 'calendar', roles: AMBOS },
+      { id: 'turnos-caja', label: 'Caja', path: '/modules/turnos-caja', icon: 'calendar', roles: AMBOS },
       { id: 'ventas', label: 'Historial de Ventas', path: '/modules/ventas', icon: 'cart', roles: AMBOS },
       { id: 'cotizaciones', label: 'Cotizaciones', path: '/modules/cotizaciones', icon: 'clipboard', roles: AMBOS },
       { id: 'devoluciones', label: 'Devoluciones', path: '/modules/devoluciones', icon: 'refresh', roles: AMBOS },
@@ -56,8 +56,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: 'servicios', label: 'Servicios', path: '/modules/servicios', icon: 'wrench', roles: AMBOS },
       { id: 'categorias', label: 'Categorías', path: '/modules/categorias', icon: 'folder', roles: AMBOS },
       { id: 'catalogo-fracciones', label: 'Fracciones', path: '/modules/catalogo-fracciones', icon: 'grid', roles: AMBOS },
-      { id: 'stock', label: 'Stock', path: '/modules/stock', icon: 'layers', roles: AMBOS },
-      { id: 'kardex', label: 'Kardex', path: '/modules/kardex', icon: 'chart', roles: AMBOS },
       { id: 'almacenes', label: 'Almacenes', path: '/modules/almacenes', icon: 'warehouse', roles: AMBOS },
       { id: 'despachos', label: 'Despachos', path: '/modules/despachos', icon: 'pin', roles: AMBOS },
       { id: 'movilidades', label: 'Movilidades', path: '/modules/movilidades', icon: 'car', roles: AMBOS },
@@ -82,18 +80,17 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     id: 'rrhh',
-    label: 'Talento Humano (RRHH)',
+    label: 'Talento Humano',
     items: [
       { id: 'rrhh', label: 'Personal', path: '/modules/rrhh', icon: 'people', roles: ADMIN },
       { id: 'asistencias', label: 'Asistencias', path: '/asistencias', icon: 'check', roles: AMBOS },
     ],
   },
   {
-    id: 'analisis',
-    label: 'Inteligencia de Negocio',
+    id: 'reportes',
+    label: 'Reportes',
     items: [
-      { id: 'reportes', label: 'Reportes Gerenciales', path: '/modules/reportes', icon: 'report', roles: ADMIN },
-      { id: 'auditoria', label: 'Auditoría del Sistema', path: '/modules/auditoria', icon: 'search', roles: ADMIN },
+      { id: 'reportes', label: 'Centro de Reportes', path: '/modules/reportes', icon: 'report', roles: AMBOS },
     ],
   },
   {
@@ -111,7 +108,7 @@ export const NAV_SECTIONS: NavSection[] = [
 export const QUICK_LINKS = [
   { label: 'Dashboard', path: '/inicio', roles: AMBOS },
   { label: 'POS', path: '/ventas/pos', roles: AMBOS },
-  { label: 'Stock', path: '/modules/stock', roles: AMBOS },
+  { label: 'Centro de Reportes', path: '/modules/reportes', roles: AMBOS },
   { label: 'Ventas', path: '/modules/ventas', roles: AMBOS },
   { label: 'Asistencia', path: '/asistencias', roles: AMBOS },
   { label: 'Asistente IA', path: '/asistente', roles: AMBOS },

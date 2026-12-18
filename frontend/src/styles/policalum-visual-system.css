@@ -965,6 +965,76 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   margin: 2px;
 }
 
+.app-content .table-actions-menu {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.app-content .table-actions-menu > summary {
+  display: grid;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  list-style: none;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.app-content .table-actions-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.app-content .table-actions-menu[open] > .table-actions {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 5px);
+  right: 0;
+  display: flex;
+  min-width: 48px;
+  max-width: min(18rem, calc(100vw - 32px));
+  flex-direction: column;
+  align-items: stretch;
+  overflow: visible;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.app-content .table-actions-menu[open] > .table-actions > * {
+  display: flex;
+  width: 100%;
+  min-width: 40px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.app-content .table-actions-menu[open] > .table-actions > *[title]::after {
+  content: attr(title);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.app-content .table-actions-menu[open] > .table-actions > *.danger {
+  color: var(--color-danger) !important;
+  background: var(--color-danger-bg) !important;
+  border-color: color-mix(in srgb, var(--color-danger) 22%, var(--color-border)) !important;
+}
+
 /* Reutilizable en acciones que ya tengan icono, tooltip y nombre accesible. */
 .app-content .table-action-icon {
   display: inline-grid;

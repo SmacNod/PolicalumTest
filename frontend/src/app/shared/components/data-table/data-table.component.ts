@@ -130,11 +130,14 @@ import { PaginationComponent } from '../pagination/pagination.component';
                 class="col-actions"
                 (click)="$event.stopPropagation()"
               >
-                <div class="table-actions">
-                  <ng-container
-                    *ngTemplateOutlet="actions; context: { $implicit: row }"
-                  ></ng-container>
-                </div>
+                <details class="table-actions-menu">
+                  <summary aria-label="Acciones del registro" title="Acciones">⋮</summary>
+                  <div class="table-actions">
+                    <ng-container
+                      *ngTemplateOutlet="actions; context: { $implicit: row }"
+                    ></ng-container>
+                  </div>
+                </details>
               </td>
             </tr>
           </tbody>
@@ -216,9 +219,12 @@ import { PaginationComponent } from '../pagination/pagination.component';
 
             <div class="mobile-record-actions" *ngIf="actions" (click)="$event.stopPropagation()">
               <span class="mobile-actions-label">Acciones</span>
-              <div class="table-actions">
-                <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }"></ng-container>
-              </div>
+              <details class="table-actions-menu">
+                <summary aria-label="Acciones del registro" title="Acciones">⋮</summary>
+                <div class="table-actions">
+                  <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }"></ng-container>
+                </div>
+              </details>
             </div>
 
             <button
@@ -349,9 +355,12 @@ import { PaginationComponent } from '../pagination/pagination.component';
 
             <div class="mobile-sheet-actions" *ngIf="actions" (click)="$event.stopPropagation()">
               <span class="mobile-actions-label">Acciones disponibles</span>
-              <div class="table-actions">
-                <ng-container *ngTemplateOutlet="actions; context: { $implicit: sheetRow }"></ng-container>
-              </div>
+              <details class="table-actions-menu">
+                <summary aria-label="Acciones del registro" title="Acciones">⋮</summary>
+                <div class="table-actions">
+                  <ng-container *ngTemplateOutlet="actions; context: { $implicit: sheetRow }"></ng-container>
+                </div>
+              </details>
             </div>
 
             <button *ngIf="rowClickable" type="button" class="mobile-record-view" (click)="rowClick.emit(sheetRow)">

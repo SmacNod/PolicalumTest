@@ -1,0 +1,68 @@
+<section class="module-page report-catalog">
+  <header class="report-catalog-heading">
+    <div>
+      <p class="eyebrow">Centro de Reportes</p>
+      <h1>Reportes Gerenciales</h1>
+      <p>Consulta, analiza y exporta información comercial, financiera, operativa y administrativa de tu empresa.</p>
+    </div>
+    <span class="report-count">{{ totalReports }} reportes</span>
+  </header>
+
+  <section class="report-catalog-filters card" aria-label="Filtros de reportes">
+    <label class="report-search">
+      <span>Buscar reportes</span>
+      <input
+        class="input"
+        type="search"
+        [(ngModel)]="searchTerm"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="Nombre, descripción o área"
+        aria-label="Buscar reportes por nombre, descripción o área" />
+    </label>
+    <label>
+      <span>Área</span>
+      <select class="select" [(ngModel)]="selectedArea" [ngModelOptions]="{ standalone: true }">
+        <option value="Todas">Todas las áreas</option>
+        <option *ngFor="let area of areas" [value]="area">{{ area }}</option>
+      </select>
+    </label>
+    <label class="favorite-filter">
+      <input type="checkbox" [(ngModel)]="favoritesOnly" [ngModelOptions]="{ standalone: true }" />
+      <span>Solo favoritos ({{ favoriteIds.size }})</span>
+    </label>
+  </section>
+
+  <div class="report-grid" *ngIf="filteredReports.length; else emptyReports">
+    <article class="card report-card" *ngFor="let report of filteredReports; let index = index">
+      <div class="report-card-top">
+        <span class="report-icon"><app-icon [name]="report.icon"></app-icon></span>
+        <button
+          type="button"
+          class="favorite-button"
+          [class.is-favorite]="isFavorite(report.id)"
+          [attr.aria-label]="isFavorite(report.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+          [attr.aria-pressed]="isFavorite(report.id)"
+          (click)="toggleFavorite(report.id)">
+          <app-icon name="star"></app-icon>
+        </button>
+      </div>
+      <p class="report-number">REPORTE #{{ index + 1 }}</p>
+      <h2>{{ report.name }}</h2>
+      <p class="report-description">{{ report.description }}</p>
+      <div class="report-card-footer">
+        <span class="report-area">{{ report.area }}</span>
+        <span class="report-state" [class.is-ready]="report.source">
+          {{ report.source ? 'Datos reales' : 'Vista no conectada' }}
+        </span>
+      </div>
+      <a class="btn btn-primary report-open" [routerLink]="[report.id]">Ver reporte</a>
+    </article>
+  </div>
+
+  <ng-template #emptyReports>
+    <div class="card report-empty">
+      <strong>No hay reportes que coincidan</strong>
+      <p>Prueba otra búsqueda, área o filtro de favoritos.</p>
+    </div>
+  </ng-template>
+</section>
