@@ -32,7 +32,10 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
           <header>
             <div>
               <strong>Ventas POLICALUM</strong>
-              <p>{{ equipoEscribiendo() ? 'Escribiendo…' : 'Mensajes' }}</p>
+              <p role="status" aria-live="polite">
+                <span>{{ equipoEscribiendo() ? 'El equipo está escribiendo' : 'Mensajes' }}</span>
+                @if (equipoEscribiendo()) { <span class="typing-indicator" aria-hidden="true"><i></i><i></i><i></i></span> }
+              </p>
             </div>
             <button type="button" (click)="cerrar()" aria-label="Cerrar chat">×</button>
           </header>

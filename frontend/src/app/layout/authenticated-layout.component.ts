@@ -1,9 +1,7 @@
 import { ConversacionService } from '../shared/components/asistente/conversacion.service';
-import { Component, DestroyRef, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
+import { Router, RouterOutlet } from '@angular/router';
 import { BreadcrumbsComponent } from '../shared/components/breadcrumbs/breadcrumbs.component';
 import { AvatarService } from '../shared/services/avatar.service';
 import { CajaGateService } from '../shared/services/caja-gate.service';
@@ -19,7 +17,7 @@ import { AsistenteComponent } from '../shared/components/asistente/asistente.com
   standalone: true,
   imports: [CommonModule, HeaderComponent, NavbarComponent, SidebarComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent],
   template: `
-    <div class="app-shell" [style.--ancho-ia]="anchoIa+'px'" [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()" [class.asistente-abierto]="asistenteAbierto && !enPaginaAsistente()">
+    <div class="app-shell" [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()">
       <app-sidebar></app-sidebar>
       <div class="app-main">
         <app-header></app-header>
@@ -30,24 +28,18 @@ import { AsistenteComponent } from '../shared/components/asistente/asistente.com
         </main>
       </div>
       @for (contexto of [conversacion.actual()]; track contexto) {
-      <app-asistente (ancho)="anchoIa=$event" *ngIf="!enPaginaAsistente()" (abiertoChange)="asistenteAbierto = $event"></app-asistente>
+      <app-asistente *ngIf="!enPaginaAsistente()"></app-asistente>
       }
     </div>
   `,
 })
 export class AuthenticatedLayoutComponent implements OnInit {
   readonly conversacion = inject(ConversacionService);
-  anchoIa = 480;
-  asistenteAbierto = false;
-  private readonly destroyRef = inject(DestroyRef);
   constructor(readonly layout: LayoutService, private readonly caja: CajaGateService, private readonly avatar: AvatarService, private readonly router: Router) {}
 
   enPaginaAsistente(): boolean { return this.router.url.split('?')[0] === '/asistente'; }
 
   ngOnInit(): void {
-    this.router.events.pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      if (this.enPaginaAsistente()) this.asistenteAbierto = false;
-    });
     this.caja.vigilar();
     this.avatar.cargar();
   }

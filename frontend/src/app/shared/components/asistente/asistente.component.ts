@@ -2,7 +2,7 @@ import { ConversacionService } from './conversacion.service';
 import { SelectorIaComponent } from './selector-ia.component';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, EventEmitter, HostBinding, Input, Output, inject } from '@angular/core';
+import { Component, HostBinding, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, from, of } from 'rxjs';
 import { catchError, map, switchMap, mergeMap, toArray } from 'rxjs/operators';
@@ -39,13 +39,25 @@ interface Reconocimiento {
         <button class="launcher-restore" type="button" aria-label="Mostrar el botón de IA; arrástralo hacia la izquierda o activa este botón" title="Arrastra hacia la izquierda o pulsa para mostrar el asistente" (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrarLanzador($event)" (pointerup)="finalizarArrastre()" (pointercancel)="finalizarArrastre()" (lostpointercapture)="finalizarArrastre()" (click)="mostrarLanzador()"><span aria-hidden="true">‹</span></button>
       </ng-template>
     </div>
-    <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" aria-label="Asistente del ERP">
-      <header><div class="brand-icon">✦</div><div><span class="eyebrow">POLICALUM · ASISTENTE IA</span><strong>¿En qué puedo ayudarte?</strong><small>Tu apoyo para inventario y gestión comercial</small></div><button *ngIf="!pagina" class="close" type="button" (click)="cambiarAbierto(false)" aria-label="Cerrar asistente">×</button></header>
-      <input *ngIf="!pagina" class="ancho" type="range" min="320" max="680" value="480" aria-label="Ancho del asistente" (input)="ancho.emit($any($event.target).valueAsNumber)">
+    <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" [class.panel-popup]="!pagina" [class.panel-expanded]="ampliado && !pagina" role="dialog" aria-label="Asistente del ERP">
+      <header>
+        <div class="brand-icon" aria-hidden="true">✦</div>
+        <div><span class="eyebrow">POLICALUM · ASISTENTE IA</span><strong>¿En qué puedo ayudarte?</strong><small>Tu apoyo para inventario y gestión comercial</small></div>
+        <div *ngIf="!pagina" class="panel-controls">
+          <button class="panel-expand" type="button" (click)="alternarAmpliado()" [attr.aria-pressed]="ampliado" [attr.aria-label]="ampliado ? 'Reducir el asistente' : 'Ampliar el asistente'" [title]="ampliado ? 'Reducir' : 'Abrir en grande'">
+            <svg *ngIf="!ampliado" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M3 3l7 7m6-7h5v5m0-5-7 7M8 21H3v-5m0 5 7-7m6 7h5v-5m0 5-7-7"/></svg>
+            <svg *ngIf="ampliado" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M4 4l6 6m4 4 6 6m0-5v5h-5"/></svg>
+          </button>
+          <button class="close" type="button" (click)="cambiarAbierto(false)" aria-label="Cerrar asistente">×</button>
+        </div>
+      </header>
       <div #mensajesViewport class="messages" [scrollTop]="mensajesViewport.scrollHeight" aria-live="polite">
         <div *ngIf="!mensajes.length" class="welcome"><span class="welcome-icon">✦</span><h2>Hola, estoy aquí para ayudarte</h2><p>Consulta tu información comercial o prepara una cotización con datos del ERP.</p><div class="suggestions"><button type="button" (click)="texto = 'Muéstrame las cotizaciones pendientes'">Cotizaciones pendientes <span>↗</span></button><button type="button" (click)="texto = 'Consulta el stock del producto ' ">Consultar stock <span>↗</span></button><button type="button" (click)="texto = 'Ayúdame a preparar una cotización'">Preparar cotización <span>↗</span></button><button type="button" (click)="texto='Biblioteca '">Buscar en documentos internos <span>↗</span></button></div></div>
         <div *ngFor="let item of mensajes" class="message-row" [class.user-row]="item.usuario"><span class="avatar">{{ item.usuario ? 'TÚ' : '✦' }}</span><div class="bubble"><strong>{{ item.usuario ? 'Tú' : 'Asistente' }}</strong><app-respuesta-ia [texto]="item.texto"></app-respuesta-ia></div></div>
-        <div *ngIf="cargando" class="thinking"><span class="pulse"></span> Consultando información…</div>
+        <div *ngIf="cargando" class="thinking" role="status" aria-label="El asistente está escribiendo">
+          <span>El asistente está escribiendo</span>
+          <span class="typing-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
       </div>
       <details class="preparacion">
         <summary>Preparar cotización <span class="resize-hint">Desplázate para revisar · ajusta la altura desde la esquina inferior</span></summary>
@@ -82,9 +94,7 @@ interface Reconocimiento {
 })
 export class AsistenteComponent {
   @Input() @HostBinding('class.pagina') pagina = false;
-  @Output() readonly abiertoChange = new EventEmitter<boolean>();
   private readonly http = inject(HttpClient);
-  @Output() readonly ancho = new EventEmitter<number>();
   readonly tokens = inject(TokenService);
   private readonly conversaciones = inject(ConversacionService);
   readonly chat = this.conversaciones.actual().chat;
@@ -94,7 +104,7 @@ export class AsistenteComponent {
   get cargando() { return this.chat.cargando(); }
   set cargando(v:boolean) { this.chat.cargando.set(v); }
   get mensajes() { return this.conversaciones.actual().chat.mensajes(); }
-  abierto = false; lanzadorOculto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
+  abierto = false; ampliado = false; lanzadorOculto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
   private arrastreInicioX: number | null = null;
   sedeId = inject(TokenService).getUser()?.sedeId ?? ''; clienteId = '';
   lineas: { tipo: 'producto' | 'servicio'; id: string; nombre?: string; fraccionId: string; fraccionable?: boolean | null; cantidad: number }[] = [{ tipo: 'producto', id: '', fraccionId: '', cantidad: 1 }];
@@ -102,7 +112,14 @@ export class AsistenteComponent {
   confirmarLimpieza = false;
   propuesta: { propuestaId: string; cotizacion: { total: number; lineas: { productoNombre: string; servicioNombre: string; fraccionNombre: string; cantidad: number; precioUnitarioConIgv: number; subtotal: number }[] } } | null = null;
 
-  cambiarAbierto(valor: boolean): void { this.abierto = valor; this.abiertoChange.emit(valor); }
+  cambiarAbierto(valor: boolean): void {
+    this.abierto = valor;
+    if (!valor) this.ampliado = false;
+  }
+
+  alternarAmpliado(): void {
+    this.ampliado = !this.ampliado;
+  }
 
   ocultarLanzador(): void {
     this.arrastreInicioX = null;

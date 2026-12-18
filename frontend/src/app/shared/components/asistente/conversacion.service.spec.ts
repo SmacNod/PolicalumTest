@@ -26,6 +26,40 @@ describe('Conversación temporal', () => {
     fixture.destroy();
   });
 
+  it('abre como chat flotante y permite ampliarlo sin reservar espacio lateral', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+
+    (root.querySelector('.launcher') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(root.querySelector('.panel.panel-popup')).not.toBeNull();
+    expect(root.querySelector('.ancho')).toBeNull();
+    const expandir = root.querySelector('.panel-expand') as HTMLButtonElement | null;
+    expect(expandir).not.toBeNull();
+
+    expandir?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.panel.panel-expanded')).not.toBeNull();
+    expect(root.querySelector('.panel-expand')?.getAttribute('aria-pressed')).toBe('true');
+
+    fixture.destroy();
+  });
+
+  it('anuncia la espera con tres puntos animados', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.componentInstance.cambiarAbierto(true);
+    fixture.componentInstance.cargando = true;
+    fixture.detectChanges();
+    const indicador = fixture.nativeElement.querySelector('.thinking') as HTMLElement | null;
+
+    expect(indicador?.getAttribute('role')).toBe('status');
+    expect(indicador?.querySelectorAll('.typing-indicator i').length).toBe(3);
+
+    fixture.destroy();
+  });
+
   it('pliega el acceso junto al borde y lo restaura al arrastrar hacia afuera', () => {
     const fixture = TestBed.createComponent(AsistenteComponent);
     fixture.detectChanges();

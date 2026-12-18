@@ -56,4 +56,16 @@ describe('Asistente flotante del sitio', () => {
 
     fixture.destroy();
   });
+
+  it('shows three typing dots while the sales team is composing a reply', () => {
+    const fixture = crearAsistente();
+    fixture.componentInstance.equipoEscribiendo.set(true);
+    fixture.componentInstance.abierto.set(true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelectorAll('.typing-indicator i').length).toBe(3);
+
+    fixture.destroy();
+  });
 });

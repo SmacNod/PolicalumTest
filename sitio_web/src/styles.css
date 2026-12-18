@@ -478,8 +478,7 @@ dialog.visor-obra::backdrop { background: transparent; }
 
 .flotantes {
   position: fixed; right: 16px; bottom: 16px; z-index: 40;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
-  transition: opacity .22s ease, transform .22s ease;
+  display: flex; flex-direction: row; align-items: flex-end; gap: 10px;
 }
 .flotante {
   width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
@@ -489,7 +488,9 @@ dialog.visor-obra::backdrop { background: transparent; }
 }
 .flotante.wa { animation-delay: .08s; }
 .flotante:hover, .flotante:focus-visible { opacity: 1; transform: translateY(-2px); }
-.shell.desplazando .flotantes { opacity: .3; transform: scale(.96); }
+.shell.desplazando .flotantes > .flotante,
+.shell.desplazando .flotantes > .launcher-wrap,
+.shell.desplazando .flotantes > .launcher-restore { opacity: .3; transform: scale(.96); }
 @keyframes accion-aparece {
   from { opacity: 0; transform: translateY(10px) scale(.92); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -499,7 +500,7 @@ dialog.visor-obra::backdrop { background: transparent; }
   50% { translate: 0 -4px; }
 }
 .flotante.chat { border: 1px solid var(--line); background: var(--accent); color: #fff; }
-.launcher-wrap { position: relative; width: 58px; height: 58px; }
+.launcher-wrap { position: relative; width: 58px; height: 58px; transition: opacity .22s ease, transform .22s ease; }
 .flotante.chat.launcher { position: absolute; inset: 0; width: 58px; height: 58px; border: 0; border-radius: 50%; animation: accion-aparece .38s cubic-bezier(.2,.8,.2,1) both, asistente-flota 3.4s ease-in-out .38s infinite; }
 .launcher-mascota { display: block; width: 38px; height: 38px; filter: drop-shadow(0 2px 2px #092b4b30); }
 .launcher-dismiss {
@@ -530,9 +531,15 @@ dialog.visor-obra::backdrop { background: transparent; }
   background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
   box-shadow: var(--shadow); overflow: hidden;
 }
+.chat-panel { opacity: 1; }
 .chat-panel header, .chat-form { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 10px; }
 .chat-panel header { border-bottom: 1px solid var(--line); background: var(--soft); }
-.chat-panel header p { margin: 0; color: var(--muted); font-size: 12px; }
+.chat-panel header p { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 12px; }
+.typing-indicator { display: inline-flex; align-items: center; gap: 4px; height: 16px; }
+.typing-indicator i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: chat-typing-dot .9s ease-in-out infinite; }
+.typing-indicator i:nth-child(2) { animation-delay: .15s; }
+.typing-indicator i:nth-child(3) { animation-delay: .3s; }
+@keyframes chat-typing-dot { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 .chat-panel header button { border: 0; background: transparent; color: var(--ink); font-size: 1.3rem; }
 .chat-cuerpo { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow: auto; padding: 10px; background: var(--bg); }
 .burbuja { margin: 0; max-width: 85%; padding: 8px 10px; border-radius: 12px; white-space: pre-wrap; }
@@ -755,8 +762,9 @@ dialog.visor-reel::backdrop { background: transparent; }
     transition: none !important;
   }
   .flotante, .flotante.chat.launcher { animation: none !important; }
-  .flotantes, .flotante, .launcher-restore { transition: none !important; }
+  .flotantes, .flotante, .launcher-wrap, .launcher-restore { transition: none !important; }
   .flotante:hover, .flotante:focus-visible, .launcher-restore:hover, .launcher-restore:focus-visible { transform: none; }
+  .typing-indicator i { animation: none !important; opacity: .7; }
 }
 .roof-fallback { position: absolute; left: 57%; top: 28%; width: 38%; height: 34%; display: flex; transform: perspective(800px) rotateX(48deg) rotateZ(-12deg); border: 5px solid var(--muted); }
 .roof-fallback span { flex: 1; border-inline: 2px solid var(--muted); background: repeating-linear-gradient(90deg, transparent 0 10px, color-mix(in srgb, var(--accent) 28%, transparent) 10px 12px), color-mix(in srgb, var(--paper) 35%, transparent); }
