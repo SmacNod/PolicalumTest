@@ -50,7 +50,8 @@ import com.policalum.erp.application.service.FacturacionElectronicaService;
 import com.policalum.erp.application.service.SunatFacturacionClient;
 import com.policalum.erp.application.service.SunatFacturacionClient.Emisor;
 import com.policalum.erp.application.service.SunatFacturacionClient.Estado;
-import com.policalum.erp.application.service.SunatFacturacionClient.Escenario;
+import com.policalum.erp.application.service.SunatFacturacionClient.Evidencia;
+import com.policalum.erp.application.service.serviceImpl.ConfiguracionFiscal;
 import com.policalum.erp.application.service.SunatFacturacionClient.Resultado;
 import java.math.BigDecimal;
 
@@ -111,6 +112,7 @@ class FlujoComercialIT {
     DataLoader dataLoader;
 
     @MockitoBean SunatFacturacionClient proveedorFiscal;
+    @MockitoBean ConfiguracionFiscal configuracionFiscal;
     @Autowired FacturacionElectronicaService facturacion;
     @Autowired DataSource dataSource;
 
@@ -207,18 +209,30 @@ class FlujoComercialIT {
         assertThat(turnoCajaService.resumen(turno.id()).ventasEfectivo()).isEqualByComparingTo("20.00");
         assertThat(turnoCajaService.resumen(turno.id()).esperado()).isEqualByComparingTo("120.00");
 
-        new ResourceDatabasePopulator(new FileSystemResource("sql/20261217_facturacion_piloto.sql")).execute(dataSource);
-        when(proveedorFiscal.emisores()).thenReturn(Map.of(sede.getId(), new Emisor("10000000000", "Emisor IT")));
-        when(proveedorFiscal.emitir(any())).thenReturn(new Resultado(Estado.INCIERTO, "Respuesta perdida"));
-        when(proveedorFiscal.consultar(any())).thenReturn(new Resultado(Estado.ACEPTADO, "Aceptación recuperada"));
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261218_documentos_fiscales.sql")).execute(dataSource);
+        when(configuracionFiscal.habilitada()).thenReturn(true);
+        when(configuracionFiscal.emisores()).thenReturn(Map.of(sede.getId(),
+                new Emisor("10000000006", "Emisor IT", "Dirección IT", "150101")));
+        when(proveedorFiscal.disponible()).thenReturn(true);
+        when(proveedorFiscal.codigo()).thenReturn("proveedor-it");
+        when(proveedorFiscal.emitir(any())).thenReturn(new Resultado(Estado.INCIERTO, "Respuesta perdida",
+                null, "externo-it", null, null, null, List.of()));
+        byte[] xml = "<comprobante/>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] pdf = "%PDF-test".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        when(proveedorFiscal.consultar(any())).thenReturn(new Resultado(Estado.ACEPTADO, "Aceptación recuperada",
+                "0", "externo-it", "B001", "1", LocalDate.now(), List.of(
+                new Evidencia("xml", "B001-1.xml", "application/xml", xml),
+                new Evidencia("pdf", "B001-1.pdf", "application/pdf", pdf))));
 
-        var intento = facturacion.emitir(email, venta.id(), Escenario.RESPUESTA_PERDIDA);
+        var intento = facturacion.emitir(email, venta.id());
         assertThat(intento.estado()).isEqualTo(Estado.INCIERTO);
         assertThat(intento.evidencias()).isEmpty();
-        assertThat(facturacion.emitir(email, venta.id(), Escenario.RESPUESTA_PERDIDA).id()).isEqualTo(intento.id());
-        assertThat(facturacion.consultar(email, intento.id()).estado()).isEqualTo(Estado.ACEPTADO);
-        assertThat(facturacion.evidencia(email, intento.id(), "xml").tipo()).isEqualTo("application/xml");
-        assertThat(facturacion.evidencia(email, intento.id(), "pdf").contenido()).startsWith((byte) '%', (byte) 'P', (byte) 'D', (byte) 'F');
+        assertThat(facturacion.emitir(email, venta.id()).id()).isEqualTo(intento.id());
+        var confirmado = facturacion.consultar(email, intento.id());
+        assertThat(confirmado.estado()).isEqualTo(Estado.ACEPTADO);
+        assertThat(confirmado.idExterno()).isEqualTo("externo-it");
+        assertThat(facturacion.evidencia(email, intento.id(), "xml").contenido()).isEqualTo(xml);
+        assertThat(facturacion.evidencia(email, intento.id(), "pdf").contenido()).isEqualTo(pdf);
         assertThat(facturacion.panel(email, sede.getId()).totales().aceptados()).isEqualTo(1);
         verify(proveedorFiscal).emitir(any());
 

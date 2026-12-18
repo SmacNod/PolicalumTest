@@ -3,7 +3,6 @@ package com.policalum.erp.infrastructure.controller;
 import com.policalum.erp.application.dto.response.FacturacionElectronicaPanelDTO;
 import com.policalum.erp.application.dto.response.FacturacionElectronicaPanelDTO.Comprobante;
 import com.policalum.erp.application.service.FacturacionElectronicaService;
-import com.policalum.erp.application.service.SunatFacturacionClient.Escenario;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -37,7 +36,7 @@ public class FacturacionElectronicaController {
             + "@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'leer') and "
             + "@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'emitir'))")
     public Comprobante emitir(Authentication auth, @Valid @RequestBody Emision solicitud) {
-        return service.emitir(auth.getName(), solicitud.ventaId(), solicitud.escenario());
+        return service.emitir(auth.getName(), solicitud.ventaId());
     }
 
     @PostMapping("/{id}/consultar")
@@ -57,5 +56,5 @@ public class FacturacionElectronicaController {
                 .body(archivo.contenido());
     }
 
-    public record Emision(@NotNull UUID ventaId, @NotNull Escenario escenario) {}
+    public record Emision(@NotNull UUID ventaId) {}
 }

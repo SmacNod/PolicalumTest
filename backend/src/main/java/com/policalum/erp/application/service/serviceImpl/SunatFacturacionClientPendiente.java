@@ -1,24 +1,25 @@
 package com.policalum.erp.application.service.serviceImpl;
 
 import com.policalum.erp.application.service.SunatFacturacionClient;
-import java.util.Map;
-import java.util.UUID;
-import org.springframework.context.annotation.Profile;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("!fiscal-piloto | prod")
+@ConditionalOnProperty(name = "app.facturacion.proveedor", havingValue = "pendiente", matchIfMissing = true)
 public class SunatFacturacionClientPendiente implements SunatFacturacionClient {
     @Override
-    public Map<UUID, Emisor> emisores() { return Map.of(); }
+    public String codigo() { return "pendiente"; }
+
+    @Override
+    public boolean disponible() { return false; }
 
     @Override
     public Resultado emitir(Solicitud solicitud) {
-        throw new IllegalStateException("La emisión fiscal está deshabilitada.");
+        throw new IllegalStateException("Proveedor fiscal no disponible.");
     }
 
     @Override
     public Resultado consultar(Solicitud solicitud) {
-        throw new IllegalStateException("La consulta fiscal está deshabilitada.");
+        throw new IllegalStateException("Proveedor fiscal no disponible.");
     }
 }

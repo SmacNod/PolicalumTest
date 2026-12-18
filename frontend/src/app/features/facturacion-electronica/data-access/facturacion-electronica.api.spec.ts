@@ -26,16 +26,16 @@ describe('FacturacionElectronicaApiService', () => {
     api.panel().subscribe();
     const req = http.expectOne(request => request.url.endsWith('/facturacion-electronica/panel'));
     expect(req.request.params.has('sedeId')).toBe(false);
-    req.flush({ piloto: true, emisores: [] });
+    req.flush({ habilitada: false, emisores: [] });
   });
 
   it('consulta un resultado incierto por ID de documento después de enviar la venta', () => {
-    api.emitir('venta-1', 'RESPUESTA_PERDIDA').subscribe(row => {
+    api.emitir('venta-1').subscribe(row => {
       expect(row.estado).toBe('INCIERTO');
       api.consultar(row.id).subscribe(consulta => expect(consulta.estado).toBe('ACEPTADO'));
     });
     const emision = http.expectOne(req => req.url.endsWith('/facturacion-electronica/emitir'));
-    expect(emision.request.body).toEqual({ ventaId: 'venta-1', escenario: 'RESPUESTA_PERDIDA' });
+    expect(emision.request.body).toEqual({ ventaId: 'venta-1' });
     emision.flush({ id: 'documento-1', estado: 'INCIERTO' });
     const consulta = http.expectOne(req => req.url.endsWith('/facturacion-electronica/documento-1/consultar'));
     expect(consulta.request.method).toBe('POST');
@@ -43,9 +43,9 @@ describe('FacturacionElectronicaApiService', () => {
   });
 
   it('descarga el CDR como archivo mediante una solicitud HTTP del ERP', () => {
-    api.evidencia('documento-1', 'cdr').subscribe(blob => expect(blob.type).toBe('application/xml'));
+    api.evidencia('documento-1', 'cdr').subscribe(respuesta => expect(respuesta.body?.type).toBe('application/xml'));
     const req = http.expectOne(request => request.url.endsWith('/documento-1/evidencias/cdr'));
     expect(req.request.responseType).toBe('blob');
-    req.flush(new Blob(['<constanciaSimulada />'], { type: 'application/xml' }));
+    req.flush(new Blob(['<constancia />'], { type: 'application/xml' }));
   });
 });

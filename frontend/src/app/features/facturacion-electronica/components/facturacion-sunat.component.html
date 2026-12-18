@@ -2,7 +2,7 @@
   <header class="sunat-head">
     <div class="sunat-heading">
       <h2>Facturación electrónica SUNAT</h2>
-      <p class="sunat-kicker" *ngIf="!compacto && panel?.piloto">Entorno de prueba · Sin validez tributaria</p>
+      <p class="sunat-kicker" *ngIf="panel && !panel.habilitada">Pendiente de conexión fiscal</p>
     </div>
     <a *ngIf="!operable" routerLink="/modules/facturacion-electronica" class="sunat-link">Ver facturación</a>
   </header>
@@ -15,7 +15,7 @@
   <p *ngIf="resultado" role="status">{{ resultado }}</p>
 
   <div class="sunat-content" *ngIf="compacto && panel">
-    <p class="sunat-note">Registro comercial local · Pendiente de conexión fiscal.</p>
+    <p class="sunat-note">Registro comercial local.</p>
     <div class="latest-documents" *ngIf="compacto" aria-label="Última factura y última boleta">
       <article class="latest-document">
         <span>Última factura</span>
@@ -74,7 +74,6 @@
   <ng-container *ngIf="!compacto">
   <ng-container *ngIf="panel as datos">
     <p class="sunat-note">{{ datos.mensaje }}</p>
-    <ng-container *ngIf="datos.piloto">
       <div *ngIf="operable && sedes.length" class="fiscal-controls">
         <label>
           Sede
@@ -88,12 +87,12 @@
         {{ emisor.sede }} · {{ emisor.razonSocial }} · RUC {{ emisor.ruc }}
       </p>
 
-      <section class="sunat-section" *ngIf="operable && sedeActiva">
-        <h3>Simular emisión</h3>
-        <p class="sunat-note" *ngIf="!datos.ventas.length && !cargando">No hay ventas recientes disponibles para probar.</p>
+      <section class="sunat-section" *ngIf="operable && datos.habilitada && sedeActiva">
+        <h3>Emitir comprobante</h3>
+        <p class="sunat-note" *ngIf="!datos.ventas.length && !cargando">No hay ventas recientes disponibles para emitir.</p>
         <div class="fiscal-controls" *ngIf="datos.ventas.length">
           <label>
-            Venta de prueba
+            Venta
             <select #venta [value]="ventaId" [disabled]="ocupado || cargando" (change)="ventaId = venta.value">
               <option value="">Selecciona una venta</option>
               <option *ngFor="let opcion of datos.ventas" [value]="opcion.id">
@@ -101,21 +100,15 @@
               </option>
             </select>
           </label>
-          <label>
-            Respuesta del simulador
-            <select #simulacion [value]="escenario" [disabled]="ocupado || cargando" (change)="seleccionarEscenario(simulacion.value)">
-              <option *ngFor="let opcion of escenarios" [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-            </select>
-          </label>
           <button type="button" class="btn btn-primary" (click)="emitir()" [disabled]="!ventaId || ocupado || cargando">
-            Simular emisión
+            Emitir comprobante
           </button>
         </div>
       </section>
 
       <div class="sunat-grid">
         <section class="sunat-section sunat-status">
-          <h3>Totales de prueba</h3>
+          <h3>Totales fiscales</h3>
           <div class="count-list">
             <div class="count-line"><span>Facturas</span><strong>{{ datos.totales.facturas }}</strong></div>
             <div class="count-line"><span>Boletas</span><strong>{{ datos.totales.boletas }}</strong></div>
@@ -127,23 +120,22 @@
         </section>
 
         <section class="sunat-section sunat-history">
-          <h3>Historial de prueba</h3>
-          <p *ngIf="!datos.historial.length" class="sunat-note">Todavía no hay documentos simulados.</p>
+          <h3>Historial fiscal</h3>
+          <p *ngIf="!datos.historial.length" class="sunat-note">Todavía no hay documentos fiscales.</p>
           <ul *ngIf="datos.historial.length" class="fiscal-history">
             <li *ngFor="let row of datos.historial">
               <strong>{{ row.referencia }} · {{ row.tipo }} · {{ row.monto | pen }}</strong>
               <p><strong>{{ estados[row.estado] }}</strong> · {{ row.mensaje }}</p>
               <div class="fiscal-controls" *ngIf="operable">
                 <button *ngIf="row.estado === 'INCIERTO'" type="button" class="btn btn-ghost btn-sm"
-                  [disabled]="ocupado || cargando" (click)="consultar(row)">Consultar resultado</button>
+                  [disabled]="!datos.habilitada || ocupado || cargando" (click)="consultar(row)">Consultar resultado</button>
                 <button *ngFor="let formato of row.evidencias" type="button" class="btn btn-ghost btn-sm"
-                  [disabled]="ocupado" (click)="descargar(row, formato)">Descargar {{ formato | uppercase }} de prueba</button>
+                  [disabled]="ocupado" (click)="descargar(row, formato)">Descargar {{ formato | uppercase }}</button>
               </div>
             </li>
           </ul>
         </section>
       </div>
-    </ng-container>
   </ng-container>
   </ng-container>
 </article>

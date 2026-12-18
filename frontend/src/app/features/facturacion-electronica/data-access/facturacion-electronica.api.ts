@@ -3,7 +3,6 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { OMITIR_FILTRO_SEDE } from '../../../core/interceptors/sede.interceptor';
 
-export type EscenarioFiscal = 'ACEPTACION' | 'OBSERVACION' | 'RECHAZO' | 'RESPUESTA_PERDIDA';
 export type EstadoFiscal = 'INCIERTO' | 'ACEPTADO' | 'CON_OBSERVACION' | 'RECHAZADO';
 export type EvidenciaFiscal = 'pdf' | 'xml' | 'cdr';
 
@@ -18,6 +17,12 @@ export interface ComprobanteSunat {
   mensaje: string;
   monto: number;
   evidencias: EvidenciaFiscal[];
+  proveedor: string;
+  idExterno: string | null;
+  serie: string | null;
+  correlativo: string | null;
+  fechaEmision: string | null;
+  codigoResultado: string | null;
 }
 
 export interface EmisorSede {
@@ -43,7 +48,7 @@ export interface ResumenLocal {
 
 export interface FacturacionElectronicaPanel {
   resumenLocal: ResumenLocal;
-  piloto: boolean;
+  habilitada: boolean;
   mensaje: string;
   emisores: EmisorSede[];
   totales: {
@@ -70,8 +75,8 @@ export class FacturacionElectronicaApiService {
     });
   }
 
-  emitir(ventaId: string, escenario: EscenarioFiscal) {
-    return this.http.post<ComprobanteSunat>(this.base + '/emitir', { ventaId, escenario });
+  emitir(ventaId: string) {
+    return this.http.post<ComprobanteSunat>(this.base + '/emitir', { ventaId });
   }
 
   consultar(id: string) {
@@ -79,6 +84,6 @@ export class FacturacionElectronicaApiService {
   }
 
   evidencia(id: string, formato: EvidenciaFiscal) {
-    return this.http.get(this.base + '/' + encodeURIComponent(id) + '/evidencias/' + formato, { responseType: 'blob' });
+    return this.http.get(this.base + '/' + encodeURIComponent(id) + '/evidencias/' + formato, { responseType: 'blob', observe: 'response' });
   }
 }

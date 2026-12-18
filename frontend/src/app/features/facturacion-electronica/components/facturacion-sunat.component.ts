@@ -5,7 +5,7 @@ import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { problemText } from '../../../shared/utils/feedback';
 import {
-  ComprobanteSunat, ComprobanteLocal, EmisorSede, EscenarioFiscal, EstadoFiscal, EvidenciaFiscal,
+  ComprobanteSunat, ComprobanteLocal, EmisorSede, EstadoFiscal, EvidenciaFiscal,
   FacturacionElectronicaApiService, FacturacionElectronicaPanel,
 } from '../data-access/facturacion-electronica.api';
 
@@ -25,13 +25,6 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   sedes: EmisorSede[] = [];
   sedeActiva = '';
   ventaId = '';
-  escenario: EscenarioFiscal = 'ACEPTACION';
-  readonly escenarios: Array<{ valor: EscenarioFiscal; etiqueta: string }> = [
-    { valor: 'ACEPTACION', etiqueta: 'Aceptación' },
-    { valor: 'OBSERVACION', etiqueta: 'Aceptación con observaciones' },
-    { valor: 'RECHAZO', etiqueta: 'Rechazo' },
-    { valor: 'RESPUESTA_PERDIDA', etiqueta: 'Pérdida de respuesta' },
-  ];
   readonly estados: Record<EstadoFiscal, string> = {
     ACEPTADO: 'Aceptado',
     CON_OBSERVACION: 'Con observaciones',
@@ -89,11 +82,6 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     this.cargar();
   }
 
-  seleccionarEscenario(valor: string): void {
-    const escenario = this.escenarios.find(opcion => opcion.valor === valor);
-    if (escenario) this.escenario = escenario.valor;
-  }
-
   cargar(): void {
     const sede = this.sedeId || this.sedeActiva;
     this.recarga$.next();
@@ -115,13 +103,13 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   emitir(): void {
-    if (this.operable && this.panel?.piloto && this.ventaId && !this.ocupado) {
-      this.operacion(this.api.emitir(this.ventaId, this.escenario));
+    if (this.operable && this.panel?.habilitada && this.ventaId && !this.ocupado) {
+      this.operacion(this.api.emitir(this.ventaId));
     }
   }
 
   consultar(row: ComprobanteSunat): void {
-    if (this.operable && !this.ocupado) this.operacion(this.api.consultar(row.id));
+    if (this.operable && this.panel?.habilitada && !this.ocupado) this.operacion(this.api.consultar(row.id));
   }
 
   descargar(row: ComprobanteSunat, formato: EvidenciaFiscal): void {
@@ -131,11 +119,16 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     this.api.evidencia(row.id, formato).pipe(
       takeUntil(this.destroy$), finalize(() => this.ocupado = false),
     ).subscribe({
-      next: archivo => {
-        const url = URL.createObjectURL(archivo);
+      next: respuesta => {
+        if (!respuesta.body) return;
+        const url = URL.createObjectURL(respuesta.body);
         const enlace = document.createElement('a');
         enlace.href = url;
-        enlace.download = formato === 'cdr' ? row.referencia + '-cdr.xml' : row.referencia + '.' + formato;
+        const disposicion = respuesta.headers.get('Content-Disposition');
+        const nombre = disposicion?.match(/filename="([^"]+)"/i)?.[1]
+          ?? disposicion?.match(/filename=([^;]+)/i)?.[1];
+        const extension = formato === 'cdr' && respuesta.body.type.includes('zip') ? 'zip' : formato === 'cdr' ? 'xml' : formato;
+        enlace.download = nombre?.trim() || row.referencia + (formato === 'cdr' ? '-cdr' : '') + '.' + extension;
         enlace.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       },

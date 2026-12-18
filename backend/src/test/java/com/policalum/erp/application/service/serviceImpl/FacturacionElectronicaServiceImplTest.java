@@ -5,6 +5,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.policalum.erp.application.service.SunatFacturacionClient;
 import com.policalum.erp.domain.enums.RolNombre;
@@ -30,10 +32,11 @@ class FacturacionElectronicaServiceImplTest {
     @Mock UserRepository usuarios;
     @Mock SunatFacturacionClient proveedor;
     @Mock JdbcTemplate jdbc;
+    @Mock ConfiguracionFiscal configuracion;
     @InjectMocks FacturacionElectronicaServiceImpl service;
 
     @Test
-    void panelMuestraVentasLocalesAunqueElPilotoEsteDeshabilitado() {
+    void panelMuestraVentasLocalesAunqueElProveedorEsteDeshabilitado() {
         UUID sedeId = UUID.randomUUID();
         Sede sede = new Sede();
         sede.setId(sedeId);
@@ -52,13 +55,21 @@ class FacturacionElectronicaServiceImplTest {
 
         var panel = service.panel("usuario", null);
         var resumen = panel.resumenLocal();
-        assertThat(panel.piloto()).isFalse();
+        assertThat(panel.habilitada()).isFalse();
         assertThat(resumen.historial()).hasSize(1);
         assertThat(resumen.ultimaFactura()).isEqualTo(resumen.historial().get(0));
         assertThat(resumen.ultimaFactura().fechaRegistro()).isEqualTo(fecha);
         assertThat(resumen.ultimaFactura().tipoComprobante()).isEqualTo(TipoComprobante.FACTURA);
         assertThat(resumen.ultimaFactura().estadoRegistro()).isEqualTo("LOCAL");
         assertThat(resumen.ultimaBoleta()).isNull();
-        verifyNoInteractions(jdbc);
+        verifyNoInteractions(proveedor);
+    }
+
+    @Test
+    void emisionSinProveedorDevuelveServicioNoDisponible() {
+        assertThatThrownBy(() -> service.emitir("usuario", UUID.randomUUID()))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        error -> assertThat(error.getStatusCode().value()).isEqualTo(503));
+        verifyNoInteractions(jdbc, proveedor, ventaRepository);
     }
 }
