@@ -52,7 +52,13 @@ jobs:
             sitio_web/package-lock.json
       - name: Pruebas del ERP
         working-directory: frontend
-        run: npm ci && npm run test -- --watch=false
+        run: npm ci
+      - name: Build de producción del ERP
+        working-directory: frontend
+        run: npm run build -- --configuration production
+      - name: Suite de pruebas del ERP
+        working-directory: frontend
+        run: npm run test -- --watch=false
       - name: Pruebas del sitio
         working-directory: sitio_web
         run: npm ci && npm run test -- --watch=false
