@@ -21,8 +21,39 @@
   .sede-fotos { max-height: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 }
 
-/* Política de remuneración de la sede (§8.1) */
-.sede-dias-titulo { margin: 0 0 0.35rem; font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted); }
-.sede-dias { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
-.sede-dias .sede-dia { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; cursor: pointer; }
-.sede-dias-nota { margin: 0.4rem 0 0; font-size: 0.78rem; }
+.sede-politicas {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg-subtle);
+}
+.sede-politicas-cabecera h3 { margin: 0; font-size: 0.95rem; }
+.sede-politicas-cabecera p { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: 0.8rem; }
+.sede-politicas-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; min-width: 0; }
+.sede-dias { min-width: 0; margin: 0; padding: 0.7rem; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
+.sede-dias legend { padding: 0 0.35rem; font-size: 0.85rem; font-weight: var(--weight-semibold); }
+.sede-dias > p:first-of-type { margin: 0 0 0.6rem; color: var(--color-text-muted); font-size: 0.78rem; }
+.sede-dias-opciones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
+.sede-dia {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-subtle);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.sede-dia span { overflow-wrap: anywhere; }
+.sede-dia .checkbox { flex: none; }
+.sede-dias-nota { margin: 0.6rem 0 0; font-size: 0.78rem; }
+@media (max-width: 36rem) {
+  .sede-politicas-campos { grid-template-columns: minmax(0, 1fr); }
+  .sede-dias-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

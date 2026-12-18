@@ -9,7 +9,7 @@ import { IconComponent } from '../icon/icon.component';
   standalone: true,
   imports: [CommonModule, IconComponent],
   template: `
-    <div class="modal-backdrop" *ngIf="open" (click)="requestClose()">
+    <div class="modal-backdrop" *ngIf="open">
       <div
         #dialog
         class="modal"

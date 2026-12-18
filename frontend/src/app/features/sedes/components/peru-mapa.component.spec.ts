@@ -56,11 +56,12 @@ describe('PeruMapaComponent', () => {
     document.getElementById('maplibre-gl-styles')?.remove();
   });
 
-  it('does not request the MapLibre stylesheet through a missing public asset URL', () => {
+  it('loads the stylesheet from the Angular public asset path', () => {
     fixture = TestBed.createComponent(PeruMapaComponent);
     fixture.detectChanges();
 
-    expect(document.getElementById('maplibre-gl-styles')).toBeNull();
+    const stylesheet = document.getElementById('maplibre-gl-styles') as HTMLLinkElement;
+    expect(stylesheet.href).toContain('/assets/maplibre/maplibre-gl.css');
   });
 
   it('initializes a branch picker with OpenFreeMap and longitude-first coordinates', async () => {
