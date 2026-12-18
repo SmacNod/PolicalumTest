@@ -438,6 +438,7 @@ import { PaginationComponent } from '../pagination/pagination.component';
       <!-- PAGINACIÓN -->
       <app-pagination
         *ngIf="!error || rows.length"
+        [pageSizeId]="instanceId + '-page-size'"
         [page]="page"
         [size]="size"
         [totalElements]="totalElements"

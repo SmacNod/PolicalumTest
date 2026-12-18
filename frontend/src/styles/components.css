@@ -703,13 +703,34 @@ app-stat-card .card {
 }
 
 .page-btn {
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: 0 0 36px;
+  place-items: center;
   min-width: 36px;
   min-height: 36px;
+  padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: transparent;
   color: inherit;
   cursor: pointer;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination > .cluster {
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.pagination > .cluster > label,
+.pagination > .cluster > select {
+  flex: 0 0 auto;
 }
 
 .page-btn[aria-current="page"],

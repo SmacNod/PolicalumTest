@@ -51,9 +51,9 @@ interface Reconocimiento {
           <button class="close" type="button" (click)="cambiarAbierto(false)" aria-label="Cerrar asistente">×</button>
         </div>
       </header>
-      <div #mensajesViewport class="messages" [scrollTop]="mensajesViewport.scrollHeight" aria-live="polite">
+      <div #mensajesViewport class="messages" [scrollTop]="mensajesViewport.scrollHeight" role="log" aria-label="Historial de conversación" aria-live="polite" aria-relevant="additions">
         <div *ngIf="!mensajes.length" class="welcome"><span class="welcome-icon">✦</span><h2>Hola, estoy aquí para ayudarte</h2><p>Consulta tu información comercial o prepara una cotización con datos del ERP.</p><div class="suggestions"><button type="button" (click)="texto = 'Muéstrame las cotizaciones pendientes'">Cotizaciones pendientes <span>↗</span></button><button type="button" (click)="texto = 'Consulta el stock del producto ' ">Consultar stock <span>↗</span></button><button type="button" (click)="texto = 'Ayúdame a preparar una cotización'">Preparar cotización <span>↗</span></button><button type="button" (click)="texto='Biblioteca '">Buscar en documentos internos <span>↗</span></button></div></div>
-        <div *ngFor="let item of mensajes" class="message-row" [class.user-row]="item.usuario"><span class="avatar">{{ item.usuario ? 'TÚ' : '✦' }}</span><div class="bubble"><strong>{{ item.usuario ? 'Tú' : 'Asistente' }}</strong><app-respuesta-ia [texto]="item.texto"></app-respuesta-ia></div></div>
+        <div *ngFor="let item of mensajes" class="message-row" [class.user-row]="item.usuario" [class.assistant-row]="!item.usuario"><span class="avatar">{{ item.usuario ? 'TÚ' : '✦' }}</span><div class="bubble"><strong>{{ item.usuario ? 'Tú' : 'Asistente' }}</strong><app-respuesta-ia [texto]="item.texto"></app-respuesta-ia></div></div>
         <div *ngIf="cargando" class="thinking" role="status" aria-label="El asistente está escribiendo">
           <span>El asistente está escribiendo</span>
           <span class="typing-indicator" aria-hidden="true"><i></i><i></i><i></i></span>

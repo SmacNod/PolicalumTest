@@ -1,21 +1,29 @@
-import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DataTableComponent } from './data-table.component';
 
 @Component({
   standalone: true,
-  imports: [DataTableComponent],
+  imports: [CommonModule, DataTableComponent],
+  encapsulation: ViewEncapsulation.None,
+  styleUrls: ['../../../../styles/policalum-visual-system.css', '../../../../styles/components.css'],
   template: `
-    <app-data-table [columns]="columns" [rows]="rows" [totalElements]="rows.length" [totalPages]="1">
-      <ng-template #rowActions>
-        <button type="button" class="table-action-icon" title="Editar" aria-label="Editar">Editar</button>
-        <button type="button" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar">Eliminar</button>
-      </ng-template>
-    </app-data-table>
+    <main class="app-content">
+      <app-data-table [columns]="columns" [rows]="rows" [totalElements]="rows.length" [totalPages]="1">
+        <ng-template #rowActions>
+          <button type="button" class="table-action-icon" title="Ver" aria-label="Ver">Ver</button>
+          <button type="button" class="table-action-icon info" title="Editar" aria-label="Editar">Editar</button>
+          <button type="button" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar">Eliminar</button>
+          <button *ngIf="fourthAction" type="button" class="table-action-icon warning" title="Descargar" aria-label="Descargar">Descargar</button>
+        </ng-template>
+      </app-data-table>
+    </main>
   `,
 })
 class DataTableHostComponent {
+  fourthAction = false;
   columns = [
     { key: 'nombre', label: 'Cliente' },
     { key: 'correo', label: 'Correo' },
@@ -50,8 +58,8 @@ describe('DataTableComponent responsive', () => {
     expect(statusBadge?.textContent ?? '').toContain('ACTIVO');
     expect(mobileMenu?.open).toBe(false);
     expect(mobileMenu?.querySelector('summary')?.getAttribute('aria-label')).toBe('Acciones del registro');
-    expect(mobileMenu?.querySelectorAll('.table-actions button')).toHaveLength(2);
-    expect(desktopMenu?.querySelectorAll('.table-actions button')).toHaveLength(2);
+    expect(mobileMenu?.querySelectorAll('.table-actions button')).toHaveLength(3);
+    expect(desktopMenu?.querySelectorAll('.table-actions button')).toHaveLength(3);
     expect(mobile.textContent).toContain('Ver más');
     expect(mobile.textContent).not.toContain('555-1010');
 
@@ -75,7 +83,7 @@ describe('DataTableComponent responsive', () => {
     const actionsMenu = sheet?.querySelector<HTMLDetailsElement>('.mobile-sheet-actions .table-actions-menu');
     expect(sheet?.textContent).toContain('555-1010');
     expect(actionsMenu?.open).toBe(false);
-    expect(actionsMenu?.querySelectorAll('.table-actions button')).toHaveLength(2);
+    expect(actionsMenu?.querySelectorAll('.table-actions button')).toHaveLength(3);
     sheet?.querySelector<HTMLButtonElement>('[aria-label="Cerrar detalles"]')?.click();
     fixture.detectChanges();
     expect(root.querySelector('.mobile-sheet-backdrop')).toBeNull();
@@ -90,6 +98,41 @@ describe('DataTableComponent responsive', () => {
     expect(root.querySelector('.table-wrap.is-matrix .desktop-table')).not.toBeNull();
     expect(root.querySelector('.table-scroll-hint')?.textContent).toContain('Desliza horizontalmente');
     fixture.destroy();
+  });
+
+  it('shows up to three row actions inline and keeps larger action sets in an overlay menu', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const menu = root.querySelector<HTMLDetailsElement>('.desktop-table .table-actions-menu')!;
+    const summary = menu.querySelector('summary')!;
+    const actions = menu.querySelector<HTMLElement>('.table-actions')!;
+
+    expect(getComputedStyle(summary).display).toBe('none');
+    expect(getComputedStyle(actions).display).toBe('flex');
+    expect(getComputedStyle(actions).position).toBe('static');
+    expect(getComputedStyle(actions).flexDirection).toBe('row');
+    expect(getComputedStyle(actions).flexWrap).toBe('nowrap');
+    fixture.destroy();
+
+    const manyActionsFixture = TestBed.createComponent(DataTableHostComponent);
+    manyActionsFixture.componentInstance.fourthAction = true;
+    manyActionsFixture.detectChanges();
+    const manyActionsMenu = (manyActionsFixture.nativeElement as HTMLElement).querySelector<HTMLDetailsElement>('.desktop-table .table-actions-menu')!;
+    const manyActionsSummary = manyActionsMenu.querySelector('summary')!;
+    const manyActions = manyActionsMenu.querySelector<HTMLElement>('.table-actions')!;
+    expect(manyActions.querySelectorAll(':scope > *')).toHaveLength(4);
+    expect(manyActionsMenu.open).toBe(false);
+    expect(manyActionsMenu.matches('.table-actions-menu:has(> .table-actions > :nth-child(4)):not([open])')).toBe(true);
+    expect(getComputedStyle(manyActionsSummary).display).toBe('grid');
+    expect(getComputedStyle(manyActions).display).toBe('none');
+
+    manyActionsMenu.open = true;
+    manyActionsFixture.detectChanges();
+    expect(getComputedStyle(manyActions).top).toBe('auto');
+    expect(getComputedStyle(manyActions).bottom).toBe('calc(100% + 5px)');
+    expect(getComputedStyle(manyActions).position).toBe('absolute');
+    manyActionsFixture.destroy();
   });
 
 });

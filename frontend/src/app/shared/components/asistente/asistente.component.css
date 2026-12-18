@@ -77,13 +77,36 @@ button:focus-visible,summary:focus-visible,.file-picker:focus-within,input:focus
 .launcher-dismiss::before{content:"";position:absolute;inset:8px;border:1px solid var(--color-border);border-radius:50%;background:var(--color-surface);box-shadow:0 4px 14px #142b3b30}
 .launcher-dismiss span{position:relative;z-index:1}
 .launcher-dismiss:active{scale:.94}
-.launcher-restore{position:relative;box-sizing:border-box;width:44px;height:58px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:transparent;color:var(--color-primary-contrast);font-size:27px;line-height:1;touch-action:none;cursor:grab;transition:transform .2s ease;pointer-events:auto}
-.launcher-restore::before{content:"";position:absolute;inset-block:0;right:0;width:36px;border:1px solid color-mix(in srgb,var(--color-primary-contrast) 28%,transparent);border-right:0;border-radius:14px 0 0 14px;background:var(--color-primary);box-shadow:0 8px 24px color-mix(in srgb,var(--color-primary) 34%,transparent)}
+.launcher-restore{position:relative;box-sizing:border-box;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:transparent;color:var(--color-primary-contrast);font-size:22px;line-height:1;touch-action:none;cursor:grab;transition:transform .2s ease,opacity .2s ease;opacity:.58;pointer-events:auto}
+.launcher-restore::before{content:"";position:absolute;inset-block:0;right:0;width:24px;border:1px solid color-mix(in srgb,var(--color-primary-contrast) 28%,transparent);border-right:0;border-radius:12px 0 0 12px;background:var(--color-primary);box-shadow:0 5px 16px color-mix(in srgb,var(--color-primary) 24%,transparent)}
 .launcher-restore span{position:relative;z-index:1}
-.launcher-restore:hover{transform:translateX(-3px)}
+.launcher-restore:hover,.launcher-restore:focus-visible{transform:translateX(-2px);opacity:.92}
 .launcher-restore:active{cursor:grabbing}
-.launcher-collapsed{right:0;width:44px;height:58px;place-items:stretch}
+.launcher-collapsed{right:0;width:44px;height:44px;place-items:stretch}
+.launcher-dock.launcher-collapsed{right:0;width:44px;height:44px}
 @keyframes ia-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
-@media(max-width:640px){.launcher-dock{right:12px;bottom:max(16px,env(safe-area-inset-bottom))}}
+@media(max-width:640px){.launcher-dock{right:12px;bottom:max(16px,env(safe-area-inset-bottom))}.launcher-dock.launcher-collapsed{right:0}}
 @media(max-width:640px){.panel.panel-popup{inset:auto 8px 8px auto;width:calc(100vw - 16px);height:min(760px,calc(100dvh - 16px));border-radius:18px}.panel.panel-popup.panel-expanded{inset:8px;width:auto;height:auto;border-radius:16px}.panel.panel-popup .suggestions{grid-template-columns:1fr}.panel.panel-popup .composer{max-height:45dvh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.launcher-dock .launcher{animation:none;transition:none}.launcher-restore{transition:none}.typing-indicator i{animation:none;opacity:.7}}
+
+/* La vista completa prioriza el hilo de conversación; el popup conserva su escala propia. */
+:host(.pagina) .panel{height:clamp(520px,calc(100dvh - 280px),780px);min-height:520px;display:flex;flex-direction:column;overflow:hidden}
+:host(.pagina) .panel>header{flex:0 0 auto;padding:15px 20px}
+:host(.pagina) .panel>header .brand-icon{width:40px;height:40px}
+:host(.pagina) .panel>header strong{font-size:17px}
+:host(.pagina) .messages{width:min(100%,920px);box-sizing:border-box;align-self:center;flex:1;padding:24px clamp(16px,4vw,42px)}
+:host(.pagina) .welcome{width:min(100%,720px);padding:24px 0}
+:host(.pagina) .welcome h2{font-size:clamp(21px,2.4vw,28px)}
+:host(.pagina) .message-row{margin-bottom:22px}
+:host(.pagina) .assistant-row .bubble{max-width:min(88%,760px);padding:15px 18px}
+:host(.pagina) .user-row .bubble{max-width:min(82%,680px);padding:13px 17px}
+:host(.pagina) .composer{width:min(100%,920px);box-sizing:border-box;align-self:center;padding:14px clamp(16px,4vw,42px) 12px}
+:host(.pagina) .composer textarea{min-height:56px;max-height:120px}
+:host(.pagina) .preparacion{flex:0 0 auto}
+@media(max-width:640px){
+  :host(.pagina) .panel{height:calc(100dvh - 184px);min-height:460px}
+  :host(.pagina) .panel>header{padding:12px}
+  :host(.pagina) .messages{padding:16px 12px}
+  :host(.pagina) .assistant-row .bubble,:host(.pagina) .user-row .bubble{max-width:calc(100% - 44px);padding:12px}
+  :host(.pagina) .composer{padding:10px 12px}
+}

@@ -1,6 +1,21 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { PosComponent } from './pos.component';
 import { Fraccion, Producto } from './ventas-api.service';
+import { VentasApiService } from './ventas-api.service';
+import { CajaSessionService } from '../../shared/services/caja-session.service';
+import { InventarioSyncService } from '../../shared/services/inventario-sync.service';
+import { LookupService } from '../../shared/services/lookup.service';
+import { MarcaService } from '../../shared/services/marca.service';
+import { ConversacionService } from '../../shared/components/asistente/conversacion.service';
+import { CotizacionesApiService } from '../cotizaciones/data-access/cotizaciones.api';
+import { FacturacionElectronicaApiService } from '../facturacion-electronica/data-access/facturacion-electronica.api';
+import { PreformasApiService } from '../preformas/data-access/preformas.api';
+import { VentasApiService as GeneratedVentasApiService } from './data-access/ventas.api';
+import { SedeFiltroService } from '../../shared/services/sede-filtro.service';
 
 type OpcionFraccion = {
   etiqueta: string;
@@ -36,6 +51,7 @@ function producto(id: string, categoria?: { id: string; nombre: string }, esFrac
 
 function crearPos(productos: Producto[] = []): PosRedesignApi {
   const pos = Object.create(PosComponent.prototype) as PosRedesignApi;
+  Object.defineProperty(pos, 'cdr', { value: { detectChanges: vi.fn() } });
   pos.productos = productos;
   pos.servicios = [];
   pos.catalogo = 'productos';
@@ -119,6 +135,62 @@ describe('rediseño del catálogo y finalización del POS', () => {
     expect(pos.carrito[0]).toMatchObject({
       detalle: 'Cuarto de plancha',
       precio: 42,
+    });
+  });
+
+  describe('interfaz compacta del POS', () => {
+    let productosApi: Producto[] = [];
+
+    beforeEach(async () => {
+      productosApi = [];
+      const paginaVacia = () => of({ content: [], number: 0, totalPages: 1 });
+      await TestBed.configureTestingModule({
+        imports: [PosComponent],
+        providers: [
+          provideRouter([]),
+          { provide: VentasApiService, useValue: { sedes: paginaVacia, productos: () => of({ content: productosApi, number: 0, totalPages: 1 }), servicios: paginaVacia, clientes: paginaVacia } },
+          { provide: GeneratedVentasApiService, useValue: {} },
+          { provide: CajaSessionService, useValue: { turno: () => null } },
+          { provide: InventarioSyncService, useValue: { revision: () => 0 } },
+          { provide: LookupService, useValue: {} },
+          { provide: PreformasApiService, useValue: {} },
+          { provide: CotizacionesApiService, useValue: {} },
+          { provide: FacturacionElectronicaApiService, useValue: { panel: () => of(null) } },
+          { provide: MarcaService, useValue: { logoSrc: () => '', nombre: () => 'Policalum', usarRespaldo: vi.fn() } },
+          { provide: SedeFiltroService, useValue: { sedeId: () => null } },
+          { provide: ConversacionService, useValue: { actual: () => ({ chat: { seleccion: signal([]) } }) } },
+        ],
+      }).compileComponents();
+    });
+
+    it('pone la acción del asistente junto al estado de caja y reduce el seguimiento a una fila compacta', () => {
+      const fixture = TestBed.createComponent(PosComponent);
+      fixture.detectChanges();
+
+      const root = fixture.nativeElement as HTMLElement;
+      const actions = root.querySelector('.pos-acciones');
+      expect(actions?.querySelector('.btn')?.textContent?.trim()).toBe('Usar selección del asistente');
+      expect(actions?.querySelector('.caja-pendiente')?.textContent).toContain('Sin turno de caja');
+      expect(actions?.querySelector('.caja-pendiente a')?.getAttribute('href')).toBe('/modules/turnos-caja');
+      expect(root.textContent).not.toContain('Busca productos por nombre, código o medida y agrégalos al carrito');
+      expect(getComputedStyle(root.querySelector('.pasos li button') as HTMLElement).minHeight).toBe('36px');
+      fixture.destroy();
+    });
+
+    it('muestra el nombre completo del producto en lugar de limitarlo a dos líneas', () => {
+      productosApi = [{
+        id: 'producto-largo',
+        nombre: 'Policarbonato alveolar transparente de cuatro milímetros',
+        precioVentaBase: 149,
+        esFraccionable: false,
+      } as Producto];
+      const fixture = TestBed.createComponent(PosComponent);
+      fixture.detectChanges();
+
+      const name = fixture.nativeElement.querySelector('.nombre-producto') as HTMLElement;
+      expect(name.textContent?.trim()).toBe('Policarbonato alveolar transparente de cuatro milímetros');
+      expect(getComputedStyle(name).getPropertyValue('-webkit-line-clamp')).not.toBe('2');
+      fixture.destroy();
     });
   });
 

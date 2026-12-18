@@ -11,6 +11,7 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { LookupService } from '../../../shared/services/lookup.service';
 import { CajaGateService } from '../../../shared/services/caja-gate.service';
+import { CajaSessionService } from '../../../shared/services/caja-session.service';
 import { AvatarService } from '../../../shared/services/avatar.service';
 import { SedeFiltroService } from '../../../shared/services/sede-filtro.service';
 import { CanalWebAvisos } from '../../../shared/services/canal-web-avisos.service';
@@ -33,6 +34,7 @@ import { NAV_SECTIONS, NavItem } from '../../navigation';
 export class HeaderComponent implements OnInit, OnDestroy {
   readonly sitioWeb = environment.sitioWebUrl;
   readonly theme = inject(ThemeService);
+  readonly cajaSession = inject(CajaSessionService);
   query = '';
   results: NavItem[] = [];
   menuOpen = false;

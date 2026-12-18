@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
+import { AvatarService } from '../../../shared/services/avatar.service';
+import { CajaSessionService } from '../../../shared/services/caja-session.service';
 import { HeaderComponent } from './header';
 
 describe('HeaderComponent', () => {
@@ -50,5 +52,22 @@ describe('HeaderComponent', () => {
     expect(texto).toContain('Mi perfil');
     expect(texto).toContain('Seguridad y contraseña');
     expect(texto).toContain('Cerrar sesión');
+  });
+
+  it('marks the profile avatar with the current cash-register state, even when a photo is set', () => {
+    const caja = TestBed.inject(CajaSessionService);
+    const avatar = TestBed.inject(AvatarService);
+    avatar.url.set('/foto-perfil.png');
+    caja.turno.set({ id: 'turno-test', estado: 'ABIERTO' });
+    fixture.detectChanges();
+
+    const profileAvatar = fixture.nativeElement.querySelector('.profile-trigger .avatar') as HTMLElement;
+    expect(profileAvatar.classList.contains('caja-abierta')).toBe(true);
+    expect(profileAvatar.querySelector('img')).not.toBeNull();
+
+    caja.turno.set(null);
+    fixture.detectChanges();
+    expect(profileAvatar.classList.contains('caja-cerrada')).toBe(true);
+    fixture.destroy();
   });
 });

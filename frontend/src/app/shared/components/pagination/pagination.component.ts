@@ -10,8 +10,8 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
     <nav class="pagination" aria-label="Paginación" *ngIf="totalElements || totalPages">
       <span class="text-sm text-muted">{{ range }}</span>
       <div class="cluster">
-        <label class="text-sm text-muted" for="page-size">Filas</label>
-        <select id="page-size" class="select" style="width:auto" [value]="size" (change)="onSize($event)">
+        <label class="text-sm text-muted" [for]="pageSizeId">Filas</label>
+        <select [id]="pageSizeId" class="select" style="width:auto" [value]="size" (change)="onSize($event)">
           <option *ngFor="let option of sizes" [value]="option">{{ option }}</option>
         </select>
         <button type="button" class="page-btn" (click)="go(page - 1)" [disabled]="page <= 0" aria-label="Página anterior">‹</button>
@@ -34,6 +34,7 @@ export class PaginationComponent {
   @Input() totalElements = 0;
   @Input() totalPages = 0;
   @Input() sizes = [10, 20, 50];
+  @Input() pageSizeId = 'page-size';
   @Output() pageChange = new EventEmitter<number>();
   @Output() sizeChange = new EventEmitter<number>();
 

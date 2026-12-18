@@ -338,11 +338,14 @@
         (click)="menuOpen = !menuOpen"
         [attr.aria-expanded]="menuOpen"
         aria-controls="profile-panel"
-        [attr.aria-label]="'Cuenta de usuario: ' + userName"
+        [attr.aria-label]="'Cuenta de usuario: ' + userName + (cajaSession.turno()?.id ? ', caja abierta' : ', caja cerrada')"
         title="Mi cuenta">
 
         <!-- Avatar -->
-        <span class="avatar">
+        <span
+          class="avatar"
+          [class.caja-abierta]="!!cajaSession.turno()?.id"
+          [class.caja-cerrada]="!cajaSession.turno()?.id">
 
           <img
             *ngIf="avatar.url() as foto"
@@ -394,7 +397,10 @@
         <!-- Resumen de usuario -->
         <div class="profile-summary">
 
-          <span class="avatar avatar-large">
+          <span
+            class="avatar avatar-large"
+            [class.caja-abierta]="!!cajaSession.turno()?.id"
+            [class.caja-cerrada]="!cajaSession.turno()?.id">
 
             <img
               *ngIf="avatar.url() as foto"

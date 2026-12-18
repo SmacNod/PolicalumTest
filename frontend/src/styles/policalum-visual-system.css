@@ -344,6 +344,58 @@ html[data-theme="dark"] .app-content :is(.btn-primary) {
   background: var(--color-danger-bg);
 }
 
+.app-content .caja-pagina .page-header-context .badge-success:first-child::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--color-success);
+  animation: estado-caja-pulse 1.6s ease-in-out infinite;
+}
+
+.app-header .avatar.caja-abierta {
+  animation: avatar-caja-pulse 1.8s ease-in-out infinite;
+}
+
+.app-header .avatar.caja-cerrada {
+  border-color: var(--color-border-strong);
+  box-shadow: none;
+}
+
+@keyframes avatar-caja-pulse {
+  0%, 100% {
+    border-color: var(--color-success);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 34%, transparent);
+  }
+  50% {
+    border-color: color-mix(in srgb, var(--color-success) 58%, var(--color-border));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 16%, transparent);
+  }
+}
+
+@keyframes estado-caja-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-success) 14%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header .avatar.caja-abierta {
+    animation: none;
+    border-color: var(--color-success);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 22%, transparent);
+  }
+
+  .app-content .caja-pagina .page-header-context .badge-success:first-child::before {
+    animation: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .app-content {
     padding: 1rem !important;
@@ -1035,6 +1087,43 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--color-danger) 22%, var(--color-border)) !important;
 }
 
+.app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > summary {
+  display: none;
+}
+
+.app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > .table-actions {
+  position: static;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > .table-actions > * {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  justify-content: center;
+  padding: 0;
+}
+
+.app-content .table-actions-menu:has(> .table-actions > :nth-child(4)):not([open]) > .table-actions {
+  display: none;
+}
+
+.app-content .table-actions-menu[open]:has(> .table-actions > :nth-child(4)) > .table-actions {
+  top: auto;
+  bottom: calc(100% + 5px);
+  z-index: 40;
+}
+
 /* Reutilizable en acciones que ya tengan icono, tooltip y nombre accesible. */
 .app-content .table-action-icon {
   display: inline-grid;
@@ -1117,6 +1206,12 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   }
 
   .app-content .table-action-icon {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .app-content .table-actions-menu:not(:has(> .table-actions > :nth-child(4))) > .table-actions > * {
     width: 44px;
     min-width: 44px;
     min-height: 44px;

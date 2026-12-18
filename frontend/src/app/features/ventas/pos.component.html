@@ -5,12 +5,17 @@
   <header class="pos-head">
 
     <div class="pos-intro">
-      <p class="kicker">Ventas</p>
-      <h1>Punto de venta</h1>
-      <button type="button" class="btn btn-ghost" (click)="usarSeleccionAsistente()">Usar selección del asistente</button>
-      <p>
-        Busca productos por nombre, código o medida y agrégalos al carrito para completar la venta.
-      </p>
+      <div class="pos-title">
+        <p class="kicker">Ventas</p>
+        <h1>Punto de venta</h1>
+      </div>
+      <div class="pos-acciones">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="usarSeleccionAsistente()">Usar selección del asistente</button>
+        <div class="caja caja-pendiente" *ngIf="!turno">
+          <span>Sin turno de caja</span>
+          <a routerLink="/modules/turnos-caja">Abrir en Caja</a>
+        </div>
+      </div>
     </div>
 
     <!-- NAVEGACIÓN INTERNA DEL POS -->
@@ -132,13 +137,6 @@
     <!-- ESTADO DE CAJA -->
     <div class="caja caja-abierta" *ngIf="turno">
       {{ cajaTexto }}
-    </div>
-
-    <div class="caja caja-pendiente" *ngIf="!turno">
-      <span>Sin turno de caja</span>
-      <a routerLink="/modules/turnos-caja">
-        Abrir en Caja
-      </a>
     </div>
 
   </section>

@@ -72,6 +72,10 @@ describe('Conversación temporal', () => {
     expect(root.querySelector('.launcher-dock')?.classList.contains('launcher-collapsed')).toBe(true);
 
     const asa = root.querySelector('.launcher-restore') as HTMLButtonElement;
+    expect(getComputedStyle(asa).width).toBe('44px');
+    expect(getComputedStyle(asa).height).toBe('44px');
+    expect(getComputedStyle(asa).opacity).toBe('0.58');
+    expect(getComputedStyle(root.querySelector('.launcher-dock')!).right).toBe('0px');
     const pointer = (type: string, clientX: number) => {
       const event = new Event(type, { bubbles: true });
       Object.defineProperty(event, 'clientX', { value: clientX });
@@ -199,6 +203,22 @@ describe('Conversación temporal', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(viewport.scrollTop).toBe(760);
+    fixture.destroy();
+  });
+
+  it('presenta los turnos separados y expone el historial como registro accesible', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.componentRef.setInput('pagina', true);
+    fixture.detectChanges();
+
+    fixture.componentInstance.chat.agregar({ usuario: true, texto: 'Consulta de prueba' });
+    fixture.componentInstance.chat.agregar({ usuario: false, texto: 'Respuesta de prueba' });
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.messages[role="log"]')).not.toBeNull();
+    expect(root.querySelector('.message-row.user-row')).not.toBeNull();
+    expect(root.querySelector('.message-row.assistant-row')).not.toBeNull();
     fixture.destroy();
   });
 
