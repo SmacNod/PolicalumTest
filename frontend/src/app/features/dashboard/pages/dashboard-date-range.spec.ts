@@ -114,4 +114,45 @@ describe('obtenerRangoDashboard', () => {
     expect(dashboard.puntos(dashboard.ingresos)).toEqual([[0, 53], [100, 14]]);
     expect(dashboard.puntos(dashboard.gastos)).toEqual([[0, 92], [100, 72.5]]);
   });
+
+  it('lets the user switch the sales chart between line and bar views', () => {
+    const dashboard = Object.create(DashboardAdminPageComponent.prototype) as DashboardAdminPageComponent;
+    const seleccionar = Reflect.get(DashboardAdminPageComponent.prototype, 'cambiarTipoGrafico');
+    expect(typeof seleccionar).toBe('function');
+    if (typeof seleccionar !== 'function') return;
+
+    Reflect.apply(seleccionar, dashboard, ['barras']);
+    expect(Reflect.get(dashboard, 'tipoGrafico')).toBe('barras');
+  });
+
+  it('scales sales bars from zero and keeps every rectangle within the chart frame', () => {
+    const dashboard = Object.create(DashboardAdminPageComponent.prototype) as DashboardAdminPageComponent;
+    const construirBarras = Reflect.get(DashboardAdminPageComponent.prototype, 'barrasGrafico');
+    expect(typeof construirBarras).toBe('function');
+    if (typeof construirBarras !== 'function') return;
+
+    const barras = Reflect.apply(construirBarras, dashboard, [[0, 50, 100]]) as Array<{
+      x: number;
+      y: number;
+      ancho: number;
+      alto: number;
+    }>;
+
+    expect(barras).toHaveLength(3);
+    expect(barras[0]).toMatchObject({ y: 92, alto: 0 });
+    expect(barras[1]).toMatchObject({ y: 53, alto: 39 });
+    expect(barras[2]).toMatchObject({ y: 14, alto: 78 });
+    expect(barras.every(({ x, y, ancho, alto }) => x >= 0 && x + ancho <= 100 && y >= 0 && y + alto <= 100)).toBe(true);
+  });
+
+  it('does not create infinite bar geometry when all sales are zero', () => {
+    const dashboard = Object.create(DashboardAdminPageComponent.prototype) as DashboardAdminPageComponent;
+    const construirBarras = Reflect.get(DashboardAdminPageComponent.prototype, 'barrasGrafico');
+    expect(typeof construirBarras).toBe('function');
+    if (typeof construirBarras !== 'function') return;
+
+    const barras = Reflect.apply(construirBarras, dashboard, [[0, 0]]) as Array<{ y: number; alto: number }>;
+
+    expect(barras.every(({ y, alto }) => Number.isFinite(y) && Number.isFinite(alto))).toBe(true);
+  });
 });

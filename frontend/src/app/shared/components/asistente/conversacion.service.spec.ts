@@ -15,13 +15,14 @@ describe('Conversación temporal', () => {
     TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),
       {provide:TokenService,useValue:{session,sessionGeneration,getUser:()=>session(),isAdmin:()=>false}}]});
   });
-  it('muestra el lanzador flotante solo con la estrella y una etiqueta accesible', () => {
+  it('muestra el lanzador flotante con el robot y sus controles accesibles', () => {
     const fixture = TestBed.createComponent(AsistenteComponent);
     fixture.detectChanges();
     const launcher = fixture.nativeElement.querySelector('.launcher') as HTMLButtonElement;
 
-    expect(launcher.textContent?.trim()).toBe('✦');
+    expect(launcher.querySelector('.launcher-mascota')).not.toBeNull();
     expect(launcher.getAttribute('aria-label')).toBe('Abrir Asistente IA');
+    expect(fixture.nativeElement.querySelector('.launcher-dismiss')?.getAttribute('aria-label')).toBe('Ocultar el botón flotante de IA');
     fixture.destroy();
   });
 
@@ -34,6 +35,7 @@ describe('Conversación temporal', () => {
     ocultar!.click();
     fixture.detectChanges();
     expect(root.querySelector('.launcher')).toBeNull();
+    expect(root.querySelector('.launcher-dock')?.classList.contains('launcher-collapsed')).toBe(true);
 
     const asa = root.querySelector('.launcher-restore') as HTMLButtonElement;
     const pointer = (type: string, clientX: number) => {

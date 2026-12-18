@@ -7,20 +7,6 @@
     </div>
 
     <div class="dashboard-toolbar">
-      <div class="toolbar-filter">
-        <span class="toolbar-label">Periodo</span>
-        <div class="period-switch" role="group" aria-label="Filtrar indicadores por periodo">
-          <button
-            *ngFor="let opcion of periodos"
-            type="button"
-            [class.activo]="periodo === opcion.valor"
-            [attr.aria-pressed]="periodo === opcion.valor"
-            (click)="cambiarPeriodo(opcion.valor)">
-            {{ opcion.etiqueta }}
-          </button>
-        </div>
-      </div>
-
       <span *ngIf="cargando" class="dashboard-status" role="status">Actualizando</span>
       <button
         type="button"
@@ -67,26 +53,65 @@
     <article class="tile tile-sales">
       <header class="tile-head">
         <div>
-          <h2>Ventas por periodo</h2>
+          <div class="chart-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7" />
+            </svg>
+            <h2>Ventas por periodo</h2>
+          </div>
           <p>Ingresos registrados · {{ periodo === '7D' ? '7 días' : periodo === '30D' ? '30 días' : periodo === '90D' ? '90 días' : '7 meses' }}</p>
         </div>
-        <a routerLink="/modules/reportes" class="tile-link">Ver reporte</a>
+        <div class="chart-controls">
+          <div class="period-switch" role="group" aria-label="Periodo del gráfico de ventas">
+            <button
+              *ngFor="let opcion of periodos"
+              type="button"
+              [class.activo]="periodo === opcion.valor"
+              [attr.aria-pressed]="periodo === opcion.valor"
+              (click)="cambiarPeriodo(opcion.valor)">
+              {{ opcion.etiqueta }}
+            </button>
+          </div>
+          <div class="chart-type-switch" role="group" aria-label="Tipo de gráfico de ventas">
+            <button type="button" [class.activo]="tipoGrafico === 'linea'" [attr.aria-pressed]="tipoGrafico === 'linea'" (click)="cambiarTipoGrafico('linea')">Línea</button>
+            <button type="button" [class.activo]="tipoGrafico === 'barras'" [attr.aria-pressed]="tipoGrafico === 'barras'" (click)="cambiarTipoGrafico('barras')">Barras</button>
+          </div>
+          <a routerLink="/modules/reportes" class="tile-link">Ver reporte</a>
+        </div>
       </header>
-
-      <div class="chart-legend">
-        <span><i class="legend-dot ingreso"></i>Ventas</span>
-      </div>
 
       <div class="chart-frame" *ngIf="ingresos.length; else sinEvolucion">
         <div class="chart-axis" aria-hidden="true">
           <span *ngFor="let tick of ticks(ingresos)">S/ {{ tick }}</span>
         </div>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gráfico de ventas para el periodo seleccionado">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" [attr.aria-label]="tipoGrafico === 'linea' ? 'Gráfico de líneas de ventas para el periodo seleccionado' : 'Gráfico de barras de ventas para el periodo seleccionado'">
           <line class="chart-gridline" x1="0" x2="100" y1="14" y2="14"></line>
           <line class="chart-gridline" x1="0" x2="100" y1="53" y2="53"></line>
           <line class="chart-gridline" x1="0" x2="100" y1="92" y2="92"></line>
-          <polygon class="chart-area" [attr.points]="area(ingresos)"></polygon>
-          <polyline class="chart-line ingreso" [attr.points]="polilinea(ingresos)"></polyline>
+          <ng-container *ngIf="tipoGrafico === 'linea'; else barrasVentas">
+            <polygon class="chart-area" [attr.points]="area(ingresos)"></polygon>
+            <polyline class="chart-line ingreso" [attr.points]="polilinea(ingresos)"></polyline>
+            <circle
+              *ngFor="let punto of puntos(ingresos); let i = index"
+              class="chart-point"
+              [attr.cx]="punto[0]"
+              [attr.cy]="punto[1]"
+              r="1.25">
+              <title>{{ etiquetas[i] }}: {{ ingresos[i] | pen }}</title>
+            </circle>
+          </ng-container>
+          <ng-template #barrasVentas>
+            <rect
+              *ngFor="let barra of barrasGrafico(); let i = index"
+              class="chart-bar"
+              [attr.x]="barra.x"
+              [attr.y]="barra.y"
+              [attr.width]="barra.ancho"
+              [attr.height]="barra.alto"
+              rx="1">
+              <title>{{ etiquetas[i] }}: {{ ingresos[i] | pen }}</title>
+            </rect>
+          </ng-template>
         </svg>
       </div>
       <ng-template #sinEvolucion>

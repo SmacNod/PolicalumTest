@@ -26,7 +26,7 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
   selector: 'app-asistente',
   imports: [ReactiveFormsModule],
   template: `
-    <div class="flotantes">
+    <div class="flotantes" [class.lanzador-oculto]="lanzadorOculto">
       @if (abierto()) {
         <section class="chat-panel" role="dialog" aria-label="Chat con ventas">
           <header>
@@ -77,10 +77,25 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
           }
         </section>
       }
-      <button type="button" class="flotante chat" (click)="alternar()" [attr.aria-expanded]="abierto()" aria-label="Abrir chat de ventas">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14v9H8l-3 2.5V6.5Z"/></svg>
-        @if (noLeidos() > 0) { <span class="chat-badge">{{ noLeidos() > 9 ? '9+' : noLeidos() }}</span> }
-      </button>
+      @if (!abierto() && !lanzadorOculto) {
+        <div class="launcher-wrap">
+          <button type="button" class="flotante chat launcher" (click)="alternar()" [attr.aria-expanded]="abierto()" aria-label="Abrir asistente de ventas POLICALUM">
+            <svg class="launcher-mascota" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path d="M10 19 13 9h22l3 10" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
+              <path d="M7 19h34v4H7z" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
+              <rect x="10" y="20" width="28" height="23" rx="8" fill="#f4f8fc" stroke="#173b5b" stroke-width="2"/>
+              <rect x="14" y="25" width="20" height="12" rx="5" fill="#25c8d1"/>
+              <circle cx="20" cy="31" r="1.8" fill="#123d59"/><circle cx="28" cy="31" r="1.8" fill="#123d59"/>
+              <path d="M21 35h6" fill="none" stroke="#123d59" stroke-linecap="round" stroke-width="1.7"/>
+              <path d="M24 20v-3m-7 25h14" fill="none" stroke="#173b5b" stroke-linecap="round" stroke-width="2"/>
+            </svg>
+            @if (noLeidos() > 0) { <span class="chat-badge">{{ noLeidos() > 9 ? '9+' : noLeidos() }}</span> }
+          </button>
+          <button type="button" class="launcher-dismiss" (click)="ocultarLanzador()" aria-label="Ocultar el asistente"><span aria-hidden="true">×</span></button>
+        </div>
+      } @else if (!abierto() && lanzadorOculto) {
+        <button type="button" class="launcher-restore" (click)="mostrarLanzador()" aria-label="Mostrar el asistente" title="Mostrar el asistente"><span aria-hidden="true">‹</span></button>
+      }
       @if (true) {
         <a class="flotante wa" href="https://wa.me/51954668279" target="_blank" rel="noopener" aria-label="WhatsApp 954668279">
           <svg class="marca-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 2.1 16.8L1 23l6.4-1.1A11 11 0 0 0 12 23a11 11 0 0 0 8.5-19.5zM12 21a9 9 0 0 1-4.6-1.3l-.3-.2-3.7.6.7-3.6-.2-.3A9 9 0 1 1 12 21zm5-6.8c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.4 7.4 0 0 1-2.2-1.4 8 8 0 0 1-1.5-1.9c-.2-.3 0-.4.1-.6l.4-.4c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4.1c.6.2 1.1.4 1.5.5a3.6 3.6 0 0 0 1.7.1 2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.2-.3-.2-.6-.3z"/></svg>
@@ -97,6 +112,7 @@ export class AsistenteComponent implements OnDestroy {
   private reloj = 0;
   private ultimaPresencia = 0;
   readonly abierto = signal(false);
+  lanzadorOculto = false;
   readonly enviando = signal(false);
   readonly error = signal('');
   readonly paso = signal<Paso>('menu');
@@ -328,6 +344,14 @@ export class AsistenteComponent implements OnDestroy {
     if (typeof Notification !== 'undefined' && Notification.permission === 'default') void Notification.requestPermission();
     this.abierto.update((valor) => !valor);
     if (this.abierto()) this.marcarLeido();
+  }
+
+  ocultarLanzador(): void {
+    this.lanzadorOculto = true;
+  }
+
+  mostrarLanzador(): void {
+    this.lanzadorOculto = false;
   }
 
   cerrar(): void {

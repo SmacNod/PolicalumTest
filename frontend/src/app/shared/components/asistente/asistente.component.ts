@@ -22,11 +22,21 @@ interface Reconocimiento {
   template: `
     <div *ngIf="!pagina && !abierto" class="launcher-dock" [class.launcher-collapsed]="lanzadorOculto">
       <ng-container *ngIf="!lanzadorOculto; else restaurarLanzador">
-        <button class="launcher" type="button" (click)="cambiarAbierto(true)" [attr.aria-expanded]="abierto" aria-controls="asistente-panel" aria-label="Abrir Asistente IA"><span class="launcher-star" aria-hidden="true">✦</span></button>
+        <button class="launcher" type="button" (click)="cambiarAbierto(true)" [attr.aria-expanded]="abierto" aria-controls="asistente-panel" aria-label="Abrir Asistente IA">
+          <svg class="launcher-mascota" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path d="M10 19 13 9h22l3 10" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
+            <path d="M7 19h34v4H7z" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
+            <rect x="10" y="20" width="28" height="23" rx="8" fill="#f4f8fc" stroke="#173b5b" stroke-width="2"/>
+            <rect x="14" y="25" width="20" height="12" rx="5" fill="#25c8d1"/>
+            <circle cx="20" cy="31" r="1.8" fill="#123d59"/><circle cx="28" cy="31" r="1.8" fill="#123d59"/>
+            <path d="M21 35h6" fill="none" stroke="#123d59" stroke-linecap="round" stroke-width="1.7"/>
+            <path d="M24 20v-3m-7 25h14" fill="none" stroke="#173b5b" stroke-linecap="round" stroke-width="2"/>
+          </svg>
+        </button>
         <button class="launcher-dismiss" type="button" (click)="ocultarLanzador()" aria-label="Ocultar el botón flotante de IA"><span aria-hidden="true">×</span></button>
       </ng-container>
       <ng-template #restaurarLanzador>
-        <button class="launcher-restore" type="button" aria-label="Mostrar el botón de IA; arrástralo hacia la izquierda o activa este botón" title="Arrastra hacia la izquierda o pulsa para mostrar el asistente" (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrarLanzador($event)" (pointerup)="finalizarArrastre()" (pointercancel)="finalizarArrastre()" (lostpointercapture)="finalizarArrastre()" (click)="mostrarLanzador()"><span aria-hidden="true">←</span></button>
+        <button class="launcher-restore" type="button" aria-label="Mostrar el botón de IA; arrástralo hacia la izquierda o activa este botón" title="Arrastra hacia la izquierda o pulsa para mostrar el asistente" (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrarLanzador($event)" (pointerup)="finalizarArrastre()" (pointercancel)="finalizarArrastre()" (lostpointercapture)="finalizarArrastre()" (click)="mostrarLanzador()"><span aria-hidden="true">‹</span></button>
       </ng-template>
     </div>
     <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" aria-label="Asistente del ERP">

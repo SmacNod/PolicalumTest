@@ -55,49 +55,7 @@
   flex: 0 0 auto;
 }
 
-.toolbar-filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.toolbar-label {
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-.period-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--color-border);
-  border-radius: 9px;
-  background: var(--color-surface-solid, var(--color-surface));
-}
-
-.period-switch button {
-  min-height: 36px;
-  padding: 5px 10px;
-  border: 0;
-  border-radius: 6px;
-  color: var(--color-text-muted);
-  background: transparent;
-  font: inherit;
-  font-size: 0.74rem;
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.period-switch button.activo {
-  color: #fff;
-  background: var(--color-primary);
-}
-
-.period-switch button:focus-visible,
+.chart-controls button:focus-visible,
 .toolbar-refresh:focus-visible,
 .dashboard-page a:focus-visible,
 .dashboard-error button:focus-visible {
@@ -278,6 +236,84 @@
   line-height: 1.35;
 }
 
+.chart-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.chart-title svg {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.chart-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.chart-controls button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.period-switch,
+.chart-type-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg-subtle);
+}
+
+.period-switch button.activo,
+.chart-type-switch button.activo {
+  color: #fff;
+  background: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-type-switch {
+  align-self: flex-end;
+  padding: 2px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.chart-type-switch button {
+  min-height: 44px;
+  padding: 4px 9px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-solid, var(--color-surface));
+}
+
+.chart-type-switch button.activo {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-soft, var(--color-bg-subtle));
+  box-shadow: none;
+}
+
 .tile-link {
   flex: 0 0 auto;
   padding: 5px 8px;
@@ -324,6 +360,7 @@
   height: clamp(170px, 22vw, 240px);
   min-width: 0;
   margin-top: 6px;
+  overflow: hidden;
 }
 
 .chart-axis {
@@ -342,7 +379,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .chart-gridline {
@@ -364,6 +401,20 @@
 }
 
 .chart-line.ingreso { stroke: var(--color-info); }
+
+.chart-point {
+  fill: var(--color-info);
+  stroke: var(--color-surface-solid, var(--color-surface));
+  stroke-width: 0.65;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-bar {
+  fill: var(--color-info);
+  transition: opacity 140ms ease;
+}
+
+.chart-bar:hover { opacity: 0.76; }
 
 .chart-labels {
   display: flex;
@@ -567,6 +618,27 @@
     width: 100%;
   }
 
+  .tile-sales .tile-head {
+    align-items: flex-start;
+  }
+
+  .chart-controls {
+    max-width: 100%;
+  }
+
+  .period-switch {
+    max-width: 100%;
+  }
+
+  .chart-controls button {
+    padding-inline: 8px;
+    font-size: 0.67rem;
+  }
+
+  .chart-type-switch button {
+    min-height: 44px;
+  }
+
   .panel-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
@@ -581,21 +653,31 @@
 }
 
 @media (max-width: 480px) {
-  .toolbar-filter {
-    align-items: flex-start;
+  .tile-sales .tile-head {
     flex-direction: column;
-    gap: 5px;
+    gap: 10px;
+  }
+
+  .chart-controls {
+    align-items: stretch;
+    width: 100%;
   }
 
   .period-switch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
   }
 
   .period-switch button {
     flex: 1 1 0;
-    min-height: 42px;
+    min-height: 44px;
     padding-inline: 5px;
     font-size: 0.68rem;
+  }
+
+  .chart-type-switch {
+    align-self: flex-start;
   }
 
   .toolbar-refresh {

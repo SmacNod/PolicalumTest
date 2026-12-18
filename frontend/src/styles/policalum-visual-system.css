@@ -112,15 +112,19 @@ body::before {
 }
 
 .app-sidebar .nav-section-btn {
-  color: #aebed0 !important;
+  color: #ffffff !important;
   font-size: 0.69rem;
   letter-spacing: 0.045em;
 }
 
 .app-sidebar .nav-link {
   min-height: 42px;
-  color: #d7e0eb !important;
+  color: #ffffff !important;
   border-radius: 7px !important;
+}
+
+.app-sidebar .nav-link .nav-label {
+  color: #ffffff !important;
 }
 
 .app-sidebar .nav-link:hover {

@@ -478,21 +478,48 @@ dialog.visor-obra::backdrop { background: transparent; }
 
 .flotantes {
   position: fixed; right: 16px; bottom: 16px; z-index: 40;
-  display: flex; align-items: flex-end; gap: 10px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
   transition: opacity .22s ease, transform .22s ease;
 }
 .flotante {
   width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow); opacity: .8;
   animation: accion-aparece .38s cubic-bezier(.2,.8,.2,1) both;
+  transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 .flotante.wa { animation-delay: .08s; }
+.flotante:hover, .flotante:focus-visible { opacity: 1; transform: translateY(-2px); }
 .shell.desplazando .flotantes { opacity: .3; transform: scale(.96); }
 @keyframes accion-aparece {
   from { opacity: 0; transform: translateY(10px) scale(.92); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-.flotante.chat { border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+@keyframes asistente-flota {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+.flotante.chat { border: 1px solid var(--line); background: var(--accent); color: #fff; }
+.launcher-wrap { position: relative; width: 58px; height: 58px; }
+.flotante.chat.launcher { position: absolute; inset: 0; width: 58px; height: 58px; border: 0; border-radius: 50%; animation: accion-aparece .38s cubic-bezier(.2,.8,.2,1) both, asistente-flota 3.4s ease-in-out .38s infinite; }
+.launcher-mascota { display: block; width: 38px; height: 38px; filter: drop-shadow(0 2px 2px #092b4b30); }
+.launcher-dismiss {
+  position: absolute; top: -5px; right: -5px; z-index: 2; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer;
+}
+.launcher-dismiss::before { content: ""; position: absolute; inset: 8px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); box-shadow: var(--shadow); }
+.launcher-dismiss span { position: relative; z-index: 1; }
+.launcher-restore {
+  position: relative; box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 52px; padding: 0;
+  border: 0; border-radius: 0; background: transparent; color: #fff; font-size: 26px; line-height: 1; cursor: pointer;
+  opacity: .82; transition: opacity .2s ease, transform .2s ease;
+}
+.launcher-restore::before { content: ""; position: absolute; inset-block: 0; right: 0; width: 34px; border: 1px solid var(--line); border-right: 0; border-radius: 14px 0 0 14px; background: var(--accent); box-shadow: var(--shadow); }
+.launcher-restore span { position: relative; z-index: 1; }
+.launcher-restore:hover, .launcher-restore:focus-visible { opacity: 1; transform: translateX(-3px); }
+.launcher-dismiss:focus-visible, .launcher-restore:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.flotantes.lanzador-oculto { gap: 10px; }
+.flotantes.lanzador-oculto .wa { opacity: .8; }
 .flotante.wa { background: #25d366; color: #ffffff; border: 0; }
 .flotante.wa .marca-wa { width: 26px; height: 26px; fill: currentColor; stroke: none; }
 .search .voz[aria-pressed="true"] { color: var(--promo); }
@@ -727,8 +754,9 @@ dialog.visor-reel::backdrop { background: transparent; }
     animation: none !important;
     transition: none !important;
   }
-  .flotante { animation: none !important; }
-  .flotantes { transition: none !important; }
+  .flotante, .flotante.chat.launcher { animation: none !important; }
+  .flotantes, .flotante, .launcher-restore { transition: none !important; }
+  .flotante:hover, .flotante:focus-visible, .launcher-restore:hover, .launcher-restore:focus-visible { transform: none; }
 }
 .roof-fallback { position: absolute; left: 57%; top: 28%; width: 38%; height: 34%; display: flex; transform: perspective(800px) rotateX(48deg) rotateZ(-12deg); border: 5px solid var(--muted); }
 .roof-fallback span { flex: 1; border-inline: 2px solid var(--muted); background: repeating-linear-gradient(90deg, transparent 0 10px, color-mix(in srgb, var(--accent) 28%, transparent) 10px 12px), color-mix(in srgb, var(--paper) 35%, transparent); }

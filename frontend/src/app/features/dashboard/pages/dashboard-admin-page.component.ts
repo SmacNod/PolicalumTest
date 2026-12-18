@@ -35,6 +35,7 @@ interface ActividadDashboard {
   styleUrls: ['./dashboard-admin-page.component.css'],
 })
 export class DashboardAdminPageComponent implements OnDestroy {
+  tipoGrafico: 'linea' | 'barras' = 'linea';
   readonly periodos: Array<{ valor: DashboardPeriodo; etiqueta: string }> = [
     { valor: '7D', etiqueta: '7 días' },
     { valor: '30D', etiqueta: '30 días' },
@@ -142,6 +143,30 @@ export class DashboardAdminPageComponent implements OnDestroy {
     if (periodo === this.periodo) return;
     this.periodo = periodo;
     this.cargar(this.sedeId);
+  }
+
+  cambiarTipoGrafico(tipo: 'linea' | 'barras'): void {
+    this.tipoGrafico = tipo;
+  }
+
+  barrasGrafico(valores: number[] = this.ingresos): Array<{ x: number; y: number; ancho: number; alto: number }> {
+    if (!valores.length) return [];
+    const inicio = 4;
+    const anchoUtil = 92;
+    const espacio = anchoUtil / valores.length;
+    const ancho = Math.min(12, espacio * 0.55);
+    const maximo = Math.max(0, ...valores.map((valor) => Number.isFinite(valor) ? valor : 0));
+
+    return valores.map((valor, indice) => {
+      const importe = Math.max(0, Number.isFinite(valor) ? valor : 0);
+      const alto = maximo === 0 ? 0 : (importe / maximo) * 78;
+      return {
+        x: inicio + (indice * espacio) + ((espacio - ancho) / 2),
+        y: 92 - alto,
+        ancho,
+        alto,
+      };
+    });
   }
 
   anchoBarra(valor: number, maximo: number): number {
