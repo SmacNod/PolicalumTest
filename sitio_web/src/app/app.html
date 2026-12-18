@@ -1,5 +1,5 @@
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
-<div class="shell" [class.menu-abierto]="menu()" [class.inicio-cinema]="ruta().split('?')[0].split('#')[0] === '/'">
+<div class="shell" [class.menu-abierto]="menu()" [class.desplazando]="desplazando()" [class.inicio-cinema]="ruta().split('?')[0].split('#')[0] === '/'">
   <div class="marco">
   <aside class="browse" aria-label="Menú" [attr.inert]="menu() ? null : ''" [attr.aria-hidden]="menu() ? null : 'true'">
     <a class="brand side-brand" routerLink="/">@if (marca.logo(); as logo) { <img class="mark" [src]="logo" [alt]="marca.empresa().nombreComercial" /> } @else { <span class="mark">{{ (marca.empresa().nombreComercial || 'P').charAt(0) }}</span> }<span>{{ marca.empresa().nombreComercial }}</span></a>
@@ -28,6 +28,17 @@
 
   <div class="columna">
   @if (bannerVisible()) { <p class="trust">{{ bannerVisible() }}</p> }
+  @if (!enLinea()) { <p class="offline-banner" role="status">Sin conexión. Los pagos, cotizaciones y el chat necesitan internet.</p> }
+  @if (cookiesPendientes()) {
+    <aside class="cookies-banner" role="dialog" aria-label="Consentimiento de cookies">
+      <p><strong>Tu privacidad</strong><br />Usamos solo almacenamiento esencial para el carrito, el tema y recordar esta decisión.</p>
+      <div>
+        <button type="button" class="btn btn-line btn-sm" (click)="rechazarCookies()">Solo esenciales</button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="aceptarCookies()">Aceptar</button>
+        <a routerLink="/cookies">Más información</a>
+      </div>
+    </aside>
+  }
   @if (cms.paquete()?.atencion?.configurado) {
     <p class="atencion" [class.abierto]="cms.paquete()?.atencion?.abiertoAhora" [class.cerrado]="cms.paquete()?.atencion?.configurado && !cms.paquete()?.atencion?.abiertoAhora">{{ cms.paquete()?.atencion?.texto }}</p>
   }
@@ -126,6 +137,9 @@
           <a routerLink="/garantia">Garantía de fábrica</a>
           <a routerLink="/faq">Preguntas frecuentes</a>
           <a routerLink="/envios">Envíos</a>
+          <a routerLink="/cookies">Cookies</a>
+          <a routerLink="/seguridad">Seguridad</a>
+          <a routerLink="/cambios">Cambios y devoluciones</a>
         </div>
         <div>
           <p class="pie-titulo">Contáctanos</p>
@@ -165,7 +179,24 @@
 </div>
 
 <nav class="dock" aria-label="Móvil">
-  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-  <a routerLink="/catalogo" routerLinkActive="active">Productos</a>
-  <a routerLink="/carrito" routerLinkActive="active">Carrito</a>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg>
+    <span class="dock-label">Inicio</span>
+  </a>
+  <a routerLink="/catalogo" routerLinkActive="active">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="m3 12 9 4 9-4M3 17l9 4 9-4"/></svg>
+    <span class="dock-label">Productos</span>
+  </a>
+  <a routerLink="/cotizar" routerLinkActive="active">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-6.5Z"/><path d="M8 8h8M8 12h5"/></svg>
+    <span class="dock-label">Cotizar</span>
+  </a>
+  <a routerLink="/carrito" routerLinkActive="active">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <span class="dock-label">Carrito</span>
+  </a>
+  <a routerLink="/cuenta" routerLinkActive="active">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+    <span class="dock-label">Cuenta</span>
+  </a>
 </nav>

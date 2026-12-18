@@ -1,8 +1,7 @@
 <section class="module-page">
-  <app-page-header title="Historial de ventas" subtitle="Consulta las ventas registradas, sus tickets internos y el estado de emisión electrónica." [contextItems]="[{ label: 'Caja', value: cajaAbierta ? 'Abierta' : 'Cerrada', tone: cajaAbierta ? 'success' : 'warning' }]" actionLabel="Registrar venta" (action)="abrirCrear()">
+  <app-page-header class="ventas-page-header" title="Historial de ventas" subtitle="Consulta las ventas registradas, sus tickets internos y el estado de emisión electrónica." actionLabel="Registrar venta" (action)="abrirCrear()">
     <app-export-buttons modulo="ventas"></app-export-buttons>
   </app-page-header>
-  <p class="mb-3"><a routerLink="/ventas/pos" class="btn btn-ghost btn-sm">Abrir punto de venta</a></p>
   <app-filter-bar>
     <app-form-field label="Sede" inputId="ven-sede"><app-select inputId="ven-sede" [options]="sedes" placeholder="Todas" [formControl]="filtros.controls.sedeId"></app-select></app-form-field>
     <app-form-field label="Cliente" inputId="ven-cli"><app-select inputId="ven-cli" [options]="clientes" placeholder="Todos" [formControl]="filtros.controls.clienteId"></app-select></app-form-field>
@@ -95,7 +94,7 @@
     <div class="resumen-pie">
       <div class="resumen-pagos">
         <h4>Pagos</h4>
-        <p *ngFor="let pago of detalle.pagos"><span>{{ pago.metodoPago }}<small *ngIf="pago.referencia"> · {{ pago.referencia }}</small></span><strong>{{ pago.monto | pen }}</strong></p>
+        <p *ngFor="let pago of detalle.pagos"><span><app-payment-method [method]="pago.metodoPago"></app-payment-method><small *ngIf="pago.referencia"> · {{ pago.referencia }}</small></span><strong>{{ pago.monto | pen }}</strong></p>
       </div>
       <dl class="resumen-totales">
         <div><dt>Neto</dt><dd>{{ detalle.subtotalNeto | pen }}</dd></div>

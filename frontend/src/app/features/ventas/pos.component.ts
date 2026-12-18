@@ -14,19 +14,22 @@ import { InventarioSyncService } from '../../shared/services/inventario-sync.ser
 import { LookupService } from '../../shared/services/lookup.service';
 import { MarcaService } from '../../shared/services/marca.service';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
+import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { CotizacionesApiService } from '../cotizaciones/data-access/cotizaciones.api';
 import { ConfiguracionApiService } from '../configuracion/data-access/configuracion.api';
 import { PreformasApiService } from '../preformas/data-access/preformas.api';
 import { TicketVentaData, VentaTicketComponent, ticketDesdeVenta } from './components/venta-ticket.component';
 import { ofertaVigente, precioFraccionVigente, precioVigente } from '../../shared/utils/precio-oferta';
 import { coincideBusqueda } from '../../shared/utils/search-text';
+import { PAYMENT_METHODS, PaymentMethodCode } from '../../shared/utils/payment-methods';
 import * as Api from '../../core/api/openapi.types';
 import { VentasApiService as GeneratedVentasApiService } from './data-access/ventas.api';
 import { Almacen, Cliente, Fraccion, Page, Producto, Sede, Servicio, StockFila, Turno, VentasApiService } from './ventas-api.service';
 
 type Catalogo = 'productos' | 'servicios' | 'favoritos';
+type VistaCatalogo = 'tarjetas' | 'tabla';
 type Comprobante = 'BOLETA' | 'FACTURA';
-type Metodo = 'EFECTIVO' | 'TARJETA' | 'YAPE' | 'PLIN' | 'TRANSFERENCIA' | 'SIP_AGORA';
+type Metodo = PaymentMethodCode;
 
 interface Linea {
   tipo: 'PRODUCTO' | 'SERVICIO';
@@ -38,6 +41,30 @@ interface Linea {
   unidad?: string;
   fraccion?: Fraccion;
 }
+
+interface OpcionFraccion {
+  etiqueta: string;
+  factor: number;
+  fraccion?: Fraccion;
+  precio: number | null;
+  disponible: boolean;
+  cantidad: number;
+}
+
+interface ResumenFraccion {
+  productoId: string;
+  etiqueta: string;
+  nombre: string;
+  precio: number | null;
+  disponible: boolean;
+}
+
+const OPCIONES_FRACCION = [
+  { etiqueta: '1', factor: 1 },
+  { etiqueta: '1/4', factor: 0.25 },
+  { etiqueta: '1/2', factor: 0.5 },
+  { etiqueta: '3/4', factor: 0.75 },
+] as const;
 
 const FAVORITOS = 'erp-pos-favoritos';
 
@@ -55,7 +82,7 @@ function redondear(valor: number, decimales = 2): number {
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-pos',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IconComponent, PenPipe, ModalComponent, VentaTicketComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IconComponent, PenPipe, ModalComponent, VentaTicketComponent, PaginationComponent],
   templateUrl: './pos.component.html',
   styleUrls: ['./pos.component.css', './pos.component.part2.css', './pos.component.part3.css'],
 })
@@ -90,25 +117,32 @@ export class PosComponent implements OnInit, OnDestroy {
   stockListo = false;
   stockError = false;
   resaltada = '';
+  categoriaSeleccionada = '';
+  vistaCatalogo: VistaCatalogo = 'tarjetas';
+  paginaCatalogo = 0;
+  tamanoPaginaCatalogo = 8;
+  readonly tamanosPaginaCatalogo = [8, 12, 24];
+  fraccionesExpandidas = new Set<string>();
   rucEmpresa = '';
+  checkoutAbierto = false;
+  resumenFraccion: ResumenFraccion | null = null;
   ventaRegistrada: TicketVentaData | null = null;
   ticketAbierto = false;
   ticketDetalleError = '';
 
-  readonly metodos: Array<{ id: Metodo; label: string; icon: string }> = [
-    { id: 'EFECTIVO', label: 'Efectivo', icon: 'cash' },
-    { id: 'TARJETA', label: 'Tarjeta', icon: 'card' },
-    { id: 'YAPE', label: 'Yape', icon: 'cash' },
-    { id: 'PLIN', label: 'Plin', icon: 'cash' },
-    { id: 'TRANSFERENCIA', label: 'Transferencia', icon: 'building' },
-    { id: 'SIP_AGORA', label: 'Agora', icon: 'cash' },
-  ];
+  readonly metodos = PAYMENT_METHODS;
 
   private readonly destroy$ = new Subject<void>();
   private stockToken = 0;
   private sedeToken = 0;
   private readonly blobs: string[] = [];
   private resalteTimer?: ReturnType<typeof setTimeout>;
+  private holdFraccionTimer?: ReturnType<typeof setTimeout>;
+  private resumenFraccionTimer?: ReturnType<typeof setTimeout>;
+  private clickFraccionTimer?: ReturnType<typeof setTimeout>;
+  private omitirClickFraccion = false;
+  private categoriasCacheProductos: Producto[] | null = null;
+  private categoriasCache: Array<{ id: string; nombre: string }> = [];
 
   constructor(
     private readonly api: VentasApiService,
@@ -172,6 +206,9 @@ export class PosComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearTimeout(this.resalteTimer);
+    clearTimeout(this.holdFraccionTimer);
+    clearTimeout(this.resumenFraccionTimer);
+    clearTimeout(this.clickFraccionTimer);
     for (const url of this.blobs) URL.revokeObjectURL(url);
     this.destroy$.next();
     this.destroy$.complete();
@@ -206,7 +243,7 @@ export class PosComponent implements OnInit, OnDestroy {
     }
     if (event.key === 'F10' && !escribe) {
       event.preventDefault();
-      this.cobrar();
+      this.abrirCheckout();
     }
   }
 
@@ -223,6 +260,30 @@ export class PosComponent implements OnInit, OnDestroy {
     return this.almacenes.find((almacen) => almacen.id === this.almacenId)?.nombre ?? '';
   }
 
+  get categoriasDisponibles(): Array<{ id: string; nombre: string }> {
+    if (this.categoriasCacheProductos === this.productos) return this.categoriasCache;
+
+    const categorias = new Map<string, string>();
+    let hayProductosSinCategoria = false;
+
+    for (const producto of this.productos) {
+      const nombre = producto.categoria?.nombre?.trim();
+      if (!nombre) {
+        hayProductosSinCategoria = true;
+        continue;
+      }
+      const id = producto.categoria?.id?.trim() || `nombre:${this.normalizar(nombre)}`;
+      categorias.set(id, nombre);
+    }
+
+    if (hayProductosSinCategoria) categorias.set('__sin_categoria__', 'Sin categoría');
+
+    this.categoriasCacheProductos = this.productos;
+    this.categoriasCache = Array.from(categorias, ([id, nombre]) => ({ id, nombre }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    return this.categoriasCache;
+  }
+
   get textoTicket(): string {
     const cantidad = this.carrito.length;
     if (!cantidad) return 'Todavía no hay productos';
@@ -234,8 +295,32 @@ export class PosComponent implements OnInit, OnDestroy {
     const consulta = this.normalizar(this.busqueda);
     return this.productos.filter((producto) => {
       if (this.catalogo === 'favoritos' && !this.favoritos.has(producto.id)) return false;
+      if (!this.coincideCategoria(producto)) return false;
       return this.coincideProducto(producto, consulta);
     });
+  }
+
+  get productosPagina(): Producto[] {
+    const inicio = this.paginaCatalogo * this.tamanoPaginaCatalogo;
+    return this.productosVisibles.slice(inicio, inicio + this.tamanoPaginaCatalogo);
+  }
+
+  get totalPaginasCatalogo(): number {
+    return Math.ceil(this.productosVisibles.length / this.tamanoPaginaCatalogo);
+  }
+
+  reiniciarPaginaCatalogo(): void {
+    this.paginaCatalogo = 0;
+  }
+
+  cambiarCatalogo(catalogo: Catalogo): void {
+    this.catalogo = catalogo;
+    this.reiniciarPaginaCatalogo();
+  }
+
+  cambiarTamanoPaginaCatalogo(tamano: number): void {
+    this.tamanoPaginaCatalogo = tamano;
+    this.reiniciarPaginaCatalogo();
   }
 
   get serviciosVisibles(): Servicio[] {
@@ -249,7 +334,7 @@ export class PosComponent implements OnInit, OnDestroy {
 
   get conteoProductos(): number {
     const consulta = this.normalizar(this.busqueda);
-    return this.productos.filter((producto) => this.coincideProducto(producto, consulta)).length;
+    return this.productos.filter((producto) => this.coincideCategoria(producto) && this.coincideProducto(producto, consulta)).length;
   }
 
   get conteoServicios(): number {
@@ -259,7 +344,7 @@ export class PosComponent implements OnInit, OnDestroy {
 
   get conteoFavoritos(): number {
     const consulta = this.normalizar(this.busqueda);
-    const productos = this.productos.filter((producto) => this.favoritos.has(producto.id) && this.coincideProducto(producto, consulta)).length;
+    const productos = this.productos.filter((producto) => this.favoritos.has(producto.id) && this.coincideCategoria(producto) && this.coincideProducto(producto, consulta)).length;
     const servicios = this.servicios.filter((servicio) => this.favoritos.has(servicio.id) && coincideBusqueda(`${servicio.nombre} ${servicio.descripcion ?? ''}`, consulta)).length;
     return productos + servicios;
   }
@@ -277,6 +362,7 @@ export class PosComponent implements OnInit, OnDestroy {
   }
 
   cargarCatalogos(): void {
+    this.reiniciarPaginaCatalogo();
     this.catalogoCargando = true;
     forkJoin({
       productos: this.api.productos().pipe(
@@ -359,6 +445,111 @@ export class PosComponent implements OnInit, OnDestroy {
     return this.fracciones[producto.id] ?? [];
   }
 
+  fraccionesMostradas(producto: Producto): Fraccion[] {
+    const fracciones = this.fraccionesDe(producto);
+    return this.fraccionesExpandidas.has(producto.id) ? fracciones : fracciones.slice(0, 4);
+  }
+
+  fraccionesExtra(producto: Producto): Fraccion[] {
+    return this.fraccionesDe(producto).filter((fraccion) => {
+      const factor = Number(fraccion.factorDescuentoKardex ?? 1);
+      return !OPCIONES_FRACCION.some((opcion) => Math.abs(opcion.factor - factor) < 1e-6);
+    });
+  }
+
+  opcionesFraccion(producto: Producto): OpcionFraccion[] {
+    return OPCIONES_FRACCION.map(({ etiqueta, factor }) => {
+      const fraccion = producto.esFraccionable
+        ? this.fraccionesDe(producto).find((item) =>
+          Math.abs(Number(item.factorDescuentoKardex ?? 1) - factor) < 1e-6)
+        : undefined;
+      const unidadSimple = !producto.esFraccionable && factor === 1;
+      const precio = fraccion
+        ? precioFraccionVigente(Number(fraccion.precioVenta), producto)
+        : unidadSimple && factor === 1
+          ? this.precioDe(producto)
+          : null;
+
+      return {
+        etiqueta,
+        factor,
+        fraccion,
+        precio,
+        disponible: producto.esFraccionable
+          ? !!fraccion && this.corteDisponible(producto, fraccion)
+          : unidadSimple && this.corteDisponible(producto),
+        cantidad: this.cantidadEnTicket(producto.id, fraccion?.id),
+      };
+    });
+  }
+
+  seleccionarOpcionFraccion(producto: Producto, opcion: OpcionFraccion): void {
+    if (this.omitirClickFraccion) {
+      this.omitirClickFraccion = false;
+      clearTimeout(this.clickFraccionTimer);
+      return;
+    }
+    if (!opcion.disponible) return;
+    this.agregarProducto(producto, opcion.fraccion);
+  }
+
+  iniciarResumenFraccion(producto: Producto, opcion: OpcionFraccion, evento: PointerEvent): void {
+    this.terminarMantenerFraccion();
+    if (evento.pointerType !== 'touch' || !opcion.disponible) return;
+
+    this.holdFraccionTimer = setTimeout(() => {
+      this.resumenFraccion = {
+        productoId: producto.id,
+        etiqueta: opcion.etiqueta,
+        nombre: opcion.fraccion?.nombreFraccion ?? 'Unidad completa',
+        precio: opcion.precio,
+        disponible: opcion.disponible,
+      };
+      this.omitirClickFraccion = true;
+      clearTimeout(this.clickFraccionTimer);
+      this.clickFraccionTimer = setTimeout(() => {
+        this.omitirClickFraccion = false;
+      }, 1000);
+      clearTimeout(this.resumenFraccionTimer);
+      this.resumenFraccionTimer = setTimeout(() => {
+        this.resumenFraccion = null;
+      }, 3000);
+    }, 520);
+  }
+
+  terminarMantenerFraccion(): void {
+    clearTimeout(this.holdFraccionTimer);
+    this.holdFraccionTimer = undefined;
+  }
+
+  cerrarResumenFraccion(): void {
+    clearTimeout(this.resumenFraccionTimer);
+    this.resumenFraccionTimer = undefined;
+    this.resumenFraccion = null;
+  }
+
+  tituloOpcionFraccion(producto: Producto, opcion: OpcionFraccion): string {
+    const precio = opcion.precio === null
+      ? 'Precio no configurado'
+      : new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(opcion.precio);
+    const enCarrito = opcion.cantidad ? ` · ${opcion.cantidad} en carrito` : '';
+    if (producto.esFraccionable && !opcion.fraccion) {
+      return `${opcion.etiqueta} · Fracción no configurada`;
+    }
+    if (!producto.esFraccionable && opcion.factor !== 1) {
+      return `${opcion.etiqueta} · Este producto se vende por unidad completa`;
+    }
+    const motivo = this.motivo(producto, opcion.fraccion);
+    return `${opcion.etiqueta} · ${precio}${motivo ? ` · ${motivo}` : ' · Disponible'}${enCarrito}`;
+  }
+
+  alternarFracciones(productoId: string): void {
+    const expandidas = new Set(this.fraccionesExpandidas);
+    if (expandidas.has(productoId)) expandidas.delete(productoId);
+    else expandidas.add(productoId);
+    this.fraccionesExpandidas = expandidas;
+  }
+
   stockNumero(producto: Producto): number | null {
     if (!this.almacenId || !this.stockListo) return null;
     return this.stock[producto.id] ?? 0;
@@ -399,7 +590,8 @@ export class PosComponent implements OnInit, OnDestroy {
   }
 
   tituloCorte(producto: Producto, fraccion: Fraccion): string {
-    return this.motivo(producto, fraccion) || `Agregar ${fraccion.nombreFraccion}`;
+    return this.motivo(producto, fraccion)
+      || `${this.textoCorte(producto, fraccion)} · Agregar ${fraccion.nombreFraccion}`;
   }
 
   tituloProducto(producto: Producto): string {
@@ -422,6 +614,8 @@ export class PosComponent implements OnInit, OnDestroy {
   trackProducto(_index: number, producto: Producto): string { return producto.id; }
   trackServicio(_index: number, servicio: Servicio): string { return servicio.id; }
   trackFraccion(_index: number, fraccion: Fraccion): string { return fraccion.id; }
+  trackOpcionFraccion(_index: number, opcion: OpcionFraccion): string { return opcion.etiqueta; }
+  trackCategoria(_index: number, categoria: { id: string; nombre: string }): string { return categoria.id; }
   /** trackBy se invoca sin el componente como this; la clave no puede usar métodos de la clase. */
   trackLinea(_index: number, linea: Linea): string {
     return `${linea.tipo}:${linea.id}:${linea.fraccion?.id ?? ''}`;
@@ -437,10 +631,14 @@ export class PosComponent implements OnInit, OnDestroy {
     else siguiente.add(id);
     this.favoritos = siguiente;
     localStorage.setItem(FAVORITOS, JSON.stringify([...siguiente]));
+    this.reiniciarPaginaCatalogo();
   }
 
   enOferta(producto: Producto): boolean { return ofertaVigente(producto); }
   precioDe(producto: Producto): number { return precioVigente(Number(producto.precioVentaBase), producto); }
+  precioDeFraccion(producto: Producto, fraccion: Fraccion): number {
+    return precioFraccionVigente(Number(fraccion.precioVenta), producto);
+  }
 
   private aplicarSeleccionAutomatica(): void {
     if (!this.stockListo || this.catalogoCargando || !this.almacenId || !this.productos.length || !this.conversacion.actual().chat.seleccion().length) return;
@@ -584,7 +782,7 @@ export class PosComponent implements OnInit, OnDestroy {
     }));
     const cliente = this.clienteSeleccionado;
     const sedeNombre = this.sedes.find((sede) => sede.id === this.sedeId)?.nombre;
-    const pagos = [{ metodo: this.metodos.find((metodo) => metodo.id === this.metodo)?.label ?? this.metodo, monto: total, referencia: this.referencia.trim() || undefined }];
+    const pagos = [{ metodo: this.metodo, monto: total, referencia: this.referencia.trim() || undefined }];
     this.guardando = true;
     this.ventasApi.PostApiV1Ventas({}, data).pipe(takeUntil(this.destroy$)).subscribe({
       next: (venta) => {
@@ -616,6 +814,7 @@ export class PosComponent implements OnInit, OnDestroy {
           pagos,
         };
         this.ticketDetalleError = '';
+        this.checkoutAbierto = false;
         this.ticketAbierto = true;
         this.ventasApi.GetApiV1VentasId({ id: venta.id }).pipe(takeUntil(this.destroy$)).subscribe({
           next: (detalle) => {
@@ -638,6 +837,21 @@ export class PosComponent implements OnInit, OnDestroy {
 
   cerrarTicket(): void {
     this.ticketAbierto = false;
+  }
+
+  abrirCheckout(): void {
+    this.error = '';
+    this.mensaje = '';
+    if (!this.carrito.length) {
+      this.error = 'Agrega al menos una línea antes de finalizar la compra.';
+      return;
+    }
+    this.checkoutAbierto = true;
+  }
+
+  cerrarCheckout(): void {
+    if (this.guardando) return;
+    this.checkoutAbierto = false;
   }
 
   guardarPreforma(): void {
@@ -829,6 +1043,14 @@ export class PosComponent implements OnInit, OnDestroy {
     if (!consulta) return true;
     const cortes = (this.fracciones[producto.id] ?? []).map((fraccion) => fraccion.nombreFraccion).join(' ');
     return coincideBusqueda(`${producto.nombre} ${producto.codigoSku ?? ''} ${cortes}`, consulta);
+  }
+
+  private coincideCategoria(producto: Producto): boolean {
+    if (!this.categoriaSeleccionada) return true;
+    if (this.categoriaSeleccionada === '__sin_categoria__') return !producto.categoria?.nombre?.trim();
+    const nombre = producto.categoria?.nombre?.trim();
+    const id = producto.categoria?.id?.trim() || (nombre ? `nombre:${this.normalizar(nombre)}` : '');
+    return id === this.categoriaSeleccionada;
   }
 
   private normalizar(valor: string): string {

@@ -223,6 +223,36 @@
   box-shadow: 0 4px 12px rgba(67, 181, 129, 0.22);
 }
 
+.pos .pos-head { display: grid; gap: 8px; }
+.pos .pos-intro { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.pos .pos-title { display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; gap: 9px; }
+.pos .pos-title .kicker { margin: 0; font-size: 0.68rem; letter-spacing: 0.08em; }
+.pos .pos-title h1 { font-size: clamp(1.25rem, 1.8vw, 1.7rem); line-height: 1.15; }
+.pos .pos-acciones { display: flex; min-width: 0; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
+.pos .pos-acciones .btn { min-height: 32px; padding: 6px 9px; font-size: 0.72rem; }
+.pos .pos-acciones .caja-pendiente { min-height: 32px; margin: 0; padding: 5px 8px; flex-direction: row; align-items: center; gap: 7px; border-radius: 8px; font-size: 0.7rem; }
+.pos .pos-acciones .caja-pendiente a { font-size: inherit; }
+.pos .pos-head .pasos { display: flex; width: fit-content; max-width: 100%; gap: 4px; padding: 0; background: transparent; border: 0; }
+.pos .pos-head .pasos li { flex: 0 1 auto; }
+.pos .pos-head .pasos li button { min-height: 36px; padding: 4px 8px; flex-direction: row; justify-content: flex-start; gap: 6px; border-radius: 8px; }
+.pos .pos-head .pasos li button > span:first-child { width: 22px; height: 22px; flex-basis: 22px; color: var(--pos-text); background: var(--pos-surface-2); font-size: 0.7rem; }
+.pos .pos-head .pasos .paso-texto { font-size: 0.7rem; text-align: left; }
+
+@media (max-width: 768px) {
+  .pos .pos-intro { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .pos .pos-acciones { flex: 1 1 100%; justify-content: flex-start; }
+  .pos .pos-head .pasos { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pos .pos-head .pasos li button { min-height: 36px; padding: 4px; flex-direction: row; justify-content: flex-start; gap: 5px; }
+  .pos .pos-head .pasos .paso-texto { font-size: 0.64rem; text-align: left; }
+}
+
+@media (max-width: 520px) {
+  .pos .pos-title { gap: 6px; }
+  .pos .pos-acciones .btn,
+  .pos .pos-acciones .caja-pendiente { min-height: 30px; }
+  .pos .pos-head .pasos .paso-texto { font-size: 0.58rem; line-height: 1.15; }
+}
+
 
 /* =========================================================
    4. DESPLAZAMIENTO INTERNO
@@ -420,7 +450,7 @@
 
 .busqueda:focus-within {
   border-color: var(--pos-primary);
-  box-shadow: 0 0 0 3px rgba(85, 168, 213, 0.12);
+  box-shadow: 0 0 0 3px var(--pos-primary-soft);
 }
 
 .busqueda app-icon {
@@ -487,7 +517,7 @@
 }
 
 .tabs button.activo {
-  color: #bce5fa;
+  color: var(--pos-text);
   background: var(--pos-primary-soft);
   border-color: rgba(85, 168, 213, 0.25);
 }
@@ -507,8 +537,8 @@
 }
 
 .tabs button.activo em {
-  color: #fff;
-  background: rgba(85, 168, 213, 0.35);
+  color: var(--pos-text);
+  background: var(--pos-surface-3);
 }
 
 
@@ -519,7 +549,7 @@
 .guia {
   margin: 0;
   padding: 12px 14px;
-  color: #a9cce0;
+  color: var(--pos-text);
   background: var(--pos-primary-soft);
   border: 1px solid rgba(85, 168, 213, 0.18);
   border-radius: 10px;
@@ -590,7 +620,7 @@
   flex: 0 0 58px;
   overflow: hidden;
   place-items: center;
-  color: #bde7fb;
+  color: var(--pos-text);
   background: rgba(85, 168, 213, 0.14);
   border: 1px solid rgba(85, 168, 213, 0.20);
   border-radius: 12px;
@@ -606,7 +636,7 @@
 }
 
 .media.servicio {
-  color: #d3c1ff;
+  color: var(--pos-text);
   background: rgba(153, 113, 220, 0.13);
   border-color: rgba(153, 113, 220, 0.22);
 }
@@ -649,7 +679,7 @@
 }
 
 .stock-pill.ok {
-  color: #85dbb1;
+  color: var(--pos-success);
   background: rgba(67, 181, 129, 0.10);
   border-color: rgba(67, 181, 129, 0.20);
 }

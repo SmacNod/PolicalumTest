@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AvisoCompraService } from '../core/aviso-compra.service';
 import { CarritoService } from '../core/carrito.service';
 import { media, pen } from '../core/portal.api';
+import { LineaCarrito } from '../core/models';
 
 @Component({
   selector: 'app-carrito',
@@ -15,4 +16,8 @@ export class CarritoComponent {
   readonly compra = inject(AvisoCompraService);
   readonly pen = pen;
   readonly media = media;
+
+  hayNoDisponibles(lineas: LineaCarrito[]): boolean {
+    return lineas.some((linea) => linea.disponible === false);
+  }
 }

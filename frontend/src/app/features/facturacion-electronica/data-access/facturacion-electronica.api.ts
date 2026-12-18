@@ -27,7 +27,22 @@ export interface EmisorSede {
   razonSocial: string;
 }
 
+export interface ComprobanteLocal {
+  serie: string | null;
+  tipoComprobante: 'FACTURA' | 'BOLETA' | 'TICKET';
+  fechaRegistro: string | null;
+  estadoRegistro: 'LOCAL' | 'ANULADO';
+  monto: number;
+}
+
+export interface ResumenLocal {
+  historial: ComprobanteLocal[];
+  ultimaFactura: ComprobanteLocal | null;
+  ultimaBoleta: ComprobanteLocal | null;
+}
+
 export interface FacturacionElectronicaPanel {
+  resumenLocal: ResumenLocal;
   piloto: boolean;
   mensaje: string;
   emisores: EmisorSede[];

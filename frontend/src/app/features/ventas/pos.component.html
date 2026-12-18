@@ -5,13 +5,17 @@
   <header class="pos-head">
 
     <div class="pos-intro">
-      <p class="kicker">Ventas</p>
-      <h1>Punto de venta</h1>
-      <button type="button" class="btn btn-ghost" (click)="usarSeleccionAsistente()">Usar selección del asistente</button>
-      <p>
-        Elige la medida del producto. Cada botón muestra su precio
-        y cuánto stock descuenta del almacén.
-      </p>
+      <div class="pos-title">
+        <p class="kicker">Ventas</p>
+        <h1>Punto de venta</h1>
+      </div>
+      <div class="pos-acciones">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="usarSeleccionAsistente()">Usar selección del asistente</button>
+        <div class="caja caja-pendiente" *ngIf="!turno">
+          <span>Sin turno de caja</span>
+          <a routerLink="/modules/turnos-caja">Abrir en Caja</a>
+        </div>
+      </div>
     </div>
 
     <!-- NAVEGACIÓN INTERNA DEL POS -->
@@ -40,10 +44,10 @@
       <li>
         <button
           type="button"
-          (click)="irASeccion('pos-cobro')"
-          aria-label="Ir a comprobante y cobro">
+          (click)="abrirCheckout()"
+          aria-label="Abrir comprobante y pago">
           <span>3</span>
-          <span class="paso-texto">Comprobante y cobro</span>
+          <span class="paso-texto">Comprobante y pago</span>
         </button>
       </li>
 
@@ -52,11 +56,11 @@
   </header>
 
   <!-- MENSAJES Y ALERTAS -->
-  <p class="banner ok" *ngIf="mensaje">
+  <p class="banner ok" *ngIf="mensaje && !checkoutAbierto">
     {{ mensaje }}
   </p>
 
-  <p class="banner bad" *ngIf="error" role="alert">
+  <p class="banner bad" *ngIf="error && !checkoutAbierto" role="alert">
     {{ error }}
   </p>
 
@@ -135,13 +139,6 @@
       {{ cajaTexto }}
     </div>
 
-    <div class="caja caja-pendiente" *ngIf="!turno">
-      <span>Sin turno de caja</span>
-      <a routerLink="/modules/turnos-caja">
-        Abrir en Caja
-      </a>
-    </div>
-
   </section>
 
 
@@ -166,6 +163,7 @@
           #buscador
           type="search"
           [(ngModel)]="busqueda"
+          (ngModelChange)="reiniciarPaginaCatalogo()"
           placeholder="Buscar por nombre, código o medida (F2)"
           aria-label="Buscar productos o servicios por nombre, código o medida" />
       </label>
@@ -179,7 +177,7 @@
           role="tab"
           [attr.aria-selected]="catalogo === 'productos'"
           [class.activo]="catalogo === 'productos'"
-          (click)="catalogo = 'productos'">
+          (click)="cambiarCatalogo('productos')">
 
           <app-icon name="box"></app-icon>
           Productos
@@ -192,7 +190,7 @@
           role="tab"
           [attr.aria-selected]="catalogo === 'servicios'"
           [class.activo]="catalogo === 'servicios'"
-          (click)="catalogo = 'servicios'">
+          (click)="cambiarCatalogo('servicios')">
 
           <app-icon name="wrench"></app-icon>
           Servicios
@@ -205,7 +203,7 @@
           role="tab"
           [attr.aria-selected]="catalogo === 'favoritos'"
           [class.activo]="catalogo === 'favoritos'"
-          (click)="catalogo = 'favoritos'">
+          (click)="cambiarCatalogo('favoritos')">
 
           <app-icon name="check"></app-icon>
           Favoritos
@@ -216,10 +214,45 @@
       </div>
 
 
+      <div class="catalogo-controles">
+        <label class="filtro-categoria" *ngIf="catalogo !== 'servicios'">
+          <span>Categoría</span>
+          <select [(ngModel)]="categoriaSeleccionada" (ngModelChange)="reiniciarPaginaCatalogo()" aria-label="Filtrar productos por categoría">
+            <option value="">Todas las categorías</option>
+            <option *ngFor="let categoria of categoriasDisponibles; trackBy: trackCategoria" [ngValue]="categoria.id">
+              {{ categoria.nombre }}
+            </option>
+          </select>
+        </label>
+
+        <div class="vista-catalogo" role="group" aria-label="Vista del catálogo">
+          <span>Vista</span>
+          <button
+            type="button"
+            [class.activo]="vistaCatalogo === 'tarjetas'"
+            [attr.aria-pressed]="vistaCatalogo === 'tarjetas'"
+            (click)="vistaCatalogo = 'tarjetas'">
+            Tarjetas
+          </button>
+          <button
+            type="button"
+            [class.activo]="vistaCatalogo === 'tabla'"
+            [attr.aria-pressed]="vistaCatalogo === 'tabla'"
+            (click)="vistaCatalogo = 'tabla'">
+            Tabla
+          </button>
+        </div>
+      </div>
+
+      <div class="catalogo-tabla-head" *ngIf="vistaCatalogo === 'tabla'">
+        <span>Producto o servicio · disponibilidad</span>
+        <span>Precio</span>
+        <span>{{ catalogo === 'servicios' ? 'Acción' : 'Fracción' }}</span>
+      </div>
+
       <!-- INSTRUCCIONES DEL CATÁLOGO -->
       <p class="guia" *ngIf="catalogo !== 'servicios'">
-        Pulsa la medida que vas a vender. La plancha completa y los
-        recortes tienen precio distinto y descuentan una parte del stock.
+        Busca por nombre, código o medida y pulsa su precio para agregarlo al carrito.
       </p>
 
       <p class="guia" *ngIf="catalogo === 'servicios'">
@@ -239,11 +272,12 @@
 
       <div
         class="fichas"
+        [class.tabla]="vistaCatalogo === 'tabla'"
         *ngIf="catalogo !== 'servicios' && !catalogoCargando">
 
         <article
           class="ficha"
-          *ngFor="let producto of productosVisibles; trackBy: trackProducto">
+          *ngFor="let producto of productosPagina; trackBy: trackProducto">
 
           <!-- INFORMACIÓN DEL PRODUCTO -->
           <div class="ficha-top">
@@ -264,7 +298,7 @@
 
             <div class="ficha-copy">
 
-              <h2>{{ producto.nombre }}</h2>
+              <h2 class="nombre-producto" [attr.title]="producto.nombre">{{ producto.nombre }}</h2>
 
               <p class="meta">
 
@@ -325,43 +359,70 @@
                MEDIDAS Y FRACCIONES DEL PRODUCTO
                ========================================= -->
 
-          <div
-            class="cortes"
-            *ngIf="producto.esFraccionable && fraccionesDe(producto).length">
+          <div class="selector-fracciones">
 
             <button
               type="button"
-              class="corte"
-              *ngFor="let fraccion of fraccionesDe(producto); trackBy: trackFraccion"
-
-              [class.en-ticket]="cantidadEnTicket(producto.id, fraccion.id)"
-
-              [disabled]="!corteDisponible(producto, fraccion)"
-
-              [attr.title]="tituloCorte(producto, fraccion)"
-
-              (click)="agregarProducto(producto, fraccion)">
-
-              <span class="corte-nombre">
-
-                {{ fraccion.nombreFraccion }}
-
-                <em *ngIf="cantidadEnTicket(producto.id, fraccion.id) as llevados">
-                  × {{ llevados }}
-                </em>
-
-              </span>
-
-              <strong>
-                {{ fraccion.precioVenta | pen }}
-              </strong>
-
-              <small>
-                {{ textoCorte(producto, fraccion) }}
-              </small>
-
+              class="opcion-fraccion"
+              *ngFor="let opcion of opcionesFraccion(producto); trackBy: trackOpcionFraccion"
+              [class.disponible]="opcion.disponible"
+              [class.no-disponible]="!opcion.disponible"
+              [class.en-ticket]="opcion.cantidad > 0"
+              [disabled]="!opcion.disponible"
+              [attr.title]="tituloOpcionFraccion(producto, opcion)"
+              [attr.aria-label]="tituloOpcionFraccion(producto, opcion)"
+              (pointerdown)="iniciarResumenFraccion(producto, opcion, $event)"
+              (pointerup)="terminarMantenerFraccion()"
+              (pointercancel)="terminarMantenerFraccion()"
+              (pointerleave)="terminarMantenerFraccion()"
+              (click)="seleccionarOpcionFraccion(producto, opcion)">
+              {{ opcion.etiqueta }}
+              <em *ngIf="opcion.cantidad">{{ opcion.cantidad }}</em>
             </button>
+          </div>
 
+          <div class="precio-base">
+            <span>Precio unitario</span>
+            <strong>{{ precioDe(producto) | pen }}</strong>
+          </div>
+
+          <button
+            *ngIf="fraccionesExtra(producto).length"
+            type="button"
+            class="ver-mas-fracciones"
+            [attr.aria-expanded]="fraccionesExpandidas.has(producto.id)"
+            (click)="alternarFracciones(producto.id)">
+            {{ fraccionesExpandidas.has(producto.id) ? 'Ocultar otras medidas' : 'Ver otras medidas' }}
+          </button>
+
+          <div class="fracciones-extra" *ngIf="fraccionesExpandidas.has(producto.id)">
+            <button
+              type="button"
+              class="corte-extra"
+              *ngFor="let fraccion of fraccionesExtra(producto); trackBy: trackFraccion"
+              [disabled]="!corteDisponible(producto, fraccion)"
+              [attr.title]="tituloCorte(producto, fraccion)"
+              (click)="agregarProducto(producto, fraccion)">
+              <span>{{ fraccion.nombreFraccion }}</span>
+              <strong>{{ precioDeFraccion(producto, fraccion) | pen }}</strong>
+            </button>
+          </div>
+
+          <div
+            class="resumen-fraccion"
+            *ngIf="resumenFraccion?.productoId === producto.id"
+            role="status"
+            aria-live="polite">
+            <button
+              type="button"
+              class="cerrar-resumen-fraccion"
+              aria-label="Cerrar resumen de fracción"
+              (click)="cerrarResumenFraccion()">
+              ×
+            </button>
+            <strong>{{ resumenFraccion?.etiqueta }} · {{ resumenFraccion?.nombre }}</strong>
+            <span *ngIf="resumenFraccion?.precio !== null">{{ resumenFraccion?.precio | pen }}</span>
+            <small>Suelta y toca la medida para agregarla al carrito.</small>
           </div>
 
 
@@ -373,40 +434,6 @@
             Este producto no tiene medidas activas.
 
           </p>
-
-
-          <!-- =========================================
-               PRODUCTO DE VENTA SIMPLE
-               ========================================= -->
-
-          <div class="simple" *ngIf="!producto.esFraccionable">
-
-            <strong>
-
-              <s *ngIf="enOferta(producto)">
-                {{ producto.precioVentaBase | pen }}
-              </s>
-
-              {{ precioDe(producto) | pen }}
-
-            </strong>
-
-            <button
-              type="button"
-              class="agregar"
-              [disabled]="!corteDisponible(producto)"
-              [attr.title]="tituloProducto(producto)"
-              (click)="agregarProducto(producto)">
-
-              Agregar al ticket
-
-              <em *ngIf="cantidadEnTicket(producto.id) as llevados">
-                × {{ llevados }}
-              </em>
-
-            </button>
-
-          </div>
 
 
           <!-- ADVERTENCIAS DEL PRODUCTO -->
@@ -438,6 +465,17 @@
 
       </div>
 
+      <app-pagination
+        *ngIf="totalPaginasCatalogo > 1"
+        [page]="paginaCatalogo"
+        [size]="tamanoPaginaCatalogo"
+        [totalElements]="productosVisibles.length"
+        [totalPages]="totalPaginasCatalogo"
+        [sizes]="tamanosPaginaCatalogo"
+        pageSizeId="pos-catalogo-page-size"
+        (pageChange)="paginaCatalogo = $event"
+        (sizeChange)="cambiarTamanoPaginaCatalogo($event)">
+      </app-pagination>
 
       <!-- =========================================
            SERVICIOS
@@ -445,6 +483,7 @@
 
       <div
         class="fichas"
+        [class.tabla]="vistaCatalogo === 'tabla'"
         *ngIf="catalogo !== 'productos' && !catalogoCargando">
 
         <article
@@ -630,8 +669,8 @@
 
             <ol>
               <li>Confirma la sede y el almacén.</li>
-              <li>Pulsa la medida del producto, con su precio.</li>
-              <li>Elige el comprobante y cobra.</li>
+              <li>Elige una medida o agrega un servicio.</li>
+              <li>Pulsa Finalizar compra para elegir comprobante y pago.</li>
             </ol>
 
           </div>
@@ -663,157 +702,15 @@
 
       </div>
 
+      <button
+        type="button"
+        class="finalizar-compra"
+        [disabled]="!carrito.length"
+        (click)="abrirCheckout()">
+        <span>Finalizar compra</span>
+        <strong>{{ total | pen }}</strong>
+      </button>
 
-      <!-- =========================================
-           PASO 3: COMPROBANTE Y COBRO
-           ========================================= -->
-
-      <div class="ticket-bloque cobro" id="pos-cobro">
-
-        <!-- IDENTIDAD COMERCIAL -->
-        <header class="comprobante-marca">
-
-          <img
-            [src]="marca.logoSrc()"
-            [alt]="marca.nombre()"
-            (error)="marca.usarRespaldo()" />
-
-          <strong>
-            {{ marca.nombre() }}
-          </strong>
-
-        </header>
-
-
-        <!-- TIPO DE COMPROBANTE -->
-        <h2>Comprobante</h2>
-
-        <div class="opciones">
-
-          <button
-            type="button"
-            [attr.aria-pressed]="comprobante === 'BOLETA'"
-            (click)="comprobante = 'BOLETA'">
-
-            Boleta
-
-          </button>
-
-          <button
-            type="button"
-            [attr.aria-pressed]="comprobante === 'FACTURA'"
-            (click)="comprobante = 'FACTURA'">
-
-            Factura
-
-          </button>
-
-        </div>
-
-
-        <!-- INFORMACIÓN DE EMISIÓN -->
-        <p class="nota">
-
-          La cotización es la oferta comercial. Al cobrar se registra
-          la venta y su ticket interno; el comprobante queda pendiente
-          de emisión SUNAT hasta configurar un proveedor.
-
-        </p>
-
-
-        <!-- INFORMACIÓN SUNAT -->
-        <p class="sunat-chip">
-
-          <span>
-            {{ rucEmpresa ? 'RUC ' + rucEmpresa : 'RUC pendiente' }}
-          </span>
-
-          <strong>SUNAT</strong>
-
-        </p>
-
-
-        <!-- VALIDACIÓN DE CLIENTE PARA FACTURA -->
-        <p
-          class="nota"
-          *ngIf="comprobante === 'FACTURA'
-            && clienteSeleccionado?.tipoDocumento !== 'RUC'">
-
-          La factura conviene con un cliente que tenga RUC.
-
-        </p>
-
-
-        <!-- MÉTODOS DE PAGO -->
-        <h2>Pago</h2>
-
-        <div class="pagos">
-
-          <button
-            type="button"
-            *ngFor="let pago of metodos"
-            [attr.aria-pressed]="metodo === pago.id"
-            (click)="metodo = pago.id">
-
-            <app-icon [name]="pago.icon"></app-icon>
-
-            {{ pago.label }}
-
-          </button>
-
-        </div>
-
-
-        <!-- REFERENCIA DE OPERACIÓN -->
-        <label class="referencia" *ngIf="metodo !== 'EFECTIVO'">
-
-          Referencia
-
-          <input
-            type="text"
-            maxlength="80"
-            [(ngModel)]="referencia"
-            placeholder="Nro. de operación">
-
-        </label>
-
-
-        <!-- REGISTRAR VENTA -->
-        <button
-          type="button"
-          class="emitir"
-          [disabled]="guardando || !turno || !carrito.length"
-          (click)="cobrar()">
-
-          {{ guardando ? 'Registrando…' : 'Cobrar y registrar venta' }}
-
-        </button>
-
-
-        <!-- ACCIONES ADICIONALES -->
-        <div class="guardar">
-
-          <button
-            type="button"
-            (click)="guardarCotizacion()"
-            [disabled]="guardando || !carrito.length">
-
-            Guardar cotización
-
-          </button>
-
-          <button
-            type="button"
-            (click)="guardarPreforma()"
-            [disabled]="guardando || !carrito.length">
-
-            Guardar borrador POS
-
-          </button>
-
-        </div>
-
-      </div>
 
     </aside>
 
@@ -833,6 +730,133 @@
     Ver carrito · {{ textoTicket }} · {{ total | pen }}
 
   </button>
+
+  <app-modal
+    [open]="checkoutAbierto"
+    [closable]="true"
+    title="Finalizar compra"
+    size="lg"
+    (closed)="cerrarCheckout()">
+
+    <div class="checkout">
+      <header class="comprobante-marca">
+        <img
+          [src]="marca.logoSrc()"
+          [alt]="marca.nombre()"
+          (error)="marca.usarRespaldo()" />
+        <strong>{{ marca.nombre() }}</strong>
+      </header>
+
+      <div class="checkout-resumen">
+        <div>
+          <span>Resumen del carrito</span>
+          <strong>{{ textoTicket }}</strong>
+        </div>
+        <div>
+          <span>Total con IGV</span>
+          <strong>{{ total | pen }}</strong>
+        </div>
+      </div>
+
+      <div class="checkout-grid">
+        <section class="checkout-seccion" aria-labelledby="checkout-comprobante">
+          <h3 id="checkout-comprobante">Comprobante</h3>
+
+          <div class="opciones">
+            <button
+              type="button"
+              [attr.aria-pressed]="comprobante === 'BOLETA'"
+              (click)="comprobante = 'BOLETA'">
+              Boleta
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="comprobante === 'FACTURA'"
+              (click)="comprobante = 'FACTURA'">
+              Factura
+            </button>
+          </div>
+
+          <p class="nota">
+            La cotización es una oferta comercial. Al cobrar se registra la venta y su ticket interno;
+            la emisión del comprobante queda pendiente hasta configurar el proveedor SUNAT.
+          </p>
+
+          <div class="sunat-chip pendiente">
+            <span>
+              {{ rucEmpresa ? 'RUC ' + rucEmpresa : 'RUC pendiente' }}
+            </span>
+            <strong>Emisión SUNAT pendiente</strong>
+          </div>
+
+          <p
+            class="nota"
+            *ngIf="comprobante === 'FACTURA' && clienteSeleccionado?.tipoDocumento !== 'RUC'">
+            Para emitir una factura, selecciona un cliente con RUC.
+          </p>
+        </section>
+
+        <section class="checkout-seccion" aria-labelledby="checkout-pago">
+          <h3 id="checkout-pago">Pago</h3>
+
+          <div class="pagos">
+            <button
+              type="button"
+              *ngFor="let pago of metodos"
+              [attr.data-payment-method]="pago.code"
+              [attr.aria-label]="pago.label"
+              [attr.title]="pago.label"
+              [attr.aria-pressed]="metodo === pago.code"
+              (click)="metodo = pago.code">
+              <app-icon [name]="pago.icon" aria-hidden="true"></app-icon>
+            </button>
+          </div>
+
+          <p class="nota" *ngIf="metodo === 'TARJETA'">
+            El POS registra Tarjeta como medio de pago; este flujo no inicia un cargo en la pasarela Izipay.
+          </p>
+
+          <label class="referencia" *ngIf="metodo !== 'EFECTIVO'">
+            Referencia de pago
+            <input
+              type="text"
+              maxlength="80"
+              [(ngModel)]="referencia"
+              placeholder="N.° de operación" />
+          </label>
+        </section>
+      </div>
+
+      <p class="banner ok" *ngIf="mensaje" role="status">{{ mensaje }}</p>
+      <p class="banner bad" *ngIf="error" role="alert">{{ error }}</p>
+    </div>
+
+    <div modalFooter class="checkout-acciones">
+      <button
+        type="button"
+        class="guardar-secundario"
+        (click)="guardarCotizacion()"
+        [disabled]="guardando || !carrito.length">
+        Guardar cotización
+      </button>
+      <button
+        type="button"
+        class="guardar-secundario"
+        (click)="guardarPreforma()"
+        [disabled]="guardando || !carrito.length">
+        Guardar borrador POS
+      </button>
+      <button
+        type="button"
+        class="emitir"
+        [disabled]="guardando || !turno || !carrito.length"
+        [attr.title]="!turno ? 'Abre un turno de caja para registrar la venta' : null"
+        (click)="cobrar()">
+        {{ guardando ? 'Registrando…' : 'Cobrar y registrar venta' }}
+      </button>
+    </div>
+
+  </app-modal>
 
 </section>
 

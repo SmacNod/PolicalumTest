@@ -15,13 +15,48 @@ describe('Conversación temporal', () => {
     TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),
       {provide:TokenService,useValue:{session,sessionGeneration,getUser:()=>session(),isAdmin:()=>false}}]});
   });
-  it('muestra el lanzador flotante solo con la estrella y una etiqueta accesible', () => {
+  it('muestra el lanzador flotante con el robot y sus controles accesibles', () => {
     const fixture = TestBed.createComponent(AsistenteComponent);
     fixture.detectChanges();
     const launcher = fixture.nativeElement.querySelector('.launcher') as HTMLButtonElement;
 
-    expect(launcher.textContent?.trim()).toBe('✦');
+    expect(launcher.querySelector('.launcher-mascota')).not.toBeNull();
     expect(launcher.getAttribute('aria-label')).toBe('Abrir Asistente IA');
+    expect(fixture.nativeElement.querySelector('.launcher-dismiss')?.getAttribute('aria-label')).toBe('Ocultar el botón flotante de IA');
+    fixture.destroy();
+  });
+
+  it('abre como chat flotante y permite ampliarlo sin reservar espacio lateral', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+
+    (root.querySelector('.launcher') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(root.querySelector('.panel.panel-popup')).not.toBeNull();
+    expect(root.querySelector('.ancho')).toBeNull();
+    const expandir = root.querySelector('.panel-expand') as HTMLButtonElement | null;
+    expect(expandir).not.toBeNull();
+
+    expandir?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.panel.panel-expanded')).not.toBeNull();
+    expect(root.querySelector('.panel-expand')?.getAttribute('aria-pressed')).toBe('true');
+
+    fixture.destroy();
+  });
+
+  it('anuncia la espera con tres puntos animados', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.componentInstance.cambiarAbierto(true);
+    fixture.componentInstance.cargando = true;
+    fixture.detectChanges();
+    const indicador = fixture.nativeElement.querySelector('.thinking') as HTMLElement | null;
+
+    expect(indicador?.getAttribute('role')).toBe('status');
+    expect(indicador?.querySelectorAll('.typing-indicator i').length).toBe(3);
+
     fixture.destroy();
   });
 
@@ -34,8 +69,13 @@ describe('Conversación temporal', () => {
     ocultar!.click();
     fixture.detectChanges();
     expect(root.querySelector('.launcher')).toBeNull();
+    expect(root.querySelector('.launcher-dock')?.classList.contains('launcher-collapsed')).toBe(true);
 
     const asa = root.querySelector('.launcher-restore') as HTMLButtonElement;
+    expect(getComputedStyle(asa).width).toBe('44px');
+    expect(getComputedStyle(asa).height).toBe('44px');
+    expect(getComputedStyle(asa).opacity).toBe('0.58');
+    expect(getComputedStyle(root.querySelector('.launcher-dock')!).right).toBe('0px');
     const pointer = (type: string, clientX: number) => {
       const event = new Event(type, { bubbles: true });
       Object.defineProperty(event, 'clientX', { value: clientX });
@@ -163,6 +203,22 @@ describe('Conversación temporal', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(viewport.scrollTop).toBe(760);
+    fixture.destroy();
+  });
+
+  it('presenta los turnos separados y expone el historial como registro accesible', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.componentRef.setInput('pagina', true);
+    fixture.detectChanges();
+
+    fixture.componentInstance.chat.agregar({ usuario: true, texto: 'Consulta de prueba' });
+    fixture.componentInstance.chat.agregar({ usuario: false, texto: 'Respuesta de prueba' });
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.messages[role="log"]')).not.toBeNull();
+    expect(root.querySelector('.message-row.user-row')).not.toBeNull();
+    expect(root.querySelector('.message-row.assistant-row')).not.toBeNull();
     fixture.destroy();
   });
 

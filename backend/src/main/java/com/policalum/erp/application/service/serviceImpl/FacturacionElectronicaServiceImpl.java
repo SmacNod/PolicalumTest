@@ -17,6 +17,8 @@ import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.DetalleVentaRepository;
 import com.policalum.erp.infrastructure.repository.SedeRepository;
 import com.policalum.erp.infrastructure.repository.UserRepository;
+import com.policalum.erp.infrastructure.repository.VentaRepository;
+import org.springframework.data.domain.PageRequest;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
@@ -47,6 +49,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
     private final DetalleVentaRepository detalles;
     private final SedeRepository sedes;
     private final UserRepository usuarios;
+    private final VentaRepository ventaRepository;
     private final SunatFacturacionClient proveedor;
 
     @Override
@@ -54,6 +57,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
     public FacturacionElectronicaPanelDTO panel(String email, UUID sedeId) {
         Acceso acceso = acceso(email);
         UUID filtro = acceso.filtroSede(sedeId);
+        ResumenLocal resumenLocal = resumenLocal(filtro);
         var emisores = proveedor.emisores().entrySet().stream()
                 .filter(entry -> filtro == null || filtro.equals(entry.getKey()))
                 .map(entry -> sedes.findById(entry.getKey()).map(sede -> new EmisorSede(
@@ -63,7 +67,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 .toList();
         if (emisores.isEmpty()) {
             return new FacturacionElectronicaPanelDTO(false, "Piloto fiscal deshabilitado para esta sede.",
-                    List.of(), SIN_DOCUMENTOS, List.of(), List.of());
+                    List.of(), SIN_DOCUMENTOS, List.of(), List.of(), resumenLocal);
         }
         var ids = emisores.stream().map(EmisorSede::sedeId).toList();
         var marcadores = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
@@ -87,7 +91,25 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 """, (rs, i) -> new VentaCandidata(rs.getObject(1, UUID.class), rs.getString(2),
                         rs.getString(3), rs.getBigDecimal(4)), filtro);
         return new FacturacionElectronicaPanelDTO(true, "Modo de prueba. Los documentos son simulados.",
-                emisores, totales, historial, ventas);
+                emisores, totales, historial, ventas, resumenLocal);
+    }
+
+    private ResumenLocal resumenLocal(UUID sedeId) {
+        var historial = ventaRepository.recientesParaSunat(sedeId, PageRequest.of(0, 20)).stream()
+                .map(FacturacionElectronicaServiceImpl::comprobanteLocal).toList();
+        return new ResumenLocal(historial, ultimoLocal(sedeId, TipoComprobante.FACTURA),
+                ultimoLocal(sedeId, TipoComprobante.BOLETA));
+    }
+
+    private ComprobanteLocal ultimoLocal(UUID sedeId, TipoComprobante tipo) {
+        return ventaRepository.recientesPorTipoParaSunat(sedeId, tipo, PageRequest.of(0, 1)).stream()
+                .findFirst().map(FacturacionElectronicaServiceImpl::comprobanteLocal).orElse(null);
+    }
+
+    private static ComprobanteLocal comprobanteLocal(Venta venta) {
+        String estado = venta.getEstado() == EstadoVenta.ANULADA ? "ANULADO" : "LOCAL";
+        return new ComprobanteLocal(venta.getSerieCorrelativo(), venta.getTipoComprobante(),
+                venta.getCreatedAt(), estado, venta.getTotal());
     }
 
     @Override

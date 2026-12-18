@@ -5,7 +5,7 @@ import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { problemText } from '../../../shared/utils/feedback';
 import {
-  ComprobanteSunat, EmisorSede, EscenarioFiscal, EstadoFiscal, EvidenciaFiscal,
+  ComprobanteSunat, ComprobanteLocal, EmisorSede, EscenarioFiscal, EstadoFiscal, EvidenciaFiscal,
   FacturacionElectronicaApiService, FacturacionElectronicaPanel,
 } from '../data-access/facturacion-electronica.api';
 
@@ -20,6 +20,7 @@ import {
 export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   @Input() sedeId = '';
   @Input() operable = false;
+  @Input() compacto = false;
   panel: FacturacionElectronicaPanel | null = null;
   sedes: EmisorSede[] = [];
   sedeActiva = '';
@@ -54,6 +55,31 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     this.recarga$.complete();
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  get historialVisible(): ComprobanteLocal[] {
+    const historial = this.panel?.resumenLocal.historial ?? [];
+    return this.compacto ? historial.slice(0, 3) : historial;
+  }
+
+  get ultimaFactura(): ComprobanteLocal | null {
+    return this.panel?.resumenLocal.ultimaFactura ?? null;
+  }
+
+  get ultimaBoleta(): ComprobanteLocal | null {
+    return this.panel?.resumenLocal.ultimaBoleta ?? null;
+  }
+
+  tipoEtiqueta(tipo: ComprobanteLocal['tipoComprobante']): string {
+    return { FACTURA: 'Factura', BOLETA: 'Boleta', TICKET: 'Ticket' }[tipo];
+  }
+
+  estadoEtiqueta(estado: ComprobanteLocal['estadoRegistro']): string {
+    return estado === 'ANULADO' ? 'Anulado' : 'Registro local';
+  }
+
+  montoClase(row: ComprobanteLocal): string {
+    return row.estadoRegistro === 'ANULADO' ? 'monto-bad' : 'monto-ok';
   }
 
   seleccionarSede(sedeId: string): void {

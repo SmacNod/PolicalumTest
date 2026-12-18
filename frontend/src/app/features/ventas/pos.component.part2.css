@@ -484,7 +484,7 @@
 }
 
 .opciones button[aria-pressed="true"] {
-  color: #bce5fa;
+  color: var(--pos-text);
   background: var(--pos-primary-soft);
   border-color: var(--pos-primary);
 }
@@ -518,7 +518,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: #8ce0b7;
+  color: var(--pos-success);
   background: var(--pos-success-soft);
   border: 1px solid rgba(67, 181, 129, 0.20);
   border-radius: 9px;
@@ -530,7 +530,7 @@
 }
 
 .sunat-chip strong {
-  color: #8ce0b7;
+  color: var(--pos-success);
   font-size: 0.73rem;
   letter-spacing: 0.07em;
 }
@@ -542,24 +542,24 @@
 
 .pagos {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .pagos button {
   display: flex;
   min-width: 0;
-  min-height: 46px;
-  padding: 9px;
+  min-height: 48px;
+  padding: 8px;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 0;
   color: var(--pos-muted);
-  background: var(--pos-surface-3);
-  border: 1px solid var(--pos-border);
+  background: color-mix(in srgb, var(--payment-accent, var(--pos-primary)) 8%, var(--pos-surface-3));
+  border: 1px solid color-mix(in srgb, var(--payment-accent, var(--pos-primary)) 28%, var(--pos-border));
   border-radius: 10px;
   cursor: pointer;
-  font-size: 0.77rem;
+  font-size: 0;
   font-weight: 750;
   line-height: 1.35;
   text-align: center;
@@ -568,19 +568,26 @@
 
 .pagos button app-icon {
   flex: 0 0 auto;
+  color: var(--payment-accent, var(--pos-primary));
 }
 
 .pagos button:hover {
-  color: var(--pos-text);
-  border-color: var(--pos-primary);
+  border-color: var(--payment-accent, var(--pos-primary));
 }
 
 .pagos button[aria-pressed="true"] {
-  color: #bce5fa;
-  background: var(--pos-primary-soft);
-  border-color: var(--pos-primary);
-  box-shadow: inset 0 0 0 1px rgba(85, 168, 213, 0.12);
+  color: var(--pos-text);
+  background: color-mix(in srgb, var(--payment-accent, var(--pos-primary)) 16%, var(--pos-surface-3));
+  border-color: var(--payment-accent, var(--pos-primary));
+  box-shadow: inset 0 0 0 1px var(--payment-accent, var(--pos-primary));
 }
+
+.pagos button[data-payment-method="EFECTIVO"] { --payment-accent: var(--payment-cash, var(--pos-primary)); }
+.pagos button[data-payment-method="TARJETA"] { --payment-accent: var(--payment-card, var(--pos-primary)); }
+.pagos button[data-payment-method="YAPE"] { --payment-accent: var(--payment-yape, var(--pos-primary)); }
+.pagos button[data-payment-method="PLIN"] { --payment-accent: var(--payment-plin, var(--pos-primary)); }
+.pagos button[data-payment-method="TRANSFERENCIA"] { --payment-accent: var(--payment-transfer, var(--pos-primary)); }
+.pagos button[data-payment-method="SIP_AGORA"] { --payment-accent: var(--payment-agora, var(--pos-primary)); }
 
 
 /* =========================================================

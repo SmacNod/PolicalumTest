@@ -322,7 +322,8 @@
         <div class="ubicaciones" *ngIf="editando && (stockUbicaciones.length || cargandoStock)">
           <h3>Ubicaciones registradas</h3>
           <p class="ayuda" *ngIf="cargandoStock">Cargando ubicaciones…</p>
-          <table class="table ubicaciones-tabla" *ngIf="!cargandoStock && stockUbicaciones.length">
+          <div class="table-scroll">
+            <table class="table ubicaciones-tabla" *ngIf="!cargandoStock && stockUbicaciones.length">
             <thead>
               <tr>
                 <th>Sede</th>
@@ -343,7 +344,8 @@
                 <td>{{ u.puntoReposicion | number:'1.0-2' }}</td>
               </tr>
             </tbody>
-          </table>
+            </table>
+          </div>
           <p class="ayuda" *ngIf="!cargandoStock && !stockUbicaciones.length">Sin ubicaciones registradas.</p>
         </div>
       </div>

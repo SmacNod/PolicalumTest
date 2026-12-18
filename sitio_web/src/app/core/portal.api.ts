@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -9,7 +9,6 @@ import { CategoriaPublica, ContactoCreado, CotizacionCreada, EmpresaPublica, For
 export class PortalApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/api/v1/public`;
-  private readonly categoriasGuardadas = signal<CategoriaPublica[] | null>(null);
 
   empresa(): Observable<EmpresaPublica> {
     return this.http.get<EmpresaPublica>(`${this.base}/empresa`);
@@ -20,11 +19,7 @@ export class PortalApi {
   }
 
   categorias(): Observable<CategoriaPublica[]> {
-    const guardadas = this.categoriasGuardadas();
-    if (guardadas) return of(guardadas);
-    return this.http.get<CategoriaPublica[]>(`${this.base}/catalogo/categorias`).pipe(
-      tap((lista) => this.categoriasGuardadas.set(lista)),
-    );
+    return this.http.get<CategoriaPublica[]>(`${this.base}/catalogo/categorias`);
   }
 
   ofertas(): Observable<ProductoPublico[]> {
@@ -147,8 +142,10 @@ export function media(ruta?: string | null): string | null {
   if (/^https?:\/\//i.test(ruta)) {
     const url = new URL(ruta);
     const backend = new URL(environment.apiUrl);
-    const ownHost = url.hostname === backend.hostname || url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-    if (ownHost && url.port === backend.port && url.pathname.startsWith('/api/v1/public/')) {
+    const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    const backendOrigin = url.hostname === backend.hostname && url.port === backend.port;
+    const legacyLoopbackOrigin = loopback && url.port === '8080';
+    if ((backendOrigin || legacyLoopbackOrigin) && url.pathname.startsWith('/api/v1/public/')) {
       return `${backend.origin}${url.pathname}${url.search}${url.hash}`;
     }
     return ruta;

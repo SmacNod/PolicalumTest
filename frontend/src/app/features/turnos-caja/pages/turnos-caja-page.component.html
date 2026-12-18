@@ -1,5 +1,5 @@
 <section class="module-page caja-pagina">
-  <app-page-header title="Caja" subtitle="Abre la caja para vender, cobrar una cotización o confirmar una preforma. El resto del sistema se usa con la caja cerrada." [contextItems]="[{ label: 'Turno activo', value: turno ? 'Sí' : 'No', tone: turno ? 'success' : 'neutral' }]"></app-page-header>
+  <app-page-header title="Caja" subtitle="Administra la apertura, el cierre y el arqueo del turno actual." [contextItems]="[{ label: 'Estado', value: turno ? 'Abierta' : 'Cerrada', tone: turno ? 'success' : 'neutral' }, { label: 'Sede', value: nombreSedeActual }, { label: 'Cajero', value: nombreCajeroActual }]"></app-page-header>
   <div *ngIf="error" class="alert alert-error">{{ error }}</div>
   <div class="par-grid">
     <form class="card caja-tarjeta" [formGroup]="apertura" (ngSubmit)="abrir()">
@@ -8,7 +8,7 @@
         <app-form-field label="Sede" inputId="caja-sede" [required]="true"><app-select inputId="caja-sede" [options]="sedes" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
         <app-form-field label="Monto inicial" inputId="caja-inicial" [required]="true"><input id="caja-inicial" class="input" type="number" min="0" step="0.01" formControlName="montoInicial" /></app-form-field>
         <app-form-field label="Observaciones" inputId="caja-obs"><textarea id="caja-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
-        <button type="submit" class="btn btn-primary" [disabled]="apertura.invalid || guardando">Abrir caja</button>
+        <button type="submit" class="btn btn-primary" [disabled]="apertura.invalid || guardando || !!turno">Abrir caja</button>
       </div>
     </form>
     <form class="card caja-tarjeta" [formGroup]="cierre" (ngSubmit)="cerrar()">
@@ -37,40 +37,20 @@
       <app-form-field label="Detalle" inputId="chica-detalle"><input id="chica-detalle" class="input" formControlName="detalle" /></app-form-field>
       <div class="filter-actions"><button type="submit" class="btn btn-primary" [disabled]="cajaChica.invalid || guardando">Registrar movimiento</button></div>
     </form>
-    <table class="table table-compact" *ngIf="movimientos.length">
-      <thead><tr><th>Tipo</th><th>Concepto</th><th>Detalle</th><th>Monto</th></tr></thead>
-      <tbody>
-        <tr *ngFor="let movimiento of movimientos">
-          <td>{{ movimiento.tipo }}</td>
-          <td>{{ movimiento.concepto }}</td>
-          <td>{{ movimiento.detalle || '—' }}</td>
-          <td>{{ movimiento.monto | pen }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <p *ngIf="!movimientos.length" class="text-muted">Este turno todavía no tiene movimientos de caja chica.</p>
-  </article>
-  <article class="card card-body">
-    <h2>Turnos recientes</h2>
-    <p *ngIf="historialError" class="alert alert-error">{{ historialError }}</p>
-    <div class="table-scroll" *ngIf="historial.length">
+    <div class="table-scroll" *ngIf="movimientos.length">
       <table class="table table-compact">
-        <thead><tr><th>Apertura</th><th>Cajero</th><th>Sede</th><th>Estado</th><th>Inicial</th><th>Efectivo</th><th>Esperado</th><th>Resultado</th></tr></thead>
+        <thead><tr><th>Tipo</th><th>Concepto</th><th>Detalle</th><th>Monto</th></tr></thead>
         <tbody>
-          <tr *ngFor="let fila of historial">
-            <td>{{ fila.apertura | date:'dd/MM/yyyy HH:mm' }}</td>
-            <td>{{ fila.cajero || '—' }}</td>
-            <td>{{ fila.sede || '—' }}</td>
-            <td>{{ fila.estado || '—' }}</td>
-            <td>{{ fila.montoInicial | pen }}</td>
-            <td>{{ fila.ventasEfectivo | pen }}</td>
-            <td>{{ fila.esperado | pen }}</td>
-            <td>{{ fila.resultado || '—' }}</td>
+          <tr *ngFor="let movimiento of movimientos">
+            <td>{{ movimiento.tipo }}</td>
+            <td>{{ movimiento.concepto }}</td>
+            <td>{{ movimiento.detalle || '—' }}</td>
+            <td>{{ movimiento.monto | pen }}</td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p *ngIf="!historial.length && !historialError" class="text-muted">Todavía no hay turnos en los últimos meses.</p>
+    <p *ngIf="!movimientos.length" class="text-muted">Este turno todavía no tiene movimientos de caja chica.</p>
   </article>
   <article class="card card-body" *ngIf="resumen">
     <h2>Resumen del turno</h2>

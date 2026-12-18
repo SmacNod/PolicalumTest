@@ -6,6 +6,7 @@ import * as Api from '../../../core/api/openapi.types';
 import { ConfiguracionApiService } from '../../configuracion/data-access/configuracion.api';
 import { MarcaService } from '../../../shared/services/marca.service';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
+import { PaymentMethodComponent } from '../../../shared/components/payment-method/payment-method.component';
 
 export interface TicketVentaData {
   id: string;
@@ -60,7 +61,7 @@ export function ticketDesdeVenta(detalle: Api.VentaDetalleResponseDTO): TicketVe
 @Component({
   selector: 'app-venta-ticket',
   standalone: true,
-  imports: [CommonModule, PenPipe],
+  imports: [CommonModule, PenPipe, PaymentMethodComponent],
   templateUrl: './venta-ticket.component.html',
   styleUrl: './venta-ticket.component.css',
 })

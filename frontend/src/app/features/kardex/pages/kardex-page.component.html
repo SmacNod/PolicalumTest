@@ -15,7 +15,7 @@
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
   <p *ngIf="tab === 'valorizacion' || tab === 'mermas'" class="text-sm text-muted">Valorización y mermas muestran costos y el backend las reserva al rol administrador.</p>
-  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="Sin movimientos" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()"></app-data-table>
+  <app-data-table mobileMode="matrix" [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="Sin movimientos" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()"></app-data-table>
 </section>
 <app-modal [closable]="!guardando" [open]="modal" title="Movimiento de kardex" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">

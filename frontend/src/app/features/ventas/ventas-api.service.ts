@@ -16,6 +16,7 @@ export interface Producto {
   codigoSku?: string;
   descripcion?: string;
   imagen?: string;
+  categoria?: { id?: string; nombre?: string };
   fracciones?: Fraccion[];
 }
 export interface Fraccion { id: string; nombreFraccion: string; precioVenta: number; activo?: boolean; factorDescuentoKardex?: number; }

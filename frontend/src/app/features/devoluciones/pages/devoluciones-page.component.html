@@ -49,9 +49,11 @@
     <p>{{ detalle.codigo }} · {{ detalle.ventaSerie }} · {{ detalle.clienteNombre || 'Sin cliente' }} · {{ detalle.estado }} · {{ detalle.montoTotal | pen }}</p>
     <p>Motivo: {{ detalle.motivo }}</p>
     <p *ngIf="detalle.reembolsoEstado">Reembolso: {{ detalle.reembolsoEstado }}</p>
-    <table class="table table-compact"><thead><tr><th>Ítem</th><th>Cantidad</th><th>Estado</th><th>Subtotal</th></tr></thead>
-      <tbody><tr *ngFor="let linea of detalle.detalles"><td>{{ linea.productoNombre || linea.fraccionNombre }}</td><td>{{ linea.cantidadDevuelta }}</td><td>{{ linea.estadoProducto }}</td><td>{{ linea.subtotal | pen }}</td></tr></tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="table table-compact"><thead><tr><th>Ítem</th><th>Cantidad</th><th>Estado</th><th>Subtotal</th></tr></thead>
+        <tbody><tr *ngFor="let linea of detalle.detalles"><td>{{ linea.productoNombre || linea.fraccionNombre }}</td><td>{{ linea.cantidadDevuelta }}</td><td>{{ linea.estadoProducto }}</td><td>{{ linea.subtotal | pen }}</td></tr></tbody>
+      </table>
+    </div>
   </div>
 </app-modal>
 

@@ -1,190 +1,181 @@
 <section class="dashboard-page" aria-labelledby="dashboard-title">
   <header class="dashboard-heading">
-    <div class="dashboard-intro">
-      <span class="dashboard-eyebrow">Centro de operaciones</span>
+    <div>
+      <p class="dashboard-eyebrow">POLICALUM ERP · RESUMEN EJECUTIVO</p>
       <h1 id="dashboard-title">Dashboard</h1>
-      <p class="dashboard-greeting">
-        ¡Bienvenido, <strong>{{ nombreUsuario }}</strong>! Son las
-        <time>{{ horaActual }}</time>. Que tengas una linda jornada de trabajo.
-      </p>
+      <p class="dashboard-subtitle">Ventas, clientes e inventario de {{ sedeNombre }}.</p>
     </div>
-    <div class="panel-kpis dashboard-heading-context" *ngIf="!cargando && !error" aria-label="Indicadores principales">
-      <article class="dashboard-kpi">
-        <span>Ventas netas de hoy</span>
-        <strong>{{ (ventasHoy?.neto ?? ventasHoy?.total ?? 0) | pen }}</strong>
-        <small>Ventas registradas durante el día</small>
-      </article>
-      <article class="dashboard-kpi" *ngIf="esAdmin">
-        <span>Utilidad neta real</span>
-        <strong>{{ (kpis?.utilidadNeta ?? ganancia?.empresaUtilidadNeta ?? 0) | pen }}</strong>
-        <small>Resultado financiero del periodo</small>
-      </article>
-      <article class="dashboard-kpi">
-        <span>Inventario valorizado</span>
-        <strong>{{ (stock?.valorInventario ?? 0) | pen }}</strong>
-        <small>Valor actual del stock</small>
-      </article>
-      <article class="dashboard-kpi">
-        <span>Alertas de stock</span>
-        <strong>{{ stock?.alertasBajoMinimo ?? 0 }}</strong>
-        <small>{{ stock?.productosConStock ?? 0 }} productos con existencias</small>
-      </article>
+
+    <div class="dashboard-toolbar">
+      <span *ngIf="cargando" class="dashboard-status" role="status">Actualizando</span>
+      <button
+        type="button"
+        class="toolbar-refresh"
+        (click)="cargar()"
+        [disabled]="cargando"
+        aria-label="Actualizar indicadores">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" />
+        </svg>
+      </button>
     </div>
-    <button *ngIf="error" type="button" class="btn btn-ghost btn-sm dashboard-retry" (click)="cargar()">Reintentar</button>
   </header>
-  <p *ngIf="cargando" class="text-muted">Cargando indicadores…</p>
-  <p *ngIf="error" class="alert alert-error">{{ error }}</p>
 
-  <div class="panel-grid">
-    <article class="tile tile-utilidad">
-      <header class="tile-head">
-        <div>
-          <h2>Utilidad neta real</h2>
-          <p>Finanzas</p>
-        </div>
-        <a routerLink="/modules/finanzas" class="chip">Financieros</a>
-      </header>
-      <div class="legend"><span class="swatch ingreso"></span> Ingresos netos <span class="swatch gasto"></span> Gastos operativos</div>
-      <div class="grafica">
-        <div class="eje-y"><span *ngFor="let tick of ticks(ingresos)">{{ tick }}</span></div>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Ingresos netos del periodo">
-          <polygon class="area ingreso" [attr.points]="area(ingresos)" />
-          <polyline class="linea ingreso" [attr.points]="polilinea(ingresos)" />
-        </svg>
-      </div>
-      <div class="grafica gasto">
-        <div class="eje-y"><span *ngFor="let tick of ticks(gastos)">{{ tick }}</span></div>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Gastos operativos del periodo">
-          <polyline class="linea gasto" [attr.points]="polilinea(gastos)" />
-        </svg>
-      </div>
-      <div class="eje">
-        <span *ngFor="let etiqueta of etiquetas">{{ etiqueta }}</span>
-      </div>
-      <p class="eje-nota" *ngIf="!gastos.length">La serie de gastos operativos aparece con el acceso de finanzas.</p>
-      <p class="eje-nota" *ngIf="esAdmin && kpis">Utilidad del periodo {{ (kpis.utilidadNeta ?? 0) | pen }}.</p>
-    </article>
-
-    <article class="tile tile-ganancias" *ngIf="esAdmin && ganancia as g">
-      <header class="tile-head">
-        <div>
-          <h2>Ganancia de la empresa vs mi ganancia</h2>
-          <p>{{ g.periodo }}</p>
-        </div>
-        <a routerLink="/modules/rrhh" class="chip">Mi régimen</a>
-      </header>
-
-      <div class="bolsillos">
-        <div class="bolsillo bolsillo-empresa">
-          <span class="bolsillo-label">Empresa · utilidad neta</span>
-          <strong class="bolsillo-valor">{{ (g.empresaUtilidadNeta ?? 0) | pen }}</strong>
-          <span class="bolsillo-nota">margen {{ g.empresaMargenNetoPct }}%</span>
-        </div>
-        <div class="bolsillo bolsillo-personal">
-          <span class="bolsillo-label">Mi ganancia personal</span>
-          <strong class="bolsillo-valor">{{ (g.personalTotal ?? 0) | pen }}</strong>
-          <span class="bolsillo-nota">{{ g.personalSobreEmpresaPct }}% de la utilidad</span>
-        </div>
-      </div>
-
-      <ul class="desglose-ganancias">
-        <li><span>Sueldo</span><strong>{{ (g.personalSueldo ?? 0) | pen }}</strong></li>
-        <li><span>Comisión por mis ventas</span><strong>{{ (g.personalComision ?? 0) | pen }}</strong></li>
-        <li><span>Reparto de utilidad</span><strong>{{ (g.personalRepartoUtilidad ?? 0) | pen }}</strong></li>
-        <li class="saldo" [class.negativo]="(g.saldoEmpresaTrasReparto ?? 0) < 0">
-          <span>Queda en la empresa tras su reparto</span><strong>{{ (g.saldoEmpresaTrasReparto ?? 0) | pen }}</strong>
-        </li>
-      </ul>
-
-      <p class="eje-nota" *ngIf="g.advertencia">{{ g.advertencia }}</p>
-    </article>
-
-    <article class="tile">
-      <header class="tile-head">
-        <h2>Inventario fraccionado</h2>
-        <span class="text-xs">Stock de progresos</span>
-      </header>
-      <p class="producto">Productos</p>
-      <p class="producto-nombre">{{ productoFraccion }}</p>
-      <div class="fraccion" *ngFor="let fila of fracciones">
-        <span>{{ fila.etiqueta }}</span>
-        <div class="barra"><i [style.width.%]="fila.ancho"></i></div>
-      </div>
-      <p *ngIf="!fracciones.length" class="text-muted">No hay fracciones activas en el catálogo.</p>
-    </article>
-
-    <article class="tile">
-      <header class="tile-head"><h2>Ventas</h2></header>
-      <div class="mini-grid">
-        <a class="mini" routerLink="/ventas/pos">
-          <span>Punto de venta</span>
-          <strong>{{ (ventasHoy?.total ?? 0) | pen }}</strong>
-          <small>Ventas diarias</small>
-        </a>
-        <a class="mini" routerLink="/modules/cotizaciones">
-          <span>Cotizaciones</span>
-          <strong>{{ cotizaciones }}</strong>
-          <small>Emisión registrada</small>
-        </a>
-        <a class="mini" routerLink="/modules/turnos-caja">
-          <span>Caja</span>
-          <strong [class.abierta]="cajaEstado === 'Abierta'" [class.cerrada]="cajaEstado !== 'Abierta'">{{ cajaEstado }}</strong>
-          <small>Estado</small>
-        </a>
-        <a class="mini" routerLink="/modules/clientes">
-          <span>Clientes</span>
-          <strong>{{ clientes }}</strong>
-          <small>Actividad</small>
-        </a>
-      </div>
-    </article>
-
-    <article class="tile tile-rendimiento">
-      <header class="tile-head">
-        <h2>Rendimiento por sedes</h2>
-        <span class="text-xs">Indicadores</span>
-      </header>
-      <div class="rendimiento">
-        <div><span>Ingresos netos</span><strong class="ok">{{ (resumen?.neto ?? 0) | pen }}</strong></div>
-        <div><span>Devoluciones</span><strong class="bad">{{ (resumen?.devoluciones ?? 0) | pen }}</strong></div>
-        <div><span>Neto sobre el total</span><strong>{{ variacion }}</strong></div>
-      </div>
-    </article>
-
-    <article class="tile tile-kardex">
-      <header class="tile-head"><h2>Kardex</h2><span class="chip">Entrada</span></header>
-      <a class="fila" routerLink="/modules/kardex"><span>Kardex</span><strong>{{ stock?.entradasHoy ?? 0 }}</strong><small>Entradas de hoy</small></a>
-      <a class="fila" routerLink="/modules/despachos"><span>Despacho</span><strong>{{ stock?.salidasHoy ?? 0 }}</strong><small>Salidas de hoy</small></a>
-    </article>
-
-    <article class="tile tile-atajos">
-      <div class="atajos">
-        <a routerLink="/modules/compras"><span>Compras</span><small>Abastecimiento controlado</small></a>
-        <a routerLink="/modules/proveedores"><span>Proveedores</span><small>Cuentas del abastecimiento</small></a>
-        <a routerLink="/modules/despachos"><span>Despachos</span><small>Un abastecimiento</small></a>
-        <a routerLink="/modules/cuentas-por-pagar"><span>Cuentas por pagar</span><small>{{ cxp?.vencidas ?? 0 }} vencidas · {{ (cxp?.montoTotalVencido ?? 0) | pen }}</small></a>
-      </div>
-    </article>
-
-    <article class="tile tile-analitica">
-      <div class="analitica-grid">
-        <div>
-          <header class="tile-head"><h2>Productos más vendidos</h2><span class="text-xs">Top 5</span></header>
-          <ol class="ranking">
-            <li *ngFor="let item of estrella"><span>{{ item.nombre }}</span><strong>{{ item.cantidadNeta ?? item.cantidadVendida ?? 0 }}</strong><small>{{ (item.ingresoNeto ?? 0) | pen }}</small></li>
-          </ol>
-          <p *ngIf="!estrella.length" class="text-muted">Sin ventas de productos en el periodo.</p>
-        </div>
-        <div>
-          <header class="tile-head"><h2>Rendimiento por vendedor</h2><span class="text-xs">Últimos 30 días</span></header>
-          <ol class="ranking">
-            <li *ngFor="let vendedor of vendedores"><span>{{ vendedor.vendedor }}</span><strong>{{ vendedor.ventas }}</strong><small>{{ (vendedor.total ?? 0) | pen }}</small></li>
-          </ol>
-          <p *ngIf="!vendedores.length" class="text-muted">Sin ventas por usuario en el periodo.</p>
-        </div>
-      </div>
-    </article>
-
-    <app-facturacion-sunat class="tile-sunat" [sedeId]="sedeId"></app-facturacion-sunat>
+  <div *ngIf="error" class="dashboard-error" role="alert">
+    <span>{{ error }}</span>
+    <button type="button" (click)="cargar()">Reintentar</button>
   </div>
+
+  <section class="panel-kpis" aria-label="Indicadores principales">
+    <a class="dashboard-kpi" routerLink="/modules/ventas">
+      <span class="kpi-label">Ventas totales</span>
+      <strong>{{ cargando ? '—' : ((resumen?.total ?? 0) | pen) }}</strong>
+      <small>{{ periodo === '7D' ? 'Últimos 7 días' : periodo === '30D' ? 'Últimos 30 días' : periodo === '90D' ? 'Últimos 90 días' : 'Últimos 7 meses' }}</small>
+    </a>
+    <a class="dashboard-kpi" routerLink="/modules/ventas">
+      <span class="kpi-label">Órdenes de venta</span>
+      <strong>{{ cargando ? '—' : (resumen?.cantidad ?? 0) }}</strong>
+      <small>En el periodo seleccionado</small>
+    </a>
+    <a class="dashboard-kpi" routerLink="/modules/clientes">
+      <span class="kpi-label">Clientes registrados</span>
+      <strong>{{ cargando ? '—' : clientes }}</strong>
+      <small>Base de clientes de la sede</small>
+    </a>
+    <a class="dashboard-kpi" routerLink="/modules/stock">
+      <span class="kpi-label">Productos en stock</span>
+      <strong>{{ cargando ? '—' : (stock?.productosConStock ?? 0) }}</strong>
+      <small>Productos con disponibilidad</small>
+    </a>
+  </section>
+
+  <section class="dashboard-main-grid" aria-label="Análisis comercial">
+    <article class="tile tile-sales">
+      <header class="tile-head">
+        <div>
+          <div class="chart-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7" />
+            </svg>
+            <h2>Ventas por periodo</h2>
+          </div>
+          <p>Ingresos registrados · {{ periodo === '7D' ? '7 días' : periodo === '30D' ? '30 días' : periodo === '90D' ? '90 días' : '7 meses' }}</p>
+        </div>
+        <div class="chart-controls">
+          <div class="period-switch" role="group" aria-label="Periodo del gráfico de ventas">
+            <button
+              *ngFor="let opcion of periodos"
+              type="button"
+              [class.activo]="periodo === opcion.valor"
+              [attr.aria-pressed]="periodo === opcion.valor"
+              (click)="cambiarPeriodo(opcion.valor)">
+              {{ opcion.etiqueta }}
+            </button>
+          </div>
+          <div class="chart-type-switch" role="group" aria-label="Tipo de gráfico de ventas">
+            <button type="button" [class.activo]="tipoGrafico === 'linea'" [attr.aria-pressed]="tipoGrafico === 'linea'" (click)="cambiarTipoGrafico('linea')">Línea</button>
+            <button type="button" [class.activo]="tipoGrafico === 'barras'" [attr.aria-pressed]="tipoGrafico === 'barras'" (click)="cambiarTipoGrafico('barras')">Barras</button>
+          </div>
+          <a routerLink="/modules/reportes" class="tile-link">Ver reporte</a>
+        </div>
+      </header>
+
+      <div class="chart-frame" *ngIf="ingresos.length; else sinEvolucion">
+        <div class="chart-axis" aria-hidden="true">
+          <span *ngFor="let tick of ticks(ingresos)">S/ {{ tick }}</span>
+        </div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" [attr.aria-label]="tipoGrafico === 'linea' ? 'Gráfico de líneas de ventas para el periodo seleccionado' : 'Gráfico de barras de ventas para el periodo seleccionado'">
+          <line class="chart-gridline" x1="0" x2="100" y1="14" y2="14"></line>
+          <line class="chart-gridline" x1="0" x2="100" y1="53" y2="53"></line>
+          <line class="chart-gridline" x1="0" x2="100" y1="92" y2="92"></line>
+          <ng-container *ngIf="tipoGrafico === 'linea'; else barrasVentas">
+            <polygon class="chart-area" [attr.points]="area(ingresos)"></polygon>
+            <polyline class="chart-line ingreso" [attr.points]="polilinea(ingresos)"></polyline>
+            <circle
+              *ngFor="let punto of puntos(ingresos); let i = index"
+              class="chart-point"
+              [attr.cx]="punto[0]"
+              [attr.cy]="punto[1]"
+              r="1.25">
+              <title>{{ etiquetas[i] }}: {{ ingresos[i] | pen }}</title>
+            </circle>
+          </ng-container>
+          <ng-template #barrasVentas>
+            <rect
+              *ngFor="let barra of barrasGrafico(); let i = index"
+              class="chart-bar"
+              [attr.x]="barra.x"
+              [attr.y]="barra.y"
+              [attr.width]="barra.ancho"
+              [attr.height]="barra.alto"
+              rx="1">
+              <title>{{ etiquetas[i] }}: {{ ingresos[i] | pen }}</title>
+            </rect>
+          </ng-template>
+        </svg>
+      </div>
+      <ng-template #sinEvolucion>
+        <p class="empty-chart">No hay ventas registradas para este periodo.</p>
+      </ng-template>
+
+      <div class="chart-labels" *ngIf="ingresos.length">
+        <span *ngFor="let etiqueta of etiquetasVisibles">{{ etiqueta }}</span>
+      </div>
+    </article>
+
+    <article class="tile tile-products">
+      <header class="tile-head">
+        <div>
+          <h2>Productos más vendidos</h2>
+          <p>Unidades vendidas en el periodo</p>
+        </div>
+        <a routerLink="/modules/reportes" class="tile-link">Ver reporte</a>
+      </header>
+
+      <ol class="ranking-list" *ngIf="estrella.length; else sinProductos">
+        <li *ngFor="let item of estrella">
+          <div class="ranking-meta">
+            <span [title]="item.nombre">{{ item.nombre }}</span>
+            <strong>{{ item.cantidadNeta ?? item.cantidadVendida ?? 0 }}</strong>
+          </div>
+          <div class="ranking-track" role="presentation">
+            <span [style.width.%]="anchoBarra(item.cantidadNeta ?? item.cantidadVendida ?? 0, maximoProducto)"></span>
+          </div>
+          <small>{{ (item.ingresoNeto ?? 0) | pen }} en ventas</small>
+        </li>
+      </ol>
+      <ng-template #sinProductos><p class="empty-chart">No hay productos vendidos en este periodo.</p></ng-template>
+    </article>
+  </section>
+
+  <section class="dashboard-bottom-grid" aria-label="Actividad y facturación">
+    <article class="tile tile-activity">
+      <header class="tile-head">
+        <div>
+          <h2>Actividad reciente</h2>
+          <p>Últimas operaciones registradas</p>
+        </div>
+      </header>
+
+      <ol class="activity-list" *ngIf="actividades.length; else sinActividad">
+        <li *ngFor="let item of actividades" [class]="'activity-item ' + item.tipo">
+          <span class="activity-marker" aria-hidden="true"></span>
+          <a [routerLink]="item.ruta" class="activity-copy">
+            <strong>{{ item.titulo }}</strong>
+            <span>{{ item.detalle }}</span>
+          </a>
+          <div class="activity-meta">
+            <strong *ngIf="item.tipo !== 'inventario' && item.monto !== undefined">{{ item.monto | pen }}</strong>
+            <strong *ngIf="item.tipo === 'inventario' && item.monto !== undefined">
+              {{ item.monto }}<span *ngIf="item.unidad"> {{ item.unidad }}</span>
+            </strong>
+            <time *ngIf="item.fecha" [attr.datetime]="item.fecha">{{ item.fecha | date:'dd/MM, HH:mm' }}</time>
+          </div>
+        </li>
+      </ol>
+      <ng-template #sinActividad><p class="empty-chart">Aún no hay operaciones recientes.</p></ng-template>
+    </article>
+
+    <app-facturacion-sunat class="tile-sunat" [compacto]="true" [sedeId]="sedeId"></app-facturacion-sunat>
+  </section>
 </section>

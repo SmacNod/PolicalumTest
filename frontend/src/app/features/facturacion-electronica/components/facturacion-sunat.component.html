@@ -1,8 +1,8 @@
-<article class="sunat-card">
+<article class="sunat-card" [class.compacto]="compacto">
   <header class="sunat-head">
     <div class="sunat-heading">
-      <h2>Comprobantes electrónicos</h2>
-      <p class="sunat-kicker" *ngIf="panel?.piloto">Entorno de prueba · Sin validez tributaria</p>
+      <h2>Facturación electrónica SUNAT</h2>
+      <p class="sunat-kicker" *ngIf="!compacto && panel?.piloto">Entorno de prueba · Sin validez tributaria</p>
     </div>
     <a *ngIf="!operable" routerLink="/modules/facturacion-electronica" class="sunat-link">Ver facturación</a>
   </header>
@@ -14,6 +14,64 @@
   </p>
   <p *ngIf="resultado" role="status">{{ resultado }}</p>
 
+  <div class="sunat-content" *ngIf="compacto && panel">
+    <p class="sunat-note">Registro comercial local · Pendiente de conexión fiscal.</p>
+    <div class="latest-documents" *ngIf="compacto" aria-label="Última factura y última boleta">
+      <article class="latest-document">
+        <span>Última factura</span>
+        <strong *ngIf="ultimaFactura; else sinFactura">{{ ultimaFactura.serie || 'Sin correlativo' }}</strong>
+        <ng-template #sinFactura><strong class="empty-document">Sin facturas registradas</strong></ng-template>
+        <small *ngIf="ultimaFactura">
+          {{ ultimaFactura.fechaRegistro ? (ultimaFactura.fechaRegistro | date:'dd/MM/yyyy HH:mm') : 'Fecha no disponible' }}
+          <span *ngIf="ultimaFactura.monto !== undefined"> · {{ ultimaFactura.monto | pen }}</span>
+        </small>
+        <small *ngIf="ultimaFactura" class="latest-status" [ngClass]="ultimaFactura.estadoRegistro">
+          {{ estadoEtiqueta(ultimaFactura.estadoRegistro) }}
+        </small>
+      </article>
+
+      <article class="latest-document">
+        <span>Última boleta</span>
+        <strong *ngIf="ultimaBoleta; else sinBoleta">{{ ultimaBoleta.serie || 'Sin correlativo' }}</strong>
+        <ng-template #sinBoleta><strong class="empty-document">Sin boletas registradas</strong></ng-template>
+        <small *ngIf="ultimaBoleta">
+          {{ ultimaBoleta.fechaRegistro ? (ultimaBoleta.fechaRegistro | date:'dd/MM/yyyy HH:mm') : 'Fecha no disponible' }}
+          <span *ngIf="ultimaBoleta.monto !== undefined"> · {{ ultimaBoleta.monto | pen }}</span>
+        </small>
+        <small *ngIf="ultimaBoleta" class="latest-status" [ngClass]="ultimaBoleta.estadoRegistro">
+          {{ estadoEtiqueta(ultimaBoleta.estadoRegistro) }}
+        </small>
+      </article>
+    </div>
+
+      <section class="sunat-section sunat-history">
+        <h3>Últimos comprobantes registrados</h3>
+        <p *ngIf="!panel.resumenLocal.historial?.length" class="sunat-note">Todavía no hay comprobantes locales.</p>
+
+        <div class="cdr-table" *ngIf="panel.resumenLocal.historial?.length">
+          <div class="cdr-row cdr-header">
+            <span>Comprobante</span>
+            <span>Tipo</span>
+            <span>Fecha de registro</span>
+            <span>Estado</span>
+            <span class="text-right">Monto</span>
+          </div>
+          <div class="cdr-row" *ngFor="let row of historialVisible">
+            <span class="cdr-document" [title]="row.serie || '—'">{{ row.serie || '—' }}</span>
+            <span class="cdr-type">{{ tipoEtiqueta(row.tipoComprobante) }}</span>
+            <time class="cdr-date" *ngIf="row.fechaRegistro; else fechaNoDisponible" [attr.datetime]="row.fechaRegistro">
+              {{ row.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}
+            </time>
+            <ng-template #fechaNoDisponible><span class="cdr-date">—</span></ng-template>
+            <strong class="estado" [ngClass]="row.estadoRegistro">{{ estadoEtiqueta(row.estadoRegistro) }}</strong>
+            <strong class="cdr-amount" [class]="montoClase(row)">{{ row.monto | pen }}</strong>
+          </div>
+        </div>
+      </section>
+
+  </div>
+
+  <ng-container *ngIf="!compacto">
   <ng-container *ngIf="panel as datos">
     <p class="sunat-note">{{ datos.mensaje }}</p>
     <ng-container *ngIf="datos.piloto">
@@ -86,5 +144,6 @@
         </section>
       </div>
     </ng-container>
+  </ng-container>
   </ng-container>
 </article>

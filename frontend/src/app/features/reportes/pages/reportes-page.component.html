@@ -21,12 +21,12 @@
       <app-stat-card label="Ticket promedio" [value]="resumen.ticketPromedio | pen" icon="report"></app-stat-card>
     </div>
     <article class="card card-body"><h2>Evolución</h2><app-bar-chart [points]="puntos" label="Ventas por periodo"></app-bar-chart></article>
-    <app-data-table [columns]="colVentas" [rows]="ventas.rows" [loading]="ventas.loading" [error]="ventas.error" [status]="ventas.status" [page]="ventas.page" [size]="ventas.size" [totalElements]="ventas.totalElements" [totalPages]="ventas.totalPages" emptyTitle="Sin ventas en el rango" emptyMessage="Ajusta las fechas o la sede." (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()"></app-data-table>
+    <app-data-table mobileMode="matrix" [columns]="colVentas" [rows]="ventas.rows" [loading]="ventas.loading" [error]="ventas.error" [status]="ventas.status" [page]="ventas.page" [size]="ventas.size" [totalElements]="ventas.totalElements" [totalPages]="ventas.totalPages" emptyTitle="Sin ventas en el rango" emptyMessage="Ajusta las fechas o la sede." (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()"></app-data-table>
   </ng-container>
-  <app-data-table *ngIf="tab === 'rentabilidad'" [columns]="colRentabilidad" [rows]="rentabilidad" [loading]="loading" [totalElements]="rentabilidad.length" [totalPages]="rentabilidad.length ? 1 : 0" emptyTitle="Sin rentabilidad" emptyMessage="No hay productos con movimiento en el rango."></app-data-table>
-  <app-data-table *ngIf="tab === 'estrella'" [columns]="colRentabilidad" [rows]="estrella" [loading]="loading" [totalElements]="estrella.length" [totalPages]="estrella.length ? 1 : 0" emptyTitle="Sin productos estrella" emptyMessage="No hay ranking para el rango elegido."></app-data-table>
-  <app-data-table *ngIf="tab === 'clientes'" [columns]="colClientes" [rows]="clientes" [loading]="loading" [totalElements]="clientes.length" [totalPages]="clientes.length ? 1 : 0" emptyTitle="Sin clientes frecuentes" emptyMessage="No hay compras de clientes en el rango."></app-data-table>
-  <app-data-table *ngIf="tab === 'proveedores'" [columns]="colProveedores" [rows]="proveedores" [loading]="loading" [totalElements]="proveedores.length" [totalPages]="proveedores.length ? 1 : 0" emptyTitle="Sin ranking" emptyMessage="No hay compras a proveedores en el rango."></app-data-table>
+  <app-data-table mobileMode="matrix" *ngIf="tab === 'rentabilidad'" [columns]="colRentabilidad" [rows]="rentabilidad" [loading]="loading" [totalElements]="rentabilidad.length" [totalPages]="rentabilidad.length ? 1 : 0" emptyTitle="Sin rentabilidad" emptyMessage="No hay productos con movimiento en el rango."></app-data-table>
+  <app-data-table mobileMode="matrix" *ngIf="tab === 'estrella'" [columns]="colRentabilidad" [rows]="estrella" [loading]="loading" [totalElements]="estrella.length" [totalPages]="estrella.length ? 1 : 0" emptyTitle="Sin productos estrella" emptyMessage="No hay ranking para el rango elegido."></app-data-table>
+  <app-data-table mobileMode="matrix" *ngIf="tab === 'clientes'" [columns]="colClientes" [rows]="clientes" [loading]="loading" [totalElements]="clientes.length" [totalPages]="clientes.length ? 1 : 0" emptyTitle="Sin clientes frecuentes" emptyMessage="No hay compras de clientes en el rango."></app-data-table>
+  <app-data-table mobileMode="matrix" *ngIf="tab === 'proveedores'" [columns]="colProveedores" [rows]="proveedores" [loading]="loading" [totalElements]="proveedores.length" [totalPages]="proveedores.length ? 1 : 0" emptyTitle="Sin ranking" emptyMessage="No hay compras a proveedores en el rango."></app-data-table>
   <ng-container *ngIf="tab === 'arqueos'">
     <div class="stats-grid" *ngIf="resumenArqueo">
       <app-stat-card label="Turnos" [value]="resumenArqueo.turnos ?? 0" icon="cash"></app-stat-card>
@@ -34,6 +34,6 @@
       <app-stat-card label="Faltantes" [value]="resumenArqueo.conFaltante ?? 0" icon="alert"></app-stat-card>
       <app-stat-card label="Diferencia neta" [value]="resumenArqueo.diferenciaNeta | pen" icon="chart"></app-stat-card>
     </div>
-    <app-data-table [columns]="colArqueos" [rows]="arqueos" [loading]="loading" [totalElements]="arqueos.length" [totalPages]="arqueos.length ? 1 : 0" emptyTitle="Sin arqueos" emptyMessage="No hay turnos de caja en el rango."></app-data-table>
+    <app-data-table mobileMode="matrix" [columns]="colArqueos" [rows]="arqueos" [loading]="loading" [totalElements]="arqueos.length" [totalPages]="arqueos.length ? 1 : 0" emptyTitle="Sin arqueos" emptyMessage="No hay turnos de caja en el rango."></app-data-table>
   </ng-container>
 </section>

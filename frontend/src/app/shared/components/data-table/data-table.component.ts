@@ -4,6 +4,7 @@ import {
   Component,
   ContentChild,
   EventEmitter,
+  HostListener,
   Input,
   Output,
   TemplateRef,
@@ -16,6 +17,7 @@ import { displayText, readPath } from '../../utils/feedback';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
 import { LoaderComponent } from '../loader/loader.component';
 import { PaginationComponent } from '../pagination/pagination.component';
+import { PaymentMethodComponent } from '../payment-method/payment-method.component';
 
 @Component({
   selector: 'app-data-table',
@@ -28,13 +30,16 @@ import { PaginationComponent } from '../pagination/pagination.component';
     NumeroPipe,
     EmptyStateComponent,
     LoaderComponent,
-    PaginationComponent
+    PaginationComponent,
+    PaymentMethodComponent
   ],
   template: `
     <section
       class="table-wrap"
       [class.is-refreshing]="loading && rows.length"
       [class.has-error]="!!error"
+      [class.is-matrix]="mobileMode === 'matrix'"
+      [class.is-compact-sheet]="mobileMode === 'sheet'"
     >
 
       <!-- MENSAJE DE ERROR -->
@@ -64,6 +69,9 @@ import { PaginationComponent } from '../pagination/pagination.component';
       <div
         class="table-scroll desktop-table"
         *ngIf="(!loading || rows.length) && (!error || rows.length)"
+        [attr.role]="mobileMode === 'matrix' ? 'region' : null"
+        [attr.aria-label]="mobileMode === 'matrix' ? 'Tabla comparativa con desplazamiento horizontal' : null"
+        [attr.tabindex]="mobileMode === 'matrix' ? '0' : null"
       >
         <table class="table">
           <thead>
@@ -122,12 +130,27 @@ import { PaginationComponent } from '../pagination/pagination.component';
               <td
                 *ngIf="actions"
                 class="col-actions"
-                (click)="$event.stopPropagation()"
+                (click)="$event.stopPropagation(); closeActionMenu()"
               >
-                <div class="table-actions">
-                  <ng-container
-                    *ngTemplateOutlet="actions; context: { $implicit: row }"
-                  ></ng-container>
+                <div
+                  class="table-actions-menu"
+                  [class.is-open]="isActionMenuOpen(row, index, 'desktop')"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button
+                    type="button"
+                    class="table-actions-trigger"
+                    aria-label="Acciones del registro"
+                    title="Acciones"
+                    [attr.aria-expanded]="isActionMenuOpen(row, index, 'desktop')"
+                    [attr.aria-controls]="actionMenuId(row, index, 'desktop')"
+                    (click)="toggleActionMenu(row, index, 'desktop')"
+                  >⋮</button>
+                  <div class="table-actions" [id]="actionMenuId(row, index, 'desktop')" (click)="closeActionMenu()">
+                    <ng-container
+                      *ngTemplateOutlet="actions; context: { $implicit: row }"
+                    ></ng-container>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -135,86 +158,64 @@ import { PaginationComponent } from '../pagination/pagination.component';
         </table>
       </div>
 
+      <p class="table-scroll-hint" *ngIf="mobileMode === 'matrix'" role="note">
+        <span>Desliza horizontalmente para ver más columnas</span>
+        <span aria-hidden="true">↔</span>
+      </p>
+
       <!-- ====================================== -->
-      <!-- VISTA MÓVIL: TARJETAS ACORDEÓN -->
+      <!-- VISTA MÓVIL: TARJETAS CON TRES DATOS -->
       <!-- ====================================== -->
 
       <div
-        class="mobile-table"
-        *ngIf="(!loading || rows.length) && (!error || rows.length)"
+        class="mobile-table mobile-card-table"
+        *ngIf="mobileMode === 'cards' && (!loading || rows.length) && (!error || rows.length)"
       >
         <article
           class="mobile-record"
           *ngFor="let row of rows; let index = index; trackBy: track"
           [class.is-expanded]="isExpanded(row, index)"
         >
-
-          <!-- CABECERA DE LA TARJETA -->
-          <button
-            type="button"
-            class="mobile-record-header"
-            (click)="toggleExpanded(row, index)"
-            [attr.aria-expanded]="isExpanded(row, index)"
-            [attr.aria-controls]="'mobile-details-' + index"
-          >
-            <div class="mobile-record-heading">
-
-              <span class="mobile-record-index">
-                {{ index + 1 + (page * size) }}
-              </span>
-
-              <div class="mobile-record-main">
-                <strong class="mobile-record-title">
-                  {{ mobileTitle(row) }}
-                </strong>
-
-                <span
-                  class="mobile-record-subtitle"
-                  *ngIf="mobileSubtitle(row)"
-                >
-                  {{ mobileSubtitle(row) }}
-                </span>
-              </div>
-
-            </div>
-
-            <span
-              class="mobile-record-chevron"
-              [class.rotated]="isExpanded(row, index)"
-              aria-hidden="true"
+          <div class="mobile-record-summary">
+            <button
+              type="button"
+              class="mobile-record-header"
+              (click)="toggleExpanded(row, index)"
+              [attr.aria-expanded]="isExpanded(row, index)"
+              [attr.aria-controls]="instanceId + '-mobile-details-' + index"
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m6 9 6 6 6-6"></path>
-              </svg>
-            </span>
-          </button>
-
-          <!-- CONTENIDO DESPLEGABLE -->
-          <div
-            class="mobile-record-details"
-            *ngIf="isExpanded(row, index)"
-            [id]="'mobile-details-' + index"
-          >
-
-            <div class="mobile-record-fields">
-
-              <div
-                class="mobile-record-field"
-                *ngFor="let column of columns; trackBy: trackColumn"
-              >
-                <span class="mobile-field-label">
-                  {{ column.label }}
+              <span class="mobile-record-heading">
+                <span class="mobile-record-index">{{ index + 1 + (page * size) }}</span>
+                <span class="mobile-record-main">
+                  <strong class="mobile-record-title">
+                    <ng-container *ngIf="mobileTitleColumn as column; else mobileTitleFallback">
+                      <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: row, column: column }"></ng-container>
+                    </ng-container>
+                    <ng-template #mobileTitleFallback>{{ mobileTitle(row) }}</ng-template>
+                  </strong>
+                  <span class="mobile-record-subtitle" *ngIf="mobileSubtitleColumn as column">
+                    <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: row, column: column }"></ng-container>
+                  </span>
                 </span>
+              </span>
+              <span
+                class="mobile-record-chevron"
+                [class.rotated]="isExpanded(row, index)"
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </span>
+            </button>
 
+            <div class="mobile-record-quick-fields" *ngIf="mobileQuickColumns.length">
+              <div
+                class="mobile-record-quick-field"
+                [class.mobile-record-status]="isStatusColumn(column)"
+                *ngFor="let column of mobileQuickColumns; trackBy: trackColumn"
+              >
+                <span class="mobile-field-label">{{ column.label }}</span>
                 <div
                   class="mobile-field-value"
                   [ngClass]="{
@@ -224,46 +225,187 @@ import { PaginationComponent } from '../pagination/pagination.component';
                 >
                   <ng-container
                     [ngTemplateOutlet]="cellTemplate"
-                    [ngTemplateOutletContext]="{
-                      $implicit: row,
-                      column: column
-                    }"
+                    [ngTemplateOutletContext]="{ $implicit: row, column: column }"
                   ></ng-container>
                 </div>
               </div>
-
             </div>
 
-            <!-- ACCIONES -->
-            <div
-              class="mobile-record-actions"
-              *ngIf="actions"
-              (click)="$event.stopPropagation()"
-            >
-              <span class="mobile-actions-label">
-                Acciones disponibles
-              </span>
-
-              <div class="table-actions">
-                <ng-container
-                  *ngTemplateOutlet="actions; context: { $implicit: row }"
-                ></ng-container>
+            <div class="mobile-record-actions" *ngIf="actions">
+              <span class="mobile-actions-label">Acciones</span>
+              <div
+                class="table-actions-menu"
+                [class.is-open]="isActionMenuOpen(row, index, 'mobile')"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="table-actions-trigger"
+                  aria-label="Acciones del registro"
+                  title="Acciones"
+                  [attr.aria-expanded]="isActionMenuOpen(row, index, 'mobile')"
+                  [attr.aria-controls]="actionMenuId(row, index, 'mobile')"
+                  (click)="toggleActionMenu(row, index, 'mobile')"
+                >⋮</button>
+                <div class="table-actions" [id]="actionMenuId(row, index, 'mobile')" (click)="closeActionMenu()">
+                  <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }"></ng-container>
+                </div>
               </div>
             </div>
 
-            <!-- VER REGISTRO -->
             <button
               *ngIf="rowClickable"
               type="button"
               class="mobile-record-view"
               (click)="rowClick.emit(row)"
-            >
-              Ver registro
-            </button>
+            >Ver registro</button>
 
+            <button
+              *ngIf="mobileDetailColumns.length"
+              type="button"
+              class="mobile-record-more"
+              (click)="toggleExpanded(row, index)"
+              [attr.aria-expanded]="isExpanded(row, index)"
+              [attr.aria-controls]="instanceId + '-mobile-details-' + index"
+            >
+              <span>{{ isExpanded(row, index) ? 'Ver menos' : 'Ver más' }}</span>
+              <span aria-hidden="true">{{ isExpanded(row, index) ? '−' : '+' }}</span>
+            </button>
           </div>
 
+          <div
+            class="mobile-record-details"
+            *ngIf="isExpanded(row, index) && mobileDetailColumns.length"
+            [id]="instanceId + '-mobile-details-' + index"
+          >
+            <div class="mobile-record-fields">
+              <div class="mobile-record-field" *ngFor="let column of mobileDetailColumns; trackBy: trackColumn">
+                <span class="mobile-field-label">{{ column.label }}</span>
+                <div
+                  class="mobile-field-value"
+                  [ngClass]="{
+                    'align-end': column.align === 'end',
+                    'align-center': column.align === 'center'
+                  }"
+                >
+                  <ng-container
+                    *ngTemplateOutlet="cellTemplate; context: { $implicit: row, column: column }"
+                  ></ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
         </article>
+      </div>
+
+      <!-- VISTA MÓVIL: LISTADO DENSO Y PANEL INFERIOR -->
+      <div
+        class="mobile-table mobile-compact-list"
+        *ngIf="mobileMode === 'sheet' && (!loading || rows.length) && (!error || rows.length)"
+      >
+        <button
+          type="button"
+          class="mobile-compact-row"
+          *ngFor="let row of rows; trackBy: track"
+          (click)="openMobileSheet(row)"
+          aria-haspopup="dialog"
+          [attr.aria-label]="'Ver detalles de ' + mobileTitle(row)"
+        >
+          <span class="mobile-compact-copy">
+            <strong class="mobile-compact-title">
+              <ng-container *ngIf="mobileTitleColumn as column; else compactTitleFallback">
+                <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: row, column: column }"></ng-container>
+              </ng-container>
+              <ng-template #compactTitleFallback>{{ mobileTitle(row) }}</ng-template>
+            </strong>
+            <small class="mobile-compact-subtitle" *ngIf="mobileSubtitleColumn as column">
+              <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: row, column: column }"></ng-container>
+            </small>
+          </span>
+          <span class="mobile-compact-trailing" *ngIf="mobileThirdColumn as column">
+            <span class="mobile-compact-label">{{ column.label }}</span>
+            <span
+              class="mobile-compact-value"
+              [ngClass]="{
+                'align-end': column.align === 'end',
+                'align-center': column.align === 'center'
+              }"
+            >
+              <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: row, column: column }"></ng-container>
+            </span>
+          </span>
+          <span class="mobile-compact-chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <div class="mobile-sheet-backdrop" *ngIf="mobileSheetOpen" (click)="closeMobileSheet()">
+        <section
+          class="mobile-sheet"
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-labelledby]="instanceId + '-mobile-sheet-title'"
+          (click)="$event.stopPropagation()"
+        >
+          <header class="mobile-sheet-header" *ngIf="mobileSheetRow as sheetRow">
+            <div class="mobile-sheet-heading">
+              <h2 [id]="instanceId + '-mobile-sheet-title'">
+                <ng-container *ngIf="mobileTitleColumn as column; else sheetTitleFallback">
+                  <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: sheetRow, column: column }"></ng-container>
+                </ng-container>
+                <ng-template #sheetTitleFallback>{{ mobileTitle(sheetRow) }}</ng-template>
+              </h2>
+              <p *ngIf="mobileSubtitleColumn as column">
+                <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: sheetRow, column: column }"></ng-container>
+              </p>
+            </div>
+            <button type="button" class="mobile-sheet-close" aria-label="Cerrar detalles" (click)="closeMobileSheet()">
+              Cerrar
+            </button>
+          </header>
+
+          <div class="mobile-sheet-scroll" *ngIf="mobileSheetRow as sheetRow">
+            <div class="mobile-record-fields">
+              <div class="mobile-record-field" *ngFor="let column of columns; trackBy: trackColumn">
+                <span class="mobile-field-label">{{ column.label }}</span>
+                <div
+                  class="mobile-field-value"
+                  [ngClass]="{
+                    'align-end': column.align === 'end',
+                    'align-center': column.align === 'center'
+                  }"
+                >
+                  <ng-container *ngTemplateOutlet="cellTemplate; context: { $implicit: sheetRow, column: column }"></ng-container>
+                </div>
+              </div>
+            </div>
+
+            <div class="mobile-sheet-actions" *ngIf="actions">
+              <span class="mobile-actions-label">Acciones disponibles</span>
+              <div
+                class="table-actions-menu"
+                [class.is-open]="isActionMenuOpen(sheetRow, 0, 'sheet')"
+                (click)="$event.stopPropagation()"
+              >
+                <button
+                  type="button"
+                  class="table-actions-trigger"
+                  aria-label="Acciones del registro"
+                  title="Acciones"
+                  [attr.aria-expanded]="isActionMenuOpen(sheetRow, 0, 'sheet')"
+                  [attr.aria-controls]="actionMenuId(sheetRow, 0, 'sheet')"
+                  (click)="toggleActionMenu(sheetRow, 0, 'sheet')"
+                >⋮</button>
+                <div class="table-actions" [id]="actionMenuId(sheetRow, 0, 'sheet')" (click)="closeActionMenu()">
+                  <ng-container *ngTemplateOutlet="actions; context: { $implicit: sheetRow }"></ng-container>
+                </div>
+              </div>
+            </div>
+
+            <button *ngIf="rowClickable" type="button" class="mobile-record-view" (click)="rowClick.emit(sheetRow)">
+              Ver registro
+            </button>
+          </div>
+        </section>
       </div>
 
       <!-- ====================================== -->
@@ -300,6 +442,11 @@ import { PaginationComponent } from '../pagination/pagination.component';
           </span>
 
           <!-- ETIQUETA -->
+          <app-payment-method
+            *ngSwitchCase="'payment'"
+            [method]="text(row, column.key)"
+          ></app-payment-method>
+
           <span
             *ngSwitchCase="'badge'"
             class="badge"
@@ -334,6 +481,7 @@ import { PaginationComponent } from '../pagination/pagination.component';
       <!-- PAGINACIÓN -->
       <app-pagination
         *ngIf="!error || rows.length"
+        [pageSizeId]="instanceId + '-page-size'"
         [page]="page"
         [size]="size"
         [totalElements]="totalElements"
@@ -349,6 +497,8 @@ export class DataTableComponent {
 
   @Input() columns: ColumnDef[] = [];
   @Input() rows: unknown[] = [];
+  @Input() mobileMode: 'cards' | 'sheet' | 'matrix' = 'cards';
+  @Input() mobileSummaryKeys: string[] = [];
 
   @Input() loading = false;
   @Input() error: string | null = null;
@@ -402,6 +552,32 @@ export class DataTableComponent {
    * Identificador del registro actualmente expandido.
    */
   expandedKey: string | null = null;
+  private openActionMenuKey: string | null = null;
+  private static nextInstanceId = 0;
+  readonly instanceId = `data-table-${DataTableComponent.nextInstanceId++}`;
+  mobileSheetOpen = false;
+  mobileSheetRow: unknown = null;
+
+  isActionMenuOpen(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): boolean {
+    return this.openActionMenuKey === this.actionMenuKey(row, index, context);
+  }
+
+  toggleActionMenu(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): void {
+    const key = this.actionMenuKey(row, index, context);
+    this.openActionMenuKey = this.openActionMenuKey === key ? null : key;
+  }
+
+  closeActionMenu(): void {
+    this.openActionMenuKey = null;
+  }
+
+  actionMenuId(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): string {
+    return `${this.instanceId}-${context}-actions-${this.track(index, row)}`;
+  }
+
+  private actionMenuKey(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): string {
+    return `${context}:${this.track(index, row)}`;
+  }
 
   /**
    * Obtiene el valor de una propiedad, incluso si es anidada.
@@ -498,7 +674,7 @@ export class DataTableComponent {
   mobileTitle(row: unknown): string {
     const key =
       this.mobileTitleKey ||
-      this.columns[0]?.key;
+      this.mobilePreviewColumns[0]?.key;
 
     return key ? this.text(row, key) : 'Registro';
   }
@@ -509,9 +685,102 @@ export class DataTableComponent {
   mobileSubtitle(row: unknown): string {
     const key =
       this.mobileSubtitleKey ||
-      this.columns[1]?.key;
+      this.mobilePreviewColumns[1]?.key;
 
     return key ? this.text(row, key) : '';
+  }
+
+  get mobileTitleColumn(): ColumnDef | undefined {
+    return this.columns.find(column => column.key === this.mobileTitleKey) ??
+      this.mobilePreviewColumns[0];
+  }
+
+  get mobileSubtitleColumn(): ColumnDef | undefined {
+    return this.columns.find(column => column.key === this.mobileSubtitleKey) ??
+      this.mobilePreviewColumns[1];
+  }
+
+  /**
+   * Selección compacta de tres columnas para tarjetas y listados densos.
+   * Primero respeta las claves configuradas y, después, prioriza un estado.
+   */
+  get mobilePreviewColumns(): ColumnDef[] {
+    const explicit = this.mobileSummaryKeys
+      .map(key => this.columns.find(column => column.key === key))
+      .filter((column): column is ColumnDef => !!column);
+    const defaults = this.defaultMobileColumns();
+    const selected = explicit.length
+      ? [...explicit, ...defaults.filter(column => !explicit.some(item => item.key === column.key))]
+      : defaults;
+
+    return selected.slice(0, 3);
+  }
+
+  /** Campos adicionales de resumen aparte del título y subtítulo. */
+  get mobileQuickColumns(): ColumnDef[] {
+    const primaryKey = this.mobileTitleKey || this.mobilePreviewColumns[0]?.key;
+    const secondaryKey = this.mobileSubtitleKey || this.mobilePreviewColumns[1]?.key;
+
+    return this.mobilePreviewColumns
+      .filter(column => column.key !== primaryKey && column.key !== secondaryKey)
+      .slice(0, 1);
+  }
+
+  /** Tercer dato del renglón compacto del Bottom Sheet. */
+  get mobileThirdColumn(): ColumnDef | undefined {
+    return this.mobileQuickColumns[0];
+  }
+
+  /** Columnas completas que permanecen detrás de «Ver más» en las tarjetas. */
+  get mobileDetailColumns(): ColumnDef[] {
+    const summaryKeys = new Set(this.mobilePreviewColumns.map(column => column.key));
+    return this.columns.filter(column => !summaryKeys.has(column.key));
+  }
+
+  isStatusColumn(column: ColumnDef): boolean {
+    return column.kind === 'badge' ||
+      column.kind === 'bool' ||
+      /(estado|status)/i.test(column.label);
+  }
+
+  private defaultMobileColumns(): ColumnDef[] {
+    if (!this.columns.length) return [];
+
+    const primary = this.columns.find(column => column.key === this.mobileTitleKey) ??
+      this.columns.find(column => !this.isStatusColumn(column)) ??
+      this.columns[0];
+    const secondary = this.columns.find(column => column.key === this.mobileSubtitleKey) ??
+      this.columns.find(column => column.key !== primary.key && !this.isStatusColumn(column));
+    const status = this.columns.find(column => this.isStatusColumn(column));
+    const third = status && status.key !== primary.key && status.key !== secondary?.key
+      ? status
+      : this.columns.find(column => column.key !== primary.key && column.key !== secondary?.key);
+
+    return [primary, secondary, third]
+      .filter((column, index, all): column is ColumnDef =>
+        !!column && all.findIndex(candidate => candidate?.key === column.key) === index
+      );
+  }
+
+  openMobileSheet(row: unknown): void {
+    this.mobileSheetRow = row;
+    this.mobileSheetOpen = true;
+  }
+
+  closeMobileSheet(): void {
+    this.mobileSheetOpen = false;
+    this.mobileSheetRow = null;
+  }
+
+  @HostListener('document:keydown.escape')
+  onDocumentEscape(): void {
+    if (this.mobileSheetOpen) this.closeMobileSheet();
+    this.closeActionMenu();
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.closeActionMenu();
   }
 
   /**

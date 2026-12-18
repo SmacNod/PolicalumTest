@@ -1,3 +1,6 @@
-<nav class="app-navbar" aria-label="Accesos rápidos">
-  <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/inicio' }">{{ link.label }}</a>
+<nav class="app-navbar" aria-label="Accesos rápidos ordenados por frecuencia de uso">
+  <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/inicio' }">
+    <app-icon [name]="link.icon" aria-hidden="true"></app-icon>
+    <span class="quick-link-label">{{ link.label }}</span>
+  </a>
 </nav>

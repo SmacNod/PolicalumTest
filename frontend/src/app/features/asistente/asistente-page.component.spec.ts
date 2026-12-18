@@ -30,16 +30,17 @@ describe('AsistentePageComponent', () => {
     }).compileComponents();
   });
 
-  it('omite el aviso de permisos y coloca la tarjeta informativa junto al encabezado', () => {
+  it('prioriza el chat en una columna y mantiene accesos a recursos internos', () => {
     const fixture = TestBed.createComponent(AsistentePageComponent);
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).not.toContain('Acceso según tus permisos');
-    expect(root.querySelector('.workspace-layout > .workspace-main .intro h1')?.textContent?.trim()).toBe('Tu espacio de IA');
-    expect(root.querySelector('.workspace-layout > aside .aside-title strong')?.textContent?.trim()).toBe('Tu centro de trabajo');
+    expect(root.querySelector('.workspace-layout > .workspace-main .intro h1')?.textContent?.trim()).toBe('¿Qué necesitas resolver?');
+    expect(root.querySelector('.workspace-layout > aside')).toBeNull();
     expect(root.querySelector('.workspace-layout > .workspace-main app-recursos')).not.toBeNull();
     expect(root.querySelector('.workspace-layout > .workspace-main app-asistente')).not.toBeNull();
+    expect(root.querySelector('.workspace-layout > .workspace-main app-recursos + app-asistente')).not.toBeNull();
     fixture.destroy();
   });
 });

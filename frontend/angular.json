@@ -28,13 +28,22 @@
                 "glob": "POLICALUM.png",
                 "input": "src/assets",
                 "output": "/"
+              },
+              {
+                "glob": "maplibre-gl.css",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "assets/maplibre"
+              },
+              {
+                "glob": "maplibre-gl-worker.mjs",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "assets/maplibre"
               }
             ],
             "styles": [
               "src/styles/theme.css",
               "src/styles.css",
-              "src/styles/policalum-visual-system.css",
-              "node_modules/leaflet/dist/leaflet.css"
+              "src/styles/policalum-visual-system.css"
             ]
           },
           "configurations": {
@@ -42,8 +51,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1.25MB",
+                  "maximumError": "1.5MB"
                 },
                 {
                   "type": "anyComponentStyle",

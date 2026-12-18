@@ -6,13 +6,13 @@ describe('NAV_SECTIONS', () => {
   it('shows the requested business areas in the requested order', () => {
     expect(NAV_SECTIONS.map((section) => section.label)).toEqual([
       'Inicio',
-      'Operativa Diaria',
+      'Operaciones',
       'CRM',
       'Inventario y Logística',
       'Abastecimiento',
       'Contabilidad y Finanzas',
-      'Talento Humano (RRHH)',
-      'Inteligencia de Negocio',
+      'Talento Humano',
+      'Reportes',
       'Configuración',
     ]);
   });
@@ -32,22 +32,22 @@ describe('NAV_SECTIONS', () => {
   it('keeps each module under its requested heading and in order', () => {
     expect(NAV_SECTIONS.map((section) => section.items.map((item) => item.label))).toEqual([
       ['Dashboard', 'Asistente IA', 'Notificaciones'],
-      ['POS', 'Borrador POS', 'Turnos de Caja', 'Historial de Ventas', 'Cotizaciones', 'Devoluciones', 'Reembolsos'],
+      ['POS', 'Borrador POS', 'Caja', 'Historial de Ventas', 'Cotizaciones', 'Devoluciones', 'Reembolsos'],
       ['Clientes', 'Mensajes Web', 'Proyectos Web', 'Ajustes del Sitio Web'],
-      ['Productos', 'Servicios', 'Categorías', 'Fracciones', 'Stock', 'Kardex', 'Almacenes', 'Despachos', 'Movilidades'],
+      ['Productos', 'Servicios', 'Categorías', 'Fracciones', 'Almacenes', 'Despachos', 'Movilidades'],
       ['Compras', 'Proveedores'],
       ['Flujo Financiero', 'Cuentas por pagar', 'Facturación SUNAT'],
       ['Personal', 'Asistencias'],
-      ['Reportes Gerenciales', 'Auditoría del Sistema'],
+      ['Centro de Reportes'],
       ['Parámetros Globales', 'Sedes', 'Usuarios', 'Roles'],
     ]);
   });
 
-  it('offers 15 prioritized quick links, retaining the five existing choices and adding ten more', () => {
+  it('offers prioritized quick links without independent stock navigation', () => {
     expect(QUICK_LINKS.map(({ label, path }) => [label, path])).toEqual([
       ['Dashboard', '/inicio'],
       ['POS', '/ventas/pos'],
-      ['Stock', '/modules/stock'],
+      ['Centro de Reportes', '/modules/reportes'],
       ['Ventas', '/modules/ventas'],
       ['Asistencia', '/asistencias'],
       ['Asistente IA', '/asistente'],
@@ -68,14 +68,19 @@ describe('NAV_SECTIONS', () => {
     expect(QUICK_LINKS.every(({ path }) => sidebarPaths.has(path))).toBe(true);
   });
 
-  it('keeps every existing sidebar destination exactly once and preserves access roles', () => {
+  it('keeps every sidebar destination once, removes direct stock and kardex links, and preserves roles', () => {
     const items = NAV_SECTIONS.flatMap((section) => section.items);
     const ids = items.map((item) => item.id);
 
-    expect(items).toHaveLength(36);
-    expect(new Set(ids).size).toBe(36);
+    expect(items).toHaveLength(33);
+    expect(new Set(ids).size).toBe(33);
+    expect(ids).not.toContain('stock');
+    expect(ids).not.toContain('kardex');
+    expect(ids).not.toContain('auditoria');
     expect(items.find((item) => item.id === 'dashboard')?.path).toBe('/inicio');
     expect(items.find((item) => item.id === 'turnos-caja')?.path).toBe('/modules/turnos-caja');
+    expect(items.find((item) => item.id === 'reportes')?.label).toBe('Centro de Reportes');
+    expect(items.find((item) => item.id === 'reportes')?.roles).toEqual(['ROLE_ADMIN', 'ROLE_MULTIFUNCIONAL']);
     expect(items.find((item) => item.id === 'gestor-web')?.roles).toEqual(['ROLE_ADMIN']);
     expect(items.find((item) => item.id === 'clientes')?.roles).toEqual(['ROLE_ADMIN', 'ROLE_MULTIFUNCIONAL']);
   });

@@ -44,14 +44,19 @@ export class InicioComponent implements OnInit, OnDestroy {
   ];
   readonly banner = signal(0);
   private bannerTimer = 0;
+  private readonly cargasIniciales = new Set(['Ofertas', 'Destacados', 'Categorías', 'Catálogo', 'Servicios']);
 
   constructor() {
     effect(() => {
-      if (this.cms.cambiosPublicos() > 0) this.cargarObras();
+      if (this.cms.cambiosPublicos() > 0) this.cargarContenido(true);
     });
   }
 
   ngOnInit(): void {
+    this.cargarContenido();
+  }
+
+  private cargarContenido(silencioso = false): void {
     this.cargarPublicado('Ofertas', this.api.ofertas(), (lista) => this.ofertas.set(lista));
     this.cargarPublicado('Destacados', this.api.destacados(), (lista) => this.destacados.set(lista));
     this.cargarPublicado('Categorías', this.api.categorias(), (lista) => this.categorias.set(lista));
@@ -60,18 +65,30 @@ export class InicioComponent implements OnInit, OnDestroy {
       this.catalogoCache.set(!!pagina.enCache);
     });
     this.cargarPublicado('Servicios', this.api.servicios(), (lista) => this.servicios.set(lista));
-    this.cargarObras();
+    this.cargarObras(silencioso);
   }
 
   private cargarPublicado<T>(nombre: string, solicitud: Observable<T>, aplicar: (valor: T) => void): void {
     solicitud.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (valor) => aplicar(valor),
-      error: (error: unknown) => {
-        this.erroresCarga.update((lista) => [...lista, `${nombre}: ${mensajeError(error)}`]);
-        this.cargaPendiente.update((total) => total - 1);
+      next: (valor) => {
+        aplicar(valor);
+        this.erroresCarga.update((lista) => lista.filter((error) => !error.startsWith(`${nombre}:`)));
       },
-      complete: () => this.cargaPendiente.update((total) => total - 1),
+      error: (error: unknown) => {
+        this.erroresCarga.update((lista) => [
+          ...lista.filter((item) => !item.startsWith(`${nombre}:`)),
+          `${nombre}: ${mensajeError(error)}`,
+        ]);
+        this.resolverCargaInicial(nombre);
+      },
+      complete: () => this.resolverCargaInicial(nombre),
     });
+  }
+
+  private resolverCargaInicial(nombre: string): void {
+    if (this.cargasIniciales.delete(nombre)) {
+      this.cargaPendiente.update((total) => Math.max(0, total - 1));
+    }
   }
 
   ngOnDestroy(): void {
@@ -112,18 +129,23 @@ export class InicioComponent implements OnInit, OnDestroy {
     return media(obra.imagenes?.[0] || obra.imagenUrl);
   }
 
-  cargarObras(): void {
-    this.obrasCargando.set(true);
-    this.obrasError.set('');
+  cargarObras(silencioso = false): void {
+    if (!silencioso) {
+      this.obrasCargando.set(true);
+      this.obrasError.set('');
+    }
     this.obrasSolicitud?.unsubscribe();
     this.obrasSolicitud = this.api.portafolio().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (lista) => {
         this.obras.set(lista ?? []);
+        this.obrasError.set('');
         this.obrasCargando.set(false);
       },
       error: (error: unknown) => {
-        this.obras.set([]);
-        this.obrasError.set(mensajeError(error));
+        if (!silencioso || !this.obras().length) {
+          this.obras.set([]);
+          this.obrasError.set(mensajeError(error));
+        }
         this.obrasCargando.set(false);
       },
     });

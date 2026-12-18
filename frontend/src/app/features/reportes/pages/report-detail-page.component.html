@@ -1,0 +1,112 @@
+<section class="module-page report-detail">
+  <nav class="report-breadcrumbs" aria-label="Ruta de navegación">
+    <a [routerLink]="['/modules/reportes']">Reportes Gerenciales</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ report?.name || 'Reporte no encontrado' }}</span>
+  </nav>
+
+  <div class="card report-unavailable" *ngIf="notAuthorized">
+    <strong>Acceso restringido</strong>
+    <p>No tienes permisos para consultar este reporte.</p>
+    <a class="btn btn-primary" [routerLink]="['/modules/reportes']">Volver al Centro de Reportes</a>
+  </div>
+
+  <ng-container *ngIf="report as item; else missingReport">
+    <ng-container *ngIf="!notAuthorized">
+    <app-page-header [title]="item.name" [subtitle]="item.description">
+      <a class="btn btn-ghost" [routerLink]="['/modules/reportes']">Volver a reportes</a>
+      <app-export-buttons *ngIf="item.exportModule" [modulo]="item.exportModule" [filtros]="exportFilters"></app-export-buttons>
+    </app-page-header>
+
+    <app-filter-bar>
+      <app-form-field label="Desde" inputId="report-desde">
+        <input id="report-desde" class="input" type="date" [formControl]="filtros.controls.desde" />
+      </app-form-field>
+      <app-form-field label="Hasta" inputId="report-hasta">
+        <input id="report-hasta" class="input" type="date" [formControl]="filtros.controls.hasta" />
+      </app-form-field>
+      <app-form-field label="Sede" inputId="report-sede">
+        <app-select inputId="report-sede" [options]="sedes" placeholder="Todas" [formControl]="filtros.controls.sedeId"></app-select>
+      </app-form-field>
+      <app-form-field label="Almacén" inputId="report-almacen" *ngIf="item.area === 'Área de Inventario y Logística'">
+        <app-select inputId="report-almacen" [options]="almacenes" placeholder="Todos" [formControl]="filtros.controls.almacenId"></app-select>
+      </app-form-field>
+      <div class="filter-actions">
+        <button type="button" class="btn btn-primary" (click)="filtrar()" [disabled]="loading">Consultar</button>
+        <button type="button" class="btn btn-ghost" (click)="limpiar()" [disabled]="loading">Limpiar</button>
+      </div>
+    </app-filter-bar>
+
+    <div *ngIf="error" class="alert alert-error" role="alert">
+      <div><strong>No se pudo cargar el reporte</strong><p>{{ error }}</p><p *ngIf="status" class="text-xs">Código {{ status }}</p></div>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="cargar()">Reintentar</button>
+    </div>
+
+    <div class="report-unavailable card" *ngIf="!item.source">
+      <strong>Vista de reporte aún no conectada</strong>
+      <p>Esta tarjeta todavía no está conectada a una consulta que consolide y filtre sus datos. No se mostrarán datos simulados.</p>
+    </div>
+
+    <ng-container *ngIf="item.source">
+      <div class="stats-grid" *ngIf="stats.length">
+        <app-stat-card *ngFor="let stat of stats" [label]="stat.label" [value]="stat.value" [icon]="stat.icon"></app-stat-card>
+      </div>
+
+      <p class="report-note" *ngIf="item.source === 'caja'">
+        El servicio de arqueos disponible informa efectivo, retiros, reembolsos y diferencias. No entrega aún el desglose de pagos electrónicos ni los gastos por turno, por lo que esos importes no se estiman.
+      </p>
+      <p class="report-note" *ngIf="item.source === 'inventario-valorizado'">
+        El precio de venta mostrado es el vigente en el catálogo; el endpoint de valorización no expone el precio histórico por movimiento.
+      </p>
+      <p class="report-note" *ngIf="item.source === 'kardex' || item.source === 'movimientos'">
+        El detalle incluye costo, precio de venta y margen unitario guardados en el movimiento del Kardex cuando esos valores históricos están disponibles.
+      </p>
+      <p class="report-note" *ngIf="item.source && !item.exportModule">
+        La exportación PDF/Excel de este reporte todavía no cuenta con un endpoint que garantice los mismos filtros y registros visibles; se mantiene deshabilitada para evitar archivos inconsistentes.
+      </p>
+
+      <p *ngIf="loading && !columns.length" class="text-muted" role="status">Consultando datos reales del sistema…</p>
+
+      <article class="card report-chart" *ngIf="points.length">
+        <h2>Resumen visual</h2>
+        <app-bar-chart [points]="points" [label]="item.name"></app-bar-chart>
+      </article>
+
+      <div class="report-table-tools" *ngIf="columns.length">
+        <label>
+          <span>Buscar en resultados cargados</span>
+          <input class="input" type="search" [ngModel]="tableSearch" (ngModelChange)="buscarTabla($event)" [ngModelOptions]="{ standalone: true }" placeholder="Nombre, código o dato" />
+        </label>
+      </div>
+
+      <app-data-table
+        *ngIf="columns.length"
+        mobileMode="matrix"
+        [columns]="columns"
+        [rows]="rows"
+        [loading]="loading"
+        [error]="null"
+        [page]="page"
+        [size]="size"
+        [totalElements]="totalElements"
+        [totalPages]="totalPages"
+        [sortField]="sortField"
+        [sortDirection]="sortDirection"
+        emptyTitle="Sin datos en el periodo"
+        emptyMessage="No hay registros reales para los filtros seleccionados."
+        (pageChange)="cambiarPagina($event)"
+        (sizeChange)="cambiarTamano($event)"
+        (sortChange)="ordenar($event)">
+      </app-data-table>
+    </ng-container>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #missingReport>
+    <div class="card report-unavailable">
+      <strong>Reporte no encontrado</strong>
+      <p>Este reporte no existe en el catálogo actual.</p>
+      <a class="btn btn-primary" [routerLink]="['/modules/reportes']">Volver al Centro de Reportes</a>
+    </div>
+  </ng-template>
+</section>

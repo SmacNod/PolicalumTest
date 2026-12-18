@@ -41,7 +41,7 @@
 
   <section class="pagos">
     <h3>Pago</h3>
-    <div *ngFor="let pago of venta.pagos"><span>{{ pago.metodo }}<small *ngIf="pago.referencia"> · {{ pago.referencia }}</small></span><strong>{{ pago.monto | pen }}</strong></div>
+    <div *ngFor="let pago of venta.pagos"><span><app-payment-method [method]="pago.metodo"></app-payment-method><small *ngIf="pago.referencia"> · {{ pago.referencia }}</small></span><strong>{{ pago.monto | pen }}</strong></div>
   </section>
 
   <footer class="codigo">
