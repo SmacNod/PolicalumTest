@@ -41,6 +41,30 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     return this.compacto ? historial.slice(0, 3) : historial;
   }
 
+  get ultimaFactura(): ComprobanteSunat | undefined {
+    return this.panel?.ultimaFactura
+      ?? this.panel?.historial?.find(({ tipoComprobante }) => tipoComprobante === 'FACTURA');
+  }
+
+  get ultimaBoleta(): ComprobanteSunat | undefined {
+    return this.panel?.ultimaBoleta
+      ?? this.panel?.historial?.find(({ tipoComprobante }) => tipoComprobante === 'BOLETA');
+  }
+
+  tipoEtiqueta(tipo: ComprobanteSunat['tipoComprobante']): string {
+    if (tipo === 'FACTURA') return 'Factura';
+    if (tipo === 'BOLETA') return 'Boleta';
+    if (tipo === 'TICKET') return 'Ticket';
+    return 'Sin tipo';
+  }
+
+  estadoEtiqueta(estado: string | undefined): string {
+    if (estado === 'ACEPTADO') return 'Aceptado';
+    if (estado === 'RECHAZADO') return 'Rechazado';
+    if (estado === 'ANULADO') return 'Anulado';
+    return this.panel?.enlaceCodigo === 'ACTIVO' ? 'Pendiente' : 'Local · no enviado';
+  }
+
   estadoClase(estado: string | undefined): string { return estado || 'PENDIENTE'; }
   montoClase(row: ComprobanteSunat): string { return row.estadoCdr === 'RECHAZADO' || row.estadoCdr === 'ANULADO' ? 'monto-bad' : 'monto-ok'; }
 

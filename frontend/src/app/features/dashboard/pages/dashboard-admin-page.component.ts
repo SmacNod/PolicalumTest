@@ -1,32 +1,30 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnDestroy, effect, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Subject, forkJoin, of, takeUntil } from 'rxjs';
+import { OperatorFunction, Subject, forkJoin, of, takeUntil } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import * as Api from '../../../core/api/openapi.types';
 import { FacturacionSunatComponent } from '../../facturacion-electronica/components/facturacion-sunat.component';
-import { TokenService } from '../../../services/token.service';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
-import { CajaSessionService } from '../../../shared/services/caja-session.service';
 import { SedeFiltroService } from '../../../shared/services/sede-filtro.service';
 import { DashboardPeriodo, obtenerRangoDashboard } from './dashboard-date-range';
-import { CatalogoFraccionesApiService } from '../../catalogo-fracciones/data-access/catalogo-fracciones.api';
 import { ClientesApiService } from '../../clientes/data-access/clientes.api';
-import { ComprasApiService } from '../../compras/data-access/compras.api';
 import { CotizacionesApiService } from '../../cotizaciones/data-access/cotizaciones.api';
-import { CuentasPorPagarApiService } from '../../cuentas-por-pagar/data-access/cuentas-por-pagar.api';
-import { FinanzasApiService } from '../../finanzas/data-access/finanzas.api';
-import { GananciaPersonalResponseDTO, MiRegimenApiService } from '../../rrhh/data-access/mi-regimen.api';
 import { ReportesApiService } from '../../reportes/data-access/reportes.api';
 import { StockApiService } from '../../stock/data-access/stock.api';
 import { VentasApiService } from '../../ventas/data-access/ventas.api';
-import { fechaLocal } from '../../../shared/utils/fecha-local';
-import { environment } from '../../../../environments/environment';
+import { KardexApiService } from '../../kardex/data-access/kardex.api';
 
-function iso(fecha: Date): string { return fechaLocal(fecha); }
-
-interface FraccionPanel { nombre: string; etiqueta: string; ancho: number; }
+interface ActividadDashboard {
+  tipo: 'venta' | 'cotizacion' | 'inventario';
+  id: string;
+  titulo: string;
+  detalle: string;
+  fecha?: string;
+  monto?: number;
+  unidad?: string;
+  ruta: string;
+}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -37,8 +35,8 @@ interface FraccionPanel { nombre: string; etiqueta: string; ancho: number; }
   styleUrls: ['./dashboard-admin-page.component.css'],
 })
 export class DashboardAdminPageComponent implements OnDestroy {
-  readonly esAdmin: boolean;
   readonly periodos: Array<{ valor: DashboardPeriodo; etiqueta: string }> = [
+    { valor: '7D', etiqueta: '7 días' },
     { valor: '30D', etiqueta: '30 días' },
     { valor: '90D', etiqueta: '90 días' },
     { valor: '7M', etiqueta: '7 meses' },
@@ -46,47 +44,27 @@ export class DashboardAdminPageComponent implements OnDestroy {
   periodo: DashboardPeriodo = '30D';
   cargando = true;
   error: string | null = null;
-  ventasHoy: Api.VentasResumenDTO | null = null;
   resumen: Api.VentasResumenDTO | null = null;
   stock: Api.StockDashboardDTO | null = null;
-  cxp: Api.ResumenCxPDashboardDTO | null = null;
-  kpis: Api.KpisFinancierosDTO | null = null;
   ingresos: number[] = [];
   gastos: number[] = [];
   etiquetas: string[] = [];
   sedeId = '';
-  fracciones: FraccionPanel[] = [];
-  fraccionesActivas = 0;
-  productoFraccion = 'Sin fracciones activas';
   clientes = 0;
-  cotizaciones = 0;
   estrella: Api.RentabilidadItemDTO[] = [];
-  vendedores: Array<{ vendedor: string; ventas: number; total: number }> = [];
-  /**
-   * Ganancia personal del admin vs ganancia de la empresa. Solo ADMIN: el endpoint
-   * /rrhh/mi-regimen/resumen rechaza a cualquier otro rol.
-   */
-  ganancia: GananciaPersonalResponseDTO | null = null;
+  actividades: ActividadDashboard[] = [];
   private readonly destroy$ = new Subject<void>();
   private carga = 0;
 
   constructor(
-    private readonly token: TokenService,
     private readonly reportes: ReportesApiService,
     private readonly stockApi: StockApiService,
-    private readonly cxpApi: CuentasPorPagarApiService,
-    private readonly finanzas: FinanzasApiService,
     private readonly ventasApi: VentasApiService,
-    private readonly comprasApi: ComprasApiService,
-    private readonly fraccionesApi: CatalogoFraccionesApiService,
     private readonly clientesApi: ClientesApiService,
     private readonly cotizacionesApi: CotizacionesApiService,
+    private readonly kardexApi: KardexApiService,
     private readonly sedeFiltro: SedeFiltroService,
-    private readonly regimenApi: MiRegimenApiService,
-    readonly caja: CajaSessionService,
-    private readonly http: HttpClient,
   ) {
-    this.esAdmin = this.token.getRol() === 'ROLE_ADMIN';
     effect(() => {
       const sedeId = this.sedeFiltro.sedeId();
       untracked(() => this.cargar(sedeId));
@@ -100,18 +78,8 @@ export class DashboardAdminPageComponent implements OnDestroy {
 
   get sedeNombre(): string { return this.sedeFiltro.nombre(); }
 
-  get cajaEstado(): string {
-    const turno = this.caja.turno();
-    if (!turno?.id) return 'Sin turno';
-    return turno.estado === 'CERRADO' ? 'Cerrada' : 'Abierta';
-  }
-
   get maximoProducto(): number {
-    return Math.max(0, ...this.estrella.map((item) => Number(item.ingresoNeto ?? 0)));
-  }
-
-  get maximoVendedor(): number {
-    return Math.max(0, ...this.vendedores.map((vendedor) => Number(vendedor.total ?? 0)));
+    return Math.max(0, ...this.estrella.map((item) => Number(item.cantidadNeta ?? item.cantidadVendida ?? 0)));
   }
 
   get porcentajeNeto(): number {
@@ -187,68 +155,42 @@ export class DashboardAdminPageComponent implements OnDestroy {
     this.error = null;
     this.sedeId = sedeId;
     const sede = sedeId ? { sedeId } : {};
-    const hoy = iso(new Date());
     const seleccion = obtenerRangoDashboard(this.periodo);
     const fechas = { ...sede, desde: seleccion.desde, hasta: seleccion.hasta };
     const rango = { ...fechas, agrupacion: seleccion.agrupacion };
     forkJoin({
-      hoy: this.reportes.GetApiV1ReportesVentasResumen({ ...sede, desde: hoy, hasta: hoy }).pipe(catchError(() => of(null))),
-      resumen: this.reportes.GetApiV1ReportesVentasResumen(rango).pipe(catchError(() => of(null))),
-      stock: this.stockApi.GetApiV1StockDashboard(sede).pipe(catchError(() => of(null))),
-      cxp: this.cxpApi.GetApiV1CuentasPorPagarDashboard(sede).pipe(catchError(() => of(null))),
-      ventas: this.ventasApi.GetApiV1Ventas({ ...sede, page: 0, size: 1, sort: 'createdAt,desc' }).pipe(catchError(() => of(null))),
-      compras: this.comprasApi.GetApiV1Compras({ ...sede, page: 0, size: 1, sort: 'createdAt,desc' }).pipe(catchError(() => of(null))),
-      fracciones: this.fraccionesApi.GetApiV1CatalogoFracciones({ page: 0, size: 6, activo: true, sort: 'nombreFraccion,asc' }).pipe(catchError(() => of(null))),
-      clientes: this.clientesApi.GetApiV1Clientes({ ...sede, page: 0, size: 1 }).pipe(catchError(() => of(null))),
-      cotizaciones: this.cotizacionesApi.GetApiV1Cotizaciones({ ...sede, page: 0, size: 1, sort: 'createdAt,desc' }).pipe(catchError(() => of(null))),
-      kpis: this.esAdmin ? this.finanzas.GetApiV1FinanzasDashboardKpis(fechas).pipe(catchError(() => of(null))) : of(null),
-      evolucion: this.esAdmin ? this.finanzas.GetApiV1FinanzasDashboardEvolucionMensual({ ...sede, meses: seleccion.meses }).pipe(catchError(() => of(null))) : of(null),
-      estrella: this.reportes.GetApiV1ReportesProductosEstrella({ ...fechas, top: 5, criterio: 'CANTIDAD' }).pipe(catchError(() => of(null))),
-      vendedores: this.http.get<Array<{ vendedor: string; ventas: number; total: number }>>(`${environment.apiUrl}/api/v1/reportes/ventas/vendedores`, { params: { desde: fechas.desde, hasta: fechas.hasta, top: 5, ...(sedeId ? { sedeId } : {}) } }).pipe(catchError(() => of([]))),
-      ganancia: this.esAdmin ? this.regimenApi.resumen().pipe(catchError(() => of(null))) : of(null),
+      resumen: this.reportes.GetApiV1ReportesVentasResumen(rango)
+        .pipe(this.conError<Api.VentasResumenDTO | null>(ticket, null)),
+      stock: this.stockApi.GetApiV1StockDashboard(sede)
+        .pipe(this.conError<Api.StockDashboardDTO | null>(ticket, null)),
+      ventas: this.ventasApi.GetApiV1Ventas({ ...sede, page: 0, size: 6, sort: 'createdAt,desc' })
+        .pipe(this.conError<Api.PageVentaListadoResponseDTO | null>(ticket, null)),
+      clientes: this.clientesApi.GetApiV1Clientes({ ...sede, page: 0, size: 1 })
+        .pipe(this.conError<Api.PageClienteResponseDTO | null>(ticket, null)),
+      cotizaciones: this.cotizacionesApi.GetApiV1Cotizaciones({ ...sede, page: 0, size: 6, sort: 'createdAt,desc' })
+        .pipe(this.conError<Api.PageCotizacionListadoDTO | null>(ticket, null)),
+      movimientos: this.kardexApi.GetApiV1KardexMovimientos({ ...sede, page: 0, size: 6, sort: 'createdAt,desc' })
+        .pipe(this.conError<Api.PageKardexMovimientoDetalleDTO | null>(ticket, null)),
+      estrella: this.reportes.GetApiV1ReportesProductosEstrella({ ...fechas, top: 5, criterio: 'CANTIDAD' })
+        .pipe(this.conError<Api.ProductosEstrellaDTO | null>(ticket, null)),
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {
       if (ticket !== this.carga) return;
-      this.ventasHoy = data.hoy;
       this.resumen = data.resumen;
       this.stock = data.stock;
-      this.cxp = data.cxp;
-      this.kpis = data.kpis?.consolidado ?? null;
-      const serie = (data.evolucion?.serie ?? []).filter((mes) => !!mes);
       const periodos = (data.resumen?.periodos ?? []).filter((periodo) => !!periodo);
-      if (this.periodo === '7M' && serie.length) {
-        this.ingresos = serie.map((mes) => Number(mes.ventasNetasReales ?? 0) || 0);
-        const gastosDisponibles = serie.every((mes) => typeof mes.egresosOperativos === 'number');
-        this.gastos = gastosDisponibles ? serie.map((mes) => Number(mes.egresosOperativos)) : [];
-        this.etiquetas = serie.map((mes) => this.mesCorto(mes.periodo ?? ''));
-      } else if (periodos.length) {
-        this.ingresos = periodos.map((periodo) => Number(periodo.neto ?? periodo.total ?? 0) || 0);
-        this.gastos = [];
-        this.etiquetas = periodos.map((periodo) => this.etiquetaPeriodo(periodo.desde ?? periodo.etiqueta ?? ''));
-      } else if (serie.length) {
-        this.ingresos = serie.map((mes) => Number(mes.ventasNetasReales ?? 0) || 0);
-        this.gastos = [];
-        this.etiquetas = serie.map((mes) => this.mesCorto(mes.periodo ?? ''));
-      } else {
-        this.ingresos = [];
-        this.gastos = [];
-        this.etiquetas = [];
-      }
-      const filas = (data.fracciones?.content ?? []).filter((fila) => !!fila);
-      this.fraccionesActivas = data.fracciones?.totalElements ?? filas.length;
-      this.productoFraccion = filas[0]?.productoNombre || 'Sin fracciones activas';
-      this.fracciones = filas.slice(0, 3).map((fila) => ({
-        nombre: fila.productoNombre || 'Producto',
-        etiqueta: fila.nombreFraccion || 'Fracción',
-        ancho: Math.max(0, Math.min(100, Math.round(Number(fila.factorDescuentoKardex ?? 0) * 100))),
-      }));
+      this.ingresos = periodos.map((periodo) => Number(periodo.neto ?? periodo.total ?? 0) || 0);
+      this.etiquetas = periodos.map((periodo) => this.etiquetaPeriodo(periodo.desde ?? periodo.etiqueta ?? ''));
       this.clientes = data.clientes?.totalElements ?? 0;
-      this.cotizaciones = data.cotizaciones?.totalElements ?? 0;
       this.estrella = (data.estrella?.items ?? []).filter((item) => !!item).slice(0, 5);
-      this.vendedores = data.vendedores ?? [];
-      this.ganancia = data.ganancia;
-      const vacio = !data.hoy && !data.stock && !data.cxp && !data.ventas && !data.compras;
-      this.error = vacio ? 'No hay conexión con el servidor. Reintenta cuando el backend esté disponible.' : null;
+      this.actividades = this.construirActividades(
+        data.ventas?.content ?? [],
+        data.cotizaciones?.content ?? [],
+        data.movimientos?.content ?? [],
+      );
+      const vacio = !data.resumen && !data.stock && !data.clientes && !data.ventas
+        && !data.cotizaciones && !data.movimientos && !data.estrella;
+      if (vacio) this.error = 'No hay conexión con el servidor. Reintenta cuando el backend esté disponible.';
       this.cargando = false;
       },
       error: () => {
@@ -256,6 +198,54 @@ export class DashboardAdminPageComponent implements OnDestroy {
         this.cargando = false;
         this.error = 'No hay conexión con el servidor. Reintenta cuando el backend esté disponible.';
       },
+    });
+  }
+
+  private construirActividades(
+    ventas: Api.VentaListadoResponseDTO[],
+    cotizaciones: Api.CotizacionListadoDTO[],
+    movimientos: Api.KardexMovimientoDetalleDTO[],
+  ): ActividadDashboard[] {
+    return [
+      ...ventas.map((venta): ActividadDashboard => ({
+        tipo: 'venta',
+        id: venta.id ?? '',
+        titulo: `Venta ${venta.serieCorrelativo ?? ''}`.trim(),
+        detalle: venta.clienteNombre || 'Cliente no registrado',
+        fecha: venta.createdAt,
+        monto: venta.total,
+        ruta: '/modules/ventas',
+      })),
+      ...cotizaciones.map((cotizacion): ActividadDashboard => ({
+        tipo: 'cotizacion',
+        id: cotizacion.id ?? '',
+        titulo: 'Cotización',
+        detalle: cotizacion.clienteNombre || 'Cliente no registrado',
+        fecha: cotizacion.createdAt,
+        monto: cotizacion.total,
+        ruta: '/modules/cotizaciones',
+      })),
+      ...movimientos.map((movimiento): ActividadDashboard => ({
+        tipo: 'inventario',
+        id: movimiento.id ?? '',
+        titulo: movimiento.tipoMovimiento
+          ? `Movimiento de ${movimiento.tipoMovimiento === 'ENTRADA' ? 'entrada' : 'salida'}`
+          : 'Movimiento de inventario',
+        detalle: movimiento.productoNombre || 'Producto',
+        fecha: movimiento.createdAt,
+        monto: movimiento.cantidadMovida,
+        unidad: movimiento.unidad,
+        ruta: '/modules/kardex',
+      })),
+    ]
+      .sort((a, b) => (Date.parse(b.fecha ?? '') || 0) - (Date.parse(a.fecha ?? '') || 0))
+      .slice(0, 6);
+  }
+
+  private conError<T>(ticket: number, fallback: T): OperatorFunction<T, T> {
+    return catchError(() => {
+      if (ticket === this.carga) this.error = 'Algunos datos no se pudieron cargar. Actualiza para volver a intentarlo.';
+      return of(fallback);
     });
   }
 

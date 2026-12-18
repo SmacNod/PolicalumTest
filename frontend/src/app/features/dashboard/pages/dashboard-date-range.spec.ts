@@ -5,6 +5,15 @@ import { obtenerRangoDashboard } from './dashboard-date-range';
 describe('obtenerRangoDashboard', () => {
   const referencia = new Date(2026, 11, 17, 12);
 
+  it('uses the seven-day range including the selected day', () => {
+    expect(obtenerRangoDashboard('7D', referencia)).toEqual({
+      desde: '2026-12-11',
+      hasta: '2026-12-17',
+      agrupacion: 'DIA',
+      meses: 1,
+    });
+  });
+
   it('usa 30 días incluyendo el día seleccionado', () => {
     expect(obtenerRangoDashboard('30D', referencia)).toEqual({
       desde: '2026-11-18',
@@ -60,6 +69,25 @@ describe('obtenerRangoDashboard', () => {
     expect(dashboard.anchoBarra(25, 100)).toBe(25);
     expect(dashboard.anchoBarra(150, 100)).toBe(100);
     expect(dashboard.anchoBarra(10, 0)).toBe(0);
+  });
+
+  it('orders recent sales, quotes, and stock movements by their real timestamps', () => {
+    const dashboard = Object.create(DashboardAdminPageComponent.prototype) as DashboardAdminPageComponent;
+    const build = Reflect.get(DashboardAdminPageComponent.prototype, 'construirActividades');
+    expect(typeof build).toBe('function');
+    if (typeof build !== 'function') return;
+
+    const actividades = Reflect.apply(build, dashboard, [
+      [{ id: 'v1', createdAt: '2026-12-17T15:00:00', serieCorrelativo: 'F001-1', clienteNombre: 'Ana', total: 320 }],
+      [{ id: 'q1', createdAt: '2026-12-17T14:00:00', estado: 'EMITIDA', clienteNombre: 'Luis' }],
+      [{ id: 'k1', createdAt: '2026-12-17T13:00:00', tipoMovimiento: 'ENTRADA', productoNombre: 'Plancha', cantidadMovida: 3 }],
+    ]) as Array<{ tipo: string; id: string }>;
+
+    expect(actividades.map(({ tipo, id }) => `${tipo}-${id}`)).toEqual([
+      'venta-v1',
+      'cotizacion-q1',
+      'inventario-k1',
+    ]);
   });
 
   it('calcula el porcentaje neto y lo limita al rango del indicador', () => {

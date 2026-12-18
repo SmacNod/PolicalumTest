@@ -51,7 +51,9 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 porEstado.getOrDefault(EstadoSunat.ACEPTADO, 0L),
                 0L,
                 porEstado.getOrDefault(EstadoSunat.RECHAZADO, 0L),
-                historial);
+                historial,
+                ultimoComprobante(sedeId, TipoComprobante.FACTURA),
+                ultimoComprobante(sedeId, TipoComprobante.BOLETA));
     }
 
     private Map<TipoComprobante, Long> contarTipos(UUID sedeId) {
@@ -74,6 +76,14 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
         Cliente cliente = venta.getCliente();
         String documento = cliente == null || cliente.getNumeroDocumento() == null ? "—" : cliente.getNumeroDocumento();
         EstadoSunat estado = venta.getEstadoSunat() == null ? EstadoSunat.PENDIENTE : venta.getEstadoSunat();
-        return new ComprobanteSunatDTO(venta.getSerieCorrelativo(), documento, estado.name(), venta.getTotal());
+        return new ComprobanteSunatDTO(venta.getSerieCorrelativo(), documento, estado.name(), venta.getTotal(),
+                venta.getTipoComprobante(), venta.getCreatedAt());
+    }
+
+    private ComprobanteSunatDTO ultimoComprobante(UUID sedeId, TipoComprobante tipo) {
+        return ventaRepository.recientesPorTipoParaSunat(sedeId, tipo, PageRequest.of(0, 1)).stream()
+                .findFirst()
+                .map(this::comprobante)
+                .orElse(null);
     }
 }

@@ -8,6 +8,8 @@ export interface ComprobanteSunat {
   documentoCliente?: string;
   estadoCdr?: string;
   monto?: number;
+  tipoComprobante?: 'BOLETA' | 'FACTURA' | 'TICKET';
+  fechaRegistro?: string;
 }
 
 export interface FacturacionElectronicaPanel {
@@ -23,6 +25,8 @@ export interface FacturacionElectronicaPanel {
   conObservacion?: number;
   rechazados?: number;
   historial?: ComprobanteSunat[];
+  ultimaFactura?: ComprobanteSunat | null;
+  ultimaBoleta?: ComprobanteSunat | null;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -1,169 +1,101 @@
-
 <article class="sunat-card" [class.compacto]="compacto">
-
-  <!-- ENCABEZADO -->
   <header class="sunat-head">
     <div class="sunat-heading">
-      <h2>Facturación electrónica SUNAT - RUC {{ rucVisible }}</h2>
-      <p class="sunat-kicker" *ngIf="!compacto">
-        {{ marca.nombre() }} · Los comprobantes mostrados son registros locales; la emisión electrónica aún no está conectada.
-      </p>
+      <h2>Facturación electrónica SUNAT</h2>
+      <p *ngIf="!compacto" class="sunat-kicker">RUC {{ rucVisible }} · {{ marca.nombre() }}</p>
     </div>
 
-    <a routerLink="/modules/facturacion-electronica" class="sunat-link">
-      Indicadores
-    </a>
+    <div class="sunat-actions">
+      <span
+        *ngIf="panel"
+        class="connection-state"
+        [class.connected]="panel.enlaceCodigo === 'ACTIVO'">
+        <i aria-hidden="true"></i>
+        {{ panel.enlaceCodigo === 'ACTIVO' ? 'Conectado' : 'Pendiente de conexión' }}
+      </span>
+      <a routerLink="/modules/facturacion-electronica" class="sunat-link">Ver comprobantes</a>
+    </div>
   </header>
 
-  <!-- ERRORES -->
-  <p *ngIf="error" class="alert alert-error">
-    {{ error }}
-    <button
-      type="button"
-      class="btn btn-ghost btn-sm"
-      (click)="cargar()">
-      Reintentar
-    </button>
+  <p *ngIf="compacto && panel" class="sunat-kicker">
+    {{ panel.enlaceCodigo === 'ACTIVO' ? panel.enlaceMensaje : 'API pendiente; solo los comprobantes marcados como Aceptado tienen confirmación de SUNAT.' }}
   </p>
 
-  <!-- CONTENIDO -->
-  <div class="sunat-grid" *ngIf="panel">
+  <p *ngIf="error" class="alert alert-error" role="alert">
+    {{ error }}
+    <button type="button" class="btn btn-ghost btn-sm" (click)="cargar()">Reintentar</button>
+  </p>
 
-    <!-- ESTADO DE COMPROBANTES -->
-    <section class="sunat-section sunat-status">
+  <div class="sunat-content" *ngIf="panel">
+    <div class="latest-documents" *ngIf="compacto" aria-label="Última factura y última boleta">
+      <article class="latest-document">
+        <span>Última factura</span>
+        <strong *ngIf="ultimaFactura; else sinFactura">{{ ultimaFactura.serie || 'Sin correlativo' }}</strong>
+        <ng-template #sinFactura><strong class="empty-document">Sin facturas registradas</strong></ng-template>
+        <small *ngIf="ultimaFactura">
+          {{ ultimaFactura.fechaRegistro ? (ultimaFactura.fechaRegistro | date:'dd/MM/yyyy HH:mm') : 'Fecha no disponible' }}
+          <span *ngIf="ultimaFactura.monto !== undefined"> · {{ ultimaFactura.monto | pen }}</span>
+        </small>
+        <small *ngIf="ultimaFactura" class="latest-status" [ngClass]="estadoClase(ultimaFactura.estadoCdr)">
+          {{ estadoEtiqueta(ultimaFactura.estadoCdr) }}
+        </small>
+      </article>
 
-      <h3>Estado de envío de comprobantes</h3>
+      <article class="latest-document">
+        <span>Última boleta</span>
+        <strong *ngIf="ultimaBoleta; else sinBoleta">{{ ultimaBoleta.serie || 'Sin correlativo' }}</strong>
+        <ng-template #sinBoleta><strong class="empty-document">Sin boletas registradas</strong></ng-template>
+        <small *ngIf="ultimaBoleta">
+          {{ ultimaBoleta.fechaRegistro ? (ultimaBoleta.fechaRegistro | date:'dd/MM/yyyy HH:mm') : 'Fecha no disponible' }}
+          <span *ngIf="ultimaBoleta.monto !== undefined"> · {{ ultimaBoleta.monto | pen }}</span>
+        </small>
+        <small *ngIf="ultimaBoleta" class="latest-status" [ngClass]="estadoClase(ultimaBoleta.estadoCdr)">
+          {{ estadoEtiqueta(ultimaBoleta.estadoCdr) }}
+        </small>
+      </article>
+    </div>
 
-      <div class="count-list">
-        <div class="count-line">
-          <span>Boletas</span>
-          <strong>{{ panel.boletas ?? 0 }}</strong>
+    <div class="sunat-grid">
+      <section class="sunat-section sunat-status" *ngIf="!compacto">
+        <h3>Estado de comprobantes</h3>
+        <div class="count-list">
+          <div class="count-line"><span>Boletas registradas</span><strong>{{ panel.boletas ?? 0 }}</strong></div>
+          <div class="count-line"><span>Facturas registradas</span><strong>{{ panel.facturas ?? 0 }}</strong></div>
+          <div class="count-line"><span>Aceptados por SUNAT</span><strong>{{ panel.aceptados ?? 0 }}</strong></div>
+          <div class="count-line"><span>Rechazados</span><strong>{{ panel.rechazados ?? 0 }}</strong></div>
         </div>
+      </section>
 
-        <div class="count-line">
-          <span>Facturas</span>
-          <strong>{{ panel.facturas ?? 0 }}</strong>
+      <section class="sunat-section sunat-history">
+        <h3>{{ compacto ? 'Últimos comprobantes registrados' : 'Historial reciente' }}</h3>
+        <p *ngIf="!panel.historial?.length" class="sunat-note">Todavía no hay comprobantes locales.</p>
+
+        <div class="cdr-table" *ngIf="panel.historial?.length">
+          <div class="cdr-row cdr-header">
+            <span>Comprobante</span>
+            <span>Tipo</span>
+            <span>Fecha de registro</span>
+            <span>Estado</span>
+            <span class="text-right">Monto</span>
+          </div>
+          <div class="cdr-row" *ngFor="let row of historialVisible">
+            <span class="cdr-document" [title]="row.serie || '—'">{{ row.serie || '—' }}</span>
+            <span class="cdr-type">{{ tipoEtiqueta(row.tipoComprobante) }}</span>
+            <time class="cdr-date" *ngIf="row.fechaRegistro; else fechaNoDisponible" [attr.datetime]="row.fechaRegistro">
+              {{ row.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}
+            </time>
+            <ng-template #fechaNoDisponible><span class="cdr-date">—</span></ng-template>
+            <strong class="estado" [ngClass]="estadoClase(row.estadoCdr)">{{ estadoEtiqueta(row.estadoCdr) }}</strong>
+            <strong class="cdr-amount" [class]="montoClase(row)">{{ row.monto | pen }}</strong>
+          </div>
         </div>
+      </section>
 
-        <div class="count-line">
-          <span>Notas de crédito</span>
-          <strong>{{ panel.notasCredito ?? 0 }}</strong>
-        </div>
-      </div>
-
-      <div class="sunat-mark">SUNAT</div>
-
-      <div class="count-list count-list-bottom">
-        <div class="count-line">
-          <span>Aceptados</span>
-          <strong>{{ panel.aceptados ?? 0 }}</strong>
-        </div>
-
-        <div class="count-line">
-          <span>Con observación</span>
-          <strong>{{ panel.conObservacion ?? 0 }}</strong>
-        </div>
-      </div>
-
-      <p class="enlace">
-        <span
-          class="dot"
-          [class.activo]="panel.enlaceCodigo === 'ACTIVO'">
-        </span>
-
-        <span>
-          Enlace síncrono SUNAT:
-          <strong>
-            {{ panel.enlaceCodigo === 'ACTIVO' ? 'Activo' : 'Pendiente de API' }}
-          </strong>
-        </span>
-      </p>
-
-    </section>
-
-    <!-- HISTORIAL -->
-    <section class="sunat-section sunat-history">
-
-      <div class="sunat-block-head">
-        <h3>Historial de transacciones de facturación</h3>
-      </div>
-
-      <p *ngIf="!panel.historial?.length" class="sunat-note">
-        Todavía no hay comprobantes locales.
-      </p>
-
-      <div
-        class="cdr-table"
-        *ngIf="panel.historial?.length">
-
-        <!-- ENCABEZADOS -->
-        <div class="cdr-row cdr-header">
-          <span>Comprobante</span>
-          <span>RUC/DNI cliente</span>
-          <span>Estado</span>
-          <span class="text-right">Monto</span>
-        </div>
-
-        <!-- REGISTROS -->
-        <div
-          class="cdr-row"
-          *ngFor="let row of historialVisible">
-
-          <span class="cdr-document" [title]="row.serie || '—'">
-            {{ row.serie || '—' }}
-          </span>
-
-          <span class="cdr-client">
-            {{ row.documentoCliente || '—' }}
-          </span>
-
-          <strong
-            class="estado"
-            [ngClass]="estadoClase(row.estadoCdr)">
-
-            {{ row.estadoCdr === 'ACEPTADO'
-              ? 'Aceptado'
-              : row.estadoCdr === 'RECHAZADO'
-                ? 'Rechazado'
-                : row.estadoCdr === 'ANULADO'
-                  ? 'Anulado'
-                  : 'Pendiente' }}
-
-          </strong>
-
-          <strong
-            class="cdr-amount"
-            [class]="montoClase(row)">
-
-            {{ row.monto | pen }}
-
-          </strong>
-
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- EMISIÓN ELECTRÓNICA -->
-    <section class="sunat-section sunat-emission">
-
-      <h3>Emisión electrónica</h3>
-
-      <div class="emission-content">
-
-        <p class="sunat-note">
-          {{ panel.enlaceMensaje }}
-        </p>
-
-        <p class="sunat-note" *ngIf="!compacto">
-          Selecciona un proveedor de facturación y configura sus credenciales en el servidor para emitir y consultar comprobantes.
-        </p>
-
-      </div>
-
-    </section>
-
+      <section class="sunat-section sunat-emission" *ngIf="!compacto">
+        <h3>Emisión electrónica</h3>
+        <p class="sunat-note">{{ panel.enlaceMensaje }}</p>
+        <p class="sunat-note">Configura un proveedor de facturación y sus credenciales en el servidor para emitir y consultar comprobantes.</p>
+      </section>
+    </div>
   </div>
-
 </article>

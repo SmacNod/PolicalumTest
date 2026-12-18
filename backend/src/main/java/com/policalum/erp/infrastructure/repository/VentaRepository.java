@@ -117,4 +117,8 @@ public interface VentaRepository extends JpaRepository<Venta, UUID> {
 
     @Query("select v from Venta v where (CAST(:sedeId AS string) IS NULL or v.sede.id = :sedeId) order by v.createdAt desc")
     List<Venta> recientesParaSunat(@Param("sedeId") UUID sedeId, Pageable pageable);
+
+    @Query("select v from Venta v left join fetch v.cliente where v.estado = com.policalum.erp.domain.enums.EstadoVenta.COMPLETADA " +
+            "and v.tipoComprobante = :tipo and (CAST(:sedeId AS string) IS NULL or v.sede.id = :sedeId) order by v.createdAt desc")
+    List<Venta> recientesPorTipoParaSunat(@Param("sedeId") UUID sedeId, @Param("tipo") TipoComprobante tipo, Pageable pageable);
 }
