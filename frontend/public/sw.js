@@ -1,14 +1,15 @@
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open('policalum-shell-v3');
+    const cache = await caches.open('policalum-shell-v5');
     await cache.addAll(['/', '/manifest.webmanifest', '/policalum-192.png', '/policalum-512.png']);
+    await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((name) => name !== 'policalum-shell-v3').map((name) => caches.delete(name)));
+    await Promise.all(names.filter((name) => name !== 'policalum-shell-v5').map((name) => caches.delete(name)));
     await self.clients.claim();
   })());
 });
@@ -24,7 +25,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        const cache = await caches.open('policalum-shell-v3');
+        const cache = await caches.open('policalum-shell-v5');
         await cache.put('/', response.clone());
         return response;
       } catch {
@@ -40,14 +41,18 @@ self.addEventListener('fetch', (event) => {
 
   if (['style', 'script', 'image', 'font'].includes(request.destination)) {
     event.respondWith((async () => {
-      const cached = await caches.match(request);
-      if (cached) return cached;
-      const response = await fetch(request);
-      if (response.ok) {
-        const cache = await caches.open('policalum-shell-v3');
-        await cache.put(request, response.clone());
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open('policalum-shell-v5');
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        return Response.error();
       }
-      return response;
     })());
   }
 });

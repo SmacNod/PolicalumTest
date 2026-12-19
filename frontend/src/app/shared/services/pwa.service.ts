@@ -13,7 +13,6 @@ export class PwaService {
 
   private installPrompt: InstallPromptEvent | null = null;
   private registration: ServiceWorkerRegistration | null = null;
-  private updateRequested = false;
 
   constructor() {
     window.addEventListener('beforeinstallprompt', this.onInstallPrompt);
@@ -34,7 +33,6 @@ export class PwaService {
   activateUpdate(): void {
     const waiting = this.registration?.waiting;
     if (!waiting) return;
-    this.updateRequested = true;
     waiting.postMessage({ type: 'SKIP_WAITING' });
   }
 
@@ -64,7 +62,6 @@ export class PwaService {
       });
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!this.updateRequested) return;
       window.location.reload();
     });
   }

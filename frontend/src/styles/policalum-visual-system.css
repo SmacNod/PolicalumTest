@@ -1905,6 +1905,15 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   color: #e8edf4 !important;
   background: #101827 !important;
   border-right: 1px solid #182235 !important;
+  position: sticky !important;
+  top: 0 !important;
+  align-self: start !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  max-height: 100dvh !important;
+  isolation: isolate;
 }
 
 .app-sidebar .reference-hidden,
@@ -2128,6 +2137,8 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   min-width: 0 !important;
   max-width: 100% !important;
   margin: 0 !important;
+  align-self: stretch;
+  min-height: 100dvh;
 }
 
 .app-shell > app-network-status {
@@ -2166,6 +2177,9 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
     position: fixed !important;
     left: 0 !important;
     top: 0 !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
   }
 }
 
