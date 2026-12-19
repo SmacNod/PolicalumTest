@@ -18,6 +18,8 @@ import { ModalComponent } from '../../../shared/components/modal/modal.component
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
 import { TabsComponent } from '../../../shared/components/tabs/tabs.component';
+import { WizardComponent } from '../../../shared/components/wizard/wizard.component';
+import { TruncateTextComponent } from '../../../shared/components/truncate-text/truncate-text.component';
 import { ColumnDef, SelectOption, TabItem } from '../../../shared/models/ui.models';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { precioFraccionVigente } from '../../../shared/utils/precio-oferta';
@@ -39,7 +41,7 @@ import { CotizacionesApiService } from '../data-access/cotizaciones.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-cotizaciones-page',
   standalone: true,
-  imports: [RespuestaIaComponent, CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, PenPipe, IconComponent],
+  imports: [RespuestaIaComponent, CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, WizardComponent, TruncateTextComponent, PenPipe, IconComponent],
   templateUrl: './cotizaciones-page.component.html',
   styleUrls: ['./cotizaciones-page.component.css'],
 })
@@ -105,6 +107,8 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
   seleccionado: Api.CotizacionListadoDTO | null = null;
   documentoId = '';
   nuevasWeb = 0;
+  pasoCotizacion = 0;
+  readonly pasosCotizacion = ['Cliente', 'Ítems', 'Revisión', 'Emisión'];
   readonly ajuste = this.fb.nonNullable.group({
     utilidadPorcentaje: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
     movilidadMonto: [0, [Validators.required, Validators.min(0)]],
@@ -171,6 +175,7 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
     this.lineas.clear();
     this.fraccionesLinea = [];
     this.lineas.push(this.linea());
+    this.pasoCotizacion = 0;
     this.modal = true;
   }
 
@@ -196,6 +201,7 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
         this.fraccionesLinea = [];
         for (const linea of data.lineas ?? []) this.lineas.push(this.linea(linea.productoId, linea.servicioId, linea.cantidad, linea.fraccionId));
         if (!this.lineas.length) this.lineas.push(this.linea());
+        this.pasoCotizacion = 0;
         this.modal = true;
       },
       error: (error: unknown) => this.toast.error(problemText(error)),
@@ -220,6 +226,33 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
       next: () => { this.guardando = false; this.modal = false; this.toast.success(this.editando ? 'Cotización actualizada.' : 'Cotización emitida.'); this.cargar(); },
       error: (error: unknown) => { this.guardando = false; applyServerErrors(this.form, error); this.errorFormulario = problemText(error); },
     });
+  }
+
+  get puedeContinuarCotizacion(): boolean {
+    if (this.pasoCotizacion === 0) return this.form.controls.sedeId.valid;
+    if (this.pasoCotizacion === 1) return this.lineas.valid;
+    if (this.pasoCotizacion === 2) return this.form.controls.observaciones.valid;
+    return this.form.valid;
+  }
+
+  continuarCotizacion(): void {
+    if (!this.puedeContinuarCotizacion) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    if (this.pasoCotizacion === this.pasosCotizacion.length - 1) {
+      this.guardar();
+      return;
+    }
+    this.pasoCotizacion++;
+  }
+
+  retrocederCotizacion(): void {
+    this.pasoCotizacion = Math.max(0, this.pasoCotizacion - 1);
+  }
+
+  opcionCotizacion(options: SelectOption[], value: string): string {
+    return options.find((option) => option.value === value)?.label || 'No especificado';
   }
 
   ver(row: unknown): void {
@@ -305,8 +338,8 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
     if (!item.id || this.documentoId) return;
     this.documentoId = item.id;
     this.reportes.cotizacion(item.id, formato).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => { this.documentoId = ''; this.toast.success(formato === 'pdf' ? 'Cotización PDF descargada.' : 'Cotización Excel descargada.'); },
-      error: (error: unknown) => { this.documentoId = ''; this.toast.error(problemText(error)); },
+      next: () => { this.documentoId = ''; },
+      error: () => { this.documentoId = ''; },
     });
   }
 

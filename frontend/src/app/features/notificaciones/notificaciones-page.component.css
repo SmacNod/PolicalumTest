@@ -1,4 +1,4 @@
-
+﻿
 /* ============================================================
    POLICALUM ERP — NOTIFICACIONES
    Diseño profesional | Responsive | Tema claro y oscuro
@@ -101,7 +101,7 @@
   border-radius: var(--radius-full);
   background: color-mix(in srgb, currentColor 14%, transparent);
 
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: var(--weight-bold);
 }
 
@@ -407,7 +407,7 @@
 
   .filtros-avisos > button {
     padding-inline: 5px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .aviso-card {
@@ -415,11 +415,11 @@
   }
 
   .aviso-card .tipo {
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .aviso-card h2 {
-    font-size: 14px;
+    font-size: 0.8750rem;
   }
 
 }

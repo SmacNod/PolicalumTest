@@ -1,18 +1,48 @@
 {
-  "name": "POLICALUM",
+  "name": "POLICALUM ERP",
   "short_name": "POLICALUM",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#1A1C2B",
+  "theme_color": "#1A1C2B",
   "lang": "es",
+  "description": "Ventas, inventario, compras, finanzas y recursos humanos de POLICALUM.",
+  "categories": ["business", "productivity"],
+  "orientation": "any",
   "icons": [
     {
-      "src": "/POLICALUM.png",
+      "src": "/policalum-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/policalum-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/policalum-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Inicio",
+      "short_name": "Inicio",
+      "url": "/inicio",
+      "icons": [{ "src": "/policalum-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Notificaciones",
+      "short_name": "Avisos",
+      "url": "/modules/notificaciones",
+      "icons": [{ "src": "/policalum-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

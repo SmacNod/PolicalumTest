@@ -1,6 +1,6 @@
 ﻿
 /* =========================================================
-   POLICALUM ERP â€” PORTAFOLIO WEB
+   POLICALUM ERP — PORTAFOLIO WEB
    Responsive: XXS / XS / S / M / L / XL / XXL
    Compatible con modo oscuro y modo claro
    Basado en el Design System global
@@ -365,7 +365,7 @@
   -webkit-line-clamp: 2;
 }
 
-/* ImÃ¡genes */
+/* Imágenes */
 
 .portfolio-thumbnail-wrapper {
   display: flex;
@@ -413,7 +413,7 @@
 
 
 /* =========================================================
-   06. ESTADOS DE PUBLICACIÃ“N
+   06. ESTADOS DE PUBLICACIÓN
    ========================================================= */
 
 .module-page .badge-success {
@@ -430,7 +430,7 @@
 
 
 /* =========================================================
-   07. TARJETAS MÃ“VILES
+   07. TARJETAS MÓVILES
    ========================================================= */
 
 .portfolio-mobile-list {
@@ -532,7 +532,7 @@
   overflow-wrap: anywhere;
 }
 
-/* InformaciÃ³n */
+/* Información */
 
 .portfolio-card-main {
   flex: 1;
@@ -578,7 +578,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Indicador acordeÃ³n */
+/* Indicador acordeón */
 
 .portfolio-chevron {
   display: flex;
@@ -614,7 +614,7 @@
 
 
 /* =========================================================
-   08. DETALLES DEL ACORDEÃ“N
+   08. DETALLES DEL ACORDEÓN
    ========================================================= */
 
 .portfolio-card-details {
@@ -683,7 +683,7 @@
   border-top: 1px solid var(--pf-border);
 }
 
-/* Botones mÃ³viles */
+/* Botones móviles */
 
 .portfolio-card-actions {
   display: grid;

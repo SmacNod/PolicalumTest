@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { vi } from 'vitest';
 import { ColumnDef } from '../../models/ui.models';
 import { DataTableComponent } from './data-table.component';
 
@@ -91,6 +92,24 @@ describe('DataTableComponent responsive', () => {
     fixture.destroy();
   });
 
+  it('closes the mobile sheet with Escape and restores focus to its row', async () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    setMobileMode(fixture, 'sheet');
+    const root = fixture.nativeElement as HTMLElement;
+    const row = root.querySelector<HTMLButtonElement>('.mobile-compact-row')!;
+    row.focus();
+    row.click();
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+
+    expect(root.querySelector('.mobile-sheet-backdrop')).toBeNull();
+    expect(document.activeElement).toBe(row);
+    fixture.destroy();
+  });
+
   it('keeps a matrix table available with a horizontal-scroll hint', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     setMobileMode(fixture, 'matrix');
@@ -98,6 +117,23 @@ describe('DataTableComponent responsive', () => {
 
     expect(root.querySelector('.table-wrap.is-matrix .desktop-table')).not.toBeNull();
     expect(root.querySelector('.table-scroll-hint')?.textContent).toContain('Desliza horizontalmente');
+    fixture.destroy();
+  });
+
+  it('supports keyboard sorting and exposes sortable headers as interactive', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.columns[0].sortable = true;
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(DataTableComponent)).componentInstance as DataTableComponent;
+    const sortChange = vi.fn();
+    component.sortChange.subscribe(sortChange);
+    const header = fixture.nativeElement.querySelector('.desktop-table th.sortable') as HTMLElement;
+
+    expect(header.getAttribute('role')).toBe('button');
+    expect(header.getAttribute('tabindex')).toBe('0');
+    header.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    expect(sortChange).toHaveBeenCalledWith({ key: 'nombre', direction: 'asc' });
     fixture.destroy();
   });
 

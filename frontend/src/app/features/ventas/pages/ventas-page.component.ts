@@ -12,6 +12,7 @@ import { FormFieldComponent } from '../../../shared/components/form-field/form-f
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { ExportButtonsComponent } from '../../../shared/components/export-buttons/export-buttons.component';
 import { PaymentMethodComponent } from '../../../shared/components/payment-method/payment-method.component';
+import { WizardComponent } from '../../../shared/components/wizard/wizard.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
 import { ColumnDef, SelectOption } from '../../../shared/models/ui.models';
@@ -34,7 +35,7 @@ import { VentasApiService } from '../data-access/ventas.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-ventas-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, PenPipe, VentaTicketComponent, PaymentMethodComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ExportButtonsComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, WizardComponent, PenPipe, VentaTicketComponent, PaymentMethodComponent],
   templateUrl: './ventas-page.component.html',
   styleUrls: ['./ventas-page.component.css', './ventas-page.component.part2.css'],
 })
@@ -77,6 +78,8 @@ export class VentasPageComponent implements OnInit, OnDestroy {
   totalEstimado = 0;
   totalCompleto = true;
   modal = false;
+  pasoVenta = 0;
+  readonly pasosVenta = ['Datos', 'Ítems', 'Pago', 'Confirmar'];
   guardando = false;
   errorFormulario: string | null = null;
   detalle: Api.VentaDetalleResponseDTO | null = null;
@@ -131,7 +134,40 @@ export class VentasPageComponent implements OnInit, OnDestroy {
     this.lineas.push(this.linea());
     this.pagos.push(this.pago());
     this.recalcularTotal();
+    this.pasoVenta = 0;
     this.modal = true;
+  }
+
+  get puedeContinuarVenta(): boolean {
+    if (this.pasoVenta === 0) {
+      return this.form.controls.sedeId.valid
+        && this.form.controls.almacenId.valid
+        && this.form.controls.turnoCajaId.valid
+        && !!this.cajaAbierta;
+    }
+    if (this.pasoVenta === 1) return this.lineas.valid;
+    if (this.pasoVenta === 2) return this.pagos.valid;
+    return this.form.valid && !!this.cajaAbierta;
+  }
+
+  continuarVenta(): void {
+    if (!this.puedeContinuarVenta) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    if (this.pasoVenta === this.pasosVenta.length - 1) {
+      this.guardar();
+      return;
+    }
+    this.pasoVenta++;
+  }
+
+  retrocederVenta(): void {
+    this.pasoVenta = Math.max(0, this.pasoVenta - 1);
+  }
+
+  opcionVenta(options: SelectOption[], value: string): string {
+    return options.find((option) => option.value === value)?.label || 'No especificado';
   }
 
   guardar(): void {

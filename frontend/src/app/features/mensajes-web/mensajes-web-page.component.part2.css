@@ -21,7 +21,7 @@
 
   .wa-filtros .btn {
     padding: 5px 8px;
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .wa-hilo-cabeza {
@@ -37,7 +37,7 @@
   }
 
   .wa-acciones .btn {
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .wa-ficha {
@@ -69,7 +69,7 @@
   }
 
   .wa-burbuja p {
-    font-size: 14px;
+    font-size: 0.8750rem;
   }
 }
 
@@ -93,15 +93,15 @@
     width: 48px;
     height: 48px;
     flex-basis: 48px;
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 
   .wa-item-cabeza strong {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .wa-preview {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .wa-hilo-cabeza {
@@ -110,11 +110,11 @@
   }
 
   .wa-hilo-cabeza strong {
-    font-size: 16px;
+    font-size: 1.0000rem;
   }
 
   .wa-hilo-cabeza p {
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .wa-cuerpo {
@@ -128,7 +128,7 @@
   }
 
   .wa-burbuja p {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .wa-composer {
@@ -137,12 +137,12 @@
 
   .wa-composer .textarea {
     min-height: 50px;
-    font-size: 14px;
+    font-size: 0.8750rem;
   }
 
   .wa-composer > button {
     min-height: 50px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }
 
@@ -165,13 +165,13 @@
 
   .wa-herramientas .input {
     height: 52px;
-    font-size: 16px;
+    font-size: 1.0000rem;
   }
 
   .wa-filtros .btn {
     min-height: 40px;
     padding: 8px 14px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .wa-item {
@@ -184,19 +184,19 @@
     width: 58px;
     height: 58px;
     flex-basis: 58px;
-    font-size: 20px;
+    font-size: 1.2500rem;
   }
 
   .wa-item-cabeza strong {
-    font-size: 18px;
+    font-size: 1.1250rem;
   }
 
   .wa-item-cabeza time {
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .wa-preview {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .wa-hilo-cabeza {
@@ -205,17 +205,17 @@
   }
 
   .wa-hilo-cabeza strong {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .wa-hilo-cabeza p {
-    font-size: 14px;
+    font-size: 0.8750rem;
   }
 
   .wa-acciones .btn {
     min-height: 40px;
     padding: 9px 13px;
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .wa-cuerpo {
@@ -230,12 +230,12 @@
   }
 
   .wa-burbuja p {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 
   .wa-burbuja small,
   .wa-burbuja time {
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .wa-composer {
@@ -245,13 +245,13 @@
 
   .wa-composer .textarea {
     min-height: 60px;
-    font-size: 16px;
+    font-size: 1.0000rem;
   }
 
   .wa-composer > button {
     min-width: 130px;
     min-height: 60px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 }
 
@@ -318,7 +318,7 @@
 }
 
 /* =========================================================
-   20. MÃ“VILES
+   20. MÓVILES
    381px - 600px
 ========================================================= */
 
@@ -334,12 +334,12 @@
   }
 
   .wa-titulo h1 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
 
   .wa-titulo p {
     max-width: 100%;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .wa {
@@ -353,7 +353,7 @@
     border-radius: 12px;
   }
 
-  /* NavegaciÃ³n lista/chat */
+  /* Navegación lista/chat */
 
   .wa.viendo .wa-lista,
   .wa:not(.viendo) .wa-hilo {
@@ -377,7 +377,7 @@
 
   .wa-herramientas .input {
     height: 43px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .wa-filtros {
@@ -395,7 +395,7 @@
     flex: 0 0 auto;
     min-height: 34px;
     padding: 7px 12px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   /* Conversaciones */
@@ -413,15 +413,15 @@
   }
 
   .wa-item-cabeza strong {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .wa-item-cabeza time {
-    font-size: 9px;
+    font-size: 0.6875rem;
   }
 
   .wa-preview {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   /* Encabezado del chat */
@@ -438,14 +438,14 @@
     display: inline-flex;
     min-height: 35px;
     padding: 6px 9px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .wa-hilo-cabeza .wa-avatar {
     width: 38px;
     height: 38px;
     flex-basis: 38px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .wa-hilo-cabeza > div.min-w-0 {
@@ -454,11 +454,11 @@
   }
 
   .wa-hilo-cabeza strong {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .wa-hilo-cabeza p {
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   /* Acciones */
@@ -483,7 +483,7 @@
     flex: 0 0 auto;
     min-height: 33px;
     padding: 6px 9px;
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   /* Ficha */
@@ -497,13 +497,13 @@
   }
 
   .wa-ficha label {
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .wa-ficha .input,
   .wa-ficha .select {
     height: 37px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .wa-ficha .wa-acciones {
@@ -526,20 +526,20 @@
   }
 
   .wa-burbuja p {
-    font-size: 12px;
+    font-size: 0.7500rem;
     line-height: 1.5;
   }
 
   .wa-burbuja small {
-    font-size: 9px;
+    font-size: 0.6875rem;
   }
 
   .wa-burbuja time {
-    font-size: 9px;
+    font-size: 0.6875rem;
   }
 
   .wa-nota {
-    font-size: 10px;
+    font-size: 0.6875rem;
     padding: 10px;
   }
 
@@ -555,19 +555,19 @@
     min-height: 42px;
     max-height: 110px;
     padding: 10px 11px;
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .wa-composer > button {
     min-width: 72px;
     min-height: 42px;
     padding: 8px 10px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
 /* =========================================================
-   21. MÃ“VILES PEQUEÃ‘OS
+   21. MÓVILES PEQUEÑOS
    Hasta 380px
 ========================================================= */
 
@@ -583,11 +583,11 @@
   }
 
   .wa-titulo h1 {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .wa-titulo p {
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .wa-herramientas {
@@ -596,7 +596,7 @@
 
   .wa-filtros .btn {
     padding: 6px 9px;
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .wa-item {
@@ -609,19 +609,19 @@
     width: 39px;
     height: 39px;
     flex-basis: 39px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .wa-item-cabeza strong {
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .wa-item-cabeza time {
-    font-size: 8px;
+    font-size: 0.6875rem;
   }
 
   .wa-preview {
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .wa-hilo-cabeza {
@@ -632,7 +632,7 @@
   .wa-volver {
     min-height: 32px;
     padding: 5px 7px;
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
   .wa-hilo-cabeza .wa-avatar {
@@ -642,7 +642,7 @@
   }
 
   .wa-hilo-cabeza strong {
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .wa-ficha {
@@ -663,7 +663,7 @@
   }
 
   .wa-burbuja p {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .wa-composer {
@@ -674,12 +674,12 @@
   .wa-composer > button {
     min-width: 65px;
     padding: 7px;
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 }
 
 /* =========================================================
-   22. MODO DÃA / NOCHE Y TRANSICIONES
+   22. MODO DÍA / NOCHE Y TRANSICIONES
    Se respetan las variables del tema del ERP
 ========================================================= */
 
@@ -719,13 +719,13 @@
   border: 1px solid var(--color-border, #e5e7eb);
 }
 .wa-datos div { display: grid; gap: 2px; }
-.wa-datos dt { margin: 0; color: var(--color-text-muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.wa-datos dt { margin: 0; color: var(--color-text-muted); font-size: 0.7500rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .wa-datos dd { margin: 0; color: var(--color-text); white-space: pre-wrap; }
 
 .wa-fila { position: relative; }
 .wa-fila .wa-item { padding-right: 46px; }
-.wa-fila .wa-item.nuevo strong { font-weight: 800; }
-.wa-fila .wa-item.nuevo .wa-preview { color: var(--color-text); font-weight: 650; }
+.wa-fila .wa-item.nuevo strong { font-weight: 700; }
+.wa-fila .wa-item.nuevo .wa-preview { color: var(--color-text); font-weight: 600; }
 .wa-lado {
   position: absolute;
   top: 8px;
@@ -744,7 +744,7 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 18px;
+  font-size: 1.1250rem;
   line-height: 1;
 }
 .wa-kebab:hover { background: var(--color-surface); color: var(--color-text); }
@@ -772,7 +772,7 @@
   color: var(--color-text);
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .wa-menu button:hover { background: var(--color-surface-raised); }
 .wa-menu button.peligro { color: var(--color-danger, #d64545); }

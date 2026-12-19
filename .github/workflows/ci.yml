@@ -59,6 +59,34 @@ jobs:
       - name: Suite de pruebas del ERP
         working-directory: frontend
         run: npm run test -- --watch=false
+      - name: Auditoría de dependencias de producción
+        working-directory: frontend
+        run: npm audit --omit=dev --registry=https://registry.npmjs.org
+      - name: Instalar navegador E2E
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Pruebas E2E y accesibilidad
+        working-directory: frontend
+        run: npm run e2e
+      - name: Auditoría Lighthouse
+        working-directory: frontend
+        run: npm run lighthouse
+      - name: Publicar evidencias E2E
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: warn
+      - name: Publicar reporte Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-lighthouse-report
+          path: frontend/.lighthouseci/
+          if-no-files-found: warn
       - name: Pruebas del sitio
         working-directory: sitio_web
         run: npm ci && npm run test -- --watch=false

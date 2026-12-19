@@ -1,4 +1,4 @@
-<div class="mi-regimen">
+﻿<div class="mi-regimen">
 
   <header class="encabezado">
     <div>
@@ -60,7 +60,7 @@
           <div class="reparto-detalle" *ngIf="repartoHabilitado">
             <label class="campo">
               <span>% a repartir</span>
-              <input class="input" type="number" min="0" max="100" step="0.01" [(ngModel)]="porcentajeReparto" />
+              <input class="input" type="number" min="0" max="100" step="0.01" [(ngModel)]="porcentajeReparto" inputmode="decimal">
             </label>
             <label class="campo">
               <span>Base de cálculo</span>
@@ -70,7 +70,7 @@
             </label>
             <label class="campo">
               <span>Tope mensual (opcional)</span>
-              <input class="input" type="number" min="0" step="0.01" [(ngModel)]="topeRepartoMensual" placeholder="Sin tope" />
+              <input class="input" type="number" min="0" step="0.01" [(ngModel)]="topeRepartoMensual" placeholder="Sin tope" inputmode="decimal">
             </label>
           </div>
           <p class="alert alert-warning" *ngIf="repartoInvalido">

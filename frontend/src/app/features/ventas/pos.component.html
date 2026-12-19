@@ -1,4 +1,4 @@
-
+﻿
 <section class="pos" id="pos-inicio">
 
   <!-- ENCABEZADO DEL PUNTO DE VENTA -->
@@ -382,8 +382,9 @@
           </div>
 
           <div class="precio-base">
-            <span>Precio unitario</span>
-            <strong>{{ precioDe(producto) | pen }}</strong>
+            <button type="button" class="agregar-card" (click)="agregarProductoDesdeTarjeta(producto)">
+              + Agregar · {{ precioDe(producto) | pen }}
+            </button>
           </div>
 
           <button
@@ -535,7 +536,7 @@
               class="agregar"
               (click)="agregarServicio(servicio)">
 
-              Agregar al ticket
+              + Agregar · {{ servicio.precio | pen }}
 
               <em *ngIf="cantidadServicio(servicio.id) as llevados">
                 × {{ llevados }}
@@ -577,11 +578,15 @@
             <p>{{ textoTicket }}</p>
           </div>
 
-          <strong>
-            {{ total | pen }}
-          </strong>
+          <strong class="ticket-count">{{ carrito.length }} {{ carrito.length === 1 ? 'ítem' : 'ítems' }}</strong>
 
         </header>
+
+        <ol class="ticket-steps" aria-label="Progreso de venta">
+          <li [class.done]="sedeId && almacenId">1. Almacén</li>
+          <li [class.done]="carrito.length">2. Ítems</li>
+          <li [class.done]="checkoutAbierto">3. Cobro</li>
+        </ol>
 
 
         <!-- PRODUCTOS AGREGADOS -->
@@ -629,7 +634,7 @@
                   step="1"
                   [ngModel]="linea.cantidad"
                   (ngModelChange)="fijarCantidad(i, $event)"
-                  [attr.aria-label]="'Cantidad de ' + linea.nombre">
+                  [attr.aria-label]="'Cantidad de ' + linea.nombre" inputmode="decimal">
 
                 <button
                   type="button"
@@ -809,6 +814,7 @@
               [attr.aria-pressed]="metodo === pago.code"
               (click)="metodo = pago.code">
               <app-icon [name]="pago.icon" aria-hidden="true"></app-icon>
+              <span>{{ pago.label }}</span>
             </button>
           </div>
 

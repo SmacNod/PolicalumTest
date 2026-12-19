@@ -11,6 +11,7 @@ import { FilterBarComponent } from '../../../shared/components/filter-bar/filter
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { PhoneInputComponent } from '../../../shared/components/phone-input/phone-input.component';
 import { ColumnDef } from '../../../shared/models/ui.models';
 import { LookupService } from '../../../shared/services/lookup.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -22,7 +23,7 @@ import { ProveedoresApiService } from '../data-access/proveedores.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-proveedores-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, PhoneInputComponent],
   templateUrl: './proveedores-page.component.html',
   styleUrls: ['./proveedores-page.component.css'],
 })

@@ -1,4 +1,4 @@
-
+﻿
 /* ============================================================
    POLICALUM ERP
    SELECTOR DE SEDES — PROFILE SELECTION UI
@@ -16,13 +16,7 @@
   min-height: 100vh;
   min-height: 100dvh;
 
-  font-family: var(
-    --font-sans,
-    "Segoe UI",
-    Inter,
-    system-ui,
-    sans-serif
-  );
+  font-family: var(--font-sans);
 
   color: var(--color-text, #f4f7fb);
   background: var(--color-bg, #1A1C2B);
@@ -213,8 +207,8 @@
 .empresa {
   color: var(--color-text);
 
-  font-size: 0.9rem;
-  font-weight: 800;
+  font-size: 0.9000rem;
+  font-weight: 700;
   letter-spacing: 0.16em;
 
   text-transform: uppercase;
@@ -230,8 +224,8 @@
 
   color: var(--color-info);
 
-  font-size: 0.73rem;
-  font-weight: 750;
+  font-size: 0.7300rem;
+  font-weight: 700;
   letter-spacing: 0.18em;
 
   text-transform: uppercase;
@@ -260,7 +254,7 @@
   color: var(--color-text);
 
   font-size: clamp(2rem, 4vw, 3.35rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.15;
 
@@ -284,7 +278,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 0.92rem;
+  font-size: 0.9200rem;
   font-weight: 400;
   line-height: 1.65;
 }
@@ -298,7 +292,7 @@
   z-index: 1;
 
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.9000rem;
 }
 
 .estado-carga {
@@ -499,7 +493,7 @@
 }
 
 .medalla app-icon {
-  font-size: 2.5rem;
+  font-size: 2.5000rem;
 }
 
 .medalla img {
@@ -525,8 +519,8 @@
 
   color: var(--color-text);
 
-  font-size: 1rem;
-  font-weight: 750;
+  font-size: 1.0000rem;
+  font-weight: 700;
   line-height: 1.4;
 
   text-align: center;
@@ -550,7 +544,7 @@
 
   color: var(--color-text-muted);
 
-  font-size: 0.79rem;
+  font-size: 0.7900rem;
   line-height: 1.45;
 
   text-align: center;
@@ -579,8 +573,8 @@
 
   color: var(--color-primary);
 
-  font-size: 0.78rem;
-  font-weight: 750;
+  font-size: 0.7800rem;
+  font-weight: 700;
 
   opacity: 0;
 
@@ -591,7 +585,7 @@
 }
 
 .entrar span {
-  font-size: 1.05rem;
+  font-size: 1.0500rem;
 }
 
 /* ============================================================
@@ -704,7 +698,7 @@
   color: var(--color-text-muted);
 
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.8400rem;
   font-weight: 600;
 
   background: transparent;
@@ -866,19 +860,19 @@
   }
 
   .medalla app-icon {
-    font-size: 2rem;
+    font-size: 2.0000rem;
   }
 
   .tarjeta strong {
-    font-size: 0.9rem;
+    font-size: 0.9000rem;
   }
 
   .lugar {
-    font-size: 0.73rem;
+    font-size: 0.7300rem;
   }
 
   .entrar {
-    font-size: 0.72rem;
+    font-size: 0.7200rem;
     opacity: 1;
   }
 }
@@ -907,20 +901,20 @@
   }
 
   .empresa {
-    font-size: 0.76rem;
+    font-size: 0.7600rem;
     letter-spacing: 0.1em;
   }
 
   .bienvenida h1 {
-    font-size: 1.75rem;
+    font-size: 1.7500rem;
   }
 
   .pregunta {
-    font-size: 0.98rem;
+    font-size: 0.9800rem;
   }
 
   .subpregunta {
-    font-size: 0.82rem;
+    font-size: 0.8200rem;
   }
 
   .rejilla {
@@ -942,19 +936,19 @@
   }
 
   .medalla app-icon {
-    font-size: 1.7rem;
+    font-size: 1.7000rem;
   }
 
   .tarjeta strong {
-    font-size: 0.82rem;
+    font-size: 0.8200rem;
   }
 
   .lugar {
-    font-size: 0.69rem;
+    font-size: 0.6900rem;
   }
 
   .entrar {
-    font-size: 0.67rem;
+    font-size: 0.6875rem;
     opacity: 1;
   }
 }

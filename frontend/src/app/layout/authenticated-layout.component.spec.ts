@@ -35,4 +35,11 @@ describe('AuthenticatedLayoutComponent', () => {
   it('does not render a footer on authenticated ERP views', () => {
     expect(fixture.nativeElement.querySelector('app-footer')).toBeNull();
   });
+
+  it('places the main column after the sidebar instead of overlapping it', () => {
+    const shell = fixture.nativeElement.querySelector('.app-shell') as HTMLElement;
+    const main = fixture.nativeElement.querySelector('.app-main') as HTMLElement;
+    expect(getComputedStyle(shell).display).toBe('grid');
+    expect(getComputedStyle(main).gridColumn).toBe('2');
+  });
 });

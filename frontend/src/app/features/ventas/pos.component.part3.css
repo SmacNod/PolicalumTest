@@ -27,8 +27,8 @@
   color: #fff;
   background: var(--pos-success);
   border-radius: 50%;
-  font-size: 1.1rem;
-  font-weight: 900;
+  font-size: 1.1000rem;
+  font-weight: 700;
 }
 
 .venta-exito > div {
@@ -36,14 +36,14 @@
 }
 
 .venta-exito strong {
-  font-size: 0.9rem;
-  font-weight: 850;
+  font-size: 0.9000rem;
+  font-weight: 700;
 }
 
 .venta-exito p {
   margin: 5px 0 0;
   color: var(--pos-muted);
-  font-size: 0.78rem;
+  font-size: 0.7800rem;
   overflow-wrap: anywhere;
 }
 
@@ -61,8 +61,8 @@
   gap: 7px;
   border-radius: 9px;
   cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 750;
+  font-size: 0.8000rem;
+  font-weight: 700;
   transition: all 0.2s ease;
 }
 
@@ -83,7 +83,7 @@
 
 
 /* =========================================================
-   29. PANTALLAS XL â€” 1600 PX EN ADELANTE
+   29. PANTALLAS XL — 1600 PX EN ADELANTE
    ========================================================= */
 
 @media (min-width: 1600px) {
@@ -114,7 +114,7 @@
 
 
 /* =========================================================
-   30. LAPTOP â€” HASTA 1200 PX
+   30. LAPTOP — HASTA 1200 PX
    ========================================================= */
 
 @media (max-width: 1200px) {
@@ -142,7 +142,7 @@
 
 
 /* =========================================================
-   31. TABLET HORIZONTAL â€” HASTA 1000 PX
+   31. TABLET HORIZONTAL — HASTA 1000 PX
    ========================================================= */
 
 @media (max-width: 1000px) {
@@ -168,7 +168,7 @@
 
 
 /* =========================================================
-   32. TABLET VERTICAL â€” HASTA 768 PX
+   32. TABLET VERTICAL — HASTA 768 PX
    ========================================================= */
 
 @media (max-width: 768px) {
@@ -182,7 +182,7 @@
   }
 
   .pos-intro h1 {
-    font-size: 1.75rem;
+    font-size: 1.7500rem;
   }
 
   .pos-intro > p:last-child {
@@ -196,7 +196,7 @@
   }
 
   .pasos .paso-texto {
-    font-size: 0.74rem;
+    font-size: 0.7400rem;
   }
 
   .contexto {
@@ -227,7 +227,7 @@
 
 
 /* =========================================================
-   33. MÃ“VIL â€” HASTA 600 PX
+   33. MÓVIL — HASTA 600 PX
    ========================================================= */
 
 @media (max-width: 600px) {
@@ -243,15 +243,15 @@
 
   .pos-intro .kicker {
     margin-bottom: 6px;
-    font-size: 0.72rem;
+    font-size: 0.7200rem;
   }
 
   .pos-intro h1 {
-    font-size: 1.55rem;
+    font-size: 1.5500rem;
   }
 
   .pos-intro > p:last-child {
-    font-size: 0.85rem;
+    font-size: 0.8500rem;
     line-height: 1.55;
   }
 
@@ -271,11 +271,11 @@
     width: 30px;
     height: 30px;
     flex-basis: 30px;
-    font-size: 0.83rem;
+    font-size: 0.8300rem;
   }
 
   .pasos .paso-texto {
-    font-size: 0.66rem;
+    font-size: 0.6875rem;
     line-height: 1.25;
   }
 
@@ -303,7 +303,7 @@
   .tabs button {
     min-height: 39px;
     padding: 8px 10px;
-    font-size: 0.76rem;
+    font-size: 0.7600rem;
   }
 
   .fichas {
@@ -327,7 +327,7 @@
   }
 
   .ficha-copy h2 {
-    font-size: 0.9rem;
+    font-size: 0.9000rem;
   }
 
   .pin {
@@ -366,7 +366,7 @@
   }
 
   .ticket-head h2 {
-    font-size: 1.05rem;
+    font-size: 1.0500rem;
   }
 
   .ticket-mini {
@@ -376,17 +376,17 @@
     min-height: 52px;
     padding: 11px 13px;
     border-radius: 13px;
-    font-size: 0.79rem;
+    font-size: 0.7900rem;
   }
 
   .guardar button {
-    font-size: 0.69rem;
+    font-size: 0.6900rem;
   }
 }
 
 
 /* =========================================================
-   34. MÃ“VILES PEQUEÃ‘OS â€” HASTA 420 PX
+   34. MÓVILES PEQUEÑOS — HASTA 420 PX
    ========================================================= */
 
 @media (max-width: 420px) {
@@ -397,11 +397,11 @@
   }
 
   .pos-intro h1 {
-    font-size: 1.42rem;
+    font-size: 1.4200rem;
   }
 
   .pos-intro > p:last-child {
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
   }
 
   .pasos {
@@ -418,11 +418,11 @@
     width: 27px;
     height: 27px;
     flex-basis: 27px;
-    font-size: 0.78rem;
+    font-size: 0.7800rem;
   }
 
   .pasos .paso-texto {
-    font-size: 0.61rem;
+    font-size: 0.6875rem;
   }
 
   .contexto,
@@ -437,7 +437,7 @@
   }
 
   .corte strong {
-    font-size: 0.91rem;
+    font-size: 0.9100rem;
   }
 
   .linea-acciones {
@@ -455,7 +455,7 @@
 
 
 /* =========================================================
-   35. MÃ“VILES MUY PEQUEÃ‘OS â€” HASTA 360 PX
+   35. MÓVILES MUY PEQUEÑOS — HASTA 360 PX
    ========================================================= */
 
 @media (max-width: 360px) {
@@ -464,11 +464,11 @@
   }
 
   .pos-intro h1 {
-    font-size: 1.3rem;
+    font-size: 1.3000rem;
   }
 
   .pasos .paso-texto {
-    font-size: 0.56rem;
+    font-size: 0.6875rem;
   }
 
   .pasos li button {
@@ -486,7 +486,7 @@
   }
 
   .ficha-copy h2 {
-    font-size: 0.84rem;
+    font-size: 0.8400rem;
   }
 
   .cortes {
@@ -498,13 +498,13 @@
   }
 
   .linea-acciones > strong {
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
   }
 }
 
 
 /* =========================================================
-   36. PANTALLAS BAJAS Y REDUCCIÃ“N DE MOVIMIENTO
+   36. PANTALLAS BAJAS Y REDUCCIÓN DE MOVIMIENTO
    ========================================================= */
 
 @media (max-height: 650px) and (min-width: 1001px) {
@@ -628,7 +628,7 @@
   flex-direction: column;
   gap: 6px;
   color: var(--pos-muted);
-  font-size: 0.76rem;
+  font-size: 0.7600rem;
   font-weight: 700;
 }
 
@@ -648,7 +648,7 @@
   align-items: center;
   gap: 6px;
   color: var(--pos-muted);
-  font-size: 0.76rem;
+  font-size: 0.7600rem;
   font-weight: 700;
 }
 
@@ -664,8 +664,8 @@
   border: 1px solid var(--pos-border);
   border-radius: 9px;
   cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 750;
+  font-size: 0.7800rem;
+  font-weight: 700;
 }
 
 .pos .vista-catalogo button.activo {
@@ -680,8 +680,8 @@
   gap: 12px;
   padding: 0 12px;
   color: var(--pos-muted);
-  font-size: 0.72rem;
-  font-weight: 750;
+  font-size: 0.7200rem;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -727,7 +727,7 @@
 
 .pos .corte strong {
   flex: 0 0 auto;
-  font-size: 0.88rem;
+  font-size: 0.8800rem;
 }
 
 .pos .corte small {
@@ -748,8 +748,8 @@
   border: 1px dashed var(--pos-border-strong);
   border-radius: 9px;
   cursor: pointer;
-  font-size: 0.76rem;
-  font-weight: 750;
+  font-size: 0.7600rem;
+  font-weight: 700;
 }
 
 .pos .ver-mas-fracciones:hover {
@@ -784,17 +784,17 @@
 }
 
 .pos .fichas.tabla .ficha-copy h2 {
-  font-size: 0.85rem;
+  font-size: 0.8500rem;
 }
 
 .pos .fichas.tabla .ficha-copy .meta {
   margin-bottom: 5px;
-  font-size: 0.7rem;
+  font-size: 0.7000rem;
 }
 
 .pos .fichas.tabla .stock-pill {
   padding: 3px 6px;
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
 }
 
 .pos .fichas.tabla .pin {
@@ -809,12 +809,12 @@
   flex-direction: column;
   gap: 3px;
   color: var(--pos-muted);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 
 .pos .fichas.tabla .precio-base strong {
   color: var(--pos-primary);
-  font-size: 0.9rem;
+  font-size: 0.9000rem;
 }
 
 .pos .fichas.tabla .cortes {
@@ -830,17 +830,17 @@
 }
 
 .pos .fichas.tabla .corte-nombre {
-  font-size: 0.72rem;
+  font-size: 0.7200rem;
 }
 
 .pos .fichas.tabla .corte strong {
-  font-size: 0.78rem;
+  font-size: 0.7800rem;
 }
 
 .pos .fichas.tabla .ver-mas-fracciones {
   min-height: 42px;
   padding: 6px;
-  font-size: 0.7rem;
+  font-size: 0.7000rem;
 }
 
 .pos .fichas.tabla .simple {
@@ -851,7 +851,7 @@
 }
 
 .pos .fichas.tabla .simple > strong {
-  font-size: 0.92rem;
+  font-size: 0.9200rem;
 }
 
 .pos .fichas.tabla .simple .agregar {
@@ -885,8 +885,8 @@
   border: 1px solid var(--pos-primary);
   border-radius: 10px;
   cursor: pointer;
-  font-size: 0.88rem;
-  font-weight: 800;
+  font-size: 0.8800rem;
+  font-weight: 700;
 }
 
 .pos .finalizar-compra:hover:not(:disabled) {
@@ -894,7 +894,7 @@
 }
 
 .pos .finalizar-compra strong {
-  font-size: 1rem;
+  font-size: 1.0000rem;
 }
 
 .pos .finalizar-compra:disabled {
@@ -928,18 +928,18 @@
 
 .pos .checkout-resumen span {
   color: var(--pos-muted);
-  font-size: 0.72rem;
+  font-size: 0.7200rem;
 }
 
 .pos .checkout-resumen strong {
   color: var(--pos-text);
-  font-size: 0.94rem;
+  font-size: 0.9400rem;
   overflow-wrap: anywhere;
 }
 
 .pos .checkout-resumen > div:last-child strong {
   color: var(--pos-primary);
-  font-size: 1.15rem;
+  font-size: 1.1500rem;
 }
 
 .pos .checkout-grid {
@@ -963,7 +963,7 @@
 .pos .checkout-seccion h3 {
   margin: 0;
   color: var(--pos-text);
-  font-size: 0.98rem;
+  font-size: 0.9800rem;
 }
 
 .pos .checkout .opciones button {
@@ -986,7 +986,7 @@
 }
 
 .pos .checkout-seccion .nota {
-  font-size: 0.75rem;
+  font-size: 0.7500rem;
 }
 
 .pos .checkout .pagos {
@@ -1014,8 +1014,8 @@
   border: 1px solid var(--pos-border);
   border-radius: 9px;
   cursor: pointer;
-  font-size: 0.76rem;
-  font-weight: 750;
+  font-size: 0.7600rem;
+  font-weight: 700;
 }
 
 .pos .guardar-secundario:disabled {
@@ -1141,7 +1141,7 @@
 
 .pos .fichas:not(.tabla) .ficha-copy h2 {
   min-height: 2.3em;
-  font-size: 0.82rem;
+  font-size: 0.8200rem;
   line-height: 1.25;
 }
 
@@ -1149,7 +1149,7 @@
   display: -webkit-box;
   margin: 3px 0 5px;
   overflow: hidden;
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   line-height: 1.3;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
@@ -1161,7 +1161,7 @@
   max-width: 100%;
   padding: 4px 6px;
   overflow: hidden;
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1174,7 +1174,7 @@
   justify-content: space-between;
   gap: 8px;
   color: var(--pos-muted);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 
 .pos .precio-base span {
@@ -1186,7 +1186,7 @@
 .pos .precio-base strong {
   flex: 0 0 auto;
   color: var(--pos-primary);
-  font-size: 0.86rem;
+  font-size: 0.8600rem;
 }
 
 .pos .selector-fracciones {
@@ -1209,8 +1209,8 @@
   border: 1px solid var(--pos-border);
   border-radius: 8px;
   cursor: pointer;
-  font-size: 0.72rem;
-  font-weight: 850;
+  font-size: 0.7200rem;
+  font-weight: 700;
   line-height: 1;
   touch-action: manipulation;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
@@ -1262,7 +1262,7 @@
   color: #fff;
   background: var(--pos-success);
   border-radius: 999px;
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   font-style: normal;
   line-height: 1;
 }
@@ -1274,8 +1274,8 @@
   background: transparent;
   border: 0;
   cursor: pointer;
-  font-size: 0.68rem;
-  font-weight: 750;
+  font-size: 0.6875rem;
+  font-weight: 700;
   text-align: left;
 }
 
@@ -1299,7 +1299,7 @@
   border: 1px solid var(--pos-border);
   border-radius: 8px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
 }
 
 .pos .corte-extra span {
@@ -1336,18 +1336,18 @@
 }
 
 .pos .resumen-fraccion strong {
-  font-size: 0.78rem;
+  font-size: 0.7800rem;
 }
 
 .pos .resumen-fraccion > span {
   color: var(--pos-primary);
-  font-size: 0.92rem;
-  font-weight: 850;
+  font-size: 0.9200rem;
+  font-weight: 700;
 }
 
 .pos .resumen-fraccion small {
   color: var(--pos-muted);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   line-height: 1.35;
 }
 
@@ -1364,7 +1364,7 @@
   border: 0;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 1.15rem;
+  font-size: 1.1500rem;
 }
 
 .pos .fichas.tabla .ficha {
@@ -1494,3 +1494,26 @@
 }
 
 .pos .fichas .ficha-copy { container-type: inline-size; }
+
+/* Controles operativos: el tamaño táctil no depende del breakpoint. */
+.pos .pos-head .pasos li button,
+.pos .pos-acciones .btn,
+.pos .pos-acciones .caja-pendiente,
+.pos .tabs button,
+.pos .stepper button,
+.pos .quitar,
+.pos .guardar button,
+.pos .vista-catalogo button {
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .pos {
+    padding-bottom: calc(170px + env(safe-area-inset-bottom));
+  }
+
+  .ticket-mini {
+    bottom: calc(96px + max(8px, env(safe-area-inset-bottom)));
+    min-height: 52px;
+  }
+}

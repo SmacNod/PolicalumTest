@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Cotizaciones" subtitle="La cotización no mueve stock. Si el cliente no compra queda como no comprada; si acepta, se convierte en venta con la caja abierta." actionLabel="Nueva cotización" (action)="abrirCrear()"></app-page-header>
   <button type="button" class="btn btn-ghost" (click)="usarSeleccionAsistente()">Usar selección del asistente</button>
   <div *ngIf="nuevasWeb > 0" class="alert">Tienes una nueva cotización para visualizar.</div>
@@ -32,27 +32,51 @@
 </app-modal>
 
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar cotización' : 'Nueva cotización'" size="lg" (closed)="modal = false">
-  <form class="form-grid" [formGroup]="form">
-    <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field label="Sede" inputId="cot-f-sede" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="cot-f-sede" [options]="sedes" placeholder="Sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
-    <app-form-field label="Cliente" inputId="cot-f-cli"><app-select inputId="cot-f-cli" [options]="clientes" placeholder="Opcional" formControlName="clienteId"></app-select></app-form-field>
-    <app-form-field label="Vigencia" inputId="cot-f-vig"><input id="cot-f-vig" class="input" type="date" formControlName="fechaVigencia" /></app-form-field>
-    <app-form-field label="Observaciones" inputId="cot-f-obs" [error]="errorDe('observaciones')"><input id="cot-f-obs" class="input" formControlName="observaciones" /></app-form-field>
-    <div class="span-2" formArrayName="lineas">
-      <div class="form-grid" *ngFor="let linea of lineas.controls; let i = index" [formGroupName]="i">
-        <app-form-field label="Producto" [inputId]="'cot-prod-' + i"><app-select [inputId]="'cot-prod-' + i" [options]="productos" placeholder="Producto" formControlName="productoId"></app-select></app-form-field>
-        <app-form-field label="Fracción" [inputId]="'cot-frac-' + i" hint="Obligatoria si el producto se vende por fracción."><app-select [inputId]="'cot-frac-' + i" [options]="fraccionesLinea[i] || []" placeholder="Sin fracción" formControlName="fraccionId"></app-select></app-form-field>
-        <app-form-field label="Servicio" [inputId]="'cot-srv-' + i"><app-select [inputId]="'cot-srv-' + i" [options]="servicios" placeholder="Servicio" formControlName="servicioId"></app-select></app-form-field>
-        <app-form-field label="Cantidad" [inputId]="'cot-cant-' + i" [required]="true"><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" /></app-form-field>
-        <div class="filter-actions"><button type="button" class="btn btn-ghost btn-sm" (click)="quitarLinea(i)" [disabled]="lineas.length === 1">Quitar</button></div>
-      </div>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="agregarLinea()">Agregar línea</button>
-    </div>
-  </form>
-  <div modalFooter>
-    <button type="button" class="btn btn-ghost" (click)="modal = false">Cancelar</button>
-    <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="guardando">Guardar</button>
-  </div>
+  <app-wizard
+    [steps]="pasosCotizacion"
+    [currentStep]="pasoCotizacion"
+    [canContinue]="puedeContinuarCotizacion"
+    [busy]="guardando"
+    [showCancel]="true"
+    [finishLabel]="editando ? 'Guardar cotización' : 'Emitir cotización'"
+    (back)="retrocederCotizacion()"
+    (next)="continuarCotizacion()"
+    (cancel)="modal = false">
+    <form [formGroup]="form">
+      <div *ngIf="errorFormulario" class="alert alert-error">{{ errorFormulario }}</div>
+      <section *ngIf="pasoCotizacion === 0" class="form-grid" aria-label="Datos del cliente">
+        <app-form-field label="Sede" inputId="cot-f-sede" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="cot-f-sede" [options]="sedes" placeholder="Sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
+        <app-form-field label="Cliente" inputId="cot-f-cli"><app-select inputId="cot-f-cli" [options]="clientes" placeholder="Buscar cliente" formControlName="clienteId"></app-select></app-form-field>
+        <app-form-field class="span-2" label="Vigencia" inputId="cot-f-vig" hint="Formato local: DD/MM/YYYY"><input id="cot-f-vig" class="input" type="date" formControlName="fechaVigencia" /></app-form-field>
+      </section>
+      <section *ngIf="pasoCotizacion === 1" formArrayName="lineas" aria-label="Ítems de la cotización">
+        <article class="wizard-item" *ngFor="let linea of lineas.controls; let i = index" [formGroupName]="i">
+          <header><strong>Ítem {{ i + 1 }}</strong><button type="button" class="btn btn-ghost btn-sm" (click)="quitarLinea(i)" [disabled]="lineas.length === 1">Quitar ítem</button></header>
+          <div class="form-grid">
+            <app-form-field label="Producto" [inputId]="'cot-prod-' + i"><app-select [inputId]="'cot-prod-' + i" [options]="productos" placeholder="Buscar producto" formControlName="productoId"></app-select></app-form-field>
+            <app-form-field label="Fracción" [inputId]="'cot-frac-' + i" hint="Obligatoria si el producto se vende por fracción."><app-select [inputId]="'cot-frac-' + i" [options]="fraccionesLinea[i] || []" placeholder="Sin fracción" formControlName="fraccionId"></app-select></app-form-field>
+            <app-form-field label="Servicio" [inputId]="'cot-srv-' + i"><app-select [inputId]="'cot-srv-' + i" [options]="servicios" placeholder="Buscar servicio" formControlName="servicioId"></app-select></app-form-field>
+            <app-form-field label="Cantidad" [inputId]="'cot-cant-' + i" [required]="true"><input [id]="'cot-cant-' + i" class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+          </div>
+        </article>
+        <button type="button" class="btn btn-outline wizard-add" (click)="agregarLinea()">Agregar ítem</button>
+      </section>
+      <section *ngIf="pasoCotizacion === 2" aria-label="Observaciones">
+        <app-form-field label="Observaciones" inputId="cot-f-obs" [error]="errorDe('observaciones')" hint="Máximo 500 caracteres.">
+          <textarea id="cot-f-obs" class="textarea" formControlName="observaciones"></textarea>
+        </app-form-field>
+      </section>
+      <section *ngIf="pasoCotizacion === 3" aria-label="Revisión final">
+        <dl class="key-value-list">
+          <div><dt>Sede</dt><dd>{{ opcionCotizacion(sedes, form.controls.sedeId.value) }}</dd></div>
+          <div><dt>Cliente</dt><dd>{{ opcionCotizacion(clientes, form.controls.clienteId.value) }}</dd></div>
+          <div><dt>Ítems</dt><dd>{{ lineas.length }}</dd></div>
+          <div><dt>Vigencia</dt><dd>{{ form.controls.fechaVigencia.value || 'Sin fecha de vigencia' }}</dd></div>
+        </dl>
+        <app-truncate-text [text]="form.controls.observaciones.value || 'Sin observaciones adicionales.'"></app-truncate-text>
+      </section>
+    </form>
+  </app-wizard>
 </app-modal>
 
 <app-modal [open]="detalleAbierto" title="Detalle de cotización" size="lg" (closed)="detalleAbierto = false">
@@ -78,12 +102,15 @@
       </tbody>
       </table>
     </div>
-    <div *ngIf="detalle.cargos?.modificada" class="alert">La empresa modificó esta cotización. {{ detalle.cargos?.notaCambio }}</div>
+    <div *ngIf="detalle.cargos?.modificada" class="alert">
+      <strong>La empresa modificó esta cotización.</strong>
+      <app-truncate-text [text]="detalle.cargos?.notaCambio || ''"></app-truncate-text>
+    </div>
     <form *ngIf="puedeAjustar()" class="form-grid" [formGroup]="ajuste">
       <p class="span-2">Si el cálculo no cuadra, ajusta utilidad, pasaje u otros cargos y escribe qué cambió.</p>
-      <app-form-field label="Utilidad %" inputId="cot-util"><input id="cot-util" class="input" type="number" min="0" max="100" step="0.01" formControlName="utilidadPorcentaje" /></app-form-field>
-      <app-form-field label="Movilidad S/" inputId="cot-mov"><input id="cot-mov" class="input" type="number" min="0" step="0.01" formControlName="movilidadMonto" /></app-form-field>
-      <app-form-field label="Otros cargos S/" inputId="cot-otros"><input id="cot-otros" class="input" type="number" min="0" step="0.01" formControlName="otrosMonto" /></app-form-field>
+      <app-form-field label="Utilidad %" inputId="cot-util"><input id="cot-util" class="input" type="number" min="0" max="100" step="0.01" formControlName="utilidadPorcentaje" inputmode="decimal"></app-form-field>
+      <app-form-field label="Movilidad S/" inputId="cot-mov"><input id="cot-mov" class="input" type="number" min="0" step="0.01" formControlName="movilidadMonto" inputmode="decimal"></app-form-field>
+      <app-form-field label="Otros cargos S/" inputId="cot-otros"><input id="cot-otros" class="input" type="number" min="0" step="0.01" formControlName="otrosMonto" inputmode="decimal"></app-form-field>
       <app-form-field class="span-2" label="Detalle de otros cargos" inputId="cot-odet"><textarea id="cot-odet" class="textarea" formControlName="otrosDetalle"></textarea></app-form-field>
       <app-form-field class="span-2" label="Qué cambió" inputId="cot-nota" [required]="true"><textarea id="cot-nota" class="textarea" formControlName="notaCambio"></textarea></app-form-field>
     </form>
@@ -97,11 +124,11 @@
   <div *ngIf="!cajaAbierta" class="alert">Para convertir la cotización en venta abre la caja. <a routerLink="/modules/turnos-caja">Ir a Caja</a></div>
   <form class="form-grid" [formGroup]="convertir">
     <app-form-field label="Almacén" inputId="cot-c-alm" [required]="true"><app-select inputId="cot-c-alm" [options]="almacenes" placeholder="Almacén" formControlName="almacenId" [clearable]="false"></app-select></app-form-field>
-    <app-form-field label="Turno de caja" inputId="cot-c-turno" [required]="true" hint="Usa el turno abierto en Caja."><input id="cot-c-turno" class="input" formControlName="turnoCajaId" /></app-form-field>
+    <app-form-field label="Turno de caja" inputId="cot-c-turno" [required]="true" hint="Usa el turno abierto en Caja."><input type="text" id="cot-c-turno" class="input" formControlName="turnoCajaId" /></app-form-field>
     <app-form-field label="Comprobante" inputId="cot-c-tipo"><select id="cot-c-tipo" class="select" formControlName="tipoComprobante"><option value="BOLETA">Boleta</option><option value="FACTURA">Factura</option></select></app-form-field>
     <app-form-field label="Canal" inputId="cot-c-canal"><select id="cot-c-canal" class="select" formControlName="canalVenta"><option value="LOCAL">Local</option><option value="ONLINE">Online</option></select></app-form-field>
     <app-form-field label="Método" inputId="cot-c-met"><select id="cot-c-met" class="select" formControlName="metodoPago"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option></select></app-form-field>
-    <app-form-field label="Monto" inputId="cot-c-mon" [required]="true"><input id="cot-c-mon" class="input" type="number" min="0.01" step="0.01" formControlName="monto" /></app-form-field>
+    <app-form-field label="Monto" inputId="cot-c-mon" [required]="true"><input id="cot-c-mon" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="convertirAbierto = false">Cancelar</button>

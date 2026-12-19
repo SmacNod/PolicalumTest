@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { HeroCinematicComponent } from '../components/hero-cinematic.component';
 import { FichaProductoComponent } from '../components/ficha-producto.component';
 import { GaleriaMaterialesComponent } from '../components/galeria-materiales.component';
+import { MaterialLabComponent } from '../components/material-lab.component';
 import { MapaLocalComponent } from '../components/mapa-local.component';
 import { CmsStore } from '../core/cms.store';
 import { EmpresaStore } from '../core/empresa.store';
@@ -13,7 +14,7 @@ import { CategoriaPublica, ProductoPublico, ProyectoPublico, ServicioPublico } f
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, HeroCinematicComponent, FichaProductoComponent, GaleriaMaterialesComponent, MapaLocalComponent],
+  imports: [RouterLink, HeroCinematicComponent, FichaProductoComponent, GaleriaMaterialesComponent, MaterialLabComponent, MapaLocalComponent],
   templateUrl: './inicio.component.html',
 })
 export class InicioComponent implements OnInit, OnDestroy {

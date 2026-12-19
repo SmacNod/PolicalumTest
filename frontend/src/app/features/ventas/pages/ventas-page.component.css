@@ -6,7 +6,7 @@
    ========================================================= */
 
 /* =========================================================
-   1. VARIABLES Y CONFIGURACIÃ“N GENERAL
+   1. VARIABLES Y CONFIGURACIÓN GENERAL
    ========================================================= */
 
 :host {
@@ -167,7 +167,7 @@ app-venta-ticket {
 }
 
 /* =========================================================
-   4. TABLA PRINCIPAL â€” ESCRITORIO Y TABLET
+   4. TABLA PRINCIPAL — ESCRITORIO Y TABLET
    ========================================================= */
 
 .ventas-resultados {
@@ -298,15 +298,15 @@ app-venta-ticket {
 
 .mobile-sale-title {
   color: var(--venta-text);
-  font-size: 0.93rem;
-  font-weight: 750;
+  font-size: 0.9300rem;
+  font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .mobile-sale-subtitle {
   color: var(--venta-muted);
-  font-size: 0.8rem;
+  font-size: 0.8000rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -321,12 +321,12 @@ app-venta-ticket {
 
 .mobile-sale-total {
   color: var(--venta-primary);
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-size: 0.9500rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-/* Indicador de expansiÃ³n */
+/* Indicador de expansión */
 
 .mobile-sale-chevron {
   display: block;
@@ -343,7 +343,7 @@ app-venta-ticket {
   transform: rotate(225deg);
 }
 
-/* Contenido del acordeÃ³n */
+/* Contenido del acordeón */
 
 .mobile-sale-content {
   padding: 0 1rem 1rem;
@@ -382,21 +382,21 @@ app-venta-ticket {
 
 .mobile-sale-label {
   color: var(--venta-muted);
-  font-size: 0.72rem;
-  font-weight: 650;
+  font-size: 0.7200rem;
+  font-weight: 600;
   line-height: 1.35;
 }
 
 .mobile-sale-value {
   color: var(--venta-text);
-  font-size: 0.84rem;
-  font-weight: 650;
+  font-size: 0.8400rem;
+  font-weight: 600;
   line-height: 1.45;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
-/* Acciones del acordeÃ³n */
+/* Acciones del acordeón */
 
 .mobile-sale-actions {
   display: flex;
@@ -462,7 +462,7 @@ app-venta-ticket {
 }
 
 /* =========================================================
-   7. LÃNEAS DE VENTA Y PAGOS
+   7. LÍNEAS DE VENTA Y PAGOS
    ========================================================= */
 
 .ventas-array-section {
@@ -488,14 +488,14 @@ app-venta-ticket {
 .ventas-array-heading h3 {
   margin: 0;
   color: var(--venta-text);
-  font-size: 1rem;
-  font-weight: 750;
+  font-size: 1.0000rem;
+  font-weight: 700;
 }
 
 .ventas-array-heading p {
   margin: 0.25rem 0 0;
   color: var(--venta-muted);
-  font-size: 0.8rem;
+  font-size: 0.8000rem;
   line-height: 1.45;
 }
 
@@ -531,7 +531,7 @@ app-venta-ticket {
   min-width: 0;
   margin: 0;
   color: var(--color-danger, #dc3545);
-  font-size: 0.8rem;
+  font-size: 0.8000rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -551,8 +551,8 @@ app-venta-ticket {
 
 .ventas-total-estimado strong {
   color: var(--venta-primary);
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 1.0000rem;
+  font-weight: 700;
 }
 
 /* =========================================================
@@ -584,8 +584,8 @@ app-venta-ticket {
 
 .resumen-etiqueta {
   color: var(--venta-primary);
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: 0.7200rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   overflow-wrap: anywhere;
@@ -594,8 +594,8 @@ app-venta-ticket {
 .resumen-cabecera h3 {
   margin: 0.3rem 0;
   color: var(--venta-text);
-  font-size: 1.3rem;
-  font-weight: 750;
+  font-size: 1.3000rem;
+  font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -603,7 +603,7 @@ app-venta-ticket {
 .resumen-cabecera p {
   margin: 0;
   color: var(--venta-muted);
-  font-size: 0.85rem;
+  font-size: 0.8500rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -635,13 +635,13 @@ app-venta-ticket {
 
 .resumen-datos span {
   color: var(--venta-muted);
-  font-size: 0.75rem;
+  font-size: 0.7500rem;
   font-weight: 600;
 }
 
 .resumen-datos strong {
   color: var(--venta-text);
-  font-size: 0.9rem;
+  font-size: 0.9000rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -660,8 +660,8 @@ app-venta-ticket {
 .resumen-seccion-heading h4 {
   margin: 0;
   color: var(--venta-text);
-  font-size: 0.95rem;
-  font-weight: 750;
+  font-size: 0.9500rem;
+  font-weight: 700;
 }
 
 .resumen-tabla {
@@ -693,14 +693,14 @@ app-venta-ticket {
 
 .resumen-tabla .table th {
   color: var(--venta-muted);
-  font-size: 0.75rem;
-  font-weight: 750;
+  font-size: 0.7500rem;
+  font-weight: 700;
   white-space: nowrap;
   background: var(--venta-subtle);
 }
 
 .resumen-tabla .table td {
-  font-size: 0.85rem;
+  font-size: 0.8500rem;
   overflow-wrap: anywhere;
 }
 

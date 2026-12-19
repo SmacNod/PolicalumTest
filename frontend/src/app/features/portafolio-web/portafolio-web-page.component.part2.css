@@ -25,7 +25,7 @@
   box-shadow: none;
 }
 
-/* BotÃ³n secundario */
+/* Botón secundario */
 
 .module-page .btn-ghost {
   color: var(--pf-text);
@@ -39,7 +39,7 @@
   border-color: var(--pf-primary);
 }
 
-/* BotÃ³n peligro */
+/* Botón peligro */
 
 .module-page .btn-danger {
   color: #ffffff;
@@ -51,7 +51,7 @@
   filter: brightness(0.92);
 }
 
-/* BotÃ³n principal: conserva el diseÃ±o global */
+/* Botón principal: conserva el diseño global */
 
 .module-page .btn-primary {
   color: var(--color-primary-contrast);
@@ -180,7 +180,7 @@
 
 
 /* =========================================================
-   14. MÃ“VILES â€” XS Y S
+   14. MÓVILES — XS Y S
    ========================================================= */
 
 @media (max-width: 767px) {
@@ -241,7 +241,7 @@
 
 
 /* =========================================================
-   15. MÃ“VILES PEQUEÃ‘OS â€” XXS
+   15. MÓVILES PEQUEÑOS — XXS
    ========================================================= */
 
 @media (max-width: 380px) {

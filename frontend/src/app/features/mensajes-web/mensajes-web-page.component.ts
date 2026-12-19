@@ -9,6 +9,7 @@ import { CanalWebAvisos } from '../../shared/services/canal-web-avisos.service';
 import { MensajesSinLeer } from '../../shared/services/mensajes-sin-leer.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { problemText } from '../../shared/utils/feedback';
+import { PhoneInputComponent } from '../../shared/components/phone-input/phone-input.component';
 
 interface LineaChat {
   id: string;
@@ -96,7 +97,7 @@ interface ItemChat {
 @Component({
   selector: 'app-mensajes-web-page',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule],
+  imports: [CommonModule, DatePipe, FormsModule, PhoneInputComponent],
   templateUrl: './mensajes-web-page.component.html',
   styleUrls: ['./mensajes-web-page.component.css', './mensajes-web-page.component.part2.css'],
 })

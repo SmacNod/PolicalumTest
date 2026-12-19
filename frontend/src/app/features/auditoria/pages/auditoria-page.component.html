@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Auditoría" subtitle="Eventos del sistema. El detalle se lee por campo, sin volcar el registro crudo."></app-page-header>
   <div class="stats-grid" *ngIf="dashboard">
     <app-stat-card label="Eventos" [value]="dashboard.totalEventos ?? 0" icon="search"></app-stat-card>
@@ -7,7 +7,7 @@
   </div>
   <article class="card card-body" *ngIf="puntos.length"><h2>Eventos por día</h2><app-bar-chart [points]="puntos" label="Eventos de auditoría por día"></app-bar-chart></article>
   <app-filter-bar>
-    <app-form-field label="Tabla" inputId="aud-tabla"><input id="aud-tabla" class="input" [formControl]="filtros.controls.tabla" placeholder="ventas" /></app-form-field>
+    <app-form-field label="Tabla" inputId="aud-tabla"><input type="text" id="aud-tabla" class="input" [formControl]="filtros.controls.tabla" placeholder="ventas" /></app-form-field>
     <app-form-field label="Acción" inputId="aud-acc"><select id="aud-acc" class="select" [formControl]="filtros.controls.accion"><option value="">Todas</option><option>INSERT</option><option>UPDATE</option><option>DELETE</option><option>LOGIN</option><option>LOGOUT</option><option>ACCESS</option></select></app-form-field>
     <app-form-field label="Usuario" inputId="aud-user"><app-select inputId="aud-user" [options]="usuarios" placeholder="Todos" [formControl]="filtros.controls.userId"></app-select></app-form-field>
     <app-form-field label="Desde" inputId="aud-desde"><input id="aud-desde" class="input" type="date" [formControl]="filtros.controls.desde" /></app-form-field>

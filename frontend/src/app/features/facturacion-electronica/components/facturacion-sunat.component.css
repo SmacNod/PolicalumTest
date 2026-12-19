@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
   width: 100%;
   min-width: 0;
@@ -39,15 +39,15 @@
 .sunat-head h2 {
   margin: 0;
   color: var(--color-text);
-  font-size: 1rem;
-  font-weight: 720;
+  font-size: 1.0000rem;
+  font-weight: 700;
   line-height: 1.3;
 }
 
 .sunat-kicker {
   margin: 5px 0 0;
   color: var(--color-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.7200rem;
   line-height: 1.45;
 }
 
@@ -69,7 +69,7 @@
   border-radius: 99px;
   color: var(--color-warning);
   background: color-mix(in srgb, var(--color-warning) 8%, transparent);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -96,8 +96,8 @@
   border: 1px solid var(--color-border);
   border-radius: 7px;
   color: var(--color-primary);
-  font-size: 0.72rem;
-  font-weight: 650;
+  font-size: 0.7200rem;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -138,14 +138,14 @@
 
 .latest-document > span {
   color: var(--color-text-muted);
-  font-size: 0.68rem;
-  font-weight: 650;
+  font-size: 0.6875rem;
+  font-weight: 600;
 }
 
 .latest-document > strong {
   overflow: hidden;
   color: var(--color-text);
-  font-size: 0.82rem;
+  font-size: 0.8200rem;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -153,13 +153,13 @@
 
 .latest-document > strong.empty-document {
   color: var(--color-text-muted);
-  font-size: 0.74rem;
-  font-weight: 550;
+  font-size: 0.7400rem;
+  font-weight: 600;
 }
 
 .latest-document > small {
   color: var(--color-text-muted);
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   line-height: 1.35;
 }
 
@@ -226,7 +226,7 @@
 .sunat-section h3 {
   margin: 0 0 9px;
   color: var(--color-text);
-  font-size: 0.82rem;
+  font-size: 0.8200rem;
   font-weight: 700;
 }
 
@@ -243,7 +243,7 @@
   padding: 6px 0;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.7200rem;
 }
 
 .count-line:last-child { border-bottom: 0; }
@@ -263,7 +263,7 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 
 .cdr-row:last-child { border-bottom: 0; }
@@ -278,12 +278,12 @@
 .cdr-header {
   padding-top: 2px;
   color: var(--color-text-muted);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   font-weight: 700;
 }
 
 .cdr-document {
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -293,7 +293,7 @@
 }
 
 .estado {
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -320,7 +320,7 @@
 .sunat-note {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+  font-size: 0.7500rem;
   line-height: 1.5;
 }
 
@@ -334,7 +334,7 @@
   gap: 9px;
   margin: 0;
   color: var(--color-danger);
-  font-size: 0.76rem;
+  font-size: 0.7600rem;
 }
 
 .alert button {
@@ -371,11 +371,11 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.82fr);
   gap: 6px;
   padding: 7px 0;
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
 }
 
-.sunat-card.compacto .cdr-header { font-size: 0.6rem; }
-.sunat-card.compacto .estado { font-size: 0.64rem; }
+.sunat-card.compacto .cdr-header { font-size: 0.6875rem; }
+.sunat-card.compacto .estado { font-size: 0.6875rem; }
 
 @media (max-width: 1100px) {
   .sunat-grid {
@@ -439,7 +439,7 @@
 
 @media (max-width: 420px) {
   .sunat-card.compacto { padding: 12px; }
-  .sunat-card.compacto .sunat-head h2 { font-size: 0.92rem; }
+  .sunat-card.compacto .sunat-head h2 { font-size: 0.9200rem; }
 
   .sunat-card.compacto .cdr-row:not(.cdr-header) {
     grid-template-columns: minmax(0, 1fr) auto;

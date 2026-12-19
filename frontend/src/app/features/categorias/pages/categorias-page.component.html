@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Categorías" subtitle="Árbol del catálogo. Un producto pertenece a una categoría." actionLabel="Nueva categoría" (action)="abrirCrear()"></app-page-header>
   <app-filter-bar>
     <app-form-field label="Buscar" inputId="cat-buscar"><input id="cat-buscar" class="input" type="search" [value]="filtros.controls.searchTerm.value" (input)="onBuscar($event)" placeholder="Nombre o slug" /></app-form-field>
@@ -15,8 +15,8 @@
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar categoría' : 'Nueva categoría'" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Nombre" inputId="cat-nombre" [required]="true" [error]="errorDe('nombre')"><input id="cat-nombre" class="input" formControlName="nombre" (blur)="sugerirSlug()" /></app-form-field>
-    <app-form-field label="Slug" inputId="cat-slug" [required]="true" [error]="errorDe('slug')" hint="Identificador en minúsculas, por ejemplo plancha-alveolar."><input id="cat-slug" class="input" formControlName="slug" /></app-form-field>
+    <app-form-field class="span-2" label="Nombre" inputId="cat-nombre" [required]="true" [error]="errorDe('nombre')"><input type="text" id="cat-nombre" class="input" formControlName="nombre" (blur)="sugerirSlug()" /></app-form-field>
+    <app-form-field label="Slug" inputId="cat-slug" [required]="true" [error]="errorDe('slug')" hint="Identificador en minúsculas, por ejemplo plancha-alveolar."><input type="text" id="cat-slug" class="input" formControlName="slug" /></app-form-field>
     <app-form-field label="Categoría padre" inputId="cat-padre"><app-select inputId="cat-padre" [options]="padres" placeholder="Sin padre" formControlName="parentId"></app-select></app-form-field>
     <app-form-field label="Activa" inputId="cat-act"><input id="cat-act" class="switch" type="checkbox" formControlName="activa" /></app-form-field>
   </form>

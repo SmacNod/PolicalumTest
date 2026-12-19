@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header class="ventas-page-header" title="Historial de ventas" subtitle="Consulta las ventas registradas, sus tickets internos y el estado de emisión electrónica." actionLabel="Registrar venta" (action)="abrirCrear()">
     <app-export-buttons modulo="ventas"></app-export-buttons>
   </app-page-header>
@@ -23,43 +23,64 @@
 </section>
 
 <app-modal [closable]="!guardando" [open]="modal" title="Registrar venta" size="lg" (closed)="modal = false">
-  <form class="form-grid" [formGroup]="form">
-    <div *ngIf="!cajaAbierta" class="alert span-2">Para registrar una venta abre la caja de esta sede. <a routerLink="/modules/turnos-caja">Ir a Caja</a></div>
-    <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field label="Sede" inputId="ven-f-sede" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="ven-f-sede" [options]="sedes" placeholder="Sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
-    <app-form-field label="Almacén" inputId="ven-f-alm" [required]="true" [error]="errorDe('almacenId')"><app-select inputId="ven-f-alm" [options]="almacenes" placeholder="Almacén" formControlName="almacenId" [clearable]="false"></app-select></app-form-field>
-    <app-form-field label="Turno de caja" inputId="ven-f-turno" [required]="true" [error]="errorDe('turnoCajaId')" hint="Se completa con el turno abierto en Caja."><input id="ven-f-turno" class="input" formControlName="turnoCajaId" /></app-form-field>
-    <app-form-field label="Cliente" inputId="ven-f-cli"><app-select inputId="ven-f-cli" [options]="clientes" placeholder="Opcional" formControlName="clienteId"></app-select></app-form-field>
-    <app-form-field label="Comprobante" inputId="ven-f-tipo" [required]="true"><select id="ven-f-tipo" class="select" formControlName="tipoComprobante"><option value="BOLETA">Boleta</option><option value="FACTURA">Factura</option></select></app-form-field>
-    <app-form-field label="Canal" inputId="ven-f-canal"><select id="ven-f-canal" class="select" formControlName="canalVenta"><option value="LOCAL">Local</option><option value="ONLINE">Online</option></select></app-form-field>
-    <div class="span-2" formArrayName="lineas">
-      <h3>Líneas</h3>
-      <div class="form-grid" *ngFor="let linea of lineas.controls; let i = index" [formGroupName]="i">
-        <app-form-field label="Producto" [inputId]="'ven-prod-' + i"><app-select [inputId]="'ven-prod-' + i" [options]="productos" placeholder="Producto" formControlName="productoId"></app-select></app-form-field>
-        <app-form-field label="Fracción" [inputId]="'ven-frac-' + i" hint="Obligatoria si el producto se vende por fracción."><app-select [inputId]="'ven-frac-' + i" [options]="fraccionesLinea[i] || []" placeholder="Sin fracción" formControlName="fraccionId"></app-select></app-form-field>
-        <app-form-field label="Servicio" [inputId]="'ven-srv-' + i" hint="Producto o servicio, uno de los dos."><app-select [inputId]="'ven-srv-' + i" [options]="servicios" placeholder="Servicio" formControlName="servicioId"></app-select></app-form-field>
-        <app-form-field label="Cantidad" [inputId]="'ven-cant-' + i" [required]="true"><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" /></app-form-field>
-        <div class="filter-actions"><button type="button" class="btn btn-ghost btn-sm" (click)="quitarLinea(i)" [disabled]="lineas.length === 1">Quitar</button></div>
-        <p *ngIf="linea.errors?.['linea'] && linea.touched" class="field-error span-2">Indica un producto o un servicio.</p>
-      </div>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="agregarLinea()">Agregar línea</button>
-    </div>
-    <div class="span-2" formArrayName="pagos">
-      <h3>Pagos</h3>
-      <div class="form-grid" *ngFor="let pago of pagos.controls; let i = index" [formGroupName]="i">
-        <app-form-field label="Método" [inputId]="'ven-met-' + i" [required]="true"><select class="select" formControlName="metodoPago"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option><option value="SIP_AGORA">SIP/Agora</option></select></app-form-field>
-        <app-form-field label="Monto" [inputId]="'ven-mon-' + i" [required]="true"><input class="input" type="number" min="0.01" step="0.01" formControlName="monto" /></app-form-field>
-        <app-form-field label="Referencia" [inputId]="'ven-ref-' + i"><input class="input" formControlName="referencia" /></app-form-field>
-        <div class="filter-actions"><button type="button" class="btn btn-ghost btn-sm" (click)="quitarPago(i)" [disabled]="pagos.length === 1">Quitar</button></div>
-      </div>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="agregarPago()">Agregar pago</button>
-      <p class="span-2">Total estimado {{ totalEstimado | pen }}. <button type="button" class="btn btn-ghost btn-sm" (click)="usarTotal()">Igualar el primer pago</button></p>
-    </div>
-  </form>
-  <div modalFooter>
-    <button type="button" class="btn btn-ghost" (click)="modal = false" [disabled]="guardando">Cancelar</button>
-    <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="guardando || !cajaAbierta">{{ guardando ? 'Guardando…' : 'Registrar' }}</button>
-  </div>
+  <app-wizard
+    [steps]="pasosVenta"
+    [currentStep]="pasoVenta"
+    [canContinue]="puedeContinuarVenta"
+    [busy]="guardando"
+    [showCancel]="true"
+    finishLabel="Registrar venta"
+    (back)="retrocederVenta()"
+    (next)="continuarVenta()"
+    (cancel)="modal = false">
+    <form [formGroup]="form">
+      <div *ngIf="!cajaAbierta" class="alert">Para registrar una venta abre la caja de esta sede. <a routerLink="/modules/turnos-caja">Ir a Caja</a></div>
+      <div *ngIf="errorFormulario" class="alert alert-error">{{ errorFormulario }}</div>
+      <section *ngIf="pasoVenta === 0" class="form-grid" aria-label="Datos de venta">
+        <app-form-field label="Sede" inputId="ven-f-sede" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="ven-f-sede" [options]="sedes" placeholder="Sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
+        <app-form-field label="Almacén" inputId="ven-f-alm" [required]="true" [error]="errorDe('almacenId')"><app-select inputId="ven-f-alm" [options]="almacenes" placeholder="Almacén" formControlName="almacenId" [clearable]="false"></app-select></app-form-field>
+        <app-form-field label="Turno de caja" inputId="ven-f-turno" [required]="true" [error]="errorDe('turnoCajaId')" hint="Se completa con el turno abierto en Caja."><input type="text" id="ven-f-turno" class="input" formControlName="turnoCajaId" /></app-form-field>
+        <app-form-field label="Cliente" inputId="ven-f-cli"><app-select inputId="ven-f-cli" [options]="clientes" placeholder="Buscar cliente" formControlName="clienteId"></app-select></app-form-field>
+        <app-form-field label="Comprobante" inputId="ven-f-tipo" [required]="true"><select id="ven-f-tipo" class="select" formControlName="tipoComprobante"><option value="BOLETA">Boleta</option><option value="FACTURA">Factura</option></select></app-form-field>
+        <app-form-field label="Canal" inputId="ven-f-canal"><select id="ven-f-canal" class="select" formControlName="canalVenta"><option value="LOCAL">Local</option><option value="ONLINE">Online</option></select></app-form-field>
+      </section>
+      <section *ngIf="pasoVenta === 1" formArrayName="lineas" aria-label="Ítems de venta">
+        <article class="wizard-item" *ngFor="let linea of lineas.controls; let i = index" [formGroupName]="i">
+          <header><strong>Ítem {{ i + 1 }}</strong><button type="button" class="btn btn-ghost btn-sm" (click)="quitarLinea(i)" [disabled]="lineas.length === 1">Quitar ítem</button></header>
+          <div class="form-grid">
+            <app-form-field label="Producto" [inputId]="'ven-prod-' + i"><app-select [inputId]="'ven-prod-' + i" [options]="productos" placeholder="Buscar producto" formControlName="productoId"></app-select></app-form-field>
+            <app-form-field label="Fracción" [inputId]="'ven-frac-' + i" hint="Obligatoria si el producto se vende por fracción."><app-select [inputId]="'ven-frac-' + i" [options]="fraccionesLinea[i] || []" placeholder="Sin fracción" formControlName="fraccionId"></app-select></app-form-field>
+            <app-form-field label="Servicio" [inputId]="'ven-srv-' + i" hint="Producto o servicio, uno de los dos."><app-select [inputId]="'ven-srv-' + i" [options]="servicios" placeholder="Buscar servicio" formControlName="servicioId"></app-select></app-form-field>
+            <app-form-field label="Cantidad" [inputId]="'ven-cant-' + i" [required]="true"><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+          </div>
+          <p *ngIf="linea.errors?.['linea'] && linea.touched" class="field-error">Indica un producto o un servicio.</p>
+        </article>
+        <button type="button" class="btn btn-outline wizard-add" (click)="agregarLinea()">Agregar ítem</button>
+      </section>
+      <section *ngIf="pasoVenta === 2" formArrayName="pagos" aria-label="Forma de pago">
+        <article class="wizard-item" *ngFor="let pago of pagos.controls; let i = index" [formGroupName]="i">
+          <header><strong>Pago {{ i + 1 }}</strong><button type="button" class="btn btn-ghost btn-sm" (click)="quitarPago(i)" [disabled]="pagos.length === 1">Quitar pago</button></header>
+          <div class="form-grid">
+            <app-form-field label="Método" [inputId]="'ven-met-' + i" [required]="true"><select class="select" [id]="'ven-met-' + i" formControlName="metodoPago"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option><option value="SIP_AGORA">SIP/Agora</option></select></app-form-field>
+            <app-form-field label="Monto" [inputId]="'ven-mon-' + i" [required]="true"><input [id]="'ven-mon-' + i" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
+            <app-form-field class="span-2" label="Referencia" [inputId]="'ven-ref-' + i"><input [id]="'ven-ref-' + i" type="text" class="input" formControlName="referencia" /></app-form-field>
+          </div>
+        </article>
+        <button type="button" class="btn btn-outline wizard-add" (click)="agregarPago()">Agregar pago</button>
+        <div class="payment-total"><span>Total estimado</span><strong>{{ totalEstimado | pen }}</strong><button type="button" class="btn btn-ghost btn-sm" (click)="usarTotal()">Igualar el primer pago</button></div>
+      </section>
+      <section *ngIf="pasoVenta === 3" aria-label="Confirmar venta">
+        <dl class="key-value-list">
+          <div><dt>Sede</dt><dd>{{ opcionVenta(sedes, form.controls.sedeId.value) }}</dd></div>
+          <div><dt>Almacén</dt><dd>{{ opcionVenta(almacenes, form.controls.almacenId.value) }}</dd></div>
+          <div><dt>Cliente</dt><dd>{{ opcionVenta(clientes, form.controls.clienteId.value) }}</dd></div>
+          <div><dt>Comprobante</dt><dd>{{ form.controls.tipoComprobante.value }}</dd></div>
+          <div><dt>Ítems</dt><dd>{{ lineas.length }}</dd></div>
+          <div><dt>Total</dt><dd>{{ totalEstimado | pen }}</dd></div>
+        </dl>
+      </section>
+    </form>
+  </app-wizard>
 </app-modal>
 
 <app-modal [open]="detalleAbierto" title="Resumen de venta" size="lg" (closed)="detalleAbierto = false">

@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Kardex" subtitle="Cada movimiento guarda el precio de compra y el de venta para ver el margen." actionLabel="Registrar movimiento" (action)="abrir()">
     <app-export-buttons modulo="kardex" [filtros]="textoFiltros"></app-export-buttons>
   </app-page-header>
@@ -24,7 +24,7 @@
     <app-form-field label="Almacén" inputId="kx-f-alm" [required]="true"><app-select inputId="kx-f-alm" [options]="almacenes" formControlName="almacenId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Movimiento" inputId="kx-f-mov" [required]="true"><select id="kx-f-mov" class="select" formControlName="tipoMovimiento"><option value="ENTRADA">Entrada</option><option value="SALIDA">Salida</option></select></app-form-field>
     <app-form-field label="Referencia" inputId="kx-f-ref" [required]="true"><select id="kx-f-ref" class="select" formControlName="tipoReferencia"><option>AJUSTE</option><option>MERMA</option><option>COMPRA</option><option>VENTA</option><option>TRANSFERENCIA</option><option>DEVOLUCION</option></select></app-form-field>
-    <app-form-field label="Cantidad" inputId="kx-f-cant" [required]="true"><input id="kx-f-cant" class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidadMovida" /></app-form-field>
+    <app-form-field label="Cantidad" inputId="kx-f-cant" [required]="true"><input id="kx-f-cant" class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidadMovida" inputmode="decimal"></app-form-field>
     <app-form-field class="span-2" label="Observación" inputId="kx-f-obs"><textarea id="kx-f-obs" class="textarea" formControlName="observacion"></textarea></app-form-field>
   </form>
   <div modalFooter>

@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Configuración" subtitle="Datos de la empresa, parámetros operativos, series y el formato de cotización."></app-page-header>
   <article class="card card-body">
     <h2>Notificaciones de este dispositivo</h2>
@@ -17,7 +17,7 @@
     <div class="marca-row">
       <img class="marca-logo" [src]="vistaLogo" [alt]="marca.nombre()" (error)="marca.usarRespaldo()" />
       <app-form-field label="Nombre de la empresa" inputId="marca-nombre" [required]="true">
-        <input id="marca-nombre" class="input" formControlName="nombreComercial" />
+        <input type="text" id="marca-nombre" class="input" formControlName="nombreComercial" />
       </app-form-field>
     </div>
     <label class="file-field" for="marca-logo">
@@ -31,13 +31,13 @@
   <details open>
     <summary>Datos de la empresa</summary>
   <form class="acordeon-cuerpo form-grid" [formGroup]="empresa" (ngSubmit)="guardarEmpresa()">
-    <app-form-field label="Razón social" inputId="emp-razon" [required]="true" [error]="errorEmpresa('razonSocial')"><input id="emp-razon" class="input" formControlName="razonSocial" /></app-form-field>
-    <app-form-field label="Nombre comercial" inputId="emp-nom"><input id="emp-nom" class="input" formControlName="nombreComercial" /></app-form-field>
-    <app-form-field label="RUC" inputId="emp-ruc" [required]="true" [error]="errorEmpresa('ruc')"><input id="emp-ruc" class="input" formControlName="ruc" inputmode="numeric" /></app-form-field>
-    <app-form-field label="Ubigeo" inputId="emp-ubi" [required]="true" [error]="errorEmpresa('ubigeo')"><input id="emp-ubi" class="input" formControlName="ubigeo" inputmode="numeric" /></app-form-field>
-    <app-form-field class="span-2" label="Dirección fiscal" inputId="emp-dir" [required]="true" [error]="errorEmpresa('direccionFiscal')"><input id="emp-dir" class="input" formControlName="direccionFiscal" /></app-form-field>
+    <app-form-field label="Razón social" inputId="emp-razon" [required]="true" [error]="errorEmpresa('razonSocial')"><input type="text" id="emp-razon" class="input" formControlName="razonSocial" /></app-form-field>
+    <app-form-field label="Nombre comercial" inputId="emp-nom"><input type="text" id="emp-nom" class="input" formControlName="nombreComercial" /></app-form-field>
+    <app-form-field label="RUC" inputId="emp-ruc" [required]="true" [error]="errorEmpresa('ruc')"><input type="text" id="emp-ruc" class="input" formControlName="ruc" inputmode="numeric" /></app-form-field>
+    <app-form-field label="Ubigeo" inputId="emp-ubi" [required]="true" [error]="errorEmpresa('ubigeo')"><input type="text" id="emp-ubi" class="input" formControlName="ubigeo" inputmode="numeric" /></app-form-field>
+    <app-form-field class="span-2" label="Dirección fiscal" inputId="emp-dir" [required]="true" [error]="errorEmpresa('direccionFiscal')"><input type="text" id="emp-dir" class="input" formControlName="direccionFiscal" /></app-form-field>
     <app-form-field label="Correo" inputId="emp-mail" [error]="errorEmpresa('email')"><input id="emp-mail" class="input" type="email" formControlName="email" /></app-form-field>
-    <app-form-field label="Teléfono" inputId="emp-tel"><input id="emp-tel" class="input" formControlName="telefono" /></app-form-field>
+    <app-form-field label="Teléfono" inputId="emp-tel"><app-phone-input inputId="emp-tel" formControlName="telefono"></app-phone-input></app-form-field>
     <div class="filter-actions span-2"><button type="submit" class="btn btn-primary" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar empresa' }}</button></div>
   </form>
   </details>
@@ -45,13 +45,13 @@
 
   <form *ngIf="tab === 'parametros'" class="acordeon" [formGroup]="parametros" (ngSubmit)="guardarParametros()">
     <details open><summary>Finanzas</summary><div class="acordeon-cuerpo form-grid">
-    <app-form-field label="Meses históricos" inputId="par-hist"><input id="par-hist" class="input" type="number" min="1" formControlName="mesesHistoricosProyeccion" /></app-form-field>
-    <app-form-field label="Proyección por defecto" inputId="par-def"><input id="par-def" class="input" type="number" min="1" formControlName="mesesProyeccionDefault" /></app-form-field>
-    <app-form-field label="Proyección máxima" inputId="par-max"><input id="par-max" class="input" type="number" min="1" formControlName="mesesProyeccionMax" /></app-form-field>
+    <app-form-field label="Meses históricos" inputId="par-hist"><input id="par-hist" class="input" type="number" min="1" formControlName="mesesHistoricosProyeccion" inputmode="decimal"></app-form-field>
+    <app-form-field label="Proyección por defecto" inputId="par-def"><input id="par-def" class="input" type="number" min="1" formControlName="mesesProyeccionDefault" inputmode="decimal"></app-form-field>
+    <app-form-field label="Proyección máxima" inputId="par-max"><input id="par-max" class="input" type="number" min="1" formControlName="mesesProyeccionMax" inputmode="decimal"></app-form-field>
     </div></details>
     <details open><summary>Inventario</summary><div class="acordeon-cuerpo form-grid">
-    <app-form-field label="Mínimo de justificación" inputId="par-jus"><input id="par-jus" class="input" type="number" min="0" formControlName="minCaracteresJustificacion" /></app-form-field>
-    <app-form-field label="Umbral de ajuste" inputId="par-umb"><input id="par-umb" class="input" type="number" min="0" step="0.01" formControlName="umbralJustificacionAjuste" /></app-form-field>
+    <app-form-field label="Mínimo de justificación" inputId="par-jus"><input id="par-jus" class="input" type="number" min="0" formControlName="minCaracteresJustificacion" inputmode="decimal"></app-form-field>
+    <app-form-field label="Umbral de ajuste" inputId="par-umb"><input id="par-umb" class="input" type="number" min="0" step="0.01" formControlName="umbralJustificacionAjuste" inputmode="decimal"></app-form-field>
     </div></details>
     <details open><summary>RRHH · política de remuneración</summary><div class="acordeon-cuerpo form-grid">
       <app-form-field label="División mensual del sueldo" inputId="par-div" hint="Cómo se convierte el sueldo pactado en costo diario.">
@@ -82,11 +82,11 @@
       </p>
     </div></details>
     <details open><summary>Ventas y reportes</summary><div class="acordeon-cuerpo form-grid">
-    <app-form-field label="Vigencia de cotización (días)" inputId="par-vig"><input id="par-vig" class="input" type="number" min="1" formControlName="vigenciaCotizacionDias" /></app-form-field>
-    <app-form-field label="Preforma por defecto (min)" inputId="par-pre"><input id="par-pre" class="input" type="number" min="1" formControlName="preformaMinutosDefault" /></app-form-field>
-    <app-form-field label="Preforma mínima" inputId="par-pmin"><input id="par-pmin" class="input" type="number" min="1" formControlName="preformaMinutosMin" /></app-form-field>
-    <app-form-field label="Preforma máxima" inputId="par-pmax"><input id="par-pmax" class="input" type="number" min="1" formControlName="preformaMinutosMax" /></app-form-field>
-    <app-form-field label="Máximo de filas al exportar" inputId="par-exp"><input id="par-exp" class="input" type="number" min="1" formControlName="maxFilasExportacion" /></app-form-field>
+    <app-form-field label="Vigencia de cotización (días)" inputId="par-vig"><input id="par-vig" class="input" type="number" min="1" formControlName="vigenciaCotizacionDias" inputmode="decimal"></app-form-field>
+    <app-form-field label="Preforma por defecto (min)" inputId="par-pre"><input id="par-pre" class="input" type="number" min="1" formControlName="preformaMinutosDefault" inputmode="decimal"></app-form-field>
+    <app-form-field label="Preforma mínima" inputId="par-pmin"><input id="par-pmin" class="input" type="number" min="1" formControlName="preformaMinutosMin" inputmode="decimal"></app-form-field>
+    <app-form-field label="Preforma máxima" inputId="par-pmax"><input id="par-pmax" class="input" type="number" min="1" formControlName="preformaMinutosMax" inputmode="decimal"></app-form-field>
+    <app-form-field label="Máximo de filas al exportar" inputId="par-exp"><input id="par-exp" class="input" type="number" min="1" formControlName="maxFilasExportacion" inputmode="decimal"></app-form-field>
     <div class="filter-actions span-2"><button type="submit" class="btn btn-primary" [disabled]="parametros.invalid || politicaInvalida || guardando">Guardar parámetros</button></div>
     </div></details>
   </form>
@@ -94,7 +94,7 @@
   <ng-container *ngIf="tab === 'series'">
     <form class="card card-body form-grid" [formGroup]="serie">
       <app-form-field label="Sede" inputId="ser-sede" [required]="true"><app-select inputId="ser-sede" [options]="sedes" placeholder="Sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
-      <app-form-field label="Serie" inputId="ser-cod" [required]="true" [error]="errorSerie()" hint="4 caracteres alfanuméricos."><input id="ser-cod" class="input" formControlName="serie" maxlength="4" /></app-form-field>
+      <app-form-field label="Serie" inputId="ser-cod" [required]="true" [error]="errorSerie()" hint="4 caracteres alfanuméricos."><input type="text" id="ser-cod" class="input" formControlName="serie" maxlength="4" /></app-form-field>
       <app-form-field label="Comprobante" inputId="ser-tipo"><select id="ser-tipo" class="select" formControlName="tipoComprobante"><option value="BOLETA">Boleta</option><option value="FACTURA">Factura</option><option value="TICKET">Ticket</option></select></app-form-field>
       <label class="check-row"><input class="checkbox" type="checkbox" formControlName="activa" /> Activa</label>
       <div class="filter-actions"><button type="button" class="btn btn-ghost" (click)="agregarSerie()" [disabled]="serie.invalid">Agregar</button><button type="button" class="btn btn-primary" (click)="guardarSeries()" [disabled]="guardando">Guardar series</button></div>

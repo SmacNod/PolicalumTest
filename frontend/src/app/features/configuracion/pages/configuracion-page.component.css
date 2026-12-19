@@ -1,4 +1,4 @@
-:host { display: block; min-width: 0; }
+﻿:host { display: block; min-width: 0; }
 .marca-card { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4); }
 .marca-card h2 { margin: 0; font-size: var(--text-lg); }
 .marca-row { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
@@ -11,5 +11,5 @@
 /* ── Política de remuneración (§8.1) ── */
 .subtitulo-dias { margin: 0 0 0.35rem; font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted); }
 .dias-laborables { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
-.dias-laborables .dia { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; cursor: pointer; }
-.nota-rrhh { margin: 0; font-size: 0.8rem; max-width: 88ch; }
+.dias-laborables .dia { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8500rem; cursor: pointer; }
+.nota-rrhh { margin: 0; font-size: 0.8000rem; max-width: 88ch; }

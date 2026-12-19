@@ -1,4 +1,4 @@
-<section class="module-page fracciones-page">
+﻿<section class="module-page fracciones-page">
   <app-page-header title="Catálogo de Fracciones" subtitle="Configura medidas y precios de venta. Los factores se descuentan automáticamente del stock y se usan en el POS y las cotizaciones."></app-page-header>
 
   <div class="fracciones-layout">
@@ -95,7 +95,7 @@
                 </label>
                 <label class="precio-control">
                   <span>Precio de venta</span>
-                  <span class="precio-input"><span>S/</span><input type="number" min="0" step="0.01" [(ngModel)]="nivel.precioVenta" [name]="'precio-fraccion-' + i" [disabled]="!fraccionable" /></span>
+                  <span class="precio-input"><span>S/</span><input type="number" min="0" step="0.01" [(ngModel)]="nivel.precioVenta" [name]="'precio-fraccion-' + i" [disabled]="!fraccionable" inputmode="decimal"></span>
                 </label>
                 <span class="precio-sugerido" *ngIf="nivel.factorDescuentoKardex < 1">Proporcional S/ {{ sugerido(nivel.factorDescuentoKardex) | number:'1.2-2' }}</span>
                 <span class="precio-sugerido" *ngIf="nivel.factorDescuentoKardex === 1">Unidad completa</span>

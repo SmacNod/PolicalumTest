@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Stock" subtitle="Existencias, ajustes firmados y transferencias entre almacenes.">
     <app-export-buttons modulo="stock"></app-export-buttons>
     <div class="cluster">
@@ -15,7 +15,7 @@
   </div>
   <app-filter-bar>
     @if (tab !== 'ajustes' && tab !== 'transferencias') {
-    <app-form-field label="Búsqueda" inputId="stock-q"><input id="stock-q" class="input" [formControl]="filtros.controls.busqueda" placeholder="Nombre o SKU" /></app-form-field>
+    <app-form-field label="Búsqueda" inputId="stock-q"><input type="text" id="stock-q" class="input" [formControl]="filtros.controls.busqueda" placeholder="Nombre o SKU" autocomplete="off"></app-form-field>
     }
     <app-form-field label="Sede" inputId="stock-sede"><app-select inputId="stock-sede" [options]="sedes" placeholder="Todas" [formControl]="filtros.controls.sedeId"></app-select></app-form-field>
     <app-form-field label="Almacén" inputId="stock-alm"><app-select inputId="stock-alm" [options]="almacenes" placeholder="Todos" [formControl]="filtros.controls.almacenId"></app-select></app-form-field>
@@ -30,8 +30,8 @@
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
     <app-form-field label="Producto" inputId="aj-prod" [required]="true" [error]="errorAjuste('productoId')"><app-select inputId="aj-prod" [options]="productos" formControlName="productoId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Almacén" inputId="aj-alm" [required]="true" [error]="errorAjuste('almacenId')"><app-select inputId="aj-alm" [options]="almacenes" formControlName="almacenId" [clearable]="false"></app-select></app-form-field>
-    <app-form-field label="Cantidad" inputId="aj-cant" [required]="true" [error]="errorAjuste('cantidad')"><input id="aj-cant" class="input" type="number" step="0.0001" formControlName="cantidad" /></app-form-field>
-    <app-form-field label="Motivo" inputId="aj-motivo" [required]="true" [error]="errorAjuste('motivo')"><input id="aj-motivo" class="input" formControlName="motivo" /></app-form-field>
+    <app-form-field label="Cantidad" inputId="aj-cant" [required]="true" [error]="errorAjuste('cantidad')"><input id="aj-cant" class="input" type="number" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+    <app-form-field label="Motivo" inputId="aj-motivo" [required]="true" [error]="errorAjuste('motivo')"><input type="text" id="aj-motivo" class="input" formControlName="motivo" /></app-form-field>
     <app-form-field class="span-2" label="Justificación" inputId="aj-just"><textarea id="aj-just" class="textarea" formControlName="justificacion"></textarea></app-form-field>
   </form>
   <div modalFooter>
@@ -45,9 +45,9 @@
     <app-form-field class="span-2" label="Producto" inputId="tr-prod" [required]="true"><app-select inputId="tr-prod" [options]="productos" formControlName="productoId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Origen" inputId="tr-ori" [required]="true"><app-select inputId="tr-ori" [options]="almacenes" formControlName="almacenOrigenId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Destino" inputId="tr-des" [required]="true"><app-select inputId="tr-des" [options]="almacenes" formControlName="almacenDestinoId" [clearable]="false"></app-select></app-form-field>
-    <app-form-field label="Cantidad" inputId="tr-cant" [required]="true"><input id="tr-cant" class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" /></app-form-field>
-    <app-form-field label="Motivo" inputId="tr-motivo"><input id="tr-motivo" class="input" formControlName="motivo" /></app-form-field>
-    <app-form-field class="span-2" label="Documento" inputId="tr-doc"><input id="tr-doc" class="input" formControlName="referenciaDocumento" /></app-form-field>
+    <app-form-field label="Cantidad" inputId="tr-cant" [required]="true"><input id="tr-cant" class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+    <app-form-field label="Motivo" inputId="tr-motivo"><input type="text" id="tr-motivo" class="input" formControlName="motivo" /></app-form-field>
+    <app-form-field class="span-2" label="Documento" inputId="tr-doc"><input type="text" id="tr-doc" class="input" formControlName="referenciaDocumento" inputmode="numeric"></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="modal = null">Cancelar</button>

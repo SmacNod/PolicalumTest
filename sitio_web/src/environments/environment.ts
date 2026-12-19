@@ -1,4 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://policalumtest.onrender.com',
+  apiMode: 'mock' as const,
+  apiUrl: '',
 };

@@ -1,7 +1,7 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Proveedores" subtitle="Maestro usado por compras, cuentas por pagar y productos." actionLabel="Nuevo proveedor" (action)="abrirCrear()"></app-page-header>
   <app-filter-bar>
-    <app-form-field label="Buscar" inputId="prov-buscar"><input id="prov-buscar" class="input" type="search" [value]="filtros.controls.searchTerm.value" (input)="onBuscar($event)" placeholder="Razón social o documento" /></app-form-field>
+    <app-form-field label="Buscar" inputId="prov-buscar"><input id="prov-buscar" class="input" type="search" [value]="filtros.controls.searchTerm.value" (input)="onBuscar($event)" placeholder="Razón social o documento" inputmode="numeric"></app-form-field>
     <app-form-field label="Estado" inputId="prov-activo"><select id="prov-activo" class="select" [formControl]="filtros.controls.activo"><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></app-form-field>
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
@@ -15,16 +15,16 @@
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar proveedor' : 'Nuevo proveedor'" size="lg" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Razón social" inputId="prov-nombre" [required]="true" [error]="errorDe('nombreRazon')"><input id="prov-nombre" class="input" formControlName="nombreRazon" /></app-form-field>
+    <app-form-field class="span-2" label="Razón social" inputId="prov-nombre" [required]="true" [error]="errorDe('nombreRazon')"><input type="text" id="prov-nombre" class="input" formControlName="nombreRazon" /></app-form-field>
     <app-form-field label="Tipo de documento" inputId="prov-tipo" [required]="true"><select id="prov-tipo" class="select" formControlName="tipoDocumento"><option value="RUC">RUC</option><option value="DNI">DNI</option><option value="CE">CE</option></select></app-form-field>
-    <app-form-field label="Número" inputId="prov-doc" [required]="true" [error]="errorDe('numeroDocumento')"><input id="prov-doc" class="input" formControlName="numeroDocumento" /></app-form-field>
-    <app-form-field label="Celular" inputId="prov-cel"><input id="prov-cel" class="input" formControlName="celular" /></app-form-field>
+    <app-form-field label="Número" inputId="prov-doc" [required]="true" [error]="errorDe('numeroDocumento')"><input type="text" id="prov-doc" class="input" formControlName="numeroDocumento" inputmode="numeric"></app-form-field>
+    <app-form-field label="Celular" inputId="prov-cel"><app-phone-input inputId="prov-cel" formControlName="celular"></app-phone-input></app-form-field>
     <app-form-field label="Correo" inputId="prov-email" [error]="errorDe('email')"><input id="prov-email" class="input" type="email" formControlName="email" /></app-form-field>
-    <app-form-field class="span-2" label="Dirección" inputId="prov-dir"><input id="prov-dir" class="input" formControlName="direccion" /></app-form-field>
-    <app-form-field label="Banco" inputId="prov-banco"><input id="prov-banco" class="input" formControlName="banco" /></app-form-field>
-    <app-form-field label="Cuenta" inputId="prov-cuenta"><input id="prov-cuenta" class="input" formControlName="cuentaBancaria" /></app-form-field>
-    <app-form-field label="Condiciones de pago" inputId="prov-cond"><input id="prov-cond" class="input" formControlName="condicionesPago" /></app-form-field>
-    <app-form-field label="Días de crédito" inputId="prov-dias" [error]="errorDe('diasCredito')"><input id="prov-dias" class="input" type="number" min="0" formControlName="diasCredito" /></app-form-field>
+    <app-form-field class="span-2" label="Dirección" inputId="prov-dir"><input type="text" id="prov-dir" class="input" formControlName="direccion" /></app-form-field>
+    <app-form-field label="Banco" inputId="prov-banco"><input type="text" id="prov-banco" class="input" formControlName="banco" /></app-form-field>
+    <app-form-field label="Cuenta" inputId="prov-cuenta"><input type="text" id="prov-cuenta" class="input" formControlName="cuentaBancaria" /></app-form-field>
+    <app-form-field label="Condiciones de pago" inputId="prov-cond"><input type="text" id="prov-cond" class="input" formControlName="condicionesPago" /></app-form-field>
+    <app-form-field label="Días de crédito" inputId="prov-dias" [error]="errorDe('diasCredito')"><input id="prov-dias" class="input" type="number" min="0" formControlName="diasCredito" inputmode="decimal"></app-form-field>
     <app-form-field label="Activo" inputId="prov-act"><input id="prov-act" class="switch" type="checkbox" formControlName="activo" /></app-form-field>
   </form>
   <div modalFooter>

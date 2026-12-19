@@ -46,6 +46,28 @@ describe('NavbarComponent', () => {
     expect(links.every((link) => link.querySelector('app-icon') && link.querySelector('.quick-link-label'))).toBe(true);
   });
 
+  it('provides one-word mobile labels without losing the descriptive destination name', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const links = Array.from(root.querySelectorAll('.app-navbar > a'));
+
+    expect(links.every((link) => {
+      const shortLabel = link.querySelector('.quick-link-short-label')?.textContent?.trim() ?? '';
+      return shortLabel.length > 0 && !shortLabel.includes(' ');
+    })).toBe(true);
+    expect(links[0].getAttribute('aria-label')).toBe('Inicio: Dashboard');
+  });
+
+  it('keeps secondary modules reachable from a mobile More menu', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const more = root.querySelector<HTMLButtonElement>('.app-navbar-more-trigger');
+
+    expect(more?.textContent).toContain('Más');
+    more?.click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.app-navbar-more a').length).toBeGreaterThan(0);
+    expect(more?.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('orders quick links by how often the user visits each module', async () => {
     const router = TestBed.inject(Router);
 
@@ -56,7 +78,7 @@ describe('NavbarComponent', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const labels = Array.from(root.querySelectorAll('.app-navbar > a'))
-      .map((link) => link.textContent?.trim());
+      .map((link) => link.querySelector('.quick-link-label')?.textContent?.trim());
     expect(labels.slice(0, 2)).toEqual(['Ventas', 'Cotizaciones']);
   });
 
@@ -79,6 +101,6 @@ describe('NavbarComponent', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     const firstLink = root.querySelector('.app-navbar > a') as HTMLAnchorElement;
-    expect(firstLink.textContent?.trim()).toBe('Devoluciones');
+    expect(firstLink.querySelector('.quick-link-label')?.textContent?.trim()).toBe('Devoluciones');
   });
 });

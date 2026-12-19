@@ -1,0 +1,1971 @@
+RESUMEN VISUAL Y FUNCIONAL DEL ERP POLICALUM
+============================================
+
+Fecha del inventario: 19/12/2026
+Alcance: frontend Angular localizado en frontend/
+Objetivo: documentar todas las vistas, layouts, átomos, componentes compartidos,
+cards, gráficos, tablas, formularios, overlays y patrones visuales del ERP.
+
+Este documento describe la interfaz que existe en el código. No incluye el sitio
+público independiente localizado en sitio_web/.
+
+
+1. MAPA VISUAL GENERAL
+=====================
+
+PANTALLA PÚBLICA
+----------------
+
++--------------------------------------------------------------------------+
+| HEADER: logo POLICALUM ERP + cambio de tema                                |
++--------------------------------------+-----------------------------------+
+|                                      |                                   |
+| Panel de marca                       | Tarjeta de acceso                 |
+| - Mensaje comercial                  | - Correo                          |
+| - Visual 3D de policarbonato         | - Contraseña                      |
+| - Acabado: alveolar/sólido/bronce    | - Recordar correo                 |
+| - Estado "Sistema en línea"          | - Mostrar/ocultar contraseña       |
+|                                      | - Ingresar                        |
++--------------------------------------+-----------------------------------+
+
+ERP AUTENTICADO
+---------------
+
++-----------+----------------------------------------------------------------+
+|           | HEADER SUPERIOR                                                |
+| SIDEBAR   | [menú] [buscador global] [sede] [portal] [tema] [campana] [user]|
+|           +----------------------------------------------------------------+
+| Inicio    | NAVBAR DE ACCESOS RÁPIDOS                                      |
+| Ventas    | [Inicio] [Ventas] [Caja] [Productos] [Clientes] [...] [Más]    |
+| Inventario|----------------------------------------------------------------+
+| Compras   | BREADCRUMBS                                                    |
+| Finanzas  |----------------------------------------------------------------+
+| RRHH      |                                                                |
+| Reportes  | CONTENIDO DE CADA VISTA                                        |
+| Config.   | - título y acciones                                            |
+|           | - cards KPI                                                    |
+|           | - filtros                                                      |
+|           | - tablas/listas/gráficos/formularios                           |
+|           |                                                                |
+| [colapsar]+----------------------------------------------------------------+
+|           | [asistente IA flotante] [estado de red]                        |
++-----------+----------------------------------------------------------------+
+
+Jerarquía típica de una vista:
+
+  1. Encabezado: título + descripción + acción principal.
+  2. Resumen: una fila de cards KPI cuando el módulo necesita métricas.
+  3. Barra de filtros: búsqueda + fecha + estado + sede + exportación.
+  4. Contenido principal: tabla, lista, cards, gráfico, formulario o POS.
+  5. Paginación: debajo de tablas largas.
+  6. Overlay: modal, confirmación, detalle o formulario lateral.
+  7. Feedback: loader, toast, banner, error inline, vacío o desconexión.
+
+
+2. LAYOUT Y NAVEGACIÓN GLOBAL
+=============================
+
+SIDEBAR
+-------
+Archivo principal:
+- frontend/src/app/layout/components/sidebar/
+
+Composición:
+- Marca POLICALUM ERP.
+- Botón para expandir o contraer.
+- Grupos de navegación por dominio.
+- Icono + etiqueta + badge opcional.
+- Estado activo resaltado.
+- Badge de mensajes web, con tope visual "99+".
+
+Estados visuales:
+- Expandido.
+- Colapsado: conserva iconos y reduce el ancho.
+- Grupo abierto/cerrado.
+- Elemento activo.
+- Overlay móvil.
+- Backdrop oscuro al abrirlo en móvil.
+
+Responsive:
+- Escritorio: panel fijo de unos 244 px.
+- Colapsado: unos 78 px.
+- Móvil: panel superpuesto que se cierra al navegar.
+
+
+HEADER SUPERIOR
+---------------
+Archivo principal:
+- frontend/src/app/layout/components/header/
+
+Elementos:
+- Botón de menú móvil.
+- Buscador global "Ir a un módulo...".
+  - Sugerencias.
+  - Navegación con Enter.
+  - Semántica de autocomplete.
+- Botón para abrir el portal web.
+- Botón para abrir el asistente IA.
+- Selector de sede y opción "Todas las sedes".
+- Selector de tema claro/oscuro.
+- Campana de notificaciones con badge.
+  - Panel desplegable.
+  - Encabezado.
+  - Lista.
+  - Estado vacío.
+  - Enlace a todas las notificaciones.
+- Menú de usuario.
+  - Avatar o iniciales.
+  - Nombre y rol.
+  - Estado de caja abierta/cerrada.
+  - Perfil.
+  - Seguridad.
+  - Configuración para administrador.
+  - Cerrar sesión.
+
+
+NAVBAR DE ACCESOS RÁPIDOS
+-------------------------
+Archivo principal:
+- frontend/src/app/layout/components/navbar/
+
+Diseño:
+- Barra horizontal debajo del header.
+- Icono + nombre corto o largo por módulo.
+- Estado activo según la ruta.
+- Botón "Más" para accesos adicionales.
+- En móvil se priorizan etiquetas cortas.
+
+
+BREADCRUMBS, RED Y SHELL
+------------------------
+Archivo principal:
+- frontend/src/app/layout/authenticated-layout.component.ts
+
+El shell reúne:
+- Sidebar.
+- Header.
+- Navbar.
+- Breadcrumbs.
+- Router outlet.
+- Indicador de conexión.
+- Asistente flotante.
+- Vigilancia de estado de caja.
+- Servicios de sede, perfil, avatar y permisos.
+
+
+3. SISTEMA VISUAL: TOKENS Y ESTILO
+==================================
+
+Archivos principales:
+- frontend/src/styles.css
+- frontend/src/styles/tokens.css
+- frontend/src/styles/theme.css
+- frontend/src/styles/components.css
+- frontend/src/styles/policalum-visual-system.css
+
+TIPOGRAFÍA
+----------
+- Familia: Inter.
+- Pesos utilizados: 400, 500, 600 y 700.
+- Escala:
+  - XS: 0.75 rem
+  - SM: 0.875 rem
+  - MD: 1 rem
+  - LG: 1.0625 rem
+  - XL: 1.25 rem
+  - 2XL: 1.5 rem
+- Títulos fluidos con clamp().
+- Alturas de línea: 1.25, 1.5 y 1.65.
+
+PALETA OSCURA
+-------------
+- Fondo principal: #1A1C2B
+- Fondo secundario: #151726
+- Superficie: #232538
+- Superficie elevada: #2C2F46
+- Texto principal: #F4F7FB
+- Texto secundario: #A9B7C9
+- Azul/cyan principal: #1FA2D6
+- Azul oscuro institucional: #075591
+- Éxito: #1F9D62
+- Peligro: #E15B64
+- Advertencia: #E3A008
+- Información: #61D4E8
+
+PALETA CLARA
+------------
+- Fondo: #F3F6FB
+- Superficie: #FFFFFF
+- Texto: #122033
+- Borde: #D7E1EC
+- Primario: #075591
+- Estados semánticos con fondos claros y texto contrastante.
+
+ESPACIADO, RADIOS Y ELEVACIÓN
+-----------------------------
+- Espaciado desde 0.25 rem hasta 2.5 rem.
+- Gaps de layout adaptables mediante variables.
+- Radios:
+  - Small: 6 px
+  - Medium: 10 px
+  - Large: 14 px
+  - XL: 20 px
+  - Pill: 999 px
+- Sombras:
+  - Small: controles y cards simples.
+  - Medium: dropdowns y superficies flotantes.
+  - Large/XL: modales y paneles importantes.
+- Breakpoints principales: 320, 375, 640, 768, 1024 y 1440 px.
+
+ESTILO VISUAL
+-------------
+- Fondo con superficies estratificadas.
+- Cards de borde sutil y radio medio.
+- Azul institucional para acciones principales.
+- Cyan para acentos, foco e información.
+- Verde para éxito.
+- Ámbar para advertencia.
+- Rojo para peligro, eliminación y rechazo.
+- Iconografía consistente en navegación, acciones y estados.
+- Botones y controles con estados hover, active, focus-visible y disabled.
+- El login y los controles operativos usan alturas táctiles grandes.
+
+
+4. ÁTOMOS Y COMPONENTES BÁSICOS
+===============================
+
+Icon
+----
+Fuente: frontend/src/app/shared/components/icon/
+- Átomo central de iconografía.
+- Icono por nombre semántico.
+- Soporte visual para navegación, acciones y estado.
+- Manejo de aria-hidden cuando es decorativo.
+
+MnButton
+--------
+Fuente: frontend/src/app/shared/components/mn-button/
+- Variantes: primary, outline, quiet.
+- Tamaños: md, sm.
+- Estados: disabled y loading según uso.
+- Tipos de botón compatibles con formularios.
+
+Typography
+----------
+- Tokens de tamaño y peso.
+- Títulos, subtítulos, labels y texto auxiliar consistentes.
+- Encabezados fluidos.
+
+Input / textarea
+----------------
+- Fondo de superficie.
+- Borde suave.
+- Focus ring.
+- Estado inválido.
+- Texto de ayuda y error.
+- Soporte de icono dentro del campo.
+
+Loader
+------
+Fuente: frontend/src/app/shared/components/loader/
+- Indicador de carga reutilizable.
+- Se usa en búsquedas, pantallas y operaciones asíncronas.
+
+TruncateText
+------------
+Fuente: frontend/src/app/shared/components/truncate-text/
+- Recorta contenido largo.
+- Evita romper tablas y cards.
+
+PasswordRules
+-------------
+Fuente: frontend/src/app/shared/components/password-rules/
+- Lista de requisitos.
+- Estado individual cumplido/no cumplido.
+- Uso previsto en creación o cambio de contraseña.
+
+PhoneInput
+----------
+Fuente: frontend/src/app/shared/components/phone-input/
+- Entrada telefónica especializada.
+- Formato y validación coherentes.
+
+NetworkStatus
+-------------
+Fuente: frontend/src/app/shared/components/network-status/
+- Estado conectado/desconectado.
+- Banner o indicador global.
+
+
+5. MOLÉCULAS Y COMPONENTES REUTILIZABLES
+========================================
+
+PageHeader
+----------
+Fuente: frontend/src/app/shared/components/page-header/
+- Título.
+- Descripción o subtítulo.
+- Acción principal.
+- Acciones secundarias y exportación.
+
+FormField
+---------
+Fuente: frontend/src/app/shared/components/form-field/
+- Label.
+- Indicador requerido.
+- Hint.
+- Error.
+- Atributos aria-invalid y aria-describedby.
+
+Select
+------
+Fuente: frontend/src/app/shared/components/select/
+- Dropdown propio.
+- Búsqueda filtrable.
+- Opción de limpiar.
+- Navegación por teclado.
+- Escape, flechas y Enter.
+- Estado "Sin coincidencias".
+- Integración con Angular Forms.
+
+FilterBar
+---------
+Fuente: frontend/src/app/shared/components/filter-bar/
+- Contenedor de búsqueda.
+- Filtros.
+- Botones secundarios.
+- Acciones de limpieza/exportación.
+
+Pagination
+----------
+Fuente: frontend/src/app/shared/components/pagination/
+- Páginas.
+- Anterior/siguiente.
+- Conteo visible.
+- Integración con tablas.
+
+Breadcrumbs
+-----------
+Fuente: frontend/src/app/shared/components/breadcrumbs/
+- Ruta jerárquica de la vista.
+- Ayuda de contexto de navegación.
+
+MnCard
+------
+Fuente: frontend/src/app/shared/components/mn-card/
+- Superficie reutilizable.
+- Borde, radio y sombra.
+- Contenedor para métricas, formularios y secciones.
+
+StatCard / KPI card
+-------------------
+Fuente: frontend/src/app/shared/components/stat-card/
+- Icono.
+- Etiqueta.
+- Valor principal.
+- Tendencia o texto auxiliar opcional.
+- Colores semánticos opcionales.
+
+BarChart
+--------
+Fuente: frontend/src/app/shared/components/bar-chart/
+- Gráfico de barras.
+- Etiquetas y valores.
+- Usado en dashboards y auditoría.
+
+DataTable
+---------
+Fuente: frontend/src/app/shared/components/data-table/
+- Columnas configurables.
+- Ordenamiento.
+- Paginación.
+- Acciones por fila.
+- Estado loading.
+- Estado error/reintento.
+- Estado vacío.
+- Scroll horizontal.
+- Adaptación a tarjetas o "sheet" móvil.
+
+EmptyState
+----------
+Fuente: frontend/src/app/shared/components/empty-state/
+- Icono o ilustración.
+- Mensaje.
+- Explicación.
+- CTA opcional.
+
+Modal
+-----
+Fuente: frontend/src/app/shared/components/modal/
+- Backdrop oscuro.
+- Panel elevado.
+- Cierre.
+- Tamaños pequeños, medianos y grandes.
+- Límite de altura para permitir scroll.
+
+ConfirmDialog
+-------------
+Fuente: frontend/src/app/shared/components/confirm-dialog/
+- Confirmación de eliminación, anulación o acción crítica.
+- Acción segura de cancelar.
+- Acción principal semántica.
+
+Tabs
+----
+Fuente: frontend/src/app/shared/components/tabs/
+- Cambia secciones sin abandonar la ruta.
+- Estado activo.
+- Contenido relacionado bajo la misma página.
+
+Wizard
+------
+Fuente: frontend/src/app/shared/components/wizard/
+- Secuencia horizontal de pasos.
+- Paso actual.
+- Pasos completados.
+- Botones cancelar, anterior y siguiente/finalizar.
+- Bloqueo cuando canContinue es falso o el proceso está ocupado.
+
+ExportButtons y ExportProgress
+------------------------------
+Fuentes:
+- frontend/src/app/shared/components/export-buttons/
+- frontend/src/app/shared/components/export-progress/
+
+- Botones para PDF, CSV, Excel u otras salidas según el módulo.
+- Feedback visual de exportaciones largas.
+- Estado de progreso y finalización.
+
+PaymentMethod
+-------------
+Fuente: frontend/src/app/shared/components/payment-method/
+- Presentación o selección del medio de pago.
+- Usado en venta, caja y operaciones financieras.
+
+QR Scanner
+----------
+Fuente: frontend/src/app/shared/components/qr-escaner/
+- Escaneo de códigos QR.
+- Estados de cámara, lectura, resultado y error.
+
+Toast y avisos de sistema
+-------------------------
+Fuentes:
+- frontend/src/app/shared/components/toast/
+- frontend/src/app/shared/components/aviso-sistema/
+
+- Mensaje temporal no bloqueante.
+- Confirmaciones.
+- Advertencias.
+- Errores.
+- Avisos globales.
+
+
+6. COMPONENTES Y PATRONES ESPECIALIZADOS
+=======================================
+
+Asistente IA
+------------
+Fuentes:
+- frontend/src/app/shared/components/asistente/
+- frontend/src/app/features/asistente/
+
+Variantes:
+- Flotante global.
+- Página completa /asistente.
+
+Contenido:
+- Campo de consulta.
+- Historial de mensajes.
+- Respuesta estructurada.
+- Estado de carga.
+- Selector de IA.
+- Coincidencias de productos.
+- Tablas o filas de documentos.
+
+Visual 3D del login
+-------------------
+Fuente: frontend/src/app/components/login/roof-3d.component.ts
+
+Contenido:
+- Modelo de techo con Three.js.
+- Modos: estructura armada/despiece.
+- Acabados: alveolar, sólido y bronce.
+- Se oculta o simplifica en móvil.
+- Respeta reduced motion.
+
+Mapa de Perú
+------------
+Fuente: frontend/src/app/features/sedes/components/peru-mapa.component.ts
+
+- Soporte visual para ubicación de sedes.
+- Se apila con formularios en pantallas pequeñas.
+
+Ticket de venta
+---------------
+Fuente: frontend/src/app/features/ventas/components/venta-ticket.component.ts
+
+- Composición tipo comprobante.
+- Datos del cliente.
+- Líneas y totales.
+- Medio de pago.
+- Diseño de impresión.
+
+Facturación SUNAT
+-----------------
+Fuente: frontend/src/app/features/facturacion-electronica/components/facturacion-sunat.component.html
+
+- Tabla de documentos electrónicos.
+- Filtros SUNAT.
+- Estado del comprobante.
+- Acciones XML/PDF/reintento/consulta.
+
+
+7. VISTAS POR MÓDULO
+====================
+
+La siguiente guía resume cada vista usando estas categorías:
+
+LAYOUT: distribución espacial principal.
+HEADER: título y acciones superiores.
+CARDS/GRÁFICOS: indicadores o visualizaciones.
+FILTROS/DATOS: herramientas y contenidos.
+FORMULARIOS/ACCIONES: modales, panels y operaciones.
+ESTADOS: loading, vacío, error, conexión o validación.
+RESPONSIVE: cambios en móvil.
+
+
+7.1 ACCESO Y SELECCIÓN
+----------------------
+
+LOGIN - /login
+~~~~~~~~~~~~~~
+Fuentes: frontend/src/app/components/login/
+
+LAYOUT:
+- Dos columnas en escritorio.
+- Columna de marca + modelo 3D a la izquierda.
+- Card de acceso a la derecha.
+
+HEADER:
+- Logo POLICALUM ERP.
+- Selector claro/oscuro.
+
+CARDS/GRÁFICOS:
+- Card de login.
+- Visual 3D del techo.
+- Panel informativo de estado.
+
+FILTROS/DATOS:
+- No aplica filtros ni tablas.
+- Correo y contraseña.
+
+FORMULARIOS/ACCIONES:
+- Ingresar.
+- Mostrar/ocultar contraseña.
+- Recordar correo.
+- Modal de ayuda.
+- Copiar teléfono de soporte.
+
+ESTADOS:
+- Campo válido/inválido.
+- Bloq Mayús.
+- Contraseña menor a 8 caracteres.
+- Cargando "Verificando acceso...".
+- Error de credenciales.
+- Sin conexión.
+
+RESPONSIVE:
+- Hasta una columna.
+- La experiencia 3D se reduce u oculta.
+- Card de login ocupa el ancho disponible.
+
+
+ELEGIR SEDE - /elegir-sede
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuentes: frontend/src/app/features/elegir-sede/
+
+LAYOUT:
+- Pantalla centrada.
+- Grid de cards de sede.
+
+HEADER:
+- Saludo personalizado.
+- Cerrar sesión.
+
+CARDS/GRÁFICOS:
+- Card por sede.
+- Card "Todas las sedes".
+- Card "Crear sede" para administrador.
+- Icono de edificio/ubicación.
+
+FORMULARIOS/ACCIONES:
+- Seleccionar sede.
+- Crear sede.
+- Continuar.
+
+ESTADOS:
+- Carga.
+- Error.
+- Sin sedes.
+
+RESPONSIVE:
+- Cards se reorganizan en una o dos columnas.
+
+
+ERROR 404 / 500 / PERMISOS
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/errores/
+
+LAYOUT:
+- Panel central minimalista.
+
+HEADER:
+- Código del error.
+- Título contextual.
+
+CARDS/GRÁFICOS:
+- Card con marca y mensaje.
+
+ACCIONES:
+- Volver.
+- Reintentar.
+
+ESTADOS:
+- Ruta desconocida.
+- Error de servidor.
+- Permiso denegado.
+
+
+7.2 INICIO Y PRODUCTIVIDAD
+--------------------------
+
+DASHBOARD OPERATIVO - /inicio
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuentes: frontend/src/app/features/dashboard/
+
+LAYOUT:
+- Grilla de cards.
+- Secciones de actividad y accesos rápidos.
+- Variante distinta para administrador y multifuncional.
+
+HEADER:
+- Saludo.
+- Resumen del día.
+- Selector de rango de fechas.
+
+CARDS/GRÁFICOS:
+- Ventas.
+- Caja.
+- Ingresos o saldos según rol.
+- Pendientes.
+- Actividad reciente.
+- Gráficos de evolución y distribución en la variante administrativa.
+
+FILTROS/DATOS:
+- Rango temporal.
+- Datos por sede si aplica.
+- Actividad y alertas.
+
+FORMULARIOS/ACCIONES:
+- Accesos a POS, caja, clientes, asistencia y módulos relacionados.
+- Navegación desde cada card.
+
+ESTADOS:
+- Carga.
+- Error.
+- Sin datos.
+
+RESPONSIVE:
+- Las cards y paneles pasan a una sola columna.
+
+
+DASHBOARD ADMINISTRATIVO
+~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: dashboard-admin-page.component.*
+
+- Refuerza tarjetas financieras y operativas.
+- Incluye gráficos de evolución, ventas y distribución.
+- Muestra alertas y actividad.
+- Concentra navegación hacia módulos administrativos.
+
+
+DASHBOARD MULTIFUNCIONAL
+~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: multifuncional-dashboard.component.*
+
+- Prioriza ventas, caja, tareas y pendientes.
+- Reduce la exposición financiera.
+- Accesos rápidos a POS, caja, clientes y asistencia.
+
+
+ASISTENCIA - /asistencias
+~~~~~~~~~~~~~~~~~~~~~~~~
+Fuentes: frontend/src/app/components/asistencia/
+
+LAYOUT:
+- Resumen del trabajador.
+- Controles de marcación.
+- Histórico.
+- Código QR personal.
+
+HEADER:
+- Fecha/sede/usuario según el contexto.
+
+CARDS/GRÁFICOS:
+- Card del estado actual.
+- QR.
+- Resumen de entradas y salidas.
+
+FILTROS/DATOS:
+- Fecha.
+- Empleado.
+- Estado.
+- Tabla de registros.
+
+ACCIONES:
+- Marcar entrada.
+- Marcar salida.
+- Consultar historial.
+- Mostrar QR.
+
+ESTADOS:
+- Carga.
+- Sin registros.
+- Error.
+- Marcación exitosa.
+- Desconexión.
+
+RESPONSIVE:
+- Botones grandes.
+- Secciones apiladas para uso móvil.
+
+
+QR PÚBLICO
+~~~~~~~~~~
+Fuente: frontend/src/app/components/qr-publico/
+
+- Vista simple y centrada.
+- Scanner o lectura de QR.
+- Resultado de validación.
+- Confirmación de asistencia.
+- Error visible.
+- Optimizada para teléfono.
+
+
+ASISTENTE IA - /asistente
+~~~~~~~~~~~~~~~~~~~~~~~~
+Fuentes: frontend/src/app/features/asistente/ y shared/components/asistente/
+
+LAYOUT:
+- Página completa de conversación.
+- Historial central.
+- Campo de entrada al pie.
+
+CARDS/GRÁFICOS:
+- Mensajes como cards/burbujas.
+- Coincidencias de productos.
+- Filas/tablas dentro de respuestas.
+
+ACCIONES:
+- Enviar consulta.
+- Cambiar modelo de IA.
+- Abrir recursos sugeridos.
+
+ESTADOS:
+- Escribiendo/cargando.
+- Respuesta.
+- Error.
+- Historial vacío.
+
+
+NOTIFICACIONES - /modules/notificaciones
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/notificaciones/
+
+LAYOUT:
+- Bandeja de lista/tarjetas.
+
+HEADER:
+- Título.
+- Acciones de lectura masiva.
+
+FILTROS/DATOS:
+- Estado leída/no leída.
+- Prioridad.
+- Origen.
+
+ACCIONES:
+- Marcar como leída.
+- Abrir contexto.
+- Navegar al módulo relacionado.
+
+ESTADOS:
+- Carga.
+- Error.
+- Bandeja vacía.
+
+
+7.3 VENTAS Y COMERCIAL
+----------------------
+
+VENTAS - /modules/ventas
+~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/ventas/pages/
+
+LAYOUT:
+- Header.
+- KPIs.
+- Filtros.
+- Tabla.
+
+CARDS/GRÁFICOS:
+- Ventas del período.
+- Monto acumulado.
+- Indicadores de operación.
+
+FILTROS/DATOS:
+- Fechas.
+- Estado.
+- Cliente.
+- Tipo de documento.
+- Tabla paginada y ordenable.
+
+ACCIONES:
+- Nueva venta.
+- Ver detalle.
+- Anular.
+- Consultar comprobante.
+
+OVERLAYS:
+- Detalle.
+- Anulación.
+- Confirmaciones.
+
+ESTADOS:
+- Carga.
+- Error.
+- Sin ventas.
+- Reintento.
+
+
+POS - /ventas/pos
+~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/ventas/pos.component.*
+
+LAYOUT:
++--------------------------------------+--------------------------+
+| CATÁLOGO DE PRODUCTOS                | CARRITO / RESUMEN        |
+| - búsqueda                           | - cliente                |
+| - categorías                         | - líneas                 |
+| - cards de producto                  | - cantidades             |
+|                                      | - descuentos             |
+|                                      | - impuestos              |
+|                                      | - total / pagar          |
++--------------------------------------+--------------------------+
+
+HEADER:
+- Sede/almacén.
+- Cliente.
+- Estado de caja.
+- Búsqueda.
+
+CARDS/GRÁFICOS:
+- Cards/listas de productos.
+- Precio, stock e imagen/icono.
+- Resumen monetario del carrito.
+
+FILTROS/DATOS:
+- Búsqueda.
+- Categoría.
+- Stock.
+- Documento o cliente.
+
+ACCIONES:
+- Agregar producto.
+- Cambiar cantidad.
+- Quitar línea.
+- Aplicar descuento.
+- Cobrar.
+- Limpiar.
+- Guardar borrador.
+- Seleccionar comprobante y pago.
+
+OVERLAYS:
+- Pago.
+- Cliente.
+- Confirmación.
+- Comprobante/ticket.
+
+ESTADOS:
+- Caja cerrada.
+- Sin productos.
+- Sin stock.
+- Carga/error.
+- Venta bloqueada.
+
+RESPONSIVE:
+- Catálogo y carrito se apilan.
+- El pago puede pasar a panel inferior.
+
+
+PREFORMAS - /modules/preformas
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/preformas/
+
+- Lista de ventas guardadas como borrador.
+- Filtros por usuario, fecha y estado.
+- Tabla para abrir, editar, convertir o eliminar.
+- Modales de confirmación.
+- Estados carga/error/vacío.
+
+
+COTIZACIONES - /modules/cotizaciones
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/cotizaciones/
+
+LAYOUT:
+- KPIs y filtros.
+- Tabla principal.
+- Modal de edición grande.
+
+CARDS/GRÁFICOS:
+- Totales por estado.
+- Valores monetarios.
+
+FILTROS/DATOS:
+- Estado, cliente, fecha.
+- Tabla principal.
+- Tabla interna de ítems.
+
+FORMULARIOS/ACCIONES:
+- Cliente.
+- Fechas.
+- Productos/servicios.
+- Cantidad, precio y subtotal.
+- Utilidad.
+- Observaciones.
+- Editar, rechazar, eliminar y convertir a venta.
+
+ESTADOS:
+- Lista vacía.
+- Carga/error.
+- Cobertura o conversión inválida.
+
+
+DEVOLUCIONES - /modules/devoluciones
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/devoluciones/
+
+CARDS:
+- Monto aprobado.
+- Reembolsado.
+- Unidades reingresadas.
+- Merma.
+
+FILTROS:
+- Estado y fechas.
+
+DATOS:
+- Tabla de devoluciones.
+- Tabla de ítems.
+
+ACCIONES:
+- Crear.
+- Ver detalle.
+- Aprobar.
+- Rechazar.
+
+OVERLAYS:
+- Detalle.
+- Aprobación.
+- Motivo de rechazo.
+
+
+REEMBOLSOS - /modules/reembolsos
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/reembolsos/
+
+- KPIs monetarios.
+- Filtros por estado, método y fechas.
+- Tabla de solicitudes.
+- Revisar, aprobar, rechazar y registrar pago.
+- Modales de detalle y confirmación.
+
+
+CLIENTES - /modules/clientes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/clientes/
+
+LAYOUT:
+- Header + búsqueda/filtros + tabla.
+- Formulario en modal.
+
+DATOS:
+- Nombre.
+- Documento.
+- Contacto.
+- Dirección.
+- Estado.
+
+ACCIONES:
+- Nuevo cliente.
+- Editar.
+- Eliminar.
+
+ESTADOS:
+- "No hay clientes".
+- Carga/error.
+- Validación de documento/contacto.
+
+
+MENSAJES WEB - /modules/mensajes-web
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/mensajes-web/
+
+- Bandeja de mensajes/contactos del sitio.
+- Filtros por estado y búsqueda.
+- Lista o tabla de conversaciones.
+- Panel/modal de detalle.
+- Responder, cambiar estado y archivar.
+- Estado vacío, carga y error.
+
+
+7.4 INVENTARIO Y CATÁLOGO
+-------------------------
+
+PRODUCTOS - /modules/productos
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/productos/
+
+CARDS:
+- Productos activos.
+- Stock bajo.
+- Categorías.
+
+FILTROS:
+- Búsqueda.
+- Categoría.
+- Tipo.
+- Estado.
+- Sede/almacén.
+
+DATOS:
+- SKU.
+- Nombre.
+- Categoría.
+- Precios.
+- Stock.
+- Estado.
+
+FORMULARIOS/ACCIONES:
+- Alta/edición extensa.
+- Imágenes.
+- Precios.
+- Stock.
+- Importación/exportación.
+- Carga masiva.
+- Activar/desactivar/eliminar.
+
+RESPONSIVE:
+- Tabla adaptable a detalle/cards móvil.
+
+
+SERVICIOS - /modules/servicios
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/servicios/
+
+- Catálogo de servicios vendibles.
+- Búsqueda, estado y categoría.
+- Tabla con nombre, precio, descripción y estado.
+- Modal de creación/edición.
+- Confirmación de eliminación.
+
+
+CATEGORÍAS - /modules/categorias
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/categorias/
+
+- Árbol o tabla de categorías.
+- Búsqueda por nombre/slug.
+- Filtro activas/inactivas.
+- Modal con nombre, slug y estado.
+- La eliminación puede degradarse a desactivación si hay dependencias.
+- Tabla paginada.
+
+
+CATÁLOGO DE FRACCIONES - /modules/catalogo-fracciones
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/catalogo-fracciones/
+
+LAYOUT:
+- Lista de productos a la izquierda.
+- Panel de configuración a la derecha.
+
+DATOS:
+- Nombre/SKU.
+- Fraccionable/no fraccionable.
+- Niveles.
+- Unidades.
+- Factores.
+- Precios.
+
+ACCIONES:
+- Habilitar fraccionamiento.
+- Guardar configuración.
+- Restaurar precios proporcionales.
+
+ESTADOS:
+- Producto no seleccionado.
+- Carga/error.
+- Configuración incompleta.
+
+
+ALMACENES - /modules/almacenes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/almacenes/
+
+- Filtros por sede y nombre.
+- Tabla paginada.
+- Modal con sede, nombre, dirección y estado activo.
+- Editar/eliminar.
+- Empty state con acción de alta.
+
+
+STOCK - /modules/stock
+~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/stock/
+
+CARDS:
+- Disponibilidad.
+- Alertas.
+- Stock crítico.
+
+FILTROS:
+- Producto.
+- Sede.
+- Almacén.
+- Stock bajo.
+
+DATOS:
+- Producto/SKU.
+- Ubicación.
+- Disponible.
+- Reservado.
+- Mínimo.
+
+ACCIONES:
+- Ajustar stock.
+- Ver movimientos.
+
+
+KARDEX - /modules/kardex
+~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/kardex/
+
+- Filtros por producto, almacén, movimiento y fechas.
+- Tabla cronológica.
+- Entrada/salida/saldo.
+- Documento y usuario.
+- Detalle de movimiento en modal/panel.
+- Paginación, ordenamiento y estado vacío.
+
+
+7.5 COMPRAS Y LOGÍSTICA
+-----------------------
+
+COMPRAS - /modules/compras
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/compras/
+
+CARDS:
+- Registradas.
+- Borradores.
+- Recibidas.
+- Por pagar.
+
+FILTROS:
+- Estado.
+- Proveedor.
+- Fechas.
+
+DATOS:
+- Tabla paginada y ordenable.
+- Proveedor, factura, total y estado.
+
+FORMULARIOS/ACCIONES:
+- Compra/orden.
+- Ítems.
+- Cantidades.
+- Precio.
+- IGV.
+- Recepción.
+- Anulación.
+- Eliminación permitida según estado.
+
+OVERLAYS:
+- Compra grande.
+- Detalle.
+- Recepción.
+- Confirmación.
+
+
+PROVEEDORES - /modules/proveedores
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/proveedores/
+
+- Búsqueda y filtros.
+- Tabla con razón social, documento, contacto y estado.
+- Modal alta/edición.
+- Activar/desactivar.
+- Eliminar con confirmación.
+
+
+DESPACHOS - /modules/despachos
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/despachos/
+
+CARDS:
+- Atrasados.
+- Entregados en fecha.
+- Éxito al primer intento.
+
+FILTROS:
+- Estado.
+- Fechas.
+- Repartidor.
+- Venta.
+
+DATOS:
+- Tabla de entregas.
+
+ACCIONES:
+- Crear.
+- Asignar repartidor.
+- Cambiar estado.
+- Ver foto/evidencia.
+- Seguimiento.
+
+
+MOVILIDADES - /modules/movilidades
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/movilidades/
+
+- Filtros por fecha, tipo, responsable y estado.
+- Tabla con concepto, monto y comprobante.
+- Alta/edición en modal.
+- Aprobación, rechazo o pago según el contexto.
+- Confirmaciones.
+- Carga/error/vacío.
+
+
+7.6 FINANZAS
+------------
+
+TURNOS DE CAJA - /modules/turnos-caja
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/turnos-caja/
+
+CARDS:
+- Caja abierta.
+- Ventas.
+- Ingresos.
+- Egresos.
+- Diferencia.
+
+FILTROS:
+- Sede.
+- Usuario.
+- Caja.
+- Fecha.
+
+DATOS:
+- Tabla de turnos.
+- Estado mediante badges.
+
+ACCIONES:
+- Abrir caja.
+- Registrar movimiento.
+- Cerrar caja.
+- Revisar arqueo.
+
+ESTADOS:
+- Abierta.
+- Cerrada.
+- Pendiente.
+- Con diferencia.
+- Operación bloqueada por CajaGateService.
+
+
+FINANZAS - /modules/finanzas
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/finanzas/
+
+- Acceso exclusivo administrativo.
+- KPIs monetarios.
+- Filtros por fecha, tipo, categoría y estado.
+- Tabla de ingresos/egresos/pagos.
+- Registrar pago.
+- Registrar egreso.
+- Registrar retiro de socios.
+
+
+CUENTAS POR PAGAR - /modules/cuentas-por-pagar
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/cuentas-por-pagar/
+
+CARDS:
+- Por pagar.
+- Vencido.
+- Pendientes.
+- Pagadas.
+
+FILTROS:
+- Proveedor.
+- Estado.
+- Fechas.
+
+DATOS:
+- Proveedor.
+- Saldo.
+- Vencimiento.
+- Estado.
+
+ACCIONES:
+- Ver detalle.
+- Registrar pago.
+
+RESPONSIVE:
+- Tabla adaptada a modo "sheet".
+
+
+FACTURACIÓN ELECTRÓNICA - /modules/facturacion-electronica
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuentes:
+- frontend/src/app/features/facturacion-electronica/
+
+LAYOUT:
+- Header + filtros + tabla.
+
+FILTROS:
+- Tipo.
+- Serie.
+- Número.
+- Estado SUNAT.
+- Fechas.
+
+DATOS:
+- Facturas, boletas y notas.
+- Serie/número.
+- Cliente.
+- Total.
+- Estado SUNAT.
+
+ACCIONES:
+- Enviar.
+- Consultar estado.
+- Descargar XML.
+- Descargar PDF.
+- Ver detalle.
+
+ESTADOS:
+- Pendiente.
+- Enviado.
+- Aceptado.
+- Rechazado.
+- Error de conexión.
+
+
+7.7 RECURSOS HUMANOS
+--------------------
+
+RRHH - /modules/rrhh
+~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/rrhh/
+
+LAYOUT:
+- Tabs o secciones internas.
+
+SECCIONES:
+- Empleados/legajos.
+- Asistencia administrativa.
+- Mi régimen.
+- Historial salarial.
+- Política remunerativa.
+
+FILTROS:
+- Trabajador.
+- Sede.
+- Estado.
+- Fechas.
+
+DATOS:
+- Colaboradores.
+- Registros de asistencia.
+- Régimen y remuneración.
+
+FORMULARIOS/ACCIONES:
+- Editar legajo.
+- Actualizar datos laborales.
+- Administrar régimen.
+- Ver detalle.
+
+ESTADOS:
+- Activo/inactivo.
+- Estado contractual.
+- Asistencia.
+
+
+PERFIL - /cuenta/perfil
+~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/perfil/
+
+LAYOUT:
+- Cards o secciones para datos personales, avatar, seguridad y preferencias.
+
+FORMULARIOS:
+- Datos personales.
+- Imagen.
+- Contraseña.
+- Preferencias.
+
+ACCIONES:
+- Guardar.
+- Cambiar contraseña.
+- Actualizar avatar.
+
+ESTADOS:
+- Validación inline.
+- Guardado.
+- Error.
+
+
+7.8 REPORTES Y AUDITORÍA
+------------------------
+
+CATÁLOGO DE REPORTES - /modules/reportes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/reportes/pages/report-catalog-page.component.*
+
+LAYOUT:
+- Grid de cards por dominio.
+
+CARDS:
+- Ventas.
+- Inventario.
+- Finanzas.
+- Compras.
+- Otros reportes disponibles.
+
+FILTROS:
+- Búsqueda.
+- Categoría.
+
+ACCIONES:
+- Abrir reporte.
+- Configurar parámetros.
+
+
+DETALLE DE REPORTE - /modules/reportes/:reportId
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/reportes/pages/report-detail-page.component.*
+
+LAYOUT:
+- Panel de parámetros.
+- Resultado debajo.
+
+FORMULARIO:
+- Fechas.
+- Sede.
+- Estado.
+- Filtros dinámicos según reporte.
+
+RESULTADOS:
+- Tabla.
+- Gráfico, según reporte.
+
+ACCIONES:
+- Ejecutar.
+- Limpiar.
+- Exportar.
+
+ESTADOS:
+- Loading.
+- Error.
+- Sin resultados.
+- Progreso de exportación.
+
+
+AUDITORÍA - /modules/auditoria
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/auditoria/
+
+CARDS:
+- Eventos totales.
+- Eventos del sistema.
+- Registros sin fecha.
+
+GRÁFICO:
+- Barras por día.
+
+FILTROS:
+- Tabla.
+- Acción.
+- Usuario.
+- Fechas.
+
+DATOS:
+- Tabla paginada y ordenable.
+- Modal de detalle saneado.
+
+ESTADOS:
+- Sin eventos.
+- Error/reintento.
+
+
+7.9 CONFIGURACIÓN Y ADMINISTRACIÓN
+----------------------------------
+
+CONFIGURACIÓN - /modules/configuracion
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/configuracion/
+
+LAYOUT:
+- Tabs o acordeones.
+
+SECCIONES:
+- Empresa.
+- Marca.
+- Parámetros.
+- Series.
+- Formato de cotización.
+
+FORMULARIOS:
+- Logo.
+- Datos empresariales.
+- Parámetros operativos.
+- Serie por sede/tipo.
+- Diseño del documento.
+
+ACCIONES:
+- Guardar.
+- Agregar serie.
+- Editar.
+- Eliminar.
+
+ESTADOS:
+- Guardado.
+- Error.
+- Sin series.
+
+
+SEDES - /modules/sedes
+~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/sedes/
+
+LAYOUT:
+- Tabla/lista + mapa/formulario.
+
+DATOS:
+- Nombre.
+- Ubicación.
+- Estado.
+- Contacto.
+
+GRÁFICO:
+- Mapa de Perú.
+
+ACCIONES:
+- Crear/editar.
+- Activar/desactivar.
+- Eliminar.
+
+RESPONSIVE:
+- Mapa y formulario se apilan.
+
+
+USUARIOS - /modules/users
+~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/users/
+
+FILTROS:
+- Nombre.
+- Correo.
+- Rol.
+- Sede.
+- Estado.
+
+DATOS:
+- Usuario.
+- Rol.
+- Sede.
+- Último acceso.
+- Estado.
+
+ACCIONES:
+- Crear/editar.
+- Asignar roles/sedes.
+- Activar/desactivar.
+- Restablecer acceso.
+
+
+ROLES - /modules/roles
+~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/roles/
+
+- Lista/tabla de roles.
+- Badge sistema/personalizado.
+- Panel o modal de permisos por módulo y acción.
+- Crear, editar, duplicar y eliminar.
+- Confirmaciones.
+- Carga/error/vacío.
+
+
+GESTOR WEB - /modules/gestor-web
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/gestor-web/gestor-web-page.component.ts
+
+LAYOUT:
+- Administrador de contenido de múltiples secciones.
+
+SECCIONES:
+- Páginas.
+- Banners.
+- Productos.
+- Galerías.
+- Mensajes.
+- Configuración web.
+
+COMPONENTES:
+- Formularios extensos.
+- Tablas.
+- Cards de contenido.
+- Previsualización.
+
+ACCIONES:
+- Guardar.
+- Publicar.
+- Editar.
+- Eliminar.
+
+ESTADOS:
+- Carga.
+- Guardado.
+- Error.
+- Sin contenido.
+
+
+PORTAFOLIO WEB - /modules/portafolio-web
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Fuente: frontend/src/app/features/portafolio-web/
+
+LAYOUT:
+- Configuración + tabla de portafolio.
+
+DATOS:
+- Orden.
+- Título.
+- Categoría.
+- Visibilidad.
+- Imagen.
+- Descripción.
+
+ACCIONES:
+- Crear/editar.
+- Publicar/ocultar.
+- Reordenar.
+
+RESPONSIVE:
+- Tabla adaptada.
+- Formularios apilados.
+
+
+8. RUTAS Y ALIAS
+================
+
+Rutas heredadas redirigidas:
+
+- /admin, /empleado, /dashboard -> /inicio
+- /ventas/cotizaciones -> /modules/cotizaciones
+- /ventas/clientes -> /modules/clientes
+- /inventario/productos -> /modules/productos
+- /inventario/servicios -> /modules/servicios
+- /inventario/stock -> /modules/stock
+- /inventario/kardex -> /modules/kardex
+- /compras/ordenes -> /modules/compras
+- /compras/proveedores -> /modules/proveedores
+- /compras/despachos -> /modules/despachos
+- /compras/movilidades -> /modules/movilidades
+- /finanzas/turnos -> /modules/turnos-caja
+- /finanzas/cuentas-pagar -> /modules/cuentas-por-pagar
+- /finanzas/pagos, /finanzas/retiro-socios -> /modules/finanzas
+- /rrhh/legajo, /rrhh/nominas -> /modules/rrhh
+- /reportes/ventas -> /modules/reportes
+- /reportes/financieros -> /modules/finanzas
+- /config/sedes -> /modules/sedes
+- /config/usuarios -> /modules/users
+- /config/parametros -> /modules/configuracion
+- /config/auditoria -> /modules/auditoria
+
+
+9. PATRÓN VISUAL DE CADA CRUD
+============================
+
+Las vistas de maestros y operaciones reutilizan este flujo:
+
++--------------------------------------------------------------------------+
+| PAGE HEADER                                               [NUEVO] [EXTRA] |
++--------------------------------------------------------------------------+
+| KPI CARD       KPI CARD       KPI CARD       KPI CARD                     |
++--------------------------------------------------------------------------+
+| BUSCAR...  [SEDE] [ESTADO] [FECHA] [LIMPIAR]                    [EXPORTAR] |
++--------------------------------------------------------------------------+
+| TABLA / LISTA                                                            |
+| Nombre          Código          Estado          Acciones                 |
+| ...              ...             ...            [ver] [editar] [...]    |
++--------------------------------------------------------------------------+
+| [Paginación]                                                             |
++--------------------------------------------------------------------------+
+
+Al crear o editar:
+
++----------------------------------+
+| TÍTULO DEL MODAL            [X]  |
++----------------------------------+
+| Campo 1                          |
+| Campo 2                          |
+| Campo 3                          |
+| [error inline / hint]            |
++----------------------------------+
+| [Cancelar]              [Guardar]|
++----------------------------------+
+
+Patrones comunes:
+- Modal para CRUD.
+- ConfirmDialog para acciones destructivas.
+- Toast al completar.
+- Error inline para validaciones.
+- Badge para estado.
+- Empty state con CTA.
+- Tabla con loading y reintento.
+
+
+10. PATRONES RESPONSIVE
+=======================
+
+Escritorio amplio:
+- Sidebar expandido.
+- Header completo.
+- Grillas de 3 o 4 cards.
+- Tablas completas.
+- POS en dos columnas.
+- Formularios de 2 o 3 columnas.
+
+Tablet:
+- Sidebar o labels más compactos.
+- Cards en 2 columnas.
+- Filtros reordenados.
+- Menos columnas visibles.
+
+Móvil:
+- Sidebar en overlay.
+- Header prioriza iconos.
+- Cards en 1 columna.
+- Tablas con scroll o conversión a cards/sheets.
+- Modales ocupan casi todo el alto.
+- Formularios a una columna.
+- POS apilado.
+- Acciones táctiles de mayor tamaño.
+
+
+11. ESTADOS TRANSVERSALES
+=========================
+
+Los módulos suelen contemplar:
+- Loading inicial.
+- Carga parcial de datos.
+- Estado vacío.
+- Error y reintento.
+- Sin conexión.
+- Registro activo/inactivo.
+- Estado de documento comercial.
+- Validación inline.
+- Operación en progreso.
+- Deshabilitado.
+- Toast de éxito.
+- Confirmación antes de destruir/anular.
+
+Estados visuales semánticos:
+- Verde: éxito, aceptado, activo, completado.
+- Ámbar: pendiente, advertencia, por revisar.
+- Rojo: error, rechazado, anulado, peligro.
+- Azul/cyan: información, selección, primario, navegación.
+- Gris: inactivo, cancelado o contenido secundario.
+
+
+12. ACCESIBILIDAD E INTERACCIÓN
+===============================
+
+Patrones observados:
+- Labels asociados a controles.
+- aria-expanded en dropdowns y sidebar.
+- aria-invalid y aria-describedby en campos.
+- aria-hidden para iconos decorativos.
+- aria-label en acciones solo con icono.
+- Focus visible.
+- Navegación por teclado en selectores y menús.
+- Botones de cierre explícitos.
+- Alturas táctiles en controles críticos.
+- Soporte de reduced motion en experiencias animadas.
+- Contraste diferenciado por tema.
+
+
+13. INVENTARIO DE ÁTOMOS, MOLÉCULAS Y ORGANISMOS
+================================================
+
+ÁTOMOS
+------
+- Icono.
+- Botón.
+- Input.
+- Textarea.
+- Label.
+- Hint.
+- Texto de error.
+- Badge/chip.
+- Avatar.
+- Loader.
+- Separador.
+- Tipografía.
+- Selector de tema.
+- Toggle.
+- Indicador de red.
+- Número de paginación.
+
+MOLÉCULAS
+---------
+- Campo de formulario completo.
+- Buscador con resultados.
+- Select buscable.
+- Card KPI.
+- Card de sede.
+- Card de producto.
+- Notificación de lista.
+- Dropdown de usuario.
+- Dropdown de notificaciones.
+- Breadcrumb.
+- Paginación.
+- Barra de filtros.
+- Acción de exportación.
+- Fila de tabla.
+- Mensaje de validación.
+- PaymentMethod.
+
+ORGANISMOS
+----------
+- Sidebar.
+- Header.
+- Navbar.
+- Shell autenticado.
+- Página de login.
+- Dashboard.
+- POS.
+- Tabla de datos completa.
+- Modal CRUD.
+- Wizard.
+- Asistente IA.
+- Gestor web.
+- Ticket/comprobante.
+- Facturación SUNAT.
+- Mapa de sedes.
+- Visualizador 3D.
+
+
+14. CONTROL DE ACCESO VISUAL
+============================
+
+ADMIN:
+- Ve todos los módulos.
+- Finanzas.
+- Cuentas por pagar.
+- Facturación electrónica.
+- RRHH.
+- Auditoría.
+- Configuración.
+- Sedes.
+- Usuarios.
+- Roles.
+- Gestor web.
+
+OPERACIÓN (Admin y Multifuncional):
+- Inicio.
+- Notificaciones.
+- Ventas.
+- POS/preformas.
+- Cotizaciones.
+- Devoluciones.
+- Reembolsos.
+- Caja.
+- Clientes.
+- Mensajes web.
+- Portafolio.
+- Productos.
+- Servicios.
+- Categorías.
+- Fracciones.
+- Almacenes.
+- Stock.
+- Kardex.
+- Despachos.
+- Movilidades.
+- Compras.
+- Proveedores.
+- Reportes según catálogo.
+
+El sidebar y la navegación se filtran por rol; los guards protegen las rutas.
+
+
+15. RESUMEN EJECUTIVO
+=====================
+
+El ERP usa una interfaz de escritorio con shell fijo y módulos operativos.
+Las pantallas comparten:
+
+- Tema claro y oscuro.
+- Sidebar por dominios.
+- Header con buscador, sede, notificaciones y perfil.
+- Navbar de accesos rápidos.
+- Cards KPI.
+- Tablas paginadas.
+- Filtros consistentes.
+- Modales CRUD.
+- Confirmaciones.
+- Badges de estado.
+- Feedback por toast y banners.
+- Adaptación móvil mediante grillas, overlays y tablas transformadas.
+
+Las vistas más complejas y visualmente distintivas son:
+1. Login con escena 3D.
+2. Dashboard administrativo/multifuncional.
+3. POS.
+4. Cotizaciones.
+5. Compras.
+6. Asistente IA.
+7. Gestor web.
+8. Reportes con parámetros dinámicos.
+9. RRHH por tabs.
+10. Facturación electrónica.
+
+El diseño mezcla una base institucional azul/cyan con superficies oscuras o
+claras según el tema, tipografía Inter, cards redondeadas, sombras moderadas,
+iconografía semántica y estados de color claros para operación empresarial.
+
+Fuentes principales revisadas:
+- frontend/src/app/app.routes.ts
+- frontend/src/app/module.routes.ts
+- frontend/src/app/layout/
+- frontend/src/app/shared/components/
+- frontend/src/app/features/
+- frontend/src/app/components/
+- frontend/src/styles.css
+- frontend/src/styles/

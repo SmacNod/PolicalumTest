@@ -3,6 +3,7 @@ package com.policalum.erp.application.service;
 
 import com.policalum.erp.application.dto.request.LoginRequestDTO;
 import com.policalum.erp.application.dto.response.LoginResponseDTO;
+import com.policalum.erp.application.dto.response.ContinuidadEmisionResponseDTO;
 import com.policalum.erp.domain.model.RefreshToken;
 import com.policalum.erp.domain.model.User;
 import com.policalum.erp.infrastructure.repository.RefreshTokenRepository;
@@ -11,6 +12,8 @@ import com.policalum.erp.infrastructure.security.JwtUtil;
 import com.policalum.erp.infrastructure.security.TokenDenylist;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
 import java.util.UUID;
@@ -31,6 +34,8 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final RefreshTokenRepository refreshTokenRepository;
     private final TokenDenylist tokenDenylist;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final int CONTINUIDAD_SEGUNDOS = 60;
 
     @Value("${jwt.refresh-expiration:1209600000}")
     private long refreshExpiration;
@@ -98,6 +103,42 @@ public class AuthService {
         return emitirRefresh(user);
     }
 
+    @Transactional
+    public ContinuidadEmisionResponseDTO emitirContinuidad(String email) {
+        User user = userRepository.findByEmailAndActivoTrue(email)
+                .orElseThrow(() -> new AccessDeniedException("La sesión ya no está autorizada."));
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        RefreshToken continuidad = RefreshToken.builder()
+                .userId(user.getId())
+                .tokenHash(hashTokenContinuidad(raw))
+                .sesionVersion(user.getSesionVersion() == null ? 0 : user.getSesionVersion())
+                .expiresAt(LocalDateTime.now().plusSeconds(CONTINUIDAD_SEGUNDOS))
+                .revocado(false)
+                .build();
+        refreshTokenRepository.save(continuidad);
+        return new ContinuidadEmisionResponseDTO(raw, CONTINUIDAD_SEGUNDOS);
+    }
+
+    @Transactional
+    public LoginResponseDTO redimirContinuidad(String raw) {
+        RefreshToken continuidad = refreshTokenRepository.findByTokenHashForUpdate(hashTokenContinuidad(raw))
+                .orElseThrow(() -> new BadCredentialsException("El código de continuidad no es válido."));
+        if (continuidad.isRevocado() || !continuidad.getExpiresAt().isAfter(LocalDateTime.now())) {
+            throw new BadCredentialsException("El código de continuidad expiró o ya fue utilizado.");
+        }
+        User user = userRepository.findById(continuidad.getUserId())
+                .orElseThrow(() -> new BadCredentialsException("El código de continuidad no es válido."));
+        int version = user.getSesionVersion() == null ? 0 : user.getSesionVersion();
+        if (!user.getActivo() || version != continuidad.getSesionVersion()) {
+            throw new AccessDeniedException("La sesión de origen ya no está autorizada.");
+        }
+        continuidad.setRevocado(true);
+        refreshTokenRepository.save(continuidad);
+        return respuesta(user);
+    }
+
     // ✅ MÉTODO QUE FALTABA: arma el LoginResponseDTO con sedeId y sedeNombre
     private LoginResponseDTO respuesta(User user) {
         String token = jwtUtil.generateToken(user);
@@ -139,6 +180,10 @@ public class AuthService {
         } catch (Exception e) {
             throw new IllegalStateException("No se pudo proteger el token de refresco", e);
         }
+    }
+
+    static String hashTokenContinuidad(String raw) {
+        return hash(raw);
     }
 
     // ✅ Método para validar si un usuario está activo

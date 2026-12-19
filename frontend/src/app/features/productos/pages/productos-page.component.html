@@ -1,4 +1,4 @@
-<section class="module-page catalogo">
+﻿<section class="module-page catalogo">
   <app-page-header title="Productos" subtitle="Administra el catálogo, precios, imágenes y existencias por sede y almacén.">
     <div class="catalogo-resumen" *ngIf="!state.loading" aria-label="Resumen del inventario">
       <article class="resumen-indicador">
@@ -237,10 +237,10 @@
       <div class="acordeon-cuerpo">
         <div class="form-grid">
           <app-form-field label="Nombre" inputId="prod-nombre" [required]="true" [error]="errorDe('nombre')">
-            <input id="prod-nombre" class="input" formControlName="nombre" />
+            <input type="text" id="prod-nombre" class="input" formControlName="nombre" />
           </app-form-field>
           <app-form-field label="SKU" inputId="prod-sku">
-            <input id="prod-sku" class="input" formControlName="codigoSku" />
+            <input type="text" id="prod-sku" class="input" formControlName="codigoSku" autocomplete="off">
           </app-form-field>
           <app-form-field label="Categoría" inputId="prod-categoria">
             <app-select inputId="prod-categoria" [options]="categorias" placeholder="Sin categoría" formControlName="categoriaId"></app-select>
@@ -252,7 +252,7 @@
             </select>
           </app-form-field>
           <app-form-field label="Unidad" inputId="prod-unidad">
-            <input id="prod-unidad" class="input" formControlName="unidad" />
+            <input type="text" id="prod-unidad" class="input" formControlName="unidad" />
           </app-form-field>
           <app-form-field label="Incluye IGV" inputId="prod-igv">
             <input id="prod-igv" class="switch" type="checkbox" formControlName="incluyeIgv" />
@@ -303,16 +303,16 @@
             <app-select inputId="prod-alm-f" [options]="almacenes" placeholder="Sin almacén" formControlName="almacenId"></app-select>
           </app-form-field>
           <app-form-field label="Stock inicial" inputId="prod-stock-ini">
-            <input id="prod-stock-ini" class="input" type="number" min="0" step="0.01" formControlName="stockInicial" />
+            <input id="prod-stock-ini" class="input" type="number" min="0" step="0.01" formControlName="stockInicial" inputmode="decimal">
           </app-form-field>
           <app-form-field label="Stock mínimo" inputId="prod-stock-min">
-            <input id="prod-stock-min" class="input" type="number" min="0" step="0.01" formControlName="stockMinimo" />
+            <input id="prod-stock-min" class="input" type="number" min="0" step="0.01" formControlName="stockMinimo" inputmode="decimal">
           </app-form-field>
           <app-form-field label="Stock máximo" inputId="prod-stock-max">
-            <input id="prod-stock-max" class="input" type="number" min="0" step="0.01" formControlName="stockMaximo" />
+            <input id="prod-stock-max" class="input" type="number" min="0" step="0.01" formControlName="stockMaximo" inputmode="decimal">
           </app-form-field>
           <app-form-field label="Punto de reposición" inputId="prod-repo-punto">
-            <input id="prod-repo-punto" class="input" type="number" min="0" step="0.01" formControlName="puntoReposicion" />
+            <input id="prod-repo-punto" class="input" type="number" min="0" step="0.01" formControlName="puntoReposicion" inputmode="decimal">
           </app-form-field>
           <app-form-field label="Fraccionable" inputId="prod-esfrac">
             <input id="prod-esfrac" class="switch" type="checkbox" formControlName="esFraccionable" />
@@ -357,10 +357,10 @@
       <div class="acordeon-cuerpo">
         <div class="form-grid">
           <app-form-field label="Precio de compra" inputId="prod-compra" [required]="true" [error]="errorDe('precioCompra')">
-            <input id="prod-compra" class="input" type="number" min="0" step="0.01" formControlName="precioCompra" />
+            <input id="prod-compra" class="input" type="number" min="0" step="0.01" formControlName="precioCompra" inputmode="decimal">
           </app-form-field>
           <app-form-field label="Precio de venta" inputId="prod-venta" [required]="true" [error]="errorDe('precioVentaBase')">
-            <input id="prod-venta" class="input" type="number" min="0" step="0.01" formControlName="precioVentaBase" />
+            <input id="prod-venta" class="input" type="number" min="0" step="0.01" formControlName="precioVentaBase" inputmode="decimal">
           </app-form-field>
           <p class="ganancia span-2" [class.baja]="gananciaOferta < 0">
             Ganancia por unidad {{ gananciaOferta | pen }} (precio de venta menos precio de compra).
@@ -372,13 +372,13 @@
             <label class="check-row"><input class="checkbox" type="checkbox" formControlName="enOferta" /> Poner este producto en oferta</label>
             <div class="form-grid" *ngIf="form.controls.enOferta.value">
               <app-form-field label="Descuento %" inputId="prod-desc-oferta" hint="Al cambiar el porcentaje se calcula el precio nuevo.">
-                <input id="prod-desc-oferta" class="input" type="number" min="0.01" max="99.99" step="0.01" formControlName="ofertaPorcentaje" />
+                <input id="prod-desc-oferta" class="input" type="number" min="0.01" max="99.99" step="0.01" formControlName="ofertaPorcentaje" inputmode="decimal">
               </app-form-field>
               <app-form-field label="Precio de oferta" inputId="prod-precio-oferta" hint="También puedes escribir el precio. El porcentaje se ajusta solo.">
-                <input id="prod-precio-oferta" class="input" type="number" min="0.01" step="0.01" formControlName="precioOferta" />
+                <input id="prod-precio-oferta" class="input" type="number" min="0.01" step="0.01" formControlName="precioOferta" inputmode="decimal">
               </app-form-field>
               <app-form-field label="Días desde hoy" inputId="prod-dias-oferta" hint="Al guardar, el plazo empieza hoy y termina al cabo de estos días.">
-                <input id="prod-dias-oferta" class="input" type="number" min="1" max="365" step="1" formControlName="ofertaDias" />
+                <input id="prod-dias-oferta" class="input" type="number" min="1" max="365" step="1" formControlName="ofertaDias" inputmode="decimal">
               </app-form-field>
               <p class="ganancia span-2" [class.baja]="gananciaOferta < 0">
                 Antes {{ form.controls.precioVentaBase.value | pen }}. Ahora {{ form.controls.precioOferta.value | pen }}.

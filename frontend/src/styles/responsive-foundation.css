@@ -1,0 +1,169 @@
+/*
+ * POLICALUM multidispositivo.
+ * Esta capa normaliza el shell sin reemplazar los estilos funcionales de cada módulo.
+ */
+:root {
+  --sidebar-width: 244px;
+  --sidebar-collapsed: 72px;
+  --header-height: 58px;
+  --mobile-nav-height: 76px;
+  --content-reading-width: 1920px;
+  --touch-target: 44px;
+}
+
+html,
+body,
+.app-shell,
+.app-main,
+.app-content,
+.app-content > * {
+  min-width: 0;
+}
+
+body {
+  overflow-x: clip;
+}
+
+.app-content {
+  width: min(100%, var(--content-reading-width));
+  max-width: var(--content-reading-width);
+  padding:
+    clamp(12px, 1.5vw, 28px)
+    max(clamp(12px, 1.5vw, 28px), env(safe-area-inset-right))
+    max(clamp(16px, 2vw, 32px), env(safe-area-inset-bottom))
+    max(clamp(12px, 1.5vw, 28px), env(safe-area-inset-left));
+}
+
+.app-sidebar {
+  flex-basis: var(--sidebar-width);
+  width: var(--sidebar-width);
+}
+
+.app-shell.sidebar-collapsed .app-sidebar {
+  flex-basis: var(--sidebar-collapsed);
+  width: var(--sidebar-collapsed);
+}
+
+:where(button, .btn, .nav-link, input, select, textarea, a.dropdown-item) {
+  min-width: 0;
+}
+
+:where(button, .btn):focus-visible,
+:where(a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-info);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .app-content {
+    padding-bottom: calc(var(--mobile-nav-height) + 28px + env(safe-area-inset-bottom));
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: max(8px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+  }
+
+  .modal,
+  .modal-sm,
+  .modal-lg {
+    width: min(100%, 42rem);
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --sidebar-width: calc(100vw - 28px);
+    --layout-padding: 10px;
+  }
+
+  .app-content {
+    padding-inline: 10px;
+  }
+
+  .app-navbar {
+    padding-inline: 6px !important;
+  }
+
+  .app-navbar > a,
+  .app-navbar-more-trigger {
+    flex-basis: 58px !important;
+    min-width: 58px;
+  }
+}
+
+@media (pointer: coarse) {
+  :where(button, .btn, .nav-link, .dropdown-item, input, select) {
+    min-height: var(--touch-target);
+  }
+
+  .icon-btn {
+    min-width: var(--touch-target);
+  }
+}
+
+@media (min-width: 1600px) and (min-height: 900px) {
+  :root {
+    font-size: clamp(16px, 0.72vw, 24px);
+    --content-reading-width: min(1920px, calc(100vw - 120px));
+  }
+
+  .app-content {
+    padding-inline: clamp(24px, 2vw, 48px);
+  }
+
+  .stat-card {
+    min-height: 8rem;
+  }
+}
+
+@media (min-width: 2560px) {
+  .app-shell {
+    --sidebar-width: clamp(244px, 10vw, 320px);
+  }
+
+  .app-content {
+    --content-reading-width: 2300px;
+  }
+}
+
+@media (forced-colors: active) {
+  .app-sidebar,
+  .app-navbar,
+  .modal,
+  .card,
+  .panel,
+  .stat-card {
+    border: 1px solid CanvasText;
+  }
+
+  :where(button, .btn, a, input, select, textarea):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

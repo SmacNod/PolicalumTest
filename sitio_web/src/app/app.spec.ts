@@ -14,6 +14,7 @@ import { TemaService } from './core/tema.service';
 import { InicioComponent } from './pages/inicio.component';
 import { routes } from './app.routes';
 import { App } from './app';
+import { MaterialLabComponent } from './components/material-lab.component';
 
 describe('sitio', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.unstubAllGlobals(); });
@@ -133,6 +134,38 @@ describe('sitio', () => {
     expect(dom.querySelector('#whatsapp-flotante')).toBeNull();
   });
 
+  it('presenta el recorrido comercial del MVP en tres pasos y sin prometer pago real', () => {
+    const { dom } = inicio();
+    const recorrido = dom.querySelector('#ruta-mvp');
+    expect(recorrido).toBeTruthy();
+    expect(recorrido?.querySelectorAll('[data-step]')).toHaveLength(3);
+    expect(recorrido?.textContent).toContain('Elige tus materiales');
+    expect(recorrido?.textContent).toContain('Recibe una cotización');
+    expect(recorrido?.textContent).toContain('Coordina despacho o recojo');
+    expect(recorrido?.textContent).not.toContain('Compra ahora');
+  });
+
+  it('permite cambiar acabado y pasar la selección del laboratorio al carrito', () => {
+    const carrito = { agregar: vi.fn(), tiene: vi.fn(() => false) };
+    TestBed.configureTestingModule({
+      imports: [MaterialLabComponent],
+      providers: [provideRouter([]), { provide: CarritoService, useValue: carrito }],
+    });
+    const fixture = TestBed.createComponent(MaterialLabComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.seleccionar('bronce');
+    expect(fixture.componentInstance.materialActivo().id).toBe('bronce');
+    fixture.componentInstance.agregarAlCotizador();
+
+    expect(carrito.agregar).toHaveBeenCalledWith(expect.objectContaining({
+      productoId: 'mock-alv-06',
+      nombre: expect.stringContaining('Bronce'),
+      precio: 189,
+      cantidad: 1,
+    }));
+  });
+
   it('actualiza las listas de ERP de la home cuando llegan cambios públicos', () => {
     const { fixture, api } = inicio();
     const llamadasIniciales = api.ofertas.mock.calls.length;
@@ -166,7 +199,7 @@ describe('sitio', () => {
     expect(paths).toContain('seguimiento');
   });
 
-  it('atenúa las acciones flotantes mientras se desplaza y las restaura al detenerse', () => {
+  it('solo marca el desplazamiento sin atenuar el chat abierto ni los lanzadores', () => {
     vi.useFakeTimers();
     const handler = Reflect.get(App.prototype, 'alDesplazar') as ((this: {
       desplazando: ReturnType<typeof signal<boolean>>;

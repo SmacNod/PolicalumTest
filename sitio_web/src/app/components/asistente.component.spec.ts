@@ -35,6 +35,7 @@ describe('Asistente flotante del sitio', () => {
 
     expect(root.querySelector('.launcher-mascota')).not.toBeNull();
     expect(root.querySelector('.launcher-dismiss')?.getAttribute('aria-label')).toBe('Ocultar el asistente');
+    expect(root.querySelector('.flotantes')?.classList.contains('flotantes-horizontal')).toBe(true);
 
     fixture.destroy();
   });

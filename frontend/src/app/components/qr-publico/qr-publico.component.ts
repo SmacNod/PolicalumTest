@@ -5,8 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { AsistenciaService } from '../../services/asistencia.service';
 import { TokenService } from '../../services/token.service';
-
-declare var QRCode: any;
+import * as QRCode from 'qrcode';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -75,6 +74,12 @@ export class QrPublicoComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.asistenciaService.obtenerQr().subscribe({
       next: (data) => {
+        if (typeof data?.payload !== 'string' || !data.payload.trim()) {
+          this.error = 'El servidor no devolvió un QR válido.';
+          this.isLoading = false;
+          this.cdr.detectChanges();
+          return;
+        }
         this.qrData = data;
         this.segundosRestantes = data.segundosRestantes || 60; // ← REINICIAR CONTADOR
         this.isLoading = false;
@@ -93,7 +98,7 @@ export class QrPublicoComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  generarQRCode(texto: string): void {
+  async generarQRCode(texto: string): Promise<void> {
     const container = document.getElementById('qrcode');
 
     if (!container) {
@@ -102,19 +107,21 @@ export class QrPublicoComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    container.innerHTML = '';
     try {
-      new QRCode(container, {
-        text: texto,
+      const image = document.createElement('img');
+      image.src = await QRCode.toDataURL(texto, {
         width: 220,
-        height: 220,
-        colorDark: '#1F2937',
-        colorLight: '#FFFFFF',
-        correctLevel: QRCode.CorrectLevel.H,
+        margin: 2,
+        errorCorrectionLevel: 'H',
+        color: { dark: '#1F2937', light: '#FFFFFF' },
       });
+      image.alt = 'QR vigente para asistencia';
+      image.width = 220;
+      image.height = 220;
+      container.replaceChildren(image);
       this.cdr.detectChanges();
     } catch (error) {
-      console.error('❌ Error generando QR:', error);
+      console.error('No se pudo generar el QR.', error);
     }
   }
 

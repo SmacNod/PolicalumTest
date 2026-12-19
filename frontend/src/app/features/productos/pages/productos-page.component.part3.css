@@ -1,8 +1,8 @@
-
+﻿
 
 
 /* ============================================================
-   21. XS / S â€” MÃ“VILES
+   21. XS / S — MÓVILES
    ============================================================ */
 
 @media (max-width: 639px) {
@@ -47,7 +47,7 @@
   }
 
   .catalogo .card-header h2 {
-    font-size: 0.95rem;
+    font-size: 0.9500rem;
   }
 
   /* Filtros */
@@ -69,7 +69,7 @@
   .catalogo select {
     width: 100%;
     min-height: 42px;
-    font-size: 0.875rem;
+    font-size: 0.8750rem;
     border-radius: 9px;
   }
 
@@ -80,7 +80,7 @@
   }
 
   .stock-filtro > span {
-    font-size: 0.75rem;
+    font-size: 0.7500rem;
   }
 
   .chips {
@@ -94,7 +94,7 @@
     min-width: 0;
     min-height: 36px;
     padding: 0.4rem 0.25rem;
-    font-size: 0.72rem;
+    font-size: 0.7200rem;
     border-radius: 8px;
     white-space: normal;
   }
@@ -116,7 +116,7 @@
     flex: 1 1 auto;
     min-height: 40px;
     padding: 0.5rem 0.65rem;
-    font-size: 0.78rem;
+    font-size: 0.7800rem;
     border-radius: 9px;
     white-space: normal;
   }
@@ -126,7 +126,7 @@
     width: 100%;
   }
 
-  /* Encabezado del catÃ¡logo */
+  /* Encabezado del catálogo */
 
   .catalogo .tabla-card {
     overflow: hidden;
@@ -139,7 +139,7 @@
   .catalogo .tabla-card .card-header .btn {
     min-height: 44px;
     padding: 0.45rem 0.65rem;
-    font-size: 0.75rem;
+    font-size: 0.7500rem;
   }
 
   /* Tabla convertida en tarjetas */
@@ -197,14 +197,14 @@
     min-width: 0;
     padding: 0.65rem 0.75rem;
     border-bottom: 1px solid var(--color-border);
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
 
   .catalogo-tabla td::before {
     color: var(--color-text-muted);
-    font-size: 0.66rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.025em;
     line-height: 1.35;
@@ -227,7 +227,7 @@
   }
 
   .catalogo-tabla td:nth-child(5)::before {
-    content: "UBICACIÃ“N";
+    content: "UBICACIÓN";
   }
 
   .catalogo-tabla td:nth-child(6)::before {
@@ -249,7 +249,7 @@
     flex-direction: row;
     align-items: center;
     gap: 0.55rem;
-    font-size: 0.75rem;
+    font-size: 0.7500rem;
   }
 
   .foto,
@@ -266,13 +266,13 @@
   }
 
   .producto-info strong {
-    font-size: 0.84rem;
+    font-size: 0.8400rem;
     line-height: 1.35;
   }
 
   .producto-info p {
     margin-top: 0.15rem;
-    font-size: 0.72rem;
+    font-size: 0.7200rem;
     line-height: 1.35;
     -webkit-line-clamp: 2;
   }
@@ -284,12 +284,12 @@
     justify-content: space-between;
     gap: 0.35rem;
     margin-bottom: 0.3rem;
-    font-size: 0.76rem;
+    font-size: 0.7600rem;
   }
 
   .saldo-base {
     margin-bottom: 0.35rem;
-    font-size: 0.82rem;
+    font-size: 0.8200rem;
   }
 
   .barra {
@@ -301,7 +301,7 @@
   .minimo,
   .ayuda,
   .nota {
-    font-size: 0.68rem;
+    font-size: 0.6875rem;
   }
 
   /* Estados */
@@ -310,12 +310,12 @@
     width: fit-content;
     max-width: 100%;
     margin: 0;
-    font-size: 0.7rem;
+    font-size: 0.7000rem;
   }
 
   .estado {
     padding: 1.25rem 0.75rem;
-    font-size: 0.82rem;
+    font-size: 0.8200rem;
   }
 
   /* Acciones de producto */
@@ -334,7 +334,7 @@
     min-width: 0;
     min-height: 38px;
     padding: 0.4rem;
-    font-size: 0.7rem;
+    font-size: 0.7000rem;
     border-radius: 8px;
     white-space: normal;
   }
@@ -362,18 +362,18 @@
   }
 
   .resumen span {
-    font-size: 0.78rem;
+    font-size: 0.7800rem;
   }
 
   .resumen strong {
-    font-size: 0.95rem;
+    font-size: 0.9500rem;
   }
 
   .metrica {
-    font-size: 1.35rem;
+    font-size: 1.3500rem;
   }
 
-  /* PaginaciÃ³n */
+  /* Paginación */
 
   .catalogo app-pagination {
     display: block;
@@ -404,7 +404,7 @@
   .form-grid .textarea {
     width: 100%;
     min-width: 0;
-    font-size: 0.875rem;
+    font-size: 0.8750rem;
   }
 
   .form-grid .textarea {
@@ -417,7 +417,7 @@
 
   .acordeon summary {
     padding: 0.75rem;
-    font-size: 0.85rem;
+    font-size: 0.8500rem;
   }
 
   .acordeon-cuerpo .form-grid {
@@ -427,7 +427,7 @@
   .ganancia {
     grid-column: 1;
     padding: 0.7rem;
-    font-size: 0.78rem;
+    font-size: 0.7800rem;
   }
 
   .vista-previa {
@@ -435,14 +435,14 @@
     height: 5rem;
   }
 
-  /* ImportaciÃ³n */
+  /* Importación */
 
   .importar {
     gap: 0.7rem;
   }
 
   .importar p {
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
   }
 
   .drop {
@@ -454,13 +454,13 @@
   .alert-success,
   .alert-error {
     padding: 0.7rem;
-    font-size: 0.78rem;
+    font-size: 0.7800rem;
   }
 }
 
 
 /* ============================================================
-   22. XXS â€” MÃ“VILES COMPACTOS
+   22. XXS — MÓVILES COMPACTOS
    ============================================================ */
 
 @media (max-width: 374px) {
@@ -475,7 +475,7 @@
 
   .chips button {
     padding: 0.4rem 0.15rem;
-    font-size: 0.66rem;
+    font-size: 0.6875rem;
   }
 
   .catalogo-tabla tbody {
@@ -489,7 +489,7 @@
   }
 
   .catalogo-tabla td::before {
-    font-size: 0.61rem;
+    font-size: 0.6875rem;
   }
 
   .acciones {
@@ -497,11 +497,11 @@
   }
 
   .acciones .btn {
-    font-size: 0.68rem;
+    font-size: 0.6875rem;
   }
 
   .filtros-acciones .btn {
-    font-size: 0.72rem;
+    font-size: 0.7200rem;
   }
 }
 
@@ -526,7 +526,7 @@
    24. SECCIONES DEL MODAL Y TABLA DE UBICACIONES (nuevo)
    ============================================================ */
 
-/* AcordeÃ³n del modal de producto */
+/* Acordeón del modal de producto */
 
 .form-grid > details.acordeon {
   grid-column: 1 / -1;
@@ -553,7 +553,7 @@
 }
 
 .form-grid > details.acordeon > summary::after {
-  content: "â–¸";
+  content: "▸";
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   transition: transform var(--transition-fast);
@@ -578,7 +578,7 @@
   overflow: hidden;
 }
 
-/* Tabla de ubicaciones en ediciÃ³n */
+/* Tabla de ubicaciones en edición */
 
 .ubicaciones {
   margin-top: 1rem;
@@ -623,7 +623,7 @@
 
   .form-grid > details.acordeon > summary {
     padding: 0.75rem 0.85rem;
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
   }
 
   .form-grid > details.acordeon > .acordeon-cuerpo {
@@ -633,7 +633,7 @@
   .ubicaciones-tabla {
     display: block;
     overflow-x: auto;
-    font-size: 0.75rem;
+    font-size: 0.7500rem;
   }
 
   .ubicaciones-tabla thead {
@@ -669,15 +669,15 @@
 
   .ubicaciones-tabla td::before {
     color: var(--color-text-muted);
-    font-size: 0.65rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     text-transform: uppercase;
   }
 
   .ubicaciones-tabla td:nth-child(1)::before { content: "Sede"; }
-  .ubicaciones-tabla td:nth-child(2)::before { content: "AlmacÃ©n"; }
+  .ubicaciones-tabla td:nth-child(2)::before { content: "Almacén"; }
   .ubicaciones-tabla td:nth-child(3)::before { content: "Cantidad"; }
-  .ubicaciones-tabla td:nth-child(4)::before { content: "MÃ­nimo"; }
-  .ubicaciones-tabla td:nth-child(5)::before { content: "MÃ¡ximo"; }
-  .ubicaciones-tabla td:nth-child(6)::before { content: "ReposiciÃ³n"; }
+  .ubicaciones-tabla td:nth-child(4)::before { content: "Mínimo"; }
+  .ubicaciones-tabla td:nth-child(5)::before { content: "Máximo"; }
+  .ubicaciones-tabla td:nth-child(6)::before { content: "Reposición"; }
 }

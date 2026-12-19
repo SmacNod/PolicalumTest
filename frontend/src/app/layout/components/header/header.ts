@@ -20,6 +20,8 @@ import { AvisoSonoro } from '../../../shared/services/aviso-sonoro.service';
 import { environment } from '../../../../environments/environment';
 import { ThemeService } from '../../../shared/services/theme.service';
 import { coincideBusqueda } from '../../../shared/utils/search-text';
+import { RoleAccessService } from '../../../shared/services/role-access.service';
+import { ExperienceModeService, ExperienceMode } from '../../../shared/services/experience-mode.service';
 
 import { NAV_SECTIONS, NavItem } from '../../navigation';
 
@@ -35,6 +37,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly sitioWeb = environment.sitioWebUrl;
   readonly theme = inject(ThemeService);
   readonly cajaSession = inject(CajaSessionService);
+  readonly experience = inject(ExperienceModeService);
   query = '';
   results: NavItem[] = [];
   menuOpen = false;
@@ -44,13 +47,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
   noLeidas = 0;
   sedes: Api.SedeResponseDTO[] = [];
   private items: NavItem[] = [];
-  private eventos?: EventSource;
+  private canalAbort?: AbortController;
+  private canalReconnect = 0;
   private reloj = 0;
   private primeraCarga = true;
   private readonly anunciadas = new Set<string>();
   private readonly canal = inject(CanalWebAvisos);
   private readonly sistema = inject(AvisosSistema);
   private readonly sonido = inject(AvisoSonoro);
+  private readonly acceso = inject(RoleAccessService);
+
+  get cajaAbierta(): boolean {
+    const turno = this.cajaSession.turno();
+    return !!turno?.id && turno.estado !== 'CERRADO';
+  }
 
   constructor(
     readonly sedeFiltro: SedeFiltroService,
@@ -86,7 +96,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.eventos?.close();
+    this.canalAbort?.abort();
+    window.clearTimeout(this.canalReconnect);
     window.clearInterval(this.reloj);
   }
 
@@ -112,13 +123,41 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   private escucharCanal(): void {
     const token = this.tokens.getToken();
-    if (!token || typeof EventSource === 'undefined') return;
-    const url = `${environment.apiUrl}/api/v1/canal-web/eventos?access_token=${encodeURIComponent(token)}`;
-    this.eventos = new EventSource(url);
-    this.eventos.addEventListener('aviso', () => {
-      this.cargarAvisos();
-      this.canal.avisar();
-    });
+    if (!token) return;
+    void this.conectarCanal(token);
+  }
+
+  private async conectarCanal(token: string): Promise<void> {
+    this.canalAbort = new AbortController();
+    try {
+      const response = await fetch(`${environment.apiUrl}/api/v1/canal-web/eventos`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'text/event-stream',
+        },
+        signal: this.canalAbort.signal,
+      });
+      if (!response.ok || !response.body) throw new Error(`SSE ${response.status}`);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        buffer += decoder.decode(part.value, { stream: true });
+        const events = buffer.split('\n\n');
+        buffer = events.pop() ?? '';
+        for (const event of events) {
+          if (event.split('\n').some((line) => line.trim() === 'event: aviso')) {
+            this.cargarAvisos();
+            this.canal.avisar();
+          }
+        }
+      }
+    } catch (error) {
+      if (this.canalAbort?.signal.aborted) return;
+    }
+    this.canalReconnect = window.setTimeout(() => this.escucharCanal(), 15_000);
   }
 
   abrirAviso(aviso: Notificacion): void {
@@ -138,7 +177,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   onQuery(event: Event): void {
     this.query = (event.target as HTMLInputElement).value;
     this.results = this.query.trim()
-      ? this.items.filter((item) => coincideBusqueda(item.label ?? '', this.query)).slice(0, 6)
+      ? this.items.filter((item) =>
+        this.acceso.puedeVer(item.path) && coincideBusqueda(item.label ?? '', this.query)).slice(0, 6)
       : [];
   }
 
@@ -162,7 +202,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   toggleMenu(): void {
-    if (window.innerWidth <= 900) this.layout.toggleMobile();
+    if (window.innerWidth <= 1024) this.layout.toggleMobile();
     else this.layout.toggleCollapsed();
   }
 
@@ -174,6 +214,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return partes.map((parte) => parte.charAt(0).toUpperCase()).join('') || 'P';
   }
   get esAdmin(): boolean { return this.tokens.session()?.rol === 'ROLE_ADMIN'; }
+  layoutMobileOpen(): boolean { return this.layout.mobileOpen(); }
+
+  cambiarExperiencia(mode: ExperienceMode): void {
+    this.experience.setMode(mode);
+    this.menuOpen = false;
+  }
 
   ir(ruta: string): void {
     this.menuOpen = false;

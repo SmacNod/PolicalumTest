@@ -4,9 +4,11 @@ import { vi } from 'vitest';
 import { AuthService } from '../../services/auth.service';
 import { MarcaService } from '../../shared/services/marca.service';
 import { LoginComponent } from './login.component';
+import { ApiProblem } from '../../core/api/openapi.types';
+import { Subject } from 'rxjs';
 
 describe('LoginComponent', () => {
-  it('renders the decorative 3D canopy in the login hero', async () => {
+  it('renders the configured brand, interactive 3D roof, and no demo inspector', async () => {
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
       providers: [
@@ -26,9 +28,76 @@ describe('LoginComponent', () => {
     const fixture = TestBed.createComponent(LoginComponent);
     fixture.detectChanges();
 
-    const artwork = fixture.nativeElement.querySelector('.login-story .industrial-visual .canopy-model');
+    const root = fixture.nativeElement as HTMLElement;
+    const artwork = root.querySelector('.roof-canvas');
+    const logo = root.querySelector<HTMLImageElement>('.brand-logo');
 
     expect(artwork).toBeTruthy();
-    expect(artwork.closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(logo?.src).toContain('/POLICALUM.png');
+    expect(root.textContent).not.toContain('Probar vistas');
+    expect(root.textContent).not.toContain('Vista del sistema');
+    expect(root.querySelectorAll('.roof-finish-btn')).toHaveLength(3);
+  });
+
+  it('shows specific inline login errors while the user completes the fields', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { login: vi.fn() } },
+        { provide: MarcaService, useValue: { logoSrc: () => '/POLICALUM.png', nombre: () => 'POLICALUM', usarRespaldo: vi.fn() } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.componentInstance.emailTouched = true;
+    fixture.componentInstance.passwordTouched = true;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#email-error')?.textContent).toContain('correo');
+    expect(fixture.nativeElement.querySelector('#password-error')?.textContent).toContain('contraseña');
+    expect(fixture.nativeElement.querySelector('#email')?.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('retries transient login failures without leaving the submit locked', async () => {
+    const login = new Subject<any>();
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { login: vi.fn(() => login) } },
+        { provide: MarcaService, useValue: { logoSrc: () => '/POLICALUM.png', nombre: () => 'POLICALUM', usarRespaldo: vi.fn() } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LoginComponent);
+    const component = fixture.componentInstance;
+    component.email = 'admin@example.test';
+    component.password = '12345678';
+
+    component.onSubmit();
+    login.error({ status: 0, message: 'Backend unavailable' } as ApiProblem);
+
+    expect(component.isLoading).toBe(false);
+    expect(component.reintentoAutomatico).toBeGreaterThan(0);
+    expect(component.puedeReintentar).toBe(true);
+  });
+
+  it('replaces the pending login request when the user presses submit again', async () => {
+    const login = vi.fn(() => new Subject<any>());
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { login } },
+        { provide: MarcaService, useValue: { logoSrc: () => '/POLICALUM.png', nombre: () => 'POLICALUM', usarRespaldo: vi.fn() } },
+      ],
+    }).compileComponents();
+    const component = TestBed.createComponent(LoginComponent).componentInstance;
+    component.email = 'admin@example.test';
+    component.password = '12345678';
+
+    component.onSubmit();
+    component.onSubmit();
+
+    expect(login).toHaveBeenCalledTimes(2);
   });
 });

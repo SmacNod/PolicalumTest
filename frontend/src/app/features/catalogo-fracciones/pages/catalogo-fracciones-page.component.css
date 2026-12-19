@@ -1,4 +1,4 @@
-:host { display: block; min-width: 0; }
+﻿:host { display: block; min-width: 0; }
 
 .fracciones-layout { display: grid; grid-template-columns: minmax(17rem, 0.78fr) minmax(0, 1.5fr); gap: clamp(0.75rem, 1.6vw, 1.25rem); align-items: start; }
 .productos-panel, .configuracion-panel { min-width: 0; padding: clamp(0.85rem, 1.5vw, 1.25rem); }
@@ -22,7 +22,7 @@
 .producto-meta { display: grid; flex: 0 0 auto; justify-items: end; gap: 0.25rem; }
 .producto-meta strong { font-size: var(--text-sm); }
 .resumen-lista { margin: -0.35rem 0 0.65rem; color: var(--color-text-muted); font-size: var(--text-xs); }
-.estado-fraccion { padding: 0.22rem 0.45rem; border-radius: var(--radius-full); background: var(--color-bg); color: var(--color-text-muted); font-size: 0.68rem; }
+.estado-fraccion { padding: 0.22rem 0.45rem; border-radius: var(--radius-full); background: var(--color-bg); color: var(--color-text-muted); font-size: 0.6875rem; }
 .estado-fraccion.on { background: var(--color-success-bg); color: var(--color-success); }
 .estado, .estado-vacio { padding: 2rem 1rem; text-align: center; color: var(--color-text-muted); }
 .estado-vacio { display: grid; min-height: 25rem; align-content: center; justify-items: center; gap: 0.5rem; }

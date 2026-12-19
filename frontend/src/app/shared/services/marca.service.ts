@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ConfiguracionPublicaDTO } from '../../core/api/openapi.types';
+import { HTTP_SILENCIOSO } from '../../core/interceptors/api-error.interceptor';
 
 export const APP_VERSION = '1.0.0';
 
@@ -16,7 +17,10 @@ export class MarcaService {
   private readonly revision = signal(0);
 
   cargar(): void {
-    this.http.get<ConfiguracionPublicaDTO>(`${environment.apiUrl}/api/v1/configuracion/publica`).subscribe({
+    this.http.get<ConfiguracionPublicaDTO>(
+      `${environment.apiUrl}/api/v1/configuracion/publica`,
+      { context: new HttpContext().set(HTTP_SILENCIOSO, true) },
+    ).subscribe({
       next: (data) => this.aplicar(data.nombreComercial, data.logoUrl),
       error: () => undefined,
     });

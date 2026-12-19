@@ -18,6 +18,13 @@
       <app-export-buttons *ngIf="item.exportModule" [modulo]="item.exportModule" [filtros]="exportFilters"></app-export-buttons>
     </app-page-header>
 
+    <section class="bi-status-bar" aria-label="Estado del reporte">
+      <span class="bi-live-dot" aria-hidden="true"></span>
+      <strong>Datos reales del ERP</strong>
+      <span>{{ filtros.controls.desde.value }} — {{ filtros.controls.hasta.value }}</span>
+      <span class="bi-area">{{ item.area.replace('Área de ', '').replace('Área ', '') }}</span>
+    </section>
+
     <app-filter-bar>
       <app-form-field label="Desde" inputId="report-desde">
         <input id="report-desde" class="input" type="date" [formControl]="filtros.controls.desde" />
@@ -67,10 +74,29 @@
 
       <p *ngIf="loading && !columns.length" class="text-muted" role="status">Consultando datos reales del sistema…</p>
 
-      <article class="card report-chart" *ngIf="points.length">
-        <h2>Resumen visual</h2>
-        <app-bar-chart [points]="points" [label]="item.name"></app-bar-chart>
-      </article>
+      <section class="bi-grid" *ngIf="points.length">
+        <article class="card report-chart">
+          <header class="bi-panel-head">
+            <div>
+              <p>Análisis principal</p>
+              <h2>{{ item.name }}</h2>
+            </div>
+            <span>Top {{ points.length }}</span>
+          </header>
+          <app-bar-chart [points]="points" [label]="item.name"></app-bar-chart>
+        </article>
+
+        <aside class="card bi-summary">
+          <p class="bi-panel-kicker">Lectura ejecutiva</p>
+          <h2>Indicadores clave</h2>
+          <dl>
+            <div *ngFor="let stat of stats.slice(0, 4)">
+              <dt>{{ stat.label }}</dt>
+              <dd>{{ stat.value }}</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
 
       <div class="report-table-tools" *ngIf="columns.length">
         <label>
@@ -79,25 +105,33 @@
         </label>
       </div>
 
-      <app-data-table
-        *ngIf="columns.length"
-        mobileMode="matrix"
-        [columns]="columns"
-        [rows]="rows"
-        [loading]="loading"
-        [error]="null"
-        [page]="page"
-        [size]="size"
-        [totalElements]="totalElements"
-        [totalPages]="totalPages"
-        [sortField]="sortField"
-        [sortDirection]="sortDirection"
-        emptyTitle="Sin datos en el periodo"
-        emptyMessage="No hay registros reales para los filtros seleccionados."
-        (pageChange)="cambiarPagina($event)"
-        (sizeChange)="cambiarTamano($event)"
-        (sortChange)="ordenar($event)">
-      </app-data-table>
+      <section class="bi-data-panel" *ngIf="columns.length">
+        <header>
+          <div>
+            <p>Detalle operacional</p>
+            <h2>Registros del reporte</h2>
+          </div>
+          <strong>{{ totalElements | number:'1.0-0' }} filas</strong>
+        </header>
+        <app-data-table
+          mobileMode="matrix"
+          [columns]="columns"
+          [rows]="rows"
+          [loading]="loading"
+          [error]="null"
+          [page]="page"
+          [size]="size"
+          [totalElements]="totalElements"
+          [totalPages]="totalPages"
+          [sortField]="sortField"
+          [sortDirection]="sortDirection"
+          emptyTitle="Sin datos en el periodo"
+          emptyMessage="No hay registros reales para los filtros seleccionados."
+          (pageChange)="cambiarPagina($event)"
+          (sizeChange)="cambiarTamano($event)"
+          (sortChange)="ordenar($event)">
+        </app-data-table>
+      </section>
     </ng-container>
     </ng-container>
   </ng-container>

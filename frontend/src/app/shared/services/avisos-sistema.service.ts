@@ -68,25 +68,29 @@ export class AvisosSistema {
 
   private async nativo(titulo: string, cuerpo: string, url: string): Promise<boolean> {
     if (this.permiso() !== 'granted' || typeof Notification === 'undefined') return false;
-    const icono = '/POLICALUM.png';
+    const icono = '/policalum-512.png';
     try {
       const registro = await this.registro();
       if (registro) {
-        await registro.showNotification(titulo, {
-          body: cuerpo,
+        await registro.showNotification('POLICALUM ERP: nuevo aviso', {
+          body: 'Abre POLICALUM para revisar los detalles autorizados.',
           tag: `policalum-${Date.now()}`,
           icon: icono,
           badge: icono,
-          data: { url },
+          data: { url: rutaInterna(url) },
           silent: false,
         });
         return true;
       }
-      const aviso = new Notification(titulo, { body: cuerpo, tag: `policalum-${Date.now()}`, icon: icono });
+      const aviso = new Notification('POLICALUM ERP: nuevo aviso', {
+        body: 'Abre POLICALUM para revisar los detalles autorizados.',
+        tag: `policalum-${Date.now()}`,
+        icon: icono,
+      });
       aviso.onclick = () => {
         window.focus();
         aviso.close();
-        location.assign(url);
+        location.assign(rutaInterna(url));
       };
       return true;
     } catch {
@@ -143,4 +147,15 @@ function clavePush(base64: string): ArrayBuffer {
   const bytes = new Uint8Array(crudo.length);
   for (let i = 0; i < crudo.length; i += 1) bytes[i] = crudo.charCodeAt(i);
   return bytes.buffer;
+}
+
+function rutaInterna(valor: string): string {
+  try {
+    const destino = new URL(valor, window.location.origin);
+    return destino.origin === window.location.origin
+      ? `${destino.pathname}${destino.search}${destino.hash}`
+      : '/modules/notificaciones';
+  } catch {
+    return '/modules/notificaciones';
+  }
 }

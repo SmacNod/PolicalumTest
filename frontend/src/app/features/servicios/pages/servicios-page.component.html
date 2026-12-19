@@ -1,4 +1,4 @@
-<section class="module-page catalogo">
+﻿<section class="module-page catalogo">
   <app-page-header title="Servicios" subtitle="Administra los trabajos facturables, sus precios, descripciones y equipo asignado."></app-page-header>
 
   <div class="catalogo-layout">
@@ -140,9 +140,9 @@
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar servicio' : 'Nuevo servicio'" size="lg" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Nombre" inputId="srv-nombre" [required]="true" [error]="errorDe('nombre')"><input id="srv-nombre" class="input" formControlName="nombre" maxlength="150" /></app-form-field>
+    <app-form-field class="span-2" label="Nombre" inputId="srv-nombre" [required]="true" [error]="errorDe('nombre')"><input type="text" id="srv-nombre" class="input" formControlName="nombre" maxlength="150" /></app-form-field>
     <app-form-field class="span-2" label="Descripción" inputId="srv-desc" [error]="errorDe('descripcion')"><textarea id="srv-desc" class="textarea" formControlName="descripcion"></textarea></app-form-field>
-    <app-form-field label="Precio" inputId="srv-precio" [required]="true" [error]="errorDe('precio')"><input id="srv-precio" class="input" type="number" min="0" step="0.01" formControlName="precio" /></app-form-field>
+    <app-form-field label="Precio" inputId="srv-precio" [required]="true" [error]="errorDe('precio')"><input id="srv-precio" class="input" type="number" min="0" step="0.01" formControlName="precio" inputmode="decimal"></app-form-field>
     <app-form-field label="Activo" inputId="srv-act"><input id="srv-act" class="switch" type="checkbox" formControlName="activo" /></app-form-field>
     <div class="span-2 equipo" formArrayName="colaboradores">
       <div class="equipo-cabecera">
@@ -156,7 +156,7 @@
           <option value="EXTERNO">Externo</option>
         </select>
         <ng-container *ngIf="persona.get('tipoColaborador')?.value === 'EXTERNO'; else usuarioSel">
-          <input class="input" formControlName="nombreExterno" placeholder="Nombre del externo" maxlength="120" />
+          <input type="text" class="input" formControlName="nombreExterno" placeholder="Nombre del externo" maxlength="120" />
         </ng-container>
         <ng-template #usuarioSel>
           <select class="select" formControlName="userId">
@@ -168,7 +168,7 @@
           <option value="INSTALO">Instaló</option>
           <option value="AYUDO">Ayudó</option>
         </select>
-        <input class="input" type="number" min="0" step="0.01" formControlName="costo" placeholder="Costo" />
+        <input class="input" type="number" min="0" step="0.01" formControlName="costo" placeholder="Costo" inputmode="decimal">
         <select class="select" formControlName="estadoLiquidacion">
           <option value="PENDIENTE">Pendiente</option>
           <option value="PAGADO">Pagado</option>

@@ -141,12 +141,12 @@ export function media(ruta?: string | null): string | null {
   if (!ruta) return null;
   if (/^https?:\/\//i.test(ruta)) {
     const url = new URL(ruta);
-    const backend = new URL(environment.apiUrl);
     const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-    const backendOrigin = url.hostname === backend.hostname && url.port === backend.port;
+    const backend = environment.apiUrl ? new URL(environment.apiUrl) : null;
+    const backendOrigin = backend !== null && url.hostname === backend.hostname && url.port === backend.port;
     const legacyLoopbackOrigin = loopback && url.port === '8080';
     if ((backendOrigin || legacyLoopbackOrigin) && url.pathname.startsWith('/api/v1/public/')) {
-      return `${backend.origin}${url.pathname}${url.search}${url.hash}`;
+      return `${backend?.origin ?? ''}${url.pathname}${url.search}${url.hash}`;
     }
     return ruta;
   }

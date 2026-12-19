@@ -1,4 +1,4 @@
-<!-- src/app/components/qr-publico/qr-publico.component.html -->
+﻿<!-- src/app/components/qr-publico/qr-publico.component.html -->
 <div class="qr-container">
   <!-- ✅ NOTIFICACIÓN FLOTANTE -->
   <div
@@ -51,7 +51,13 @@
         </span>
         <span>segundos</span>
       </div>
-      <div class="progress-track">
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Tiempo restante para actualizar el QR"
+        [attr.aria-valuenow]="getPorcentajeProgreso()"
+        aria-valuemin="0"
+        aria-valuemax="100">
         <div
           class="progress-fill"
           [class]="getColorBarra()"
@@ -71,7 +77,7 @@
 
     <div *ngIf="mostrandoInputManual" class="manual-input">
       <div class="input-group">
-        <input type="text" placeholder="Pega el código QR..." [(ngModel)]="codigoManual" />
+        <input type="text" placeholder="Pega el código QR..." [(ngModel)]="codigoManual" autocomplete="off">
         <button class="btn btn-success" (click)="marcarConCodigoManual()">
           <app-icon name="check"></app-icon> Marcar
         </button>

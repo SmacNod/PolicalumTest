@@ -1,0 +1,170 @@
+/* Experiencias explícitas; no cambian permisos ni contratos del ERP. */
+.experience-options {
+  display: grid;
+  gap: 2px;
+}
+
+.experience-label {
+  padding: 4px 12px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.experience-options .menu-item.active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+html[data-experience="tv"] {
+  font-size: clamp(18px, 0.8vw, 28px);
+}
+
+html[data-experience="tv"] .app-shell {
+  padding:
+    2.5vh
+    5vw
+    2.5vh
+    calc(5vw + env(safe-area-inset-left));
+}
+
+html[data-experience="tv"] .app-sidebar {
+  max-height: 95vh;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+html[data-experience="tv"] .app-main {
+  min-width: 0;
+  background: var(--color-bg);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+html[data-experience="tv"] .app-header {
+  min-height: 72px;
+}
+
+html[data-experience="tv"] .app-navbar {
+  display: none;
+}
+
+html[data-experience="tv"] .app-content {
+  --content-reading-width: 2400px;
+  padding: clamp(24px, 3vh, 48px) clamp(32px, 3vw, 72px);
+}
+
+html[data-experience="tv"] :is(button, .btn, a.dropdown-item, .nav-link) {
+  min-height: 52px;
+}
+
+html[data-experience="tv"] .stat-card {
+  min-height: 180px;
+  padding: 24px;
+}
+
+html[data-experience="tv"] :is(h1, h2, h3) {
+  line-height: 1.12;
+}
+
+html[data-experience="tv"] .tv-sensitive,
+html[data-experience="tv"] .ventas-resumen .monto-sensitive,
+html[data-experience="tv"] .caja-resumen .monto-sensitive,
+html[data-experience="tv"] .desempeno-grid .monto-sensitive {
+  display: none !important;
+}
+
+html[data-experience="tv"] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 4px solid var(--color-info);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-info) 24%, transparent);
+}
+
+html[data-experience="tv"] .pwa-install,
+html[data-experience="tv"] .assistant-link,
+html[data-experience="tv"] app-asistente {
+  display: none;
+}
+
+html[data-experience="wearable"] .app-shell {
+  display: block;
+  max-width: 360px;
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+
+html[data-experience="wearable"] .app-sidebar,
+html[data-experience="wearable"] .app-navbar,
+html[data-experience="wearable"] .breadcrumbs,
+html[data-experience="wearable"] .header-actions [data-header-action="portal"],
+html[data-experience="wearable"] .header-actions [data-header-action="assistant"],
+html[data-experience="wearable"] .header-actions [data-header-action="site"],
+html[data-experience="wearable"] .header-actions [data-header-action="theme"],
+html[data-experience="wearable"] .profile-dropdown,
+html[data-experience="wearable"] .pwa-install,
+html[data-experience="wearable"] app-asistente {
+  display: none;
+}
+
+html[data-experience="wearable"] .app-header {
+  min-height: 52px;
+  padding-inline: 8px;
+}
+
+html[data-experience="wearable"] .search-shell {
+  display: none;
+}
+
+html[data-experience="wearable"] .app-content {
+  padding: 10px 10px calc(16px + env(safe-area-inset-bottom));
+}
+
+html[data-experience="wearable"] :is(button, .btn, input, select) {
+  min-height: 48px;
+}
+
+html[data-experience="wearable"] .table-wrap {
+  font-size: 0.9375rem;
+}
+
+html[data-experience="kiosk"] {
+  font-size: clamp(17px, 1vw, 20px);
+}
+
+html[data-experience="kiosk"] .app-sidebar,
+html[data-experience="kiosk"] .app-navbar,
+html[data-experience="kiosk"] .breadcrumbs,
+html[data-experience="kiosk"] .header-actions [data-header-action="portal"],
+html[data-experience="kiosk"] .header-actions [data-header-action="assistant"],
+html[data-experience="kiosk"] .header-actions [data-header-action="theme"],
+html[data-experience="kiosk"] app-asistente,
+html[data-experience="kiosk"] .pwa-install {
+  display: none;
+}
+
+html[data-experience="kiosk"] .app-shell {
+  display: block;
+}
+
+html[data-experience="kiosk"] .app-main {
+  min-height: 100dvh;
+}
+
+html[data-experience="kiosk"] :is(button, .btn, a.nav-link, input, select) {
+  min-height: 52px;
+}
+
+html[data-experience="kiosk"] .app-content {
+  width: min(100%, 1500px);
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+
+html[data-experience="wearable"] .pwa-banner,
+html[data-experience="kiosk"] .pwa-banner {
+  width: calc(100vw - 16px);
+}
+
+@media (max-width: 640px) {
+  html[data-experience="tv"] .app-shell,
+  html[data-experience="tv"] .app-content {
+    padding: 12px;
+  }
+}

@@ -13,6 +13,8 @@ import { FormFieldComponent } from '../../../shared/components/form-field/form-f
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
+import { PhoneInputComponent } from '../../../shared/components/phone-input/phone-input.component';
+import { PasswordRulesComponent } from '../../../shared/components/password-rules/password-rules.component';
 import { ColumnDef, SelectOption } from '../../../shared/models/ui.models';
 import { LookupService } from '../../../shared/services/lookup.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -25,7 +27,7 @@ import { UsersApiService } from '../data-access/users.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-users-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, PhoneInputComponent, PasswordRulesComponent],
   templateUrl: './users-page.component.html',
   styleUrls: ['./users-page.component.css'],
 })

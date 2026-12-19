@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -96,7 +96,7 @@ interface Vista {id:string; resultado:Medida[]; saldo:number}
   styles:[`
     nav,.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     section,article{margin-top:12px;padding:18px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-text)}
-    h2{font-size:18px;margin:0}p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--color-text-muted)}
+    h2{font-size:1.1250rem;margin:0}p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--color-text-muted)}
     button,input,select,textarea{max-width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--color-border);color:var(--color-text);background:var(--color-input)}
     button,summary{cursor:pointer;font-weight:600}button:hover,button[aria-expanded=true]{color:var(--color-primary);border-color:currentColor}
     button:disabled{opacity:.55}textarea{width:100%}details,.fila{margin-block:12px}label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}

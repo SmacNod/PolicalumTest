@@ -1,4 +1,4 @@
-
+﻿
 /* =========================================================
    POLICALUM ERP — COMPONENTS.CSS
    Responsive: XS / S / M / L / XL / XXL
@@ -21,7 +21,7 @@
 html,
 body {
   width: 100%;
-  min-width: 320px;
+  min-width: 240px;
   max-width: 100%;
   margin: 0;
 }
@@ -537,7 +537,7 @@ app-stat-card .card {
   justify-content: center;
   padding: 16px;
   background: rgb(8 15 24 / 68%);
-  backdrop-filter: blur(2px);
+  backdrop-filter: none;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -919,7 +919,7 @@ app-stat-card .card {
   place-items: center;
   background: var(--color-info-bg);
   color: var(--color-primary);
-  font-size: 28px;
+  font-size: 1.7500rem;
 }
 
 /* ===================== 17. INDICADORES ===================== */
@@ -1257,7 +1257,7 @@ details.acordeon-bloque[open] > summary::after {
   place-items: center;
   background: var(--color-primary);
   color: var(--color-primary-contrast);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .sidebar-scroll {
@@ -1278,7 +1278,7 @@ details.acordeon-bloque[open] > summary::after {
 }
 
 .nav-section {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -1480,7 +1480,7 @@ button .icon {
 }
 
 .bar-label {
-  font-size: 10px;
+  font-size: 0.6875rem;
   color: var(--color-text-muted);
   text-align: center;
   overflow-wrap: anywhere;
@@ -1906,8 +1906,8 @@ button .icon {
   padding: 14px 10px;
   background: var(--dt-header);
   color: var(--dt-muted);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 0.7500rem;
+  font-weight: 700;
   line-height: 1.35;
   text-align: left;
   text-transform: uppercase;
@@ -1920,7 +1920,7 @@ button .icon {
 .desktop-table td {
   padding: 15px 10px;
   color: var(--dt-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   vertical-align: middle;
   overflow-wrap: break-word;
@@ -1952,7 +1952,7 @@ button .icon {
 
 .sort-mark {
   margin-left: 4px;
-  font-size: 12px;
+  font-size: 0.7500rem;
 }
 
 /* =====================================================
@@ -2018,11 +2018,11 @@ button .icon {
   .desktop-table th,
   .desktop-table td {
     padding: 10px 6px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .desktop-table th {
-    font-size: 10px;
+    font-size: 0.6875rem;
   }
 
 
@@ -2054,7 +2054,7 @@ button .icon {
   .desktop-table th,
   .desktop-table td {
     padding: 13px 9px;
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 
   .desktop-table .col-actions button,
@@ -2073,18 +2073,18 @@ button .icon {
 
   .desktop-table th {
     padding: 17px 14px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .desktop-table td {
     padding: 18px 14px;
-    font-size: 14px;
+    font-size: 0.8750rem;
   }
 
   .desktop-table .col-actions button,
   .desktop-table .col-actions .btn {
     min-height: 38px;
-    font-size: 12px;
+    font-size: 0.7500rem;
   }
 }
 
@@ -2096,19 +2096,19 @@ button .icon {
 
   .desktop-table th {
     padding: 22px 18px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .desktop-table td {
     padding: 23px 18px;
-    font-size: 16px;
+    font-size: 1.0000rem;
   }
 
   .desktop-table .col-actions button,
   .desktop-table .col-actions .btn {
     min-height: 44px;
     padding: 10px 14px;
-    font-size: 14px;
+    font-size: 0.8750rem;
   }
 }
 
@@ -2189,8 +2189,8 @@ button .icon {
     border-radius: 11px;
     background: var(--dt-soft);
     color: var(--dt-muted);
-    font-size: 13px;
-    font-weight: 750;
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
 
   .mobile-record-main {
@@ -2204,8 +2204,8 @@ button .icon {
   .mobile-record-title {
     display: block;
     color: var(--dt-text);
-    font-size: 14px;
-    font-weight: 750;
+    font-size: 0.8750rem;
+    font-weight: 700;
     line-height: 1.4;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -2213,7 +2213,7 @@ button .icon {
 
   .mobile-record-subtitle {
     color: var(--dt-muted);
-    font-size: 12px;
+    font-size: 0.7500rem;
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
@@ -2258,8 +2258,8 @@ button .icon {
 
   .mobile-field-label {
     color: var(--dt-muted);
-    font-size: 10px;
-    font-weight: 750;
+    font-size: 0.6875rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .045em;
   }
@@ -2267,8 +2267,8 @@ button .icon {
   .mobile-field-value {
     min-width: 0;
     color: var(--dt-text);
-    font-size: 13px;
-    font-weight: 550;
+    font-size: 0.8125rem;
+    font-weight: 600;
     line-height: 1.5;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -2286,8 +2286,8 @@ button .icon {
   .mobile-actions-label {
     width: 100%;
     color: var(--dt-muted);
-    font-size: 10px;
-    font-weight: 750;
+    font-size: 0.6875rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .04em;
   }
@@ -2345,11 +2345,11 @@ button .icon {
   }
 
   .mobile-record-title {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .mobile-record-subtitle {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
@@ -2421,7 +2421,7 @@ button .icon {
   border-radius: 10px;
   background: var(--dt-soft);
   color: var(--dt-muted);
-  font-size: 12px;
+  font-size: 0.7500rem;
   line-height: 1.4;
 }
 
@@ -2491,14 +2491,14 @@ button .icon {
     border-radius: 10px;
     background: var(--dt-soft);
     color: var(--dt-muted);
-    font-size: 12px;
+    font-size: 0.7500rem;
     line-height: 1.4;
   }
 
   .table-scroll-hint span:last-child {
     color: var(--dt-primary);
-    font-size: 18px;
-    font-weight: 800;
+    font-size: 1.1250rem;
+    font-weight: 700;
   }
 
   .mobile-record-summary {
@@ -2605,14 +2605,14 @@ button .icon {
     border-top: 1px solid var(--dt-border);
     background: transparent;
     color: var(--dt-primary);
-    font-size: 13px;
-    font-weight: 750;
+    font-size: 0.8125rem;
+    font-weight: 700;
     text-align: left;
     cursor: pointer;
   }
 
   .mobile-record-more span:last-child {
-    font-size: 18px;
+    font-size: 1.1250rem;
     line-height: 1;
   }
 
@@ -2662,14 +2662,14 @@ button .icon {
 
   .mobile-compact-title {
     color: var(--dt-text);
-    font-size: 13px;
-    font-weight: 750;
+    font-size: 0.8125rem;
+    font-weight: 700;
     line-height: 1.4;
   }
 
   .mobile-compact-subtitle {
     color: var(--dt-muted);
-    font-size: 11px;
+    font-size: 0.6875rem;
     line-height: 1.4;
   }
 
@@ -2683,8 +2683,8 @@ button .icon {
 
   .mobile-compact-label {
     color: var(--dt-muted);
-    font-size: 9px;
-    font-weight: 750;
+    font-size: 0.6875rem;
+    font-weight: 700;
     text-align: right;
     text-transform: uppercase;
     letter-spacing: .035em;
@@ -2693,14 +2693,14 @@ button .icon {
   .mobile-compact-value {
     max-width: 100%;
     color: var(--dt-text);
-    font-size: 12px;
+    font-size: 0.7500rem;
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
   .mobile-compact-chevron {
     color: var(--dt-primary);
-    font-size: 24px;
+    font-size: 1.5000rem;
     line-height: 1;
     text-align: center;
   }
@@ -2752,8 +2752,8 @@ button .icon {
   .mobile-sheet-heading h2 {
     margin: 0;
     color: var(--dt-text);
-    font-size: 16px;
-    font-weight: 750;
+    font-size: 1.0000rem;
+    font-weight: 700;
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -2761,7 +2761,7 @@ button .icon {
   .mobile-sheet-heading p {
     margin: 4px 0 0;
     color: var(--dt-muted);
-    font-size: 12px;
+    font-size: 0.7500rem;
     line-height: 1.45;
     overflow-wrap: anywhere;
   }
@@ -2775,8 +2775,8 @@ button .icon {
     border-radius: 10px;
     background: var(--dt-soft);
     color: var(--dt-primary);
-    font-size: 12px;
-    font-weight: 750;
+    font-size: 0.7500rem;
+    font-weight: 700;
     cursor: pointer;
   }
 

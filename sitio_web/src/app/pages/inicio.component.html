@@ -47,6 +47,7 @@
 </section>
 
 <app-galeria-materiales id="ensamblaje" />
+<app-material-lab />
 
 @if (categorias().length) {
   <section class="section" id="categorias" aria-label="Categorías">
@@ -170,6 +171,36 @@
   } @else {
     <p class="muted">Consulta con nosotros el corte y la instalación que necesita tu proyecto.</p>
   }
+</section>
+
+<section class="mvp-route" id="ruta-mvp" aria-labelledby="titulo-ruta-mvp">
+  <div class="mvp-route-head">
+    <div>
+      <p class="kicker">Compra acompañada</p>
+      <h2 id="titulo-ruta-mvp">Del material a la obra, sin perder el contexto.</h2>
+    </div>
+    <p class="mvp-route-intro">El MVP mantiene el catálogo y el carrito como punto de partida, pero deja la confirmación de precio, stock y despacho en manos de ventas.</p>
+  </div>
+  <div class="mvp-steps">
+    <article data-step>
+      <span class="step-index" aria-hidden="true">01</span>
+      <h3>Elige tus materiales</h3>
+      <p>Compara familias, medidas y usos. Agrega al carrito lo que quieres considerar para tu proyecto.</p>
+      <a class="text-link" routerLink="/catalogo">Explorar catálogo</a>
+    </article>
+    <article data-step>
+      <span class="step-index" aria-hidden="true">02</span>
+      <h3>Recibe una cotización</h3>
+      <p>Envía tu selección con RUC, distrito y medidas. El equipo comercial revisa la solicitud.</p>
+      <a class="text-link" routerLink="/cotizar">Preparar solicitud</a>
+    </article>
+    <article data-step>
+      <span class="step-index" aria-hidden="true">03</span>
+      <h3>Coordina despacho o recojo</h3>
+      <p>Define el siguiente paso con ventas: entrega local, recojo en sede o consulta técnica.</p>
+      <a class="text-link" href="https://wa.me/51954668279" target="_blank" rel="noopener">Hablar con ventas</a>
+    </article>
+  </div>
 </section>
 
 <section class="quick-quote" id="cotizador-rapido" aria-labelledby="titulo-cotizador-rapido">

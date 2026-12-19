@@ -1,4 +1,4 @@
-:host { display: block; min-width: 0; }
+﻿:host { display: block; min-width: 0; }
 
 .cliente-form-seccion {
   min-width: 0;
@@ -11,7 +11,7 @@
 .cliente-form-seccion h3 {
   margin: 0 0 12px;
   color: var(--color-text);
-  font-size: 14px;
+  font-size: 0.8750rem;
   font-weight: 600;
 }
 
@@ -39,7 +39,7 @@
 
 :host ::ng-deep app-data-table .mobile-record-title {
   color: var(--color-text);
-  font-size: 14px;
+  font-size: 0.8750rem;
   font-weight: 600;
 }
 

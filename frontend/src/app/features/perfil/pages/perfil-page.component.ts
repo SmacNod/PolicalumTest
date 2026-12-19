@@ -9,6 +9,8 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
+import { PhoneInputComponent } from '../../../shared/components/phone-input/phone-input.component';
+import { PasswordRulesComponent } from '../../../shared/components/password-rules/password-rules.component';
 import { SelectOption } from '../../../shared/models/ui.models';
 import { AvatarService } from '../../../shared/services/avatar.service';
 import { LookupService } from '../../../shared/services/lookup.service';
@@ -20,7 +22,7 @@ import { PerfilApiService } from '../data-access/perfil.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-perfil-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, FormFieldComponent, SelectComponent, ConfirmDialogComponent],
+  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, FormFieldComponent, SelectComponent, ConfirmDialogComponent, PhoneInputComponent, PasswordRulesComponent],
   templateUrl: './perfil-page.component.html',
   styleUrls: ['./perfil-page.component.css'],
 })
