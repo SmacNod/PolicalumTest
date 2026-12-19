@@ -46,7 +46,10 @@
               "src/styles/policalum-visual-system.css",
               "src/styles/responsive-foundation.css",
               "src/styles/experience-modes.css"
-            ]
+            ],
+            "security": {
+              "autoCsp": true
+            }
           },
           "configurations": {
             "production": {
