@@ -80,3 +80,28 @@ test('authenticated shell owns its viewport and keeps navigation fixed to the ed
     expect(metrics.mainWidth).toBe(metrics.viewport);
   }
 });
+
+test('collapsed sidebar keeps high-contrast rail icons and a dark footer', async ({ page }) => {
+  test.skip(page.viewportSize()!.width <= 1024, 'El rail contraído solo existe en escritorio.');
+  await loginAs(page, 'ROLE_ADMIN');
+  await page.goto('/modules/turnos-caja');
+  await page.locator('.sidebar-menu-trigger').click();
+
+  const contrast = await page.evaluate(() => {
+    const sidebar = document.querySelector('.app-sidebar') as HTMLElement;
+    const icon = sidebar.querySelector('.nav-link app-icon') as HTMLElement;
+    const footer = sidebar.querySelector('.sidebar-footer') as HTMLElement;
+    const install = sidebar.querySelector('.install-button') as HTMLElement | null;
+    return {
+      icon: getComputedStyle(icon).color,
+      footer: getComputedStyle(footer).backgroundColor,
+      install: install ? getComputedStyle(install).backgroundColor : null,
+    };
+  });
+
+  expect(contrast.icon).not.toBe('rgb(146, 159, 178)');
+  expect(contrast.footer).toBe('rgb(16, 24, 39)');
+  if (contrast.install) {
+    expect(contrast.install).not.toBe('rgb(255, 255, 255)');
+  }
+});

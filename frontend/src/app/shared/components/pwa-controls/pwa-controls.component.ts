@@ -78,6 +78,25 @@ import { IconComponent } from '../icon/icon.component';
       justify-content: center;
       box-shadow: none;
     }
+    :host-context(.app-sidebar) .pwa-install.sidebar-placement .install-button {
+      color: #dce7f4;
+      background: #192334;
+      border-color: #4a5b70;
+    }
+    :host-context(.app-sidebar) .pwa-install.sidebar-placement .install-button:hover {
+      color: #ffffff;
+      background: #243149;
+      border-color: #8aa0b8;
+    }
+    :host-context(.app-sidebar) .pwa-instructions {
+      color: #edf3fb;
+      background: #192334;
+      border-color: #4a5b70;
+    }
+    :host-context(.app-sidebar) .pwa-instructions p,
+    :host-context(.app-sidebar) .pwa-instructions li {
+      color: #c0cede;
+    }
     .install-button {
       display: inline-flex;
       min-height: 44px;
