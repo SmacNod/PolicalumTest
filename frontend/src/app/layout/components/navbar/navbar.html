@@ -1,6 +1,27 @@
 <nav class="app-navbar" aria-label="Accesos rápidos ordenados por frecuencia de uso">
-  <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/inicio' }">
+  <a *ngFor="let link of links" [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: link.path === '/inicio' }" [attr.aria-label]="link.label" (click)="closeMore()">
     <app-icon [name]="link.icon" aria-hidden="true"></app-icon>
     <span class="quick-link-label">{{ link.label }}</span>
+    <span class="quick-link-short-label" aria-hidden="true">{{ link.shortLabel }}</span>
   </a>
+  <button
+    type="button"
+    class="app-navbar-more-trigger"
+    aria-label="Mostrar más módulos"
+    [attr.aria-expanded]="moreOpen"
+    aria-controls="app-navbar-more"
+    (click)="toggleMore()">
+    <app-icon name="grid" aria-hidden="true"></app-icon>
+    <span>Más</span>
+  </button>
+  <nav
+    *ngIf="moreOpen"
+    id="app-navbar-more"
+    class="app-navbar-more"
+    aria-label="Módulos adicionales">
+    <a *ngFor="let link of links.slice(4)" [routerLink]="link.path" (click)="closeMore()">
+      <app-icon [name]="link.icon" aria-hidden="true"></app-icon>
+      <span>{{ link.label }}</span>
+    </a>
+  </nav>
 </nav>

@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Compras" subtitle="Al registrar una compra entran juntos el stock del almacén, el kardex y la cuenta por pagar." actionLabel="Nueva compra" (action)="abrirCrear()">
     <app-export-buttons modulo="compras"></app-export-buttons>
   </app-page-header>
@@ -37,14 +37,14 @@
     <app-form-field label="Sede" inputId="cmp-f-sede" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="cmp-f-sede" [options]="sedes" placeholder="Seleccionar" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Emisión" inputId="cmp-f-fecha" [required]="true" [error]="errorDe('fechaEmision')"><input id="cmp-f-fecha" class="input" type="date" formControlName="fechaEmision" /></app-form-field>
     <app-form-field label="Moneda" inputId="cmp-f-moneda"><select id="cmp-f-moneda" class="select" formControlName="moneda"><option value="PEN">PEN</option><option value="USD">USD</option><option value="EUR">EUR</option></select></app-form-field>
-    <app-form-field label="Factura proveedor" inputId="cmp-f-fact" [error]="errorDe('numeroFacturaProveedor')"><input id="cmp-f-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
-    <app-form-field label="Observaciones" inputId="cmp-f-obs" [error]="errorDe('observaciones')"><input id="cmp-f-obs" class="input" formControlName="observaciones" /></app-form-field>
+    <app-form-field label="Factura proveedor" inputId="cmp-f-fact" [error]="errorDe('numeroFacturaProveedor')"><input type="text" id="cmp-f-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
+    <app-form-field label="Observaciones" inputId="cmp-f-obs" [error]="errorDe('observaciones')"><input type="text" id="cmp-f-obs" class="input" formControlName="observaciones" /></app-form-field>
     <div class="span-2" formArrayName="detalles">
       <div class="form-grid" *ngFor="let linea of detalles.controls; let i = index" [formGroupName]="i">
         <app-form-field label="Producto" [inputId]="'cmp-prod-' + i" [required]="true"><app-select [inputId]="'cmp-prod-' + i" [options]="productos" placeholder="Producto" formControlName="productoId" [clearable]="false"></app-select></app-form-field>
         <app-form-field label="Almacén" [inputId]="'cmp-alm-' + i" [required]="true"><app-select [inputId]="'cmp-alm-' + i" [options]="almacenes" placeholder="Almacén" formControlName="almacenId" [clearable]="false"></app-select></app-form-field>
-        <app-form-field label="Cantidad" [inputId]="'cmp-cant-' + i" [required]="true"><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" /></app-form-field>
-        <app-form-field label="Precio con IGV" [inputId]="'cmp-pre-' + i" [required]="true"><input class="input" type="number" min="0" step="0.01" formControlName="precioUnitarioConIgv" /></app-form-field>
+        <app-form-field label="Cantidad" [inputId]="'cmp-cant-' + i" [required]="true"><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+        <app-form-field label="Precio con IGV" [inputId]="'cmp-pre-' + i" [required]="true"><input class="input" type="number" min="0" step="0.01" formControlName="precioUnitarioConIgv" inputmode="decimal"></app-form-field>
         <div class="filter-actions"><button type="button" class="btn btn-ghost btn-sm" (click)="quitarLinea(i)" [disabled]="detalles.length === 1">Quitar</button></div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" (click)="agregarLinea()">Agregar línea</button>
@@ -75,7 +75,7 @@
 
 <app-modal [open]="recibirAbierto" title="Recibir compra" (closed)="recibirAbierto = false">
   <form class="form-grid" [formGroup]="recepcion">
-    <app-form-field class="span-2" label="Factura del proveedor" inputId="cmp-rec-fact"><input id="cmp-rec-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
+    <app-form-field class="span-2" label="Factura del proveedor" inputId="cmp-rec-fact"><input type="text" id="cmp-rec-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
     <app-form-field class="span-2" label="Observaciones" inputId="cmp-rec-obs"><textarea id="cmp-rec-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
   </form>
   <div modalFooter>

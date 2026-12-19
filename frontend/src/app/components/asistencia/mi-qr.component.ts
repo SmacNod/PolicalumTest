@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import * as QRCode from 'qrcode';
@@ -63,7 +63,7 @@ import { problemText } from '../../shared/utils/feedback';
       border-radius: var(--radius-md, 10px); background: var(--color-paper, #fff);
     }
     .qr-caja img { image-rendering: pixelated; border-radius: 6px; max-width: 100%; height: auto; }
-    .caducidad { display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight: 700; color: var(--color-success, #15803d); }
+    .caducidad { display: flex; align-items: center; gap: 0.3rem; font-size: 0.85rem; font-weight:700; color: var(--color-success, #15803d); }
     .caducidad.urgente { color: var(--color-danger, #b91c1c); }
     .alert-error { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .aviso { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.76rem; text-align: center; }

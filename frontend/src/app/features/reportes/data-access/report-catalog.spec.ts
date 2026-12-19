@@ -37,6 +37,7 @@ describe('report catalog', () => {
       'kardex',
       'movimientos-inventario',
       'stock-bajo',
+      'despachos-movilidades',
     ]);
   });
 });

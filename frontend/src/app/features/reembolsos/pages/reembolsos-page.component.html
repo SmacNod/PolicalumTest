@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Reembolsos" subtitle="Pago de una devolución aprobada. En efectivo sale de la caja abierta." actionLabel="Nuevo reembolso" (action)="abrirCrear()"></app-page-header>
   <app-filter-bar>
     <app-form-field label="Sede" inputId="ree-sede"><app-select inputId="ree-sede" [options]="sedes" placeholder="Todas" [formControl]="filtros.controls.sedeId"></app-select></app-form-field>
@@ -21,10 +21,10 @@
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
     <app-form-field label="Devolución aprobada" inputId="ree-dev" [required]="true" [error]="errorDe('devolucionId')"><app-select inputId="ree-dev" [options]="devoluciones" placeholder="Devolución" formControlName="devolucionId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Método" inputId="ree-f-met" [required]="true"><select id="ree-f-met" class="select" formControlName="metodoReembolso"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option></select></app-form-field>
-    <app-form-field label="Monto" inputId="ree-monto" hint="Vacío usa el total de la devolución." [error]="errorDe('monto')"><input id="ree-monto" class="input" type="number" min="0.01" step="0.01" formControlName="monto" /></app-form-field>
-    <app-form-field label="Motivo del ajuste" inputId="ree-ajuste" [error]="errorDe('motivoAjuste')"><input id="ree-ajuste" class="input" formControlName="motivoAjuste" /></app-form-field>
-    <app-form-field label="Referencia" inputId="ree-ref"><input id="ree-ref" class="input" formControlName="referencia" /></app-form-field>
-    <app-form-field label="Observaciones" inputId="ree-obs" [error]="errorDe('observaciones')"><input id="ree-obs" class="input" formControlName="observaciones" /></app-form-field>
+    <app-form-field label="Monto" inputId="ree-monto" hint="Vacío usa el total de la devolución." [error]="errorDe('monto')"><input id="ree-monto" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
+    <app-form-field label="Motivo del ajuste" inputId="ree-ajuste" [error]="errorDe('motivoAjuste')"><input type="text" id="ree-ajuste" class="input" formControlName="motivoAjuste" /></app-form-field>
+    <app-form-field label="Referencia" inputId="ree-ref"><input type="text" id="ree-ref" class="input" formControlName="referencia" /></app-form-field>
+    <app-form-field label="Observaciones" inputId="ree-obs" [error]="errorDe('observaciones')"><input type="text" id="ree-obs" class="input" formControlName="observaciones" /></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="modal = false" [disabled]="guardando">Cancelar</button>
@@ -45,7 +45,7 @@
 <app-modal [closable]="!guardando" [open]="procesarAbierto" title="Procesar reembolso" size="sm" (closed)="procesarAbierto = false">
   <p class="text-sm">Si el método es efectivo, el monto sale del turno de caja abierto del administrador en la sede.</p>
   <form class="form-grid" [formGroup]="proceso">
-    <app-form-field label="Referencia" inputId="ree-p-ref"><input id="ree-p-ref" class="input" formControlName="referencia" /></app-form-field>
+    <app-form-field label="Referencia" inputId="ree-p-ref"><input type="text" id="ree-p-ref" class="input" formControlName="referencia" /></app-form-field>
     <app-form-field label="Observaciones" inputId="ree-p-obs"><textarea id="ree-p-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
   </form>
   <div modalFooter>

@@ -1,7 +1,7 @@
 ﻿
 /* =========================================================
-   POLICALUM ERP â€” PUNTO DE VENTA
-   DiseÃ±o responsive Â· Desktop Â· Tablet Â· Mobile
+   POLICALUM ERP — PUNTO DE VENTA
+   Diseño responsive · Desktop · Tablet · Mobile
    ========================================================= */
 
 /* =========================================================
@@ -106,8 +106,8 @@
 .pos-intro .kicker {
   margin: 0 0 8px;
   color: var(--pos-primary);
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 0.7800rem;
+  font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -117,7 +117,7 @@
   color: var(--pos-text);
   font-size: clamp(1.65rem, 2.6vw, 2.35rem);
   line-height: 1.15;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.045em;
 }
 
@@ -131,7 +131,7 @@
 
 
 /* =========================================================
-   3. NAVEGACIÃ“N DE LOS TRES PASOS
+   3. NAVEGACIÓN DE LOS TRES PASOS
    ========================================================= */
 
 .pasos {
@@ -186,8 +186,8 @@
   border-radius: 50%;
   background: var(--pos-surface-3);
   color: #d5dce8;
-  font-size: 0.95rem;
-  font-weight: 800;
+  font-size: 0.9500rem;
+  font-weight: 700;
   transition: all 0.2s ease;
 }
 
@@ -196,7 +196,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.8200rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -226,31 +226,31 @@
 .pos .pos-head { display: grid; gap: 8px; }
 .pos .pos-intro { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .pos .pos-title { display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; gap: 9px; }
-.pos .pos-title .kicker { margin: 0; font-size: 0.68rem; letter-spacing: 0.08em; }
+.pos .pos-title .kicker { margin: 0; font-size: 0.6875rem; letter-spacing: 0.08em; }
 .pos .pos-title h1 { font-size: clamp(1.25rem, 1.8vw, 1.7rem); line-height: 1.15; }
 .pos .pos-acciones { display: flex; min-width: 0; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
-.pos .pos-acciones .btn { min-height: 32px; padding: 6px 9px; font-size: 0.72rem; }
-.pos .pos-acciones .caja-pendiente { min-height: 32px; margin: 0; padding: 5px 8px; flex-direction: row; align-items: center; gap: 7px; border-radius: 8px; font-size: 0.7rem; }
+.pos .pos-acciones .btn { min-height: 32px; padding: 6px 9px; font-size: 0.7200rem; }
+.pos .pos-acciones .caja-pendiente { min-height: 32px; margin: 0; padding: 5px 8px; flex-direction: row; align-items: center; gap: 7px; border-radius: 8px; font-size: 0.7000rem; }
 .pos .pos-acciones .caja-pendiente a { font-size: inherit; }
 .pos .pos-head .pasos { display: flex; width: fit-content; max-width: 100%; gap: 4px; padding: 0; background: transparent; border: 0; }
 .pos .pos-head .pasos li { flex: 0 1 auto; }
 .pos .pos-head .pasos li button { min-height: 36px; padding: 4px 8px; flex-direction: row; justify-content: flex-start; gap: 6px; border-radius: 8px; }
-.pos .pos-head .pasos li button > span:first-child { width: 22px; height: 22px; flex-basis: 22px; color: var(--pos-text); background: var(--pos-surface-2); font-size: 0.7rem; }
-.pos .pos-head .pasos .paso-texto { font-size: 0.7rem; text-align: left; }
+.pos .pos-head .pasos li button > span:first-child { width: 22px; height: 22px; flex-basis: 22px; color: var(--pos-text); background: var(--pos-surface-2); font-size: 0.7000rem; }
+.pos .pos-head .pasos .paso-texto { font-size: 0.7000rem; text-align: left; }
 
 @media (max-width: 768px) {
   .pos .pos-intro { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
   .pos .pos-acciones { flex: 1 1 100%; justify-content: flex-start; }
   .pos .pos-head .pasos { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pos .pos-head .pasos li button { min-height: 36px; padding: 4px; flex-direction: row; justify-content: flex-start; gap: 5px; }
-  .pos .pos-head .pasos .paso-texto { font-size: 0.64rem; text-align: left; }
+  .pos .pos-head .pasos .paso-texto { font-size: 0.6875rem; text-align: left; }
 }
 
 @media (max-width: 520px) {
   .pos .pos-title { gap: 6px; }
   .pos .pos-acciones .btn,
   .pos .pos-acciones .caja-pendiente { min-height: 30px; }
-  .pos .pos-head .pasos .paso-texto { font-size: 0.58rem; line-height: 1.15; }
+  .pos .pos-head .pasos .paso-texto { font-size: 0.6875rem; line-height: 1.15; }
 }
 
 
@@ -280,8 +280,8 @@
   padding: 13px 16px;
   border: 1px solid transparent;
   border-radius: var(--pos-radius-sm);
-  font-size: 0.88rem;
-  font-weight: 650;
+  font-size: 0.8800rem;
+  font-weight: 600;
   line-height: 1.5;
 }
 
@@ -303,7 +303,7 @@
 
 
 /* =========================================================
-   6. SEDE, ALMACÃ‰N Y CLIENTE
+   6. SEDE, ALMACÉN Y CLIENTE
    ========================================================= */
 
 .contexto {
@@ -327,8 +327,8 @@
   gap: 9px;
   min-width: 0;
   color: var(--pos-text);
-  font-size: 0.85rem;
-  font-weight: 750;
+  font-size: 0.8500rem;
+  font-weight: 700;
 }
 
 .contexto select,
@@ -371,8 +371,8 @@
   gap: 5px;
   border: 1px solid transparent;
   border-radius: 11px;
-  font-size: 0.82rem;
-  font-weight: 750;
+  font-size: 0.8200rem;
+  font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -391,8 +391,8 @@
 
 .caja-pendiente a {
   color: var(--pos-primary);
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: 0.8000rem;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -402,7 +402,7 @@
 
 
 /* =========================================================
-   7. CUERPO: CATÃLOGO + CARRITO
+   7. CUERPO: CATÁLOGO + CARRITO
    ========================================================= */
 
 .cuerpo {
@@ -420,7 +420,7 @@
 
 
 /* =========================================================
-   8. CATÃLOGO
+   8. CATÁLOGO
    ========================================================= */
 
 .catalogo {
@@ -467,7 +467,7 @@
   background: transparent;
   border: 0;
   outline: none;
-  font-size: 0.9rem;
+  font-size: 0.9000rem;
 }
 
 .busqueda input::placeholder,
@@ -477,7 +477,7 @@
 
 
 /* =========================================================
-   9. PESTAÃ‘AS
+   9. PESTAÑAS
    ========================================================= */
 
 .tabs {
@@ -506,7 +506,7 @@
   border: 1px solid transparent;
   border-radius: 9px;
   cursor: pointer;
-  font-size: 0.84rem;
+  font-size: 0.8400rem;
   font-weight: 700;
   transition: all 0.2s ease;
 }
@@ -531,9 +531,9 @@
   color: var(--pos-muted);
   background: rgba(148, 163, 184, 0.13);
   border-radius: 7px;
-  font-size: 0.72rem;
+  font-size: 0.7200rem;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .tabs button.activo em {
@@ -543,7 +543,7 @@
 
 
 /* =========================================================
-   10. INSTRUCCIONES Y ESTADOS VACÃOS
+   10. INSTRUCCIONES Y ESTADOS VACÍOS
    ========================================================= */
 
 .guia {
@@ -553,7 +553,7 @@
   background: var(--pos-primary-soft);
   border: 1px solid rgba(85, 168, 213, 0.18);
   border-radius: 10px;
-  font-size: 0.82rem;
+  font-size: 0.8200rem;
   line-height: 1.6;
 }
 
@@ -569,7 +569,7 @@
   border: 1px dashed var(--pos-border-strong);
   border-radius: 12px;
   text-align: center;
-  font-size: 0.88rem;
+  font-size: 0.8800rem;
   line-height: 1.5;
 }
 
@@ -624,8 +624,8 @@
   background: rgba(85, 168, 213, 0.14);
   border: 1px solid rgba(85, 168, 213, 0.20);
   border-radius: 12px;
-  font-size: 1.15rem;
-  font-weight: 850;
+  font-size: 1.1500rem;
+  font-weight: 700;
 }
 
 .media img {
@@ -649,8 +649,8 @@
 .ficha-copy h2 {
   margin: 0;
   color: var(--pos-text);
-  font-size: 0.98rem;
-  font-weight: 800;
+  font-size: 0.9800rem;
+  font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -658,7 +658,7 @@
 .meta {
   margin: 5px 0 8px;
   color: var(--pos-muted);
-  font-size: 0.76rem;
+  font-size: 0.7600rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -672,8 +672,8 @@
   background: rgba(148, 163, 184, 0.09);
   border: 1px solid var(--pos-border);
   border-radius: 7px;
-  font-size: 0.7rem;
-  font-weight: 750;
+  font-size: 0.7000rem;
+  font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }

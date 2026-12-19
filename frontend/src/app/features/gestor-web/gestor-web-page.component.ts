@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink, Routes } from '@angular/router';
@@ -572,11 +572,11 @@ const SEMANA = [
     form { display: grid; gap: 12px; }
     .panel { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
     .reels { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 12px; align-items: start; }
-    .field { display: grid; gap: 6px; color: var(--color-text); font-size: var(--text-sm); font-weight: 600; }
+    .field { display: grid; gap: 6px; color: var(--color-text); font-size: var(--text-sm); font-weight:600; }
     .nota { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; }
     .input-color { width: 4.5rem; height: 2.25rem; padding: 0; border: 0; background: transparent; }
     .preview { border-radius: 12px; padding: 16px; background: var(--color-bg-subtle); color: var(--color-text); border: 1px solid var(--color-border); display: grid; gap: 6px; }
-    .franja { margin: 0; text-align: center; color: var(--color-primary); font-size: 12px; }
+    .franja { margin: 0; text-align: center; color: var(--color-primary); font-size:0.7500rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .propuestas { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--color-primary); border-radius: 12px; background: var(--color-bg-subtle); }
     .propuestas article { display: grid; gap: 4px; padding: 10px; border-radius: 10px; background: var(--color-surface); }
@@ -604,19 +604,19 @@ const SEMANA = [
     .tarjeta em { font-style: normal; color: var(--color-primary); font-size: 0.8rem; white-space: nowrap; }
     .fracciones { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--color-bg-subtle); }
     .fracciones .check-row { align-items: start; }
-    .pierde { color: #b42318; font-weight: 700; }
+    .pierde { color: #b42318; font-weight:700; }
     .paleta-cabeza, .paleta-cabeza h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
     .paleta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .paleta h3 { margin: 0 0 8px; }
     .tonos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
-    .tono { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight: 600; }
+    .tono { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; font-weight:600; }
     .tono input { width: 2.8rem; height: 2rem; padding: 0; border: 0; background: transparent; }
     .aviso-foto { width: min(100%, 22rem); border-radius: 12px; }
     .muestra { display: grid; gap: 8px; padding: 0 0 14px; border-radius: 12px; overflow: hidden; border: 1px solid var(--color-border); }
     .muestra p { margin: 0; }
-    .muestra > p:first-child { margin: 0; padding: 8px 14px; text-align: center; font-size: 12px; }
+    .muestra > p:first-child { margin: 0; padding: 8px 14px; text-align: center; font-size:0.7500rem; }
     .muestra strong, .muestra > p:nth-child(3), .muestra-btn, .muestra > span:last-child { margin-left: 14px; margin-right: 14px; }
-    .muestra-btn { justify-self: start; padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+    .muestra-btn { justify-self: start; padding: 8px 14px; border-radius: 999px; font-weight:700; }
     @media (max-width: 720px) { .paleta, .tonos { grid-template-columns: 1fr; } }
   `,
 })

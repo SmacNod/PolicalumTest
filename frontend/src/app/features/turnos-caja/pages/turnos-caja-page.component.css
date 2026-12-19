@@ -3,6 +3,24 @@
 /* Caja: composición operativa, sin mezclarla con Reportes ni recalcular saldos. */
 .caja-pagina {
   gap: 16px;
+  position: relative;
+}
+
+.caja-live-dot {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-success);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 42%, transparent);
+  animation: caja-live-pulse 1.7s ease-in-out infinite;
+}
+
+@keyframes caja-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 42%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-success) 15%, transparent); }
 }
 
 :host {
@@ -48,7 +66,7 @@
 }
 
 .caja-pagina .turno-id {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
 }
 
@@ -79,7 +97,7 @@
 .caja-pagina .resumen-grid dd {
   margin: 4px 0 0;
   color: var(--color-text);
-  font-size: clamp(15px, 1.4vw, 18px);
+  font-size: clamp(0.9375rem, 1.4vw, 1.125rem);
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
 }

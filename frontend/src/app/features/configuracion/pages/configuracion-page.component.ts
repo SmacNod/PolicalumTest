@@ -11,6 +11,7 @@ import { FormFieldComponent } from '../../../shared/components/form-field/form-f
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
 import { TabsComponent } from '../../../shared/components/tabs/tabs.component';
+import { PhoneInputComponent } from '../../../shared/components/phone-input/phone-input.component';
 import { ColumnDef, SelectOption, TabItem } from '../../../shared/models/ui.models';
 import { LookupService } from '../../../shared/services/lookup.service';
 import { MarcaService } from '../../../shared/services/marca.service';
@@ -24,7 +25,7 @@ import { FormatoCotizacionComponent } from './formato-cotizacion.component';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-configuracion-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, TabsComponent, FormFieldComponent, SelectComponent, DataTableComponent, FormatoCotizacionComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, TabsComponent, FormFieldComponent, SelectComponent, DataTableComponent, FormatoCotizacionComponent, PhoneInputComponent],
   templateUrl: './configuracion-page.component.html',
   styleUrls: ['./configuracion-page.component.css'],
 })

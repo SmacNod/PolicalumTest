@@ -52,6 +52,7 @@ import { SedeFiltroService } from '../../../shared/services/sede-filtro.service'
 import { ToastService } from '../../../shared/services/toast.service';
 
 import { TokenService } from '../../../services/token.service';
+import { ExportProgressService } from '../../../shared/services/export-progress.service';
 
 import {
   applyServerErrors,
@@ -164,6 +165,7 @@ export class ProductosPageComponent implements OnInit, OnDestroy {
   private readonly router: Router;
   private readonly masivo: ProductosMasivoApiService;
   private readonly tokens: TokenService;
+  private readonly exportProgress = inject(ExportProgressService);
 
   /* =========================================================
      FILTROS
@@ -1638,25 +1640,31 @@ export class ProductosPageComponent implements OnInit, OnDestroy {
     formato: 'xlsx' | 'csv',
     nombre: string,
   ): void {
-    const hoja = filas.length
-      ? XLSX.utils.json_to_sheet(filas, { header: [...COLUMNAS_PRODUCTO] })
-      : XLSX.utils.aoa_to_sheet([[...COLUMNAS_PRODUCTO]]);
+    this.exportProgress.begin(nombre);
+    this.exportProgress.update(10);
+    try {
+      const hoja = filas.length
+        ? XLSX.utils.json_to_sheet(filas, { header: [...COLUMNAS_PRODUCTO] })
+        : XLSX.utils.aoa_to_sheet([[...COLUMNAS_PRODUCTO]]);
 
-    if (formato === 'csv') {
-      const csv = XLSX.utils.sheet_to_csv(hoja);
-      const enlace = document.createElement('a');
-      enlace.href = URL.createObjectURL(
-        new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }),
-      );
-      enlace.download = nombre;
-      enlace.click();
-      URL.revokeObjectURL(enlace.href);
-      return;
+      if (formato === 'csv') {
+        const csv = XLSX.utils.sheet_to_csv(hoja);
+        const enlace = document.createElement('a');
+        enlace.href = URL.createObjectURL(
+          new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }),
+        );
+        enlace.download = nombre;
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+      } else {
+        const libro = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(libro, hoja, 'Productos');
+        XLSX.writeFile(libro, nombre);
+      }
+      this.exportProgress.complete();
+    } catch {
+      this.exportProgress.fail();
     }
-
-    const libro = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(libro, hoja, 'Productos');
-    XLSX.writeFile(libro, nombre);
   }
 
   /* =========================================================

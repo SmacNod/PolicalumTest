@@ -13,6 +13,7 @@
      SIDEBAR PRINCIPAL
      ============================================================ -->
 <aside
+  id="erp-primary-sidebar"
   class="app-sidebar"
   [class.mobile-overlay-open]="layout.mobileOpen()"
   aria-label="Navegación principal">
@@ -65,6 +66,7 @@
           class="nav-link"
           [routerLink]="item.path"
           routerLinkActive="active"
+          ariaCurrentWhenActive="page"
           [routerLinkActiveOptions]="{ exact: item.path === '/inicio' }"
           [title]="item.label"
           [attr.aria-label]="item.label"

@@ -1,9 +1,9 @@
-<form class="card card-body" [formGroup]="form" (ngSubmit)="guardar()">
+﻿<form class="card card-body" [formGroup]="form" (ngSubmit)="guardar()">
   <h2>Formato de cotización</h2>
   <p class="text-muted">El portal suma estos cargos al precio del catálogo. La movilidad de cada distrito cubre hasta las unidades incluidas; cada pieza de más suma el precio extra.</p>
   <div *ngIf="error" class="alert alert-error">{{ error }}</div>
   <app-form-field label="Utilidad sobre materiales %" inputId="fmt-util">
-    <input id="fmt-util" class="input" type="number" min="0" max="100" step="0.01" formControlName="utilidadPorcentaje" />
+    <input id="fmt-util" class="input" type="number" min="0" max="100" step="0.01" formControlName="utilidadPorcentaje" inputmode="decimal">
   </app-form-field>
   <details open class="acordeon-bloque"><summary>Movilidad por distrito de Trujillo</summary><div class="acordeon-cuerpo">
   <div class="table-wrap table-scroll">
@@ -12,10 +12,10 @@
       <tbody formArrayName="distritos">
         @for (item of distritos.controls; track $index) {
           <tr [formGroupName]="$index">
-            <td><input class="input" formControlName="distrito" /></td>
-            <td><input class="input" type="number" min="0" step="0.01" formControlName="precioBase" /></td>
-            <td><input class="input" type="number" min="0" step="1" formControlName="unidadesIncluidas" /></td>
-            <td><input class="input" type="number" min="0" step="0.01" formControlName="precioUnidadExtra" /></td>
+            <td><input type="text" class="input" formControlName="distrito" /></td>
+            <td><input class="input" type="number" min="0" step="0.01" formControlName="precioBase" inputmode="decimal"></td>
+            <td><input class="input" type="number" min="0" step="1" formControlName="unidadesIncluidas" inputmode="decimal"></td>
+            <td><input class="input" type="number" min="0" step="0.01" formControlName="precioUnidadExtra" inputmode="decimal"></td>
             <td><input type="checkbox" formControlName="activo" /></td>
           </tr>
         }
@@ -27,11 +27,11 @@
   <div formArrayName="conceptos">
     @for (item of conceptos.controls; track $index) {
       <div class="form-grid" [formGroupName]="$index">
-        <app-form-field label="Nombre" [inputId]="'fmt-nom-' + $index"><input class="input" formControlName="nombre" /></app-form-field>
+        <app-form-field label="Nombre" [inputId]="'fmt-nom-' + $index"><input type="text" class="input" formControlName="nombre" /></app-form-field>
         <app-form-field label="Tipo" [inputId]="'fmt-tipo-' + $index">
           <select class="select" formControlName="tipo"><option value="MONTO">Monto fijo</option><option value="PORCENTAJE">Porcentaje</option></select>
         </app-form-field>
-        <app-form-field label="Valor" [inputId]="'fmt-val-' + $index"><input class="input" type="number" min="0" step="0.01" formControlName="valor" /></app-form-field>
+        <app-form-field label="Valor" [inputId]="'fmt-val-' + $index"><input class="input" type="number" min="0" step="0.01" formControlName="valor" inputmode="decimal"></app-form-field>
         <label class="field"><input type="checkbox" formControlName="activo" /> Activo</label>
         <button type="button" class="btn btn-ghost btn-sm" (click)="quitarConcepto($index)">Quitar</button>
       </div>

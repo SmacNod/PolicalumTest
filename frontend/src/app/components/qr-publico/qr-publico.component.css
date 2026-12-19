@@ -1,4 +1,4 @@
-.qr-container {
+﻿.qr-container {
 max-width: 480px;
 margin: 0 auto;
 padding: 20px;
@@ -15,14 +15,14 @@ gap: 10px;
 }
 .logo .icon { width: 1.75rem; height: 1.75rem; color: var(--color-primary); }
 .logo h1 {
-font-size: 26px;
-font-weight: 800;
+font-size: 1.6250rem;
+font-weight: 700;
 color: var(--color-text);
 margin: 0;
 }
 .subtitle {
 color: var(--color-text-muted);
-font-size: 14px;
+font-size: 0.8750rem;
 margin-top: 4px;
 }
 .admin-badge {
@@ -34,7 +34,7 @@ padding: 4px 16px;
 background: var(--color-info-bg);
 color: var(--color-primary);
 border-radius: 20px;
-font-size: 13px;
+font-size: 0.8125rem;
 font-weight: 500;
 }
 .qr-card {
@@ -75,12 +75,12 @@ border-bottom: 1px solid var(--color-border);
 }
 .info-label {
 color: var(--color-text-muted);
-font-size: 13px;
+font-size: 0.8125rem;
 }
 .info-value {
 color: var(--color-text);
 font-weight: 500;
-font-size: 13px;
+font-size: 0.8125rem;
 }
 .timer-section {
 margin-top: 20px;
@@ -90,12 +90,12 @@ display: flex;
 justify-content: center;
 align-items: center;
 gap: 8px;
-font-size: 14px;
+font-size: 0.8750rem;
 color: var(--color-text-muted);
 margin-bottom: 8px;
 }
 .timer-text .seconds {
-font-size: 28px;
+font-size: 1.7500rem;
 font-weight: 700;
 color: var(--color-text);
 min-width: 40px;
@@ -145,7 +145,7 @@ padding: 8px 16px;
 border: none;
 border-radius: 10px;
 font-weight: 600;
-font-size: 14px;
+font-size: 0.8750rem;
 cursor: pointer;
 transition: all 0.2s;
 display: flex;
@@ -191,7 +191,7 @@ flex: 1;
 padding: 8px 12px;
 border: 2px solid var(--color-border);
 border-radius: 8px;
-font-size: 14px;
+font-size: 0.8750rem;
 background: var(--color-surface);
 }
 .input-group input:focus {
@@ -201,7 +201,7 @@ border-color: var(--color-primary);
 .text-muted {
 display: block;
 margin-top: 6px;
-font-size: 12px;
+font-size: 0.7500rem;
 color: var(--color-text-muted);
 }
 .mensaje-flotante {
@@ -268,7 +268,7 @@ background: var(--color-danger-bg);
 color: var(--color-danger);
 border-radius: 8px;
 margin-top: 12px;
-font-size: 14px;
+font-size: 0.8750rem;
 }
 .error-container {
 text-align: center;
@@ -281,10 +281,10 @@ box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
 text-align: center;
 margin-top: 20px;
 color: var(--color-text-muted);
-font-size: 12px;
+font-size: 0.7500rem;
 }
 .footer .small {
-font-size: 11px;
+font-size: 0.6875rem;
 margin-top: 2px;
 }
 @media (max-width: 640px) {
@@ -299,10 +299,10 @@ width: 160px !important;
 height: 160px !important;
 }
 .logo h1 {
-font-size: 20px;
+font-size: 1.2500rem;
 }
 .timer-text .seconds {
-font-size: 22px;
+font-size: 1.3750rem;
 }
 .mensaje-flotante {
 min-width: auto;

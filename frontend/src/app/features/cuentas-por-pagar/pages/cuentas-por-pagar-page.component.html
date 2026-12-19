@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Cuentas por pagar" subtitle="Las deudas nacen de las compras. Aquí se registran los pagos."></app-page-header>
   <div class="stats-grid" *ngIf="resumen">
     <app-stat-card label="Por pagar" [value]="(resumen.montoTotalPorPagar | pen)" icon="card"></app-stat-card>
@@ -23,9 +23,9 @@
   <p class="text-sm text-muted mb-2">Saldo de {{ seleccionado?.proveedorNombre }}: {{ seleccionado?.saldoPendiente | pen }}</p>
   <form class="form-grid" [formGroup]="pago">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field label="Monto" inputId="cxp-monto" [required]="true"><input id="cxp-monto" class="input" type="number" min="0.01" step="0.01" formControlName="monto" /></app-form-field>
+    <app-form-field label="Monto" inputId="cxp-monto" [required]="true"><input id="cxp-monto" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
     <app-form-field label="Método" inputId="cxp-metodo" [required]="true"><select id="cxp-metodo" class="select" formControlName="metodoPago"><option>EFECTIVO</option><option>YAPE</option><option>PLIN</option><option>TARJETA</option><option>TRANSFERENCIA</option><option>SIP_AGORA</option></select></app-form-field>
-    <app-form-field label="Referencia" inputId="cxp-ref"><input id="cxp-ref" class="input" formControlName="referencia" /></app-form-field>
+    <app-form-field label="Referencia" inputId="cxp-ref"><input type="text" id="cxp-ref" class="input" formControlName="referencia" /></app-form-field>
     <app-form-field class="span-2" label="Observaciones" inputId="cxp-obs"><textarea id="cxp-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
   </form>
   <div modalFooter>

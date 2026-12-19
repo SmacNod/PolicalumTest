@@ -7,13 +7,8 @@ describe('NAV_SECTIONS', () => {
     expect(NAV_SECTIONS.map((section) => section.label)).toEqual([
       'Inicio',
       'Operaciones',
-      'CRM',
-      'Inventario y Logística',
-      'Abastecimiento',
-      'Contabilidad y Finanzas',
-      'Talento Humano',
-      'Reportes',
-      'Configuración',
+      'Finanzas',
+      'Administración',
     ]);
   });
 
@@ -32,14 +27,9 @@ describe('NAV_SECTIONS', () => {
   it('keeps each module under its requested heading and in order', () => {
     expect(NAV_SECTIONS.map((section) => section.items.map((item) => item.label))).toEqual([
       ['Dashboard', 'Asistente IA', 'Notificaciones'],
-      ['POS', 'Borrador POS', 'Caja', 'Historial de Ventas', 'Cotizaciones', 'Devoluciones', 'Reembolsos'],
-      ['Clientes', 'Mensajes Web', 'Proyectos Web', 'Ajustes del Sitio Web'],
-      ['Productos', 'Servicios', 'Categorías', 'Fracciones', 'Almacenes', 'Despachos', 'Movilidades'],
-      ['Compras', 'Proveedores'],
-      ['Flujo Financiero', 'Cuentas por pagar', 'Facturación SUNAT'],
-      ['Personal', 'Asistencias'],
-      ['Centro de Reportes'],
-      ['Parámetros Globales', 'Sedes', 'Usuarios', 'Roles'],
+      ['POS', 'Borrador POS', 'Caja', 'Ventas', 'Cotizaciones', 'Devoluciones', 'Reembolsos', 'Clientes', 'Mensajes Web', 'Proyectos Web', 'Productos', 'Servicios', 'Categorías', 'Fracciones', 'Almacenes', 'Despachos', 'Movilidades', 'Compras', 'Proveedores'],
+      ['Flujo Financiero', 'Cuentas por pagar', 'Facturación SUNAT', 'Reportes'],
+      ['Personal', 'Asistencias', 'Ajustes web', 'Configuración', 'Sedes', 'Usuarios', 'Roles'],
     ]);
   });
 
@@ -79,7 +69,7 @@ describe('NAV_SECTIONS', () => {
     expect(ids).not.toContain('auditoria');
     expect(items.find((item) => item.id === 'dashboard')?.path).toBe('/inicio');
     expect(items.find((item) => item.id === 'turnos-caja')?.path).toBe('/modules/turnos-caja');
-    expect(items.find((item) => item.id === 'reportes')?.label).toBe('Centro de Reportes');
+    expect(items.find((item) => item.id === 'reportes')?.label).toBe('Reportes');
     expect(items.find((item) => item.id === 'reportes')?.roles).toEqual(['ROLE_ADMIN', 'ROLE_MULTIFUNCIONAL']);
     expect(items.find((item) => item.id === 'gestor-web')?.roles).toEqual(['ROLE_ADMIN']);
     expect(items.find((item) => item.id === 'clientes')?.roles).toEqual(['ROLE_ADMIN', 'ROLE_MULTIFUNCIONAL']);

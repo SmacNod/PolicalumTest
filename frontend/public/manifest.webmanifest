@@ -1,18 +1,19 @@
 {
   "name": "POLICALUM",
   "short_name": "POLICALUM",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/inicio",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#1A1C2B",
+  "theme_color": "#1A1C2B",
   "lang": "es",
   "icons": [
     {
       "src": "/POLICALUM.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

@@ -1,4 +1,4 @@
-:host { display: block; min-width: 0; }
+﻿:host { display: block; min-width: 0; }
 
 /* ── Modal de historial salarial ── */
 .historial-resumen {
@@ -10,7 +10,7 @@
 }
 
 .historial-monto {
-  font-size: 1.35rem;
+  font-size: 1.3500rem;
   font-weight: 700;
   color: var(--color-success);
 }
@@ -31,7 +31,7 @@
 }
 
 /* ── Política de remuneración del legajo (§8.1) ── */
-.lg-dias-titulo { margin: 6px 0 4px; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted); }
+.lg-dias-titulo { margin: 6px 0 4px; font-size: 0.7800rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted); }
 .lg-dias { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.lg-dias .lg-dia { display: inline-flex; align-items: center; gap: 5px; font-size: 0.84rem; cursor: pointer; }
-.lg-politica { margin: 4px 0 0; font-size: 0.78rem; }
+.lg-dias .lg-dia { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8400rem; cursor: pointer; }
+.lg-politica { margin: 4px 0 0; font-size: 0.7800rem; }

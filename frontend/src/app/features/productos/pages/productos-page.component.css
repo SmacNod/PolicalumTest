@@ -1,7 +1,7 @@
-/* ============================================================
-   POLICALUM ERP â€” INVENTARIO / PRODUCTOS
+﻿/* ============================================================
+   POLICALUM ERP — INVENTARIO / PRODUCTOS
    Responsive: XXS / XS / S / M / L / XL / XXL
-   DiseÃ±o compacto para mÃ³viles y adaptable a pantallas grandes
+   Diseño compacto para móviles y adaptable a pantallas grandes
    Compatible con tema claro y oscuro
    ============================================================ */
 
@@ -288,7 +288,7 @@
 
 
 /* ============================================================
-   07. TABLA DEL CATÃLOGO
+   07. TABLA DEL CATÁLOGO
    ============================================================ */
 
 .table-scroll {
@@ -359,7 +359,7 @@
   transition: background var(--transition-fast);
 }
 
-/* DistribuciÃ³n de columnas */
+/* Distribución de columnas */
 
 
 
@@ -404,7 +404,7 @@
 
 
 /* ============================================================
-   09. INFORMACIÃ“N DEL PRODUCTO
+   09. INFORMACIÓN DEL PRODUCTO
    ============================================================ */
 
 .producto-info {
@@ -503,7 +503,7 @@
 
 
 /* ============================================================
-   11. UBICACIÃ“N Y ALERTAS
+   11. UBICACIÓN Y ALERTAS
    ============================================================ */
 
 .catalogo-tabla td strong {
@@ -681,7 +681,7 @@
 
 .resumen-indicador > span {
   color: var(--color-text-muted);
-  font-size: 0.74rem;
+  font-size: 0.7400rem;
   font-weight: 600;
 }
 
@@ -696,7 +696,7 @@
 
 .resumen-indicador > small {
   color: var(--color-text-muted);
-  font-size: 0.7rem;
+  font-size: 0.7000rem;
 }
 
 .resumen-indicador.resumen-alertas > strong {
@@ -756,7 +756,7 @@
   border-radius: 6px;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -817,7 +817,7 @@
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-info-bg);
-  font-size: 22px;
+  font-size: 1.3750rem;
   font-weight: 600;
 }
 
@@ -832,7 +832,7 @@
   border: 1px solid var(--color-border);
   border-radius: 5px;
   background: var(--color-surface-solid);
-  font-size: 11px;
+  font-size: 0.6875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -855,7 +855,7 @@
 .producto-card-titulo h3 {
   margin: 0;
   color: var(--color-text);
-  font-size: 16px;
+  font-size: 1.0000rem;
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -873,7 +873,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.7500rem;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -907,14 +907,14 @@
 .producto-card-ubicacion > span,
 .producto-card-corte > div > span {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 0.7500rem;
 }
 
 .producto-card-stock strong,
 .producto-card-ubicacion strong,
 .producto-card-corte strong {
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
@@ -923,7 +923,7 @@
 .producto-card-stock small,
 .producto-card-corte small {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.4;
 }
 
@@ -949,7 +949,7 @@
 .producto-card-cortes h4 {
   margin: 0;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -963,7 +963,7 @@
 }
 
 .producto-card-cortes .ayuda {
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .producto-card-acciones {

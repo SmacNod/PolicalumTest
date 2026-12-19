@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+﻿import { CommonModule } from '@angular/common';
 import { Component, ElementRef, Input, OnDestroy, Output, EventEmitter, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Html5Qrcode } from 'html5-qrcode';
 import { IconComponent } from '../icon/icon.component';
@@ -51,10 +51,10 @@ import { IconComponent } from '../icon/icon.component';
     .video-wrap { position: relative; border-radius: 10px; overflow: hidden; background: #0f172a; min-height: 40px; }
     .video-region { width: 100%; min-height: 240px; }
     .video-region:empty { min-height: 0; }
-    .ayuda { margin: 0; padding: 10px 12px; color: #cbd5e1; font-size: 12.5px; }
-    .error { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 10px 12px; color: #fecaca; font-size: 12.5px; }
+    .ayuda { margin: 0; padding: 10px 12px; color: #cbd5e1; font-size:0.7812rem; }
+    .error { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding: 10px 12px; color: #fecaca; font-size:0.7812rem; }
     .acciones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .texto-ultimo { font-size: 12px; color: var(--color-success, #16a34a); font-weight: 600; }
+    .texto-ultimo { font-size:0.7500rem; color: var(--color-success, #16a34a); font-weight:600; }
   `],
 })
 export class QrEscanerComponent implements OnDestroy {

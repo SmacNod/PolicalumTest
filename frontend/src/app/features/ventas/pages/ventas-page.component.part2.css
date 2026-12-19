@@ -12,8 +12,8 @@
 .resumen-pagos h4 {
   margin: 0 0 0.7rem;
   color: var(--venta-text);
-  font-size: 0.95rem;
-  font-weight: 750;
+  font-size: 0.9500rem;
+  font-weight: 700;
 }
 
 .resumen-pagos p,
@@ -29,7 +29,7 @@
 
 .resumen-pagos p {
   border-bottom: 1px solid var(--venta-border);
-  font-size: 0.85rem;
+  font-size: 0.8500rem;
 }
 
 .resumen-pagos p:last-child {
@@ -57,14 +57,14 @@
 
 .resumen-totales dt {
   color: var(--venta-muted);
-  font-size: 0.85rem;
+  font-size: 0.8500rem;
 }
 
 .resumen-totales dd {
   margin: 0;
   color: var(--venta-text);
-  font-size: 0.85rem;
-  font-weight: 650;
+  font-size: 0.8500rem;
+  font-weight: 600;
   text-align: right;
   white-space: nowrap;
 }
@@ -78,8 +78,8 @@
 .resumen-totales .total dt,
 .resumen-totales .total dd {
   color: var(--venta-text);
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1.0500rem;
+  font-weight: 700;
 }
 
 /* =========================================================
@@ -118,7 +118,7 @@
 }
 
 /* =========================================================
-   12. TABLETS â€” 769 A 1024 PX
+   12. TABLETS — 769 A 1024 PX
    ========================================================= */
 
 @media (min-width: 769px) and (max-width: 1024px) {
@@ -136,7 +136,7 @@
   }
 
   .venta-acciones .btn {
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
   }
 
   .form-grid {
@@ -145,7 +145,7 @@
 }
 
 /* =========================================================
-   13. CELULARES Y TABLETS PEQUEÃ‘AS â€” HASTA 768 PX
+   13. CELULARES Y TABLETS PEQUEÑAS — HASTA 768 PX
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -205,7 +205,7 @@
 }
 
 /* =========================================================
-   14. CELULARES â€” HASTA 640 PX
+   14. CELULARES — HASTA 640 PX
 ========================================================= */
 
 @media (max-width: 640px) {
@@ -292,7 +292,7 @@
 }
 
 /* =========================================================
-   15. CELULARES PEQUEÃ‘OS â€” HASTA 480 PX
+   15. CELULARES PEQUEÑOS — HASTA 480 PX
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -306,15 +306,15 @@
   }
 
   .mobile-sale-title {
-    font-size: 0.87rem;
+    font-size: 0.8700rem;
   }
 
   .mobile-sale-subtitle {
-    font-size: 0.76rem;
+    font-size: 0.7600rem;
   }
 
   .mobile-sale-total {
-    font-size: 0.85rem;
+    font-size: 0.8500rem;
   }
 
   .mobile-sale-side {
@@ -334,12 +334,12 @@
   }
 
   .mobile-sale-value {
-    font-size: 0.82rem;
+    font-size: 0.8200rem;
   }
 
   .mobile-sale-actions .venta-acciones .btn {
     min-height: 42px;
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
   }
 
   .ventas-array-section {
@@ -347,7 +347,7 @@
   }
 
   .ventas-array-heading h3 {
-    font-size: 0.93rem;
+    font-size: 0.9300rem;
   }
 
   .ventas-array-item {
@@ -359,7 +359,7 @@
   }
 
   .resumen-cabecera h3 {
-    font-size: 1.1rem;
+    font-size: 1.1000rem;
   }
 
   .resumen-datos > div {
@@ -373,7 +373,7 @@
   .resumen-tabla .table th,
   .resumen-tabla .table td {
     padding: 0.65rem 0.7rem;
-    font-size: 0.78rem;
+    font-size: 0.7800rem;
   }
 
   .resumen-pagos p,
@@ -392,7 +392,7 @@
 }
 
 /* =========================================================
-   16. DISPOSITIVOS MUY PEQUEÃ‘OS â€” HASTA 360 PX
+   16. DISPOSITIVOS MUY PEQUEÑOS — HASTA 360 PX
 ========================================================= */
 
 @media (max-width: 360px) {
@@ -401,15 +401,15 @@
   }
 
   .mobile-sale-title {
-    font-size: 0.82rem;
+    font-size: 0.8200rem;
   }
 
   .mobile-sale-subtitle {
-    font-size: 0.72rem;
+    font-size: 0.7200rem;
   }
 
   .mobile-sale-total {
-    font-size: 0.8rem;
+    font-size: 0.8000rem;
   }
 
   .mobile-sale-content {
@@ -417,20 +417,20 @@
   }
 
   .mobile-sale-value {
-    font-size: 0.78rem;
+    font-size: 0.7800rem;
   }
 
   .resumen-cabecera h3 {
-    font-size: 1rem;
+    font-size: 1.0000rem;
   }
 
   .resumen-datos strong {
-    font-size: 0.82rem;
+    font-size: 0.8200rem;
   }
 
   .resumen-totales .total dt,
   .resumen-totales .total dd {
-    font-size: 0.95rem;
+    font-size: 0.9500rem;
   }
 
   .resumen-tabla .table {
@@ -439,7 +439,7 @@
 }
 
 /* =========================================================
-   17. MONITORES GRANDES â€” 1440 PX EN ADELANTE
+   17. MONITORES GRANDES — 1440 PX EN ADELANTE
 ========================================================= */
 
 @media (min-width: 1440px) {
@@ -450,7 +450,7 @@
   :host ::ng-deep app-data-table th,
   :host ::ng-deep app-data-table td {
     padding: 0.95rem 1.1rem;
-    font-size: 0.92rem;
+    font-size: 0.9200rem;
   }
 
   .venta-acciones {
@@ -483,12 +483,12 @@
   :host ::ng-deep app-data-table th,
   :host ::ng-deep app-data-table td {
     padding: 1.2rem 1.5rem;
-    font-size: 1.05rem;
+    font-size: 1.0500rem;
   }
 
   .venta-acciones .btn {
     min-height: 46px;
-    font-size: 0.95rem;
+    font-size: 0.9500rem;
   }
 
   .form-grid {

@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    DASHBOARD "MI DÍA" — MULTIFUNCIONAL
    Responsive: XXS / XS / S / M / L / XL / XXL
    ========================================================= */
@@ -56,7 +56,7 @@
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 600;
-  backdrop-filter: blur(6px);
+  backdrop-filter: none;
 }
 
 .estado-dia .dot {
@@ -108,7 +108,7 @@
 }
 
 .banner-icono {
-  font-size: 1.8rem;
+  font-size: 1.8000rem;
   flex-shrink: 0;
 }
 
@@ -386,7 +386,7 @@
 }
 
 .atajo-icono {
-  font-size: 1.6rem;
+  font-size: 1.6000rem;
 }
 
 .atajo-texto {
@@ -455,7 +455,7 @@
   }
 
   .banner-icono {
-    font-size: 1.4rem;
+    font-size: 1.4000rem;
   }
 }
 

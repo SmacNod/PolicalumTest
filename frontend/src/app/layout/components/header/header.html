@@ -1,25 +1,14 @@
 
 <header class="app-header" aria-label="Barra de navegación principal">
-
-  <!-- ======================================================
-       1. BOTÓN DEL MENÚ PRINCIPAL
-       ====================================================== -->
-
-  <div class="cluster header-menu">
-
-    <button
-      type="button"
-      class="btn btn-ghost icon-btn menu-trigger"
-      (click)="toggleMenu()"
-      aria-label="Abrir o cerrar menú principal"
-      title="Menú principal">
-
-      <app-icon name="menu"></app-icon>
-
-    </button>
-
-  </div>
-
+  <button
+    type="button"
+    class="mobile-sidebar-trigger"
+    (click)="toggleMenu()"
+    [attr.aria-expanded]="layoutMobileOpen()"
+    aria-controls="erp-primary-sidebar"
+    aria-label="Abrir menú principal">
+    <app-icon name="menu" aria-hidden="true"></app-icon>
+  </button>
 
   <!-- ======================================================
        2. BUSCADOR GLOBAL
@@ -76,14 +65,6 @@
 
   </div>
 
-  <div class="header-context" role="note" aria-label="Resumen del sistema">
-    <span class="header-context-accent" aria-hidden="true"></span>
-    <span class="header-context-copy">
-      <strong>Sistema de gestión</strong>
-      <span>Ventas, inventario, compras y finanzas</span>
-    </span>
-  </div>
-
   <!-- ======================================================
        3. ACCIONES GLOBALES
        Cinco controles:
@@ -99,6 +80,7 @@
 
     <a
       class="btn btn-ghost icon-btn web-link"
+      data-header-action="portal"
       [href]="sitioWeb"
       target="_blank"
       rel="noopener noreferrer"
@@ -112,31 +94,15 @@
 
     </a>
 
-
-    <!-- ==================================================
-         3.2. CAMBIO DE TEMA
-         ================================================== -->
-
-    <button
-      type="button"
-      class="btn btn-ghost icon-btn theme-toggle"
-      (click)="theme.toggle()"
-      [attr.aria-label]="theme.theme() === 'dark'
-        ? 'Activar tema claro'
-        : 'Activar tema oscuro'"
-      [title]="theme.theme() === 'dark'
-        ? 'Cambiar a tema claro'
-        : 'Cambiar a tema oscuro'">
-
-      <app-icon
-        [name]="theme.theme() === 'dark' ? 'moon' : 'sun'">
-      </app-icon>
-
-      <span>
-        {{ theme.theme() === 'dark' ? 'Oscuro' : 'Claro' }}
-      </span>
-
-    </button>
+    <a
+      class="btn btn-ghost assistant-link"
+      data-header-action="assistant"
+      routerLink="/asistente"
+      aria-label="Abrir Asistente IA"
+      title="Asistente IA">
+      <app-icon name="star" aria-hidden="true"></app-icon>
+      <span>IA</span>
+    </a>
 
 
     <!-- ==================================================
@@ -145,6 +111,7 @@
 
     <div
       class="dropdown sede-dropdown"
+      data-header-action="site"
       [class.menu-open]="sedesAbiertas">
 
       <button
@@ -223,6 +190,16 @@
 
     </div>
 
+    <button
+      type="button"
+      class="btn btn-ghost icon-btn theme-toggle"
+      data-header-action="theme"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'"
+      [title]="theme.theme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
+      <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'"></app-icon>
+      <span>{{ theme.theme() === 'dark' ? 'Oscuro' : 'Claro' }}</span>
+    </button>
 
     <!-- ==================================================
          3.4. NOTIFICACIONES
@@ -230,6 +207,7 @@
 
     <div
       class="dropdown notifications-dropdown"
+      data-header-action="notifications"
       [class.menu-open]="avisosAbiertos">
 
       <button
@@ -329,6 +307,7 @@
 
     <div
       class="dropdown profile-dropdown"
+      data-header-action="profile"
       [class.menu-open]="menuOpen">
 
       <!-- Botón del perfil -->
@@ -338,14 +317,15 @@
         (click)="menuOpen = !menuOpen"
         [attr.aria-expanded]="menuOpen"
         aria-controls="profile-panel"
-        [attr.aria-label]="'Cuenta de usuario: ' + userName + (cajaSession.turno()?.id ? ', caja abierta' : ', caja cerrada')"
+        [attr.aria-label]="'Cuenta de usuario: ' + userName + (cajaAbierta ? ', caja abierta' : ', caja cerrada')"
         title="Mi cuenta">
 
         <!-- Avatar -->
         <span
           class="avatar"
-          [class.caja-abierta]="!!cajaSession.turno()?.id"
-          [class.caja-cerrada]="!cajaSession.turno()?.id">
+          [class.caja-abierta]="cajaAbierta"
+          [class.caja-cerrada]="!cajaAbierta"
+          [attr.aria-label]="cajaAbierta ? 'Caja abierta' : 'Caja cerrada'">
 
           <img
             *ngIf="avatar.url() as foto"
@@ -399,8 +379,9 @@
 
           <span
             class="avatar avatar-large"
-            [class.caja-abierta]="!!cajaSession.turno()?.id"
-            [class.caja-cerrada]="!cajaSession.turno()?.id">
+            [class.caja-abierta]="cajaAbierta"
+            [class.caja-cerrada]="!cajaAbierta"
+            [attr.aria-label]="cajaAbierta ? 'Caja abierta' : 'Caja cerrada'">
 
             <img
               *ngIf="avatar.url() as foto"

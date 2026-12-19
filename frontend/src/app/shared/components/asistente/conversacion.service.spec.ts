@@ -72,9 +72,9 @@ describe('Conversación temporal', () => {
     expect(root.querySelector('.launcher-dock')?.classList.contains('launcher-collapsed')).toBe(true);
 
     const asa = root.querySelector('.launcher-restore') as HTMLButtonElement;
-    expect(getComputedStyle(asa).width).toBe('44px');
-    expect(getComputedStyle(asa).height).toBe('44px');
-    expect(getComputedStyle(asa).opacity).toBe('0.58');
+    expect(getComputedStyle(asa).width).toBe('36px');
+    expect(getComputedStyle(asa).height).toBe('36px');
+    expect(getComputedStyle(asa).opacity).toBe('0.42');
     expect(getComputedStyle(root.querySelector('.launcher-dock')!).right).toBe('0px');
     const pointer = (type: string, clientX: number) => {
       const event = new Event(type, { bubbles: true });

@@ -1,4 +1,4 @@
-.listado-container {
+﻿.listado-container {
 background: var(--color-surface);
 border-radius: 16px;
 padding: 24px;
@@ -13,7 +13,7 @@ margin-bottom: 16px;
 }
 .listado-header h3 {
 margin: 0;
-font-size: 18px;
+font-size: 1.1250rem;
 font-weight: 600;
 color: var(--color-text);
 }
@@ -23,7 +23,7 @@ align-items: center;
 gap: 16px;
 }
 .total-registros {
-font-size: 13px;
+font-size: 0.8125rem;
 color: var(--color-text-muted);
 background: var(--color-bg-subtle);
 padding: 4px 12px;
@@ -37,7 +37,7 @@ border: none;
 border-radius: 8px;
 cursor: pointer;
 font-weight: 600;
-font-size: 14px;
+font-size: 0.8750rem;
 transition: background 0.2s;
 }
 .btn-primary:hover {
@@ -51,7 +51,7 @@ border: none;
 border-radius: 6px;
 cursor: pointer;
 font-weight: 600;
-font-size: 13px;
+font-size: 0.8125rem;
 transition: background 0.2s;
 }
 .btn-primary-small:hover {
@@ -65,7 +65,7 @@ border: none;
 border-radius: 8px;
 cursor: pointer;
 font-weight: 600;
-font-size: 13px;
+font-size: 0.8125rem;
 transition: background 0.2s;
 }
 .btn-secondary:hover {
@@ -91,7 +91,7 @@ gap: 4px;
 min-width: 0;
 }
 .filtro-group label {
-font-size: 12px;
+font-size: 0.7500rem;
 font-weight: 600;
 color: var(--color-text-muted);
 text-transform: uppercase;
@@ -104,7 +104,7 @@ min-width: 0;
 padding: 8px 12px;
 border: 2px solid var(--color-border);
 border-radius: 8px;
-font-size: 14px;
+font-size: 0.8750rem;
 background: var(--color-surface);
 color: var(--color-text);
 transition: border-color 0.2s;
@@ -160,7 +160,7 @@ overflow-x: auto;
 table {
 width: 100%;
 border-collapse: collapse;
-font-size: 14px;
+font-size: 0.8750rem;
 }
 thead {
 background: var(--color-bg-subtle);
@@ -171,7 +171,7 @@ text-align: left;
 font-weight: 600;
 color: var(--color-text-muted);
 border-bottom: 2px solid var(--color-border);
-font-size: 12px;
+font-size: 0.7500rem;
 text-transform: uppercase;
 letter-spacing: 0.5px;
 }
@@ -193,7 +193,7 @@ display: inline-flex;
 align-items: center;
 padding: 4px 12px;
 border-radius: 20px;
-font-size: 12px;
+font-size: 0.7500rem;
 font-weight: 600;
 }
 .badge-entrada {
@@ -240,7 +240,7 @@ border-radius: 8px;
 background: var(--color-surface);
 cursor: pointer;
 font-weight: 500;
-font-size: 13px;
+font-size: 0.8125rem;
 color: var(--color-text-muted);
 transition: all 0.2s;
 }
@@ -253,14 +253,14 @@ opacity: 0.4;
 cursor: not-allowed;
 }
 .pagination span {
-font-size: 14px;
+font-size: 0.8750rem;
 color: var(--color-text-muted);
 }
 .modal-overlay {
 position: fixed;
 inset: 0;
 background: rgba(0, 0, 0, 0.5);
-backdrop-filter: blur(4px);
+backdrop-filter: none;
 display: flex;
 align-items: center;
 justify-content: center;
@@ -296,7 +296,7 @@ padding: 20px 24px;
 border-bottom: 1px solid var(--color-border);
 }
 .modal-header h3 {
-font-size: 18px;
+font-size: 1.1250rem;
 font-weight: 600;
 margin: 0;
 color: var(--color-text);
@@ -304,7 +304,7 @@ color: var(--color-text);
 .modal-close {
 background: none;
 border: none;
-font-size: 24px;
+font-size: 1.5000rem;
 cursor: pointer;
 color: var(--color-text-muted);
 transition: color 0.2s;
@@ -330,7 +330,7 @@ display: block;
 font-weight: 600;
 margin-bottom: 4px;
 color: var(--color-text);
-font-size: 14px;
+font-size: 0.8750rem;
 }
 .form-group select,
 .form-group input {
@@ -339,7 +339,7 @@ min-width: 0;
 padding: 10px 12px;
 border: 2px solid var(--color-border);
 border-radius: 8px;
-font-size: 14px;
+font-size: 0.8750rem;
 background: var(--color-surface);
 color: var(--color-text);
 transition: border-color 0.2s;
@@ -358,7 +358,7 @@ border-color: var(--color-danger) !important;
 }
 .error-text {
 color: var(--color-danger);
-font-size: 12px;
+font-size: 0.7500rem;
 margin-top: 4px;
 display: block;
 }
@@ -367,7 +367,7 @@ display: block;
 .listado-header, .header-actions { flex-wrap: wrap; gap: 8px; }
 .filtros-grid { grid-template-columns: 1fr; }
 table {
-font-size: 12px;
+font-size: 0.7500rem;
 }
 th,
 td {
@@ -416,6 +416,6 @@ flex-wrap: wrap;
 }
 .pagination button {
 padding: 4px 12px;
-font-size: 12px;
+font-size: 0.7500rem;
 }
 }

@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, Input } from '@angular/core';
 import { IconComponent } from '../icon/icon.component';
-import { ToastService } from '../../services/toast.service';
 import { ReportService } from '../../services/report.service';
 
 @Component({
@@ -12,8 +11,18 @@ import { ReportService } from '../../services/report.service';
     <div class="export-wrap">
       <button type="button" class="btn btn-ghost" (click)="abierto = !abierto" [disabled]="generando" aria-haspopup="menu" [attr.aria-expanded]="abierto">
         <span class="spinner" *ngIf="generando" aria-hidden="true"></span>
-        {{ generando ? 'Generando...' : 'Exportar' }}
+        {{ generando ? estado : 'Exportar' }}
       </button>
+      <div
+        class="export-progress"
+        *ngIf="generando && progreso !== null"
+        role="progressbar"
+        [attr.aria-valuenow]="progreso"
+        [attr.aria-valuetext]="estado"
+        aria-valuemin="0"
+        aria-valuemax="100">
+        <span [style.width.%]="progreso"></span>
+      </div>
       <div class="export-menu" *ngIf="abierto" role="menu">
         <button type="button" role="menuitem" (click)="bajar('pdf')"><app-icon name="file"></app-icon> Descargar PDF</button>
         <button type="button" role="menuitem" (click)="bajar('xlsx')"><app-icon name="chart"></app-icon> Descargar Excel</button>
@@ -22,6 +31,8 @@ import { ReportService } from '../../services/report.service';
   `,
   styles: [`
     .export-wrap { position: relative; }
+    .export-progress { position: absolute; right: 0; bottom: -4px; left: 0; height: 3px; overflow: hidden; border-radius: 99px; background: var(--color-bg-subtle); }
+    .export-progress span { display: block; height: 100%; background: var(--color-primary); transition: width 140ms ease-out; }
     .export-menu {
       position: absolute;
       right: 0;
@@ -65,15 +76,25 @@ export class ExportButtonsComponent {
   @Input() filtros = '';
   abierto = false;
   generando = false;
+  progreso: number | null = null;
+  formato: 'pdf' | 'xlsx' = 'pdf';
 
-  constructor(private readonly reportes: ReportService, private readonly toast: ToastService) {}
+  get estado(): string {
+    return exportStatusText(this.progreso, this.formato);
+  }
+
+  constructor(private readonly reportes: ReportService) {}
 
   bajar(formato: 'pdf' | 'xlsx'): void {
     this.abierto = false;
     this.generando = true;
-    this.reportes.descargar(this.modulo, formato, this.filtros).subscribe({
-      next: () => { this.generando = false; this.toast.success('Reporte descargado.'); },
-      error: () => { this.generando = false; this.toast.error('No se pudo generar el reporte.'); },
+    this.formato = formato;
+    this.progreso = null;
+    this.reportes.descargarConProgreso(this.modulo, formato, this.filtros, (progreso) => {
+      this.progreso = progreso;
+    }).subscribe({
+      next: () => { this.progreso = 100; this.generando = false; },
+      error: () => { this.generando = false; this.progreso = null; },
     });
   }
 
@@ -82,4 +103,11 @@ export class ExportButtonsComponent {
     const target = event.target as HTMLElement;
     if (!target.closest('app-export-buttons')) this.abierto = false;
   }
+}
+
+export function exportStatusText(progreso: number | null, formato: 'pdf' | 'xlsx'): string {
+  const nombre = formato === 'xlsx' ? 'Excel' : 'PDF';
+  if (progreso === 100) return `${nombre} descargado`;
+  if (progreso === null) return `Generando ${nombre}…`;
+  return `Descargando ${nombre} ${progreso} %`;
 }

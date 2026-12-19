@@ -1,13 +1,18 @@
-
+﻿
 <section class="module-page" aria-label="Gestión de borradores POS">
 
   <!-- ENCABEZADO -->
-  <app-page-header
-    title="Borradores POS"
-    subtitle="Administra ventas temporales, continúa operaciones pendientes y confirma borradores cuando estén listos."
-    actionLabel="Nuevo borrador"
-    (action)="abrirCrear()">
-  </app-page-header>
+  <header class="borradores-heading">
+    <div>
+      <p class="module-kicker">OPERACIONES</p>
+      <h1>Borrador POS</h1>
+      <p>Carritos guardados listos para retomar (efectos: {{ estadoTextoPendientes() }}).</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="abrirCrear()">
+      <app-icon name="plus" aria-hidden="true"></app-icon>
+      Nuevo borrador
+    </button>
+  </header>
 
   <!-- NAVEGACIÓN -->
   <nav aria-label="Secciones de borradores POS">
@@ -84,66 +89,55 @@
 
   </section>
 
-  <!-- TABLA PRINCIPAL -->
+  <!-- CARDS PRINCIPALES -->
   <section
-    class="tabla-seccion"
+    class="borradores-seccion"
     *ngIf="tab !== 'resumen'"
     aria-label="Listado de borradores POS">
+    <div *ngIf="state.loading" class="borradores-skeleton" role="status" aria-label="Cargando borradores POS">
+      <span></span><span></span><span></span>
+    </div>
 
-    <app-data-table
-      [columns]="columns"
-      [rows]="state.rows"
-      [loading]="state.loading"
-      [error]="state.error"
-      [status]="state.status"
-      [page]="state.page"
-      [size]="state.size"
-      [totalElements]="state.totalElements"
-      [totalPages]="state.totalPages"
-      emptyTitle="No hay borradores POS"
-      emptyMessage="Guarda un borrador interno para continuar una venta más tarde."
-      emptyAction="Nuevo borrador"
-      (pageChange)="cambiarPagina($event)"
-      (sizeChange)="cambiarTamano($event)"
-      (retry)="cargar()"
-      (empty)="abrirCrear()">
+    <div *ngIf="state.error && !state.loading" class="alert alert-error" role="alert">
+      {{ state.error }}
+      <button type="button" class="btn btn-ghost btn-sm" (click)="cargar()">Reintentar</button>
+    </div>
 
-      <ng-template #rowActions let-row>
-        
+    <div *ngIf="!state.loading && !state.error && !state.rows.length" class="borradores-empty">
+      <div class="empty-icon"><app-icon name="file" aria-hidden="true"></app-icon></div>
+      <h2>No hay borradores POS</h2>
+      <p>Guarda un carrito desde el POS o crea uno nuevo para retomarlo más tarde.</p>
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">Crear borrador</button>
+    </div>
 
-          <button
-            type="button"
-           
-            (click)="ver(row)" class="table-action-icon info" title="Ver" aria-label="Ver"><app-icon name="eye"></app-icon></button>
+    <div class="borradores-grid" *ngIf="!state.loading && !state.error && state.rows.length">
+      <article class="borrador-card" *ngFor="let row of state.rows">
+        <div class="borrador-card-head">
+          <span class="borrador-code">{{ row.codigo || 'BORRADOR' }}</span>
+          <time [attr.datetime]="row.createdAt">{{ row.createdAt | date:'dd/MM/yyyy HH:mm':'America/Lima' }}</time>
+        </div>
+        <h2>{{ titulo(row) }}</h2>
+        <p class="borrador-resumen">{{ resumen(row) }}</p>
+        <strong class="borrador-total">{{ row.totalEstimado ?? 0 | pen }}</strong>
 
-          <button
-            type="button"
-           
-            *ngIf="esAbierta(row)"
-            (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+        <div class="borrador-quick-actions">
+          <button type="button" class="icon-btn" (click)="ver(row)" aria-label="Ver detalle" title="Ver detalle"><app-icon name="eye"></app-icon></button>
+          <button *ngIf="esAbierta(row)" type="button" class="icon-btn" (click)="abrirEditar(row)" aria-label="Editar borrador" title="Editar borrador"><app-icon name="edit"></app-icon></button>
+          <button *ngIf="esAbierta(row)" type="button" class="icon-btn success" (click)="abrirConfirmar(row)" aria-label="Confirmar venta" title="Confirmar venta"><app-icon name="check"></app-icon></button>
+          <button *ngIf="esAbierta(row) && admin" type="button" class="icon-btn danger" (click)="pedirEliminar(row)" aria-label="Eliminar borrador" title="Eliminar borrador"><app-icon name="trash"></app-icon></button>
+        </div>
 
-          <button
-            type="button"
-           
-            *ngIf="esAbierta(row)"
-            (click)="abrirConfirmar(row)" class="table-action-icon success" title="Confirmar" aria-label="Confirmar"><app-icon name="check"></app-icon></button>
-
-          <button
-            type="button"
-           
-            *ngIf="esAbierta(row)"
-            (click)="abrirCancelar(row)" class="table-action-icon warning" title="Cancelar" aria-label="Cancelar"><app-icon name="x"></app-icon></button>
-
-          <button
-            type="button"
-           
-            *ngIf="esAbierta(row)"
-            (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
-
-        
-      </ng-template>
-
-    </app-data-table>
+        <div class="borrador-actions">
+          <button *ngIf="esAbierta(row)" type="button" class="btn btn-primary" (click)="reanudarEnPos(row)">
+            Reanudar en POS
+          </button>
+          <button *ngIf="esAbierta(row)" type="button" class="btn btn-danger-soft" (click)="abrirCancelar(row)">
+            Descartar
+          </button>
+          <span *ngIf="!esAbierta(row)" class="estado-borrador">{{ row.estado }}</span>
+        </div>
+      </article>
+    </div>
   </section>
 
 </section>
@@ -209,7 +203,7 @@
         type="number"
         min="1"
         step="1"
-        formControlName="minutosVigencia" />
+        formControlName="minutosVigencia" inputmode="decimal">
 
     </app-form-field>
 
@@ -218,7 +212,7 @@
       inputId="pre-f-obs"
       [error]="errorDe('observaciones')">
 
-      <input
+      <input type="text"
         id="pre-f-obs"
         class="input"
         formControlName="observaciones"
@@ -285,7 +279,7 @@
             type="number"
             min="0.0001"
             step="0.0001"
-            formControlName="cantidad" />
+            formControlName="cantidad" inputmode="decimal">
 
         </app-form-field>
 
@@ -503,12 +497,12 @@
         type="number"
         min="0.01"
         step="0.01"
-        formControlName="monto" />
+        formControlName="monto" inputmode="decimal">
 
     </app-form-field>
 
     <app-form-field label="Referencia" inputId="pre-c-ref">
-      <input
+      <input type="text"
         id="pre-c-ref"
         class="input"
         formControlName="referencia"

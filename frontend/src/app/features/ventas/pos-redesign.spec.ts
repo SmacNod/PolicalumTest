@@ -2,7 +2,7 @@ import { Component, ViewEncapsulation, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { PosComponent } from './pos.component';
 import { Fraccion, Producto } from './ventas-api.service';
@@ -93,6 +93,53 @@ function crearPos(productos: Producto[] = []): PosRedesignApi {
 }
 
 describe('rediseño del catálogo y finalización del POS', () => {
+  it('actualiza el borrador antes de confirmarlo desde el POS', () => {
+    const pos = crearPos();
+    const put = vi.fn().mockReturnValue(of({ id: 'pre-1' }));
+    const confirmar = vi.fn().mockReturnValue(of({
+      venta: { id: 'venta-1', serieCorrelativo: 'B001-1', estado: 'COMPLETADA', subtotalNeto: 8.47, totalIgv: 1.53, total: 10 },
+    }));
+    Object.defineProperties(pos, {
+      destroy$: { value: new Subject<void>() },
+      preformas: { value: { PutApiV1PreformasId: put, PostApiV1PreformasIdConfirmar: confirmar } },
+      ventasApi: { value: { PostApiV1Ventas: vi.fn(), GetApiV1VentasId: vi.fn().mockReturnValue(of({})) } },
+      inventario: { value: { marcarCambio: vi.fn() } },
+      caja: { value: { tocar: vi.fn() } },
+      lookup: { value: { invalidate: vi.fn() } },
+    });
+    pos.preformaId = 'pre-1';
+    pos.clienteId = '';
+    pos.clientes = [];
+    pos.sedes = [];
+    pos.referencia = '';
+    pos.comprobante = 'BOLETA';
+    pos.metodo = 'EFECTIVO';
+    pos.turno = { id: 'turno-1', montoInicial: 0, estado: 'ABIERTO', fechaApertura: '' };
+    pos.sedeId = 'sede-1';
+    pos.stock = { p1: 2 };
+    pos.carrito = [{ tipo: 'PRODUCTO', id: 'p1', nombre: 'Producto p1', precio: 10, cantidad: 1 }];
+
+    pos.cobrar();
+
+    expect(put).toHaveBeenCalledWith({ id: 'pre-1' }, expect.objectContaining({
+      lineas: [{ productoId: 'p1', fraccionId: undefined, servicioId: undefined, cantidad: 1 }],
+    }));
+    expect(confirmar).toHaveBeenCalled();
+  });
+
+  it('notifica al agregar y quitar una línea del ticket', () => {
+    const pos = crearPos();
+    const toast = { success: vi.fn(), info: vi.fn() };
+    Object.defineProperty(pos, 'toast', { value: toast });
+    pos.stock = { p1: 10 };
+
+    pos.agregarProducto(producto('p1', undefined, false));
+    pos.quitar(0);
+
+    expect(toast.success).toHaveBeenCalledWith('Agregado: Producto p1');
+    expect(toast.info).toHaveBeenCalledWith('Quitado: Producto p1');
+  });
+
   it('filtra el catálogo por la categoría seleccionada', () => {
     const pos = crearPos([
       producto('p1', { id: 'cat-a', nombre: 'Planchas' }),
@@ -264,7 +311,7 @@ describe('rediseño del catálogo y finalización del POS', () => {
       fixture.destroy();
     });
 
-    it('muestra los métodos de pago como iconos compactos, con nombre accesible y color propio', () => {
+    it('muestra los métodos de pago con icono, nombre visible, nombre accesible y color propio', () => {
       const fixture = TestBed.createComponent(PosComponent);
       fixture.componentInstance.checkoutAbierto = true;
       fixture.detectChanges();
@@ -276,7 +323,7 @@ describe('rediseño del catálogo y finalización del POS', () => {
       expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
         'Efectivo', 'Tarjeta (Izipay)', 'Yape', 'Plin', 'Transferencia', 'Agora',
       ]);
-      expect(buttons.every((button) => button.querySelector('app-icon') && button.textContent?.trim() === '')).toBe(true);
+      expect(buttons.every((button) => button.querySelector('app-icon') && button.querySelector('span')?.textContent?.trim())).toBe(true);
       expect(fixture.debugElement.queryAll(By.css('.pagos button app-icon')).map((icon) => (icon.componentInstance as IconComponent).name)).toEqual([
         'cash', 'card', 'phone', 'qr', 'building', 'wallet',
       ]);
@@ -307,13 +354,27 @@ describe('rediseño del catálogo y finalización del POS', () => {
         const selectedTab = root.querySelector('.tabs button.activo') as HTMLElement;
 
         expect(getComputedStyle(input).borderTopWidth).toBe('0px');
-        expect(getComputedStyle(selectedTab).color).toBe('var(--pos-text)');
+        expect(getComputedStyle(selectedTab).color).toBe('rgb(255, 255, 255)');
         input.focus();
-        expect(getComputedStyle(searchBox).boxShadow).not.toBe('none');
+        expect(getComputedStyle(input).outlineStyle).not.toBe('none');
       } finally {
         fixture.destroy();
         competingGlobalStyles.remove();
       }
+    });
+
+    it('usa superficies claras, oculta el encabezado antiguo y conserva el carrito lateral', () => {
+      const fixture = TestBed.createComponent(PosGlobalStyleHostComponent);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const pos = root.querySelector('.pos') as HTMLElement;
+      const head = root.querySelector('.pos-head') as HTMLElement;
+      const body = root.querySelector('.cuerpo') as HTMLElement;
+
+      expect(getComputedStyle(head).display).toBe('none');
+      expect(getComputedStyle(pos).backgroundColor).toBe('rgb(238, 242, 248)');
+      expect(getComputedStyle(body).gridTemplateColumns.split(' ').length).toBeGreaterThanOrEqual(2);
+      fixture.destroy();
     });
   });
 

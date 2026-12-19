@@ -1,4 +1,4 @@
-
+﻿
 @import "./tokens.css";
 @import "./components.css";
 @import "./utilities.css";
@@ -22,7 +22,7 @@
 
 html {
   width: 100%;
-  min-width: 320px;
+  min-width: 240px;
   min-height: 100%;
   overflow-x: clip;
   scroll-padding-top: 5rem;
@@ -30,7 +30,7 @@ html {
 
 body {
   width: 100%;
-  min-width: 320px;
+  min-width: 240px;
   min-height: 100vh;
   margin: 0;
   overflow-x: clip;
@@ -75,7 +75,7 @@ p {
 }
 
 code, kbd, samp, pre, .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 }
 
 code, pre {
@@ -107,7 +107,7 @@ button, input, select, textarea {
 
 input, select, textarea {
   min-width: 0;
-  font-size: 1rem;
+  font-size: 1.0000rem;
 }
 
 button {
@@ -331,11 +331,11 @@ svg {
   }
 
   h1 {
-    font-size: 1.25rem;
+    font-size: 1.2500rem;
   }
 
   h2 {
-    font-size: 1.05rem;
+    font-size: 1.0500rem;
   }
 
   .app-content {

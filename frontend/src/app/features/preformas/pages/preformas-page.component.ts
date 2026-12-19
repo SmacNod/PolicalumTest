@@ -1,17 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, effect, inject, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink, Routes } from '@angular/router';
+import { Router, RouterLink, Routes } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
 import { AuthService } from '../../../services/auth.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
-import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { FilterBarComponent } from '../../../shared/components/filter-bar/filter-bar.component';
 import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
-import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
 import { StatCardComponent } from '../../../shared/components/stat-card/stat-card.component';
 import { TabsComponent } from '../../../shared/components/tabs/tabs.component';
@@ -31,7 +29,7 @@ import { PreformasApiService } from '../data-access/preformas.api';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-preformas-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, StatCardComponent, PenPipe],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, RouterLink, FilterBarComponent, ModalComponent, ConfirmDialogComponent, FormFieldComponent, SelectComponent, TabsComponent, StatCardComponent, PenPipe],
   templateUrl: './preformas-page.component.html',
   styleUrls: ['./preformas-page.component.css'],
 })
@@ -87,6 +85,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   eliminando = false;
   seleccionado: Api.PreformaListadoDTO | null = null;
   dashboard: Api.PreformaDashboardDTO | null = null;
+  detalles = new Map<string, Api.PreformaVentaResponseDTO>();
   private readonly destroy$ = new Subject<void>();
 
   constructor(
@@ -94,6 +93,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     private readonly fraccionesApi: CatalogoFraccionesApiService,
     private readonly lookup: LookupService,
     private readonly toast: ToastService,
+    private readonly router: Router,
   ) {
     effect(() => {
       this.lookup.revision();
@@ -114,6 +114,10 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
 
   get lineas() { return this.form.controls.lineas; }
   get turnoLocal(): string { return this.caja.id(); }
+
+  estadoTextoPendientes(): string {
+    return this.state.rows.length === 1 ? '1 borrador pendiente' : `${this.state.rows.length} borradores pendientes`;
+  }
 
   cambiarTab(id: string): void {
     this.tab = id;
@@ -137,6 +141,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
           this.state.rows = rows ?? [];
           this.state.totalElements = this.state.rows.length;
           this.state.totalPages = this.state.rows.length ? 1 : 0;
+          this.cargarDetalles(this.state.rows);
           this.state.loading = false;
           this.state.error = null;
           this.state.status = null;
@@ -224,6 +229,25 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
       next: (data) => { this.detalle = data; this.detalleAbierto = true; },
       error: (error: unknown) => this.toast.error(problemText(error)),
     });
+  }
+
+  async reanudarEnPos(row: unknown): Promise<boolean> {
+    const item = row as Api.PreformaListadoDTO;
+    if (!item.id || item.estado !== 'ABIERTA') return false;
+    return this.router.navigate(['/ventas/pos'], { queryParams: { preforma: item.id } });
+  }
+
+  titulo(row: Api.PreformaListadoDTO): string {
+    const primera = this.detalles.get(row.id ?? '')?.lineas?.[0];
+    const nombre = primera?.productoNombre || primera?.servicioNombre || primera?.fraccionNombre;
+    return nombre ? `Borrador ${nombre}` : `Borrador ${row.codigo ?? ''}`.trim();
+  }
+
+  resumen(row: Api.PreformaListadoDTO): string {
+    const detalle = this.detalles.get(row.id ?? '');
+    const cantidad = Number(detalle?.lineas?.reduce((total, linea) => total + Number(linea.cantidad ?? 0), 0) ?? 0);
+    const sede = detalle?.sedeNombre || 'Sede sin identificar';
+    return `${this.formatoCantidad(cantidad)} ítem${cantidad === 1 ? '' : 's'} · Sede ${sede}`;
   }
 
   abrirConfirmar(row: unknown): void {
@@ -318,6 +342,22 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
       },
       error: () => { this.fracciones = []; },
     });
+  }
+
+  private cargarDetalles(rows: Api.PreformaListadoDTO[]): void {
+    for (const row of rows) {
+      if (!row.id || this.detalles.has(row.id)) continue;
+      this.api.GetApiV1PreformasId({ id: row.id }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (detalle) => {
+          if (detalle.id) this.detalles.set(detalle.id, detalle);
+          this.pintar();
+        },
+      });
+    }
+  }
+
+  formatoCantidad(valor: number): string {
+    return new Intl.NumberFormat('es-PE', { maximumFractionDigits: 3 }).format(valor);
   }
 
   /** El fetch de Angular 22 no agenda detección de cambios; sin esto la tabla se queda en el esqueleto. */

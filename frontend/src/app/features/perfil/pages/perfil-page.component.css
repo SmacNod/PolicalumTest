@@ -1,4 +1,4 @@
-:host { display: block; }
+﻿:host { display: block; }
 .perfil-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -17,7 +17,7 @@
   place-items: center;
   background: var(--color-info-bg);
   color: var(--color-info);
-  font-size: 32px;
+  font-size: 2.0000rem;
   font-weight: var(--weight-bold);
   border: 3px solid var(--color-info);
 }

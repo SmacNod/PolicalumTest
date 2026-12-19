@@ -20,6 +20,7 @@ import { AvisoSonoro } from '../../../shared/services/aviso-sonoro.service';
 import { environment } from '../../../../environments/environment';
 import { ThemeService } from '../../../shared/services/theme.service';
 import { coincideBusqueda } from '../../../shared/utils/search-text';
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 
 import { NAV_SECTIONS, NavItem } from '../../navigation';
 
@@ -51,6 +52,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private readonly canal = inject(CanalWebAvisos);
   private readonly sistema = inject(AvisosSistema);
   private readonly sonido = inject(AvisoSonoro);
+  private readonly acceso = inject(RoleAccessService);
+
+  get cajaAbierta(): boolean {
+    const turno = this.cajaSession.turno();
+    return !!turno?.id && turno.estado !== 'CERRADO';
+  }
 
   constructor(
     readonly sedeFiltro: SedeFiltroService,
@@ -138,7 +145,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   onQuery(event: Event): void {
     this.query = (event.target as HTMLInputElement).value;
     this.results = this.query.trim()
-      ? this.items.filter((item) => coincideBusqueda(item.label ?? '', this.query)).slice(0, 6)
+      ? this.items.filter((item) =>
+        this.acceso.puedeVer(item.path) && coincideBusqueda(item.label ?? '', this.query)).slice(0, 6)
       : [];
   }
 
@@ -162,7 +170,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   toggleMenu(): void {
-    if (window.innerWidth <= 900) this.layout.toggleMobile();
+    if (window.innerWidth <= 1024) this.layout.toggleMobile();
     else this.layout.toggleCollapsed();
   }
 
@@ -174,6 +182,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return partes.map((parte) => parte.charAt(0).toUpperCase()).join('') || 'P';
   }
   get esAdmin(): boolean { return this.tokens.session()?.rol === 'ROLE_ADMIN'; }
+  layoutMobileOpen(): boolean { return this.layout.mobileOpen(); }
 
   ir(ruta: string): void {
     this.menuOpen = false;

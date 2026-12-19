@@ -87,25 +87,15 @@
      5. TIPOGRAFÍA
      ========================================================== */
 
-  --font-sans:
-    "Segoe UI",
-    Inter,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 
   --font-display: var(--font-sans);
 
-  --font-mono:
-    "Cascadia Code",
-    "Segoe UI Mono",
-    ui-monospace,
-    monospace;
+  --font-mono: var(--font-sans);
 
   --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-md: 0.9375rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
   --text-lg: 1.0625rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;

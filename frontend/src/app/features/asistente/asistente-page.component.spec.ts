@@ -30,17 +30,16 @@ describe('AsistentePageComponent', () => {
     }).compileComponents();
   });
 
-  it('prioriza el chat en una columna y mantiene accesos a recursos internos', () => {
+  it('uses a Gemini-style workspace with tools on the left and the chat as the primary column', () => {
     const fixture = TestBed.createComponent(AsistentePageComponent);
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).not.toContain('Acceso según tus permisos');
-    expect(root.querySelector('.workspace-layout > .workspace-main .intro h1')?.textContent?.trim()).toBe('¿Qué necesitas resolver?');
-    expect(root.querySelector('.workspace-layout > aside')).toBeNull();
-    expect(root.querySelector('.workspace-layout > .workspace-main app-recursos')).not.toBeNull();
+    expect(root.querySelector('.workspace-layout > .gemini-sidebar')).not.toBeNull();
     expect(root.querySelector('.workspace-layout > .workspace-main app-asistente')).not.toBeNull();
-    expect(root.querySelector('.workspace-layout > .workspace-main app-recursos + app-asistente')).not.toBeNull();
+    expect(root.querySelector('.gemini-sidebar app-recursos')).not.toBeNull();
+    expect(root.querySelector('.assistant-topbar')).not.toBeNull();
     fixture.destroy();
   });
 });

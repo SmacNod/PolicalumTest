@@ -1,5 +1,5 @@
 <section class="module-page">
-  <app-page-header title="Roles" subtitle="Configura permisos dentro de los roles predefinidos de Administrador y Multifuncional."></app-page-header>
+  <app-page-header title="Roles y accesos" subtitle="Define qué vistas del ERP puede usar cada rol. Las acciones críticas permanecen protegidas por el backend."></app-page-header>
 
   <div *ngIf="state.error" class="alert alert-error">
     <div>
@@ -13,42 +13,26 @@
 
   <app-empty-state *ngIf="!state.loading && !state.error && !state.rows.length" title="No hay roles" message="Los roles predefinidos no están inicializados. Revisa la configuración del sistema."></app-empty-state>
 
-  <section class="table-wrap" *ngIf="state.rows.length" [class.is-refreshing]="state.loading">
-    <div class="table-scroll">
-      <table class="table table-roles">
-        <thead>
-          <tr>
-            <th>Rol</th>
-            <th>Permisos activos</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let rol of state.rows">
-            <td>
-              <div class="rol-cabeza">
-                <div>
-                  <strong class="rol-nombre">{{ nombreVisible(rol.nombre) }}</strong>
-                  <p class="rol-detalle">{{ descripcion(rol.nombre) }}</p>
-                </div>
-                <div class="rol-acciones">
-                  <span class="badge badge-info" *ngIf="rol.nombre === 'ROLE_ADMIN'" title="El backend concede acceso completo al rol Administrador antes de leer este mapa.">Acceso completo</span>
-                  <button type="button" class="table-action-icon" title="Editar rol" aria-label="Editar rol" (click)="abrirEditar(rol)"><app-icon name="edit"></app-icon></button>
-                </div>
-              </div>
-            </td>
-            <td class="roles-permisos">
-              <div class="rol-grupos" *ngIf="gruposDe(rol).length; else sinPermisos">
-                <div class="rol-grupo" *ngFor="let grupo of gruposDe(rol)">
-                  <span class="rol-modulo">{{ grupo.label }}</span>
-                  <span class="permiso-chip" *ngFor="let accion of grupo.acciones">{{ accion }}</span>
-                </div>
-              </div>
-              <ng-template #sinPermisos><span class="rol-detalle">Sin permisos activos</span></ng-template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <section class="roles-grid" *ngIf="state.rows.length" [class.is-refreshing]="state.loading" aria-label="Roles configurados">
+    <article class="role-card" *ngFor="let rol of state.rows">
+      <div class="role-card-head">
+        <span class="role-icon"><app-icon [name]="rol.nombre === 'ROLE_ADMIN' ? 'shield' : 'users'"></app-icon></span>
+        <span class="badge" [class.badge-info]="rol.nombre === 'ROLE_ADMIN'" [class.badge-success]="rol.nombre !== 'ROLE_ADMIN'">
+          {{ rol.nombre === 'ROLE_ADMIN' ? 'Acceso completo' : 'Personalizable' }}
+        </span>
+      </div>
+      <p class="role-type">ROL DEL SISTEMA</p>
+      <h2>{{ nombreVisible(rol.nombre) }}</h2>
+      <p class="role-description">{{ descripcion(rol.nombre) }}</p>
+      <div class="role-count"><strong>{{ rol.nombre === 'ROLE_ADMIN' ? 'Todas' : vistasActivas(rol) }}</strong><span>vistas disponibles</span></div>
+      <p class="role-summary">{{ resumenVistas(rol) }}</p>
+      <div class="role-modules" *ngIf="rol.nombre !== 'ROLE_ADMIN'">
+        <span *ngFor="let grupo of areasPrincipales(rol)">{{ grupo.label }}</span>
+      </div>
+      <button type="button" class="btn btn-primary role-edit" (click)="abrirEditar(rol)" [disabled]="rol.nombre === 'ROLE_ADMIN'">
+        {{ rol.nombre === 'ROLE_ADMIN' ? 'Protegido por el sistema' : 'Configurar vistas' }}
+      </button>
+    </article>
   </section>
 </section>
 
@@ -74,15 +58,29 @@
         Lo que quede sin marcar queda desactivado.
       </p>
 
-      <fieldset class="permiso-bloque" *ngFor="let grupo of editor">
-        <legend>{{ grupo.label }}</legend>
-        <div class="permiso-opciones">
-          <label class="permiso-opcion" *ngFor="let accion of grupo.acciones">
-            <input class="checkbox" type="checkbox" [checked]="accion.activo" [disabled]="esRolAdmin" (change)="alternar(accion, casillaMarcada($event))">
-            <span>{{ accion.label }}</span>
-          </label>
-        </div>
-      </fieldset>
+      <div class="accesos-grid">
+        <article class="acceso-card" *ngFor="let grupo of editor">
+          <div class="acceso-card-head">
+            <div>
+              <strong>{{ grupo.label }}</strong>
+              <small>Controla si la vista aparece en el menú</small>
+            </div>
+            <label class="switch-control">
+              <input type="checkbox" [checked]="accesoGrupo(grupo)" [disabled]="esRolAdmin" (change)="alternarAcceso(grupo, casillaMarcada($event))">
+              <span aria-hidden="true"></span>
+            </label>
+          </div>
+          <details class="permiso-avanzado">
+            <summary>Permisos avanzados <app-icon name="chevronDown"></app-icon></summary>
+            <div class="permiso-opciones">
+              <label class="permiso-opcion" *ngFor="let accion of grupo.acciones">
+                <input class="checkbox" type="checkbox" [checked]="accion.activo" [disabled]="esRolAdmin" (change)="alternar(accion, casillaMarcada($event))">
+                <span>{{ accion.label }}</span>
+              </label>
+            </div>
+          </details>
+        </article>
+      </div>
     </fieldset>
   </form>
   <div modalFooter>

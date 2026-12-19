@@ -12,6 +12,7 @@ build/
 coverage/
 __pycache__/
 *.log
+*.zip
 
 # IDE
 .idea/

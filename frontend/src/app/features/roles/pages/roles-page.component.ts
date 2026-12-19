@@ -445,6 +445,30 @@ export class RolesPageComponent implements OnInit, OnDestroy {
     return this.form.controls.nombre.value === 'ROLE_ADMIN';
   }
 
+  vistasActivas(rol: Api.RolResponseDTO): number {
+    return this.gruposDe(rol).length;
+  }
+
+  areasPrincipales(rol: Api.RolResponseDTO): GrupoVisible[] {
+    return this.gruposDe(rol).filter((grupo) => this.grupoEsEsencial(grupo.label)).slice(0, 4);
+  }
+
+  resumenVistas(rol: Api.RolResponseDTO): string {
+    if (rol.nombre === 'ROLE_ADMIN') return 'Acceso a todas las vistas y operaciones del ERP.';
+    const areas = this.areasPrincipales(rol).map((grupo) => grupo.label);
+    return areas.length ? `Acceso principal a ${areas.join(', ')}.` : 'No tiene vistas operativas activas.';
+  }
+
+  accesoGrupo(grupo: GrupoEditor): boolean {
+    return grupo.acciones.some((accion) => accion.activo && ['leer', 'lectura', 'ver_mis_marcaciones', 'ver_reportes', 'ver_legajos', 'marcar', '__acceso'].includes(accion.id));
+  }
+
+  alternarAcceso(grupo: GrupoEditor, marcado: boolean): void {
+    const lectura = grupo.acciones.find((accion) =>
+      ['leer', 'lectura', 'ver_mis_marcaciones', 'ver_reportes', 'ver_legajos', 'marcar', '__acceso'].includes(accion.id));
+    if (lectura) lectura.activo = marcado;
+  }
+
   abrirEditar(row: Api.RolResponseDTO): void {
     this.errorFormulario = null;
     const nombre = row.nombre === 'ROLE_ADMIN' ? 'ROLE_ADMIN' : 'ROLE_MULTIFUNCIONAL';
@@ -491,6 +515,10 @@ export class RolesPageComponent implements OnInit, OnDestroy {
     return Object.entries(valor)
       .filter(([, activo]) => activo === true)
       .map(([accion]) => etiqueta(accion, ACCIONES));
+  }
+
+  private grupoEsEsencial(label: string): boolean {
+    return ['Ventas', 'Caja', 'Inventario', 'Clientes', 'Productos', 'Cotizaciones', 'Asistencia', 'Preformas'].includes(label);
   }
 
   private armarEditor(permisos: Record<string, unknown>): GrupoEditor[] {

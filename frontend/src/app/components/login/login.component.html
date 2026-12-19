@@ -1,102 +1,148 @@
-<div class="login-split">
-  <section class="login-story" aria-label="POLICALUM, gestión industrial">
-    <img class="story-logo" [src]="marca.logoSrc()" [alt]="marca.nombre()" (error)="marca.usarRespaldo()" />
-    <p class="story-kicker">Sistema de gestión</p>
-    <h1>{{ marca.nombre() }}</h1>
-    <p>Ventas, inventario, compras y finanzas en un solo acceso.</p>
-    <div class="industrial-visual" aria-hidden="true">
-      <div class="canopy-stage">
-        <svg class="canopy-model" viewBox="0 0 720 300" role="presentation" focusable="false">
-        <defs>
-          <linearGradient id="canopy-polycarbonate" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#f2f8fc" stop-opacity=".56" />
-            <stop offset=".42" stop-color="#8eb5d6" stop-opacity=".16" />
-            <stop offset="1" stop-color="#dce9f5" stop-opacity=".32" />
-          </linearGradient>
-          <linearGradient id="canopy-aluminum" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#71869a" />
-            <stop offset=".28" stop-color="#dce7ef" />
-            <stop offset=".54" stop-color="#8297a9" />
-            <stop offset=".78" stop-color="#eef4f8" />
-            <stop offset="1" stop-color="#71869a" />
-          </linearGradient>
-          <linearGradient id="canopy-edge" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#e2ebf2" />
-            <stop offset=".42" stop-color="#8fa2b2" />
-            <stop offset="1" stop-color="#526a7d" />
-          </linearGradient>
-          <linearGradient id="canopy-reflection" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#fff" stop-opacity="0" />
-            <stop offset=".48" stop-color="#fff" stop-opacity=".42" />
-            <stop offset="1" stop-color="#fff" stop-opacity="0" />
-          </linearGradient>
-          <clipPath id="canopy-roof-clip">
-            <path d="M118 198 222 62h399l-53 136z" />
-          </clipPath>
-        </defs>
+<div class="login-shell">
+  <aside class="brand-panel" aria-label="Sistema de gestión POLICALUM">
+    <header class="brand-header">
+      <div class="brand-lockup">
+        <span class="brand-logo-frame">
+          <img class="brand-logo" [src]="marca.logoSrc()" [alt]="marca.nombre()" (error)="marca.usarRespaldo()" />
+        </span>
+        <span class="brand-copy">
+          <small>Sistema de gestión</small>
+          <strong>{{ marca.nombre() }} <em>ERP</em></strong>
+        </span>
+      </div>
+      <button type="button" class="theme-button theme-button-mobile" (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'">
+        <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" aria-hidden="true"></app-icon>
+      </button>
+    </header>
 
-        <ellipse cx="354" cy="272" rx="255" ry="13" fill="#071b2c" opacity=".34" />
-        <path d="M76 273h572" fill="none" stroke="#9cb5ca" stroke-opacity=".22" stroke-width="2" />
-
-        <g fill="none" stroke="url(#canopy-aluminum)" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M142 199v61m404-61v61" stroke-width="12" />
-          <path d="M142 218 170 198m376 20 29-20" stroke-width="7" opacity=".9" />
-          <path d="M128 262h29m374 0h29" stroke-width="10" />
-          <path d="M132 255h20m382 0h20" stroke="#e1e8ef" stroke-opacity=".7" stroke-width="2" />
-        </g>
-
-        <path d="M222 62h399v10H222z" fill="url(#canopy-edge)" stroke="#dce7ef" stroke-opacity=".5" />
-        <path d="M118 198 222 62h399l-53 136z" fill="url(#canopy-polycarbonate)" stroke="#f0f6fa" stroke-opacity=".76" stroke-width="2" />
-        <g clip-path="url(#canopy-roof-clip)" fill="none" stroke="#eef6fb" stroke-opacity=".46">
-          <path d="m290 61-98 137m154-137-92 137m148-137-86 137m142-137-80 137m136-137-74 137m130-137-68 137m124-137-62 137" stroke-width="2.5" />
-          <path d="M164 160 596 91M187 126 609 69" stroke="url(#canopy-reflection)" stroke-width="10" opacity=".54" />
-        </g>
-
-        <path d="M222 62 118 198m399-136-53 136" fill="none" stroke="url(#canopy-aluminum)" stroke-width="10" />
-        <path d="M118 198h450v13H118z" fill="url(#canopy-edge)" stroke="#e6eef4" stroke-opacity=".65" stroke-width="1.5" />
-        <path d="M568 198 621 62l11 7-53 142z" fill="#647b8e" fill-opacity=".78" stroke="#d5e2ec" stroke-opacity=".76" stroke-width="1.5" />
-        <path d="M126 201h434" stroke="#fff" stroke-opacity=".66" stroke-width="1.5" />
-        <path d="M130 207h426" stroke="#334e64" stroke-opacity=".64" stroke-width="2" />
-        <g fill="#e7eff5" stroke="#5f778a" stroke-width="2">
-          <circle cx="142" cy="205" r="3.2" />
-          <circle cx="546" cy="205" r="3.2" />
-        </g>
-        </svg>
+    <div class="brand-content">
+      <h1>Ventas, inventario, compras y finanzas en un solo acceso.</h1>
+      <div class="roof-experience">
+        <app-roof-3d [finish]="roofFinish" [exploded]="roofMode === 'exploded'"></app-roof-3d>
+        <div class="roof-controls">
+          <div class="segmented-control" role="group" aria-label="Modo de visualización 3D">
+            <button type="button" [class.active]="roofMode === 'assembled'" [attr.aria-pressed]="roofMode === 'assembled'" (click)="roofMode = 'assembled'">Estructura armada</button>
+            <button type="button" [class.active]="roofMode === 'exploded'" [attr.aria-pressed]="roofMode === 'exploded'" (click)="roofMode = 'exploded'">Vista despiece</button>
+          </div>
+          <div class="segmented-control finish-control" role="group" aria-label="Acabado de policarbonato">
+            <button type="button" class="roof-finish-btn" [class.active]="roofFinish === 'alveolar'" [attr.aria-pressed]="roofFinish === 'alveolar'" (click)="roofFinish = 'alveolar'">Alveolar</button>
+            <button type="button" class="roof-finish-btn" [class.active]="roofFinish === 'solido'" [attr.aria-pressed]="roofFinish === 'solido'" (click)="roofFinish = 'solido'">Sólido</button>
+            <button type="button" class="roof-finish-btn" [class.active]="roofFinish === 'bronce'" [attr.aria-pressed]="roofFinish === 'bronce'" (click)="roofFinish = 'bronce'">Bronce</button>
+          </div>
+        </div>
+        <p class="roof-hint">Arrastra para rotar 3D · Policarbonato + aluminio anodizado</p>
       </div>
     </div>
-  </section>
 
-  <section class="login-pane" aria-label="Acceso al ERP">
-    <form class="login-card" (ngSubmit)="onSubmit()">
-      <header>
+    <footer class="brand-status">
+      <span><i aria-hidden="true"></i>Sistema en línea · Acceso seguro</span>
+      <span>POS · Inventario · Caja · Finanzas</span>
+    </footer>
+  </aside>
+
+  <main class="login-panel" aria-label="Acceso al ERP">
+    <button type="button" class="theme-button theme-button-desktop" (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'">
+      <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" aria-hidden="true"></app-icon>
+    </button>
+
+    <section class="login-card">
+      <header class="login-card-header">
         <h2>Iniciar sesión</h2>
         <p>Usa el correo que te asignó el administrador.</p>
       </header>
 
-      <p class="login-security"><app-icon name="shield"></app-icon><span>Acceso según los permisos asignados a tu cuenta.</span></p>
-
-      <label class="field-login" for="email">
-        <span>Correo</span>
-        <input id="email" type="email" name="email" [(ngModel)]="email" required autocomplete="email" [disabled]="isLoading" />
-      </label>
-
-      <div class="field-login">
-        <label for="password">Contraseña</label>
-        <div class="password-row">
-          <input id="password" [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password" required autocomplete="current-password" [disabled]="isLoading" />
-          <button type="button" class="toggle-password" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="showPassword" [disabled]="isLoading">
-            <app-icon [name]="showPassword ? 'eyeOff' : 'eye'"></app-icon>
-          </button>
-        </div>
+      <div *ngIf="!online" class="login-banner warning" role="status">
+        <app-icon name="alert" aria-hidden="true"></app-icon>
+        <span>Sin conexión a internet. Conéctate para verificar tu acceso.</span>
+      </div>
+      <div *ngIf="error" class="login-banner error" role="alert">
+        <app-icon name="alert" aria-hidden="true"></app-icon>
+        <span>{{ error }}</span>
       </div>
 
-      <p *ngIf="notice" class="notice-message" role="status" aria-live="polite">{{ notice }}</p>
-      <p *ngIf="error" class="error-message" role="alert">{{ error }}</p>
+      <form (ngSubmit)="onSubmit()" novalidate>
+        <div class="login-field">
+          <label for="email">Correo electrónico</label>
+          <div class="input-shell" [class.has-error]="emailTouched && emailError">
+            <app-icon name="mail" aria-hidden="true"></app-icon>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              required
+              autocomplete="username"
+              inputmode="email"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="usuario@policalum.com"
+              [disabled]="isLoading"
+              (blur)="emailTouched = true"
+              [attr.aria-invalid]="emailTouched && !!emailError"
+              [attr.aria-describedby]="emailTouched && emailError ? 'email-error' : null" />
+            <app-icon *ngIf="email && !emailError" class="valid-icon" name="check" aria-hidden="true"></app-icon>
+          </div>
+          <small id="email-error" class="field-error" *ngIf="emailTouched && emailError">{{ emailError }}</small>
+        </div>
 
-      <button type="submit" class="btn-login" [disabled]="isLoading">
-        {{ isLoading ? 'Procesando...' : 'Iniciar sesión' }}
-      </button>
-      <p class="support-text">La contraseña la restablece un administrador desde Usuarios.</p>
-    </form>
-  </section>
+        <div class="login-field">
+          <label for="password">Contraseña</label>
+          <div class="input-shell" [class.has-error]="passwordTouched && passwordError">
+            <app-icon name="shield" aria-hidden="true"></app-icon>
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              required
+              autocomplete="current-password"
+              placeholder="Ingresa tu contraseña"
+              [disabled]="isLoading"
+              (keydown)="updateCapsLock($event)"
+              (keyup)="updateCapsLock($event)"
+              (blur)="passwordTouched = true; clearCapsLock()"
+              [attr.aria-invalid]="passwordTouched && !!passwordError"
+              [attr.aria-describedby]="passwordTouched && passwordError ? 'password-error' : null" />
+            <button type="button" class="toggle-password" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" [attr.aria-pressed]="showPassword">
+              <app-icon [name]="showPassword ? 'eyeOff' : 'eye'" aria-hidden="true"></app-icon>
+            </button>
+          </div>
+          <small *ngIf="capsLock" class="field-warning">Bloq Mayús está activado.</small>
+          <small *ngIf="password" class="password-hint" [class.met]="passwordLengthMet">
+            {{ passwordLengthMet ? 'Mínimo 8 caracteres cumplido' : 'Mínimo 8 caracteres (' + password.length + '/8)' }}
+          </small>
+          <small id="password-error" class="field-error" *ngIf="passwordTouched && passwordError">{{ passwordError }}</small>
+        </div>
+
+        <label class="remember-email">
+          <input type="checkbox" name="rememberEmail" [(ngModel)]="rememberEmail" />
+          <span>Recordar mi correo en este equipo</span>
+        </label>
+
+        <button type="submit" class="login-submit" [disabled]="isLoading || !online">
+          {{ isLoading ? 'Verificando acceso…' : 'Ingresar al sistema' }}
+        </button>
+      </form>
+
+      <footer class="login-footer">
+        <p>Acceso protegido por rol.</p>
+        <button type="button" (click)="openHelp()">¿Problemas para ingresar?</button>
+      </footer>
+    </section>
+  </main>
+
+  <div *ngIf="helpOpen" class="help-backdrop" role="presentation" (click)="closeHelp()">
+    <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" (click)="$event.stopPropagation()">
+      <header>
+        <h2 id="help-title">Ayuda para ingresar</h2>
+        <button type="button" aria-label="Cerrar ayuda" (click)="closeHelp()"><app-icon name="x" aria-hidden="true"></app-icon></button>
+      </header>
+      <p>Verifica el correo, activa el acceso asignado por tu administrador o solicita restablecer la contraseña.</p>
+      <dl>
+        <div><dt>Soporte</dt><dd>+51 932 884 516</dd></div>
+        <div><dt>Horario</dt><dd>Lunes a sábado</dd></div>
+      </dl>
+      <button type="button" class="login-submit" (click)="copyHelpPhone()">{{ copied ? 'Número copiado' : 'Copiar número' }}</button>
+    </section>
+  </div>
 </div>

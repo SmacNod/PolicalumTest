@@ -1,4 +1,4 @@
-.asistencia-container {
+﻿.asistencia-container {
 max-width: 1200px;
 margin: 0 auto;
 padding: 24px;
@@ -7,14 +7,14 @@ padding: 24px;
 margin-bottom: 24px;
 }
 .page-header h2 {
-font-size: 24px;
+font-size: 1.5000rem;
 font-weight: 700;
 color: var(--color-text);
 margin: 0;
 }
 .page-header .subtitle {
 color: var(--color-text-muted);
-font-size: 14px;
+font-size: 0.8750rem;
 margin-top: 4px;
 }
 .dashboard-section {
@@ -26,7 +26,7 @@ border: 1px solid var(--color-border);
 box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
 }
 .dashboard-section h3 {
-font-size: 16px;
+font-size: 1.0000rem;
 font-weight: 600;
 color: var(--color-text);
 margin: 0 0 16px 0;
@@ -59,12 +59,12 @@ color: var(--color-primary);
 .card-tardanzas .card-icon { color: var(--color-warning); }
 .card-ausentes .card-icon { color: var(--color-danger); }
 .card .card-value {
-font-size: 28px;
+font-size: 1.7500rem;
 font-weight: 700;
 display: block;
 }
 .card .card-label {
-font-size: 13px;
+font-size: 0.8125rem;
 color: var(--color-text-muted);
 font-weight: 500;
 }
@@ -93,14 +93,14 @@ text-align: center;
 margin-bottom: 20px;
 }
 .qr-header h3 {
-font-size: 18px;
+font-size: 1.1250rem;
 font-weight: 600;
 color: var(--color-text);
 margin: 0;
 }
 .qr-header p {
 color: var(--color-text-muted);
-font-size: 14px;
+font-size: 0.8750rem;
 margin: 4px 0 0 0;
 }
 .asistencias-section {
@@ -117,13 +117,13 @@ align-items: center;
 margin-bottom: 16px;
 }
 .section-header h3 {
-font-size: 18px;
+font-size: 1.1250rem;
 font-weight: 600;
 color: var(--color-text);
 margin: 0;
 }
 .total-registros {
-font-size: 13px;
+font-size: 0.8125rem;
 color: var(--color-text-muted);
 background: var(--color-bg-subtle);
 padding: 4px 12px;
@@ -148,7 +148,7 @@ flex-direction: column;
 gap: 4px;
 }
 .filtro-group label {
-font-size: 12px;
+font-size: 0.7500rem;
 font-weight: 600;
 color: var(--color-text-muted);
 text-transform: uppercase;
@@ -159,7 +159,7 @@ letter-spacing: 0.5px;
 padding: 8px 12px;
 border: 2px solid var(--color-border);
 border-radius: 8px;
-font-size: 14px;
+font-size: 0.8750rem;
 background: var(--color-surface);
 color: var(--color-text);
 transition: border-color 0.2s;
@@ -180,7 +180,7 @@ overflow-x: auto;
 table {
 width: 100%;
 border-collapse: collapse;
-font-size: 14px;
+font-size: 0.8750rem;
 }
 thead {
 background: var(--color-bg-subtle);
@@ -191,7 +191,7 @@ text-align: left;
 font-weight: 600;
 color: var(--color-text-muted);
 border-bottom: 2px solid var(--color-border);
-font-size: 12px;
+font-size: 0.7500rem;
 text-transform: uppercase;
 letter-spacing: 0.5px;
 }
@@ -213,7 +213,7 @@ display: inline-flex;
 align-items: center;
 padding: 4px 12px;
 border-radius: 20px;
-font-size: 12px;
+font-size: 0.7500rem;
 font-weight: 600;
 }
 .badge-entrada {
@@ -256,7 +256,7 @@ border-radius: 8px;
 background: var(--color-surface);
 cursor: pointer;
 font-weight: 500;
-font-size: 13px;
+font-size: 0.8125rem;
 color: var(--color-text-muted);
 transition: all 0.2s;
 }
@@ -269,7 +269,7 @@ opacity: 0.4;
 cursor: not-allowed;
 }
 .pagination span {
-font-size: 14px;
+font-size: 0.8750rem;
 color: var(--color-text-muted);
 }
 .loading-state {
@@ -308,7 +308,7 @@ border: none;
 border-radius: 8px;
 cursor: pointer;
 font-weight: 600;
-font-size: 13px;
+font-size: 0.8125rem;
 transition: background 0.2s;
 }
 .btn-secondary:hover {
@@ -328,7 +328,7 @@ grid-template-columns: 1fr 1fr;
 grid-column: span 2;
 }
 table {
-font-size: 12px;
+font-size: 0.7500rem;
 }
 th,
 td {
@@ -343,7 +343,7 @@ gap: 10px;
 }
 .card { padding: 12px; }
 .card .card-value {
-font-size: 20px;
+font-size: 1.2500rem;
 }
 .filtros-grid {
 grid-template-columns: 1fr;

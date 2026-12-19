@@ -1,10 +1,10 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Clientes" subtitle="Maestro de clientes para ventas, cotizaciones y despachos." actionLabel="Nuevo cliente" (action)="abrirCrear()">
     <app-export-buttons modulo="clientes"></app-export-buttons>
   </app-page-header>
   <app-filter-bar>
     <app-form-field label="Buscar" inputId="cliente-buscar">
-      <input id="cliente-buscar" class="input" type="search" [value]="filtros.controls.searchTerm.value" (input)="onBuscar($event)" placeholder="Nombre o documento" />
+      <input id="cliente-buscar" class="input" type="search" [value]="filtros.controls.searchTerm.value" (input)="onBuscar($event)" placeholder="Nombre o documento" inputmode="numeric">
     </app-form-field>
     <app-form-field label="Tipo de documento" inputId="cliente-tipo">
       <select id="cliente-tipo" class="select" [formControl]="filtros.controls.tipoDocumento">
@@ -58,7 +58,7 @@
       <h3 id="cliente-identificacion">Identificación</h3>
       <div class="form-grid">
         <app-form-field class="span-2" label="Nombre" inputId="cli-nombre" [required]="true" [error]="errorDe('nombre')">
-          <input id="cli-nombre" class="input" formControlName="nombre" />
+          <input type="text" id="cli-nombre" class="input" formControlName="nombre" />
         </app-form-field>
         <app-form-field label="Tipo" inputId="cli-tipo" [required]="true" [error]="errorDe('tipoDocumento')">
           <select id="cli-tipo" class="select" formControlName="tipoDocumento">
@@ -69,7 +69,7 @@
           </select>
         </app-form-field>
         <app-form-field label="Número" inputId="cli-doc" [required]="true" [error]="errorDe('numeroDocumento')" hint="DNI: 8 dígitos. RUC: 11 dígitos.">
-          <input id="cli-doc" class="input" formControlName="numeroDocumento" />
+          <input type="text" id="cli-doc" class="input" formControlName="numeroDocumento" inputmode="numeric">
         </app-form-field>
       </div>
     </section>
@@ -77,13 +77,13 @@
       <h3 id="cliente-contacto">Contacto</h3>
       <div class="form-grid">
         <app-form-field label="Celular" inputId="cli-cel" [error]="errorDe('celular')">
-          <input id="cli-cel" class="input" formControlName="celular" inputmode="numeric" />
+          <app-phone-input inputId="cli-cel" formControlName="celular"></app-phone-input>
         </app-form-field>
         <app-form-field label="Correo" inputId="cli-email" [error]="errorDe('email')">
           <input id="cli-email" class="input" type="email" formControlName="email" />
         </app-form-field>
         <app-form-field class="span-2" label="Dirección" inputId="cli-dir" [error]="errorDe('direccion')">
-          <input id="cli-dir" class="input" formControlName="direccion" />
+          <input type="text" id="cli-dir" class="input" formControlName="direccion" />
         </app-form-field>
       </div>
     </section>

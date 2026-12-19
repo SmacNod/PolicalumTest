@@ -4,33 +4,22 @@ import { RouterLink } from '@angular/router';
 import { OperatorFunction, Subject, forkJoin, of, takeUntil } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import * as Api from '../../../core/api/openapi.types';
-import { FacturacionSunatComponent } from '../../facturacion-electronica/components/facturacion-sunat.component';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { SedeFiltroService } from '../../../shared/services/sede-filtro.service';
+import { CajaSessionService } from '../../../shared/services/caja-session.service';
 import { DashboardPeriodo, obtenerRangoDashboard } from './dashboard-date-range';
 import { ClientesApiService } from '../../clientes/data-access/clientes.api';
 import { CotizacionesApiService } from '../../cotizaciones/data-access/cotizaciones.api';
+import { PreformasApiService } from '../../preformas/data-access/preformas.api';
 import { ReportesApiService } from '../../reportes/data-access/reportes.api';
 import { StockApiService } from '../../stock/data-access/stock.api';
-import { VentasApiService } from '../../ventas/data-access/ventas.api';
-import { KardexApiService } from '../../kardex/data-access/kardex.api';
-
-interface ActividadDashboard {
-  tipo: 'venta' | 'cotizacion' | 'inventario';
-  id: string;
-  titulo: string;
-  detalle: string;
-  fecha?: string;
-  monto?: number;
-  unidad?: string;
-  ruta: string;
-}
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-dashboard-admin-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, PenPipe, FacturacionSunatComponent],
+  imports: [CommonModule, RouterLink, PenPipe, IconComponent],
   templateUrl: './dashboard-admin-page.component.html',
   styleUrls: ['./dashboard-admin-page.component.css'],
 })
@@ -53,17 +42,18 @@ export class DashboardAdminPageComponent implements OnDestroy {
   sedeId = '';
   clientes = 0;
   estrella: Api.RentabilidadItemDTO[] = [];
-  actividades: ActividadDashboard[] = [];
+  pendientes = 0;
+  borradoresPos = 0;
   private readonly destroy$ = new Subject<void>();
   private carga = 0;
 
   constructor(
     private readonly reportes: ReportesApiService,
     private readonly stockApi: StockApiService,
-    private readonly ventasApi: VentasApiService,
     private readonly clientesApi: ClientesApiService,
     private readonly cotizacionesApi: CotizacionesApiService,
-    private readonly kardexApi: KardexApiService,
+    private readonly preformasApi: PreformasApiService,
+    readonly cajaSession: CajaSessionService,
     private readonly sedeFiltro: SedeFiltroService,
   ) {
     effect(() => {
@@ -77,10 +67,22 @@ export class DashboardAdminPageComponent implements OnDestroy {
     this.destroy$.complete();
   }
 
-  get sedeNombre(): string { return this.sedeFiltro.nombre(); }
+  get sedeNombre(): string {
+    const nombre = this.sedeFiltro.nombre();
+    return nombre === 'Sedes' || !nombre ? 'Todas las sedes' : nombre;
+  }
 
   get maximoProducto(): number {
-    return Math.max(0, ...this.estrella.map((item) => Number(item.cantidadNeta ?? item.cantidadVendida ?? 0)));
+    return Math.max(0, ...this.estrella.map((item) => Number(item.ingresoNetoReal ?? item.ingresoNeto ?? 0)));
+  }
+
+  get maximoEje(): number {
+    return Math.max(0, ...this.ingresos);
+  }
+
+  get turnoActivo(): boolean {
+    const turno = this.cajaSession.turno();
+    return !!turno?.id && turno.estado !== 'CERRADO';
   }
 
   get porcentajeNeto(): number {
@@ -188,15 +190,13 @@ export class DashboardAdminPageComponent implements OnDestroy {
         .pipe(this.conError<Api.VentasResumenDTO | null>(ticket, null)),
       stock: this.stockApi.GetApiV1StockDashboard(sede)
         .pipe(this.conError<Api.StockDashboardDTO | null>(ticket, null)),
-      ventas: this.ventasApi.GetApiV1Ventas({ ...sede, page: 0, size: 6, sort: 'createdAt,desc' })
-        .pipe(this.conError<Api.PageVentaListadoResponseDTO | null>(ticket, null)),
       clientes: this.clientesApi.GetApiV1Clientes({ ...sede, page: 0, size: 1 })
         .pipe(this.conError<Api.PageClienteResponseDTO | null>(ticket, null)),
-      cotizaciones: this.cotizacionesApi.GetApiV1Cotizaciones({ ...sede, page: 0, size: 6, sort: 'createdAt,desc' })
-        .pipe(this.conError<Api.PageCotizacionListadoDTO | null>(ticket, null)),
-      movimientos: this.kardexApi.GetApiV1KardexMovimientos({ ...sede, page: 0, size: 6, sort: 'createdAt,desc' })
-        .pipe(this.conError<Api.PageKardexMovimientoDetalleDTO | null>(ticket, null)),
-      estrella: this.reportes.GetApiV1ReportesProductosEstrella({ ...fechas, top: 5, criterio: 'CANTIDAD' })
+      pendientes: this.cotizacionesApi.GetApiV1CotizacionesDashboard()
+        .pipe(this.conError<Record<string, unknown> | null>(ticket, null)),
+      borradores: this.preformasApi.GetApiV1PreformasDashboard(fechas)
+        .pipe(this.conError<Api.PreformaDashboardDTO | null>(ticket, null)),
+      estrella: this.reportes.GetApiV1ReportesProductosEstrella({ ...fechas, top: 5, criterio: 'INGRESO' })
         .pipe(this.conError<Api.ProductosEstrellaDTO | null>(ticket, null)),
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {
@@ -208,13 +208,9 @@ export class DashboardAdminPageComponent implements OnDestroy {
       this.etiquetas = periodos.map((periodo) => this.etiquetaPeriodo(periodo.desde ?? periodo.etiqueta ?? ''));
       this.clientes = data.clientes?.totalElements ?? 0;
       this.estrella = (data.estrella?.items ?? []).filter((item) => !!item).slice(0, 5);
-      this.actividades = this.construirActividades(
-        data.ventas?.content ?? [],
-        data.cotizaciones?.content ?? [],
-        data.movimientos?.content ?? [],
-      );
-      const vacio = !data.resumen && !data.stock && !data.clientes && !data.ventas
-        && !data.cotizaciones && !data.movimientos && !data.estrella;
+      this.pendientes = Number(data.pendientes?.['pendientesWeb'] ?? 0);
+      this.borradoresPos = Number(data.borradores?.abiertasAhora ?? 0);
+      const vacio = !data.resumen && !data.stock && !data.clientes && !data.pendientes && !data.borradores && !data.estrella;
       if (vacio) this.error = 'No hay conexión con el servidor. Reintenta cuando el backend esté disponible.';
       this.cargando = false;
       },
@@ -224,47 +220,6 @@ export class DashboardAdminPageComponent implements OnDestroy {
         this.error = 'No hay conexión con el servidor. Reintenta cuando el backend esté disponible.';
       },
     });
-  }
-
-  private construirActividades(
-    ventas: Api.VentaListadoResponseDTO[],
-    cotizaciones: Api.CotizacionListadoDTO[],
-    movimientos: Api.KardexMovimientoDetalleDTO[],
-  ): ActividadDashboard[] {
-    return [
-      ...ventas.map((venta): ActividadDashboard => ({
-        tipo: 'venta',
-        id: venta.id ?? '',
-        titulo: `Venta ${venta.serieCorrelativo ?? ''}`.trim(),
-        detalle: venta.clienteNombre || 'Cliente no registrado',
-        fecha: venta.createdAt,
-        monto: venta.total,
-        ruta: '/modules/ventas',
-      })),
-      ...cotizaciones.map((cotizacion): ActividadDashboard => ({
-        tipo: 'cotizacion',
-        id: cotizacion.id ?? '',
-        titulo: 'Cotización',
-        detalle: cotizacion.clienteNombre || 'Cliente no registrado',
-        fecha: cotizacion.createdAt,
-        monto: cotizacion.total,
-        ruta: '/modules/cotizaciones',
-      })),
-      ...movimientos.map((movimiento): ActividadDashboard => ({
-        tipo: 'inventario',
-        id: movimiento.id ?? '',
-        titulo: movimiento.tipoMovimiento
-          ? `Movimiento de ${movimiento.tipoMovimiento === 'ENTRADA' ? 'entrada' : 'salida'}`
-          : 'Movimiento de inventario',
-        detalle: movimiento.productoNombre || 'Producto',
-        fecha: movimiento.createdAt,
-        monto: movimiento.cantidadMovida,
-        unidad: movimiento.unidad,
-        ruta: '/modules/kardex',
-      })),
-    ]
-      .sort((a, b) => (Date.parse(b.fecha ?? '') || 0) - (Date.parse(a.fecha ?? '') || 0))
-      .slice(0, 6);
   }
 
   private conError<T>(ticket: number, fallback: T): OperatorFunction<T, T> {

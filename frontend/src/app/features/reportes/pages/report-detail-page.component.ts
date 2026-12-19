@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, Observable, Subject, takeUntil } from 'rxjs';
@@ -22,6 +22,16 @@ import { ReportesApiService } from '../data-access/reportes.api';
 import { canViewReport, ReportCatalogItem, REPORT_CATALOG } from '../data-access/report-catalog';
 import { StockApiService } from '../../stock/data-access/stock.api';
 import { AuthService } from '../../../services/auth.service';
+import { AuditoriaApiService } from '../../auditoria/data-access/auditoria.api';
+import { ComprasApiService } from '../../compras/data-access/compras.api';
+import { CotizacionesApiService } from '../../cotizaciones/data-access/cotizaciones.api';
+import { CuentasPorPagarApiService } from '../../cuentas-por-pagar/data-access/cuentas-por-pagar.api';
+import { DespachosApiService } from '../../despachos/data-access/despachos.api';
+import { DevolucionesApiService } from '../../devoluciones/data-access/devoluciones.api';
+import { FinanzasApiService } from '../../finanzas/data-access/finanzas.api';
+import { MovilidadesApiService } from '../../movilidades/data-access/movilidades.api';
+import { ReembolsosApiService } from '../../reembolsos/data-access/reembolsos.api';
+import { RrhhApiService } from '../../rrhh/data-access/rrhh.api';
 
 interface ReportStat {
   label: string;
@@ -54,9 +64,20 @@ export class ReportDetailPageComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly lookup = inject(LookupService);
   private readonly auth = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly api = inject(ReportesApiService);
   private readonly stockApi = inject(StockApiService);
   private readonly kardexApi = inject(KardexApiService);
+  private readonly cotizacionesApi = inject(CotizacionesApiService);
+  private readonly devolucionesApi = inject(DevolucionesApiService);
+  private readonly reembolsosApi = inject(ReembolsosApiService);
+  private readonly finanzasApi = inject(FinanzasApiService);
+  private readonly cxpApi = inject(CuentasPorPagarApiService);
+  private readonly despachosApi = inject(DespachosApiService);
+  private readonly movilidadesApi = inject(MovilidadesApiService);
+  private readonly comprasApi = inject(ComprasApiService);
+  private readonly rrhhApi = inject(RrhhApiService);
+  private readonly auditoriaApi = inject(AuditoriaApiService);
   private readonly destroy$ = new Subject<void>();
   private readonly cancelRequest$ = new Subject<void>();
 
@@ -188,6 +209,44 @@ export class ReportDetailPageComponent implements OnInit, OnDestroy {
         break;
       case 'stock-bajo':
         this.cargarStockBajo(params);
+        break;
+      case 'cotizaciones':
+        this.cargarCotizaciones(params);
+        break;
+      case 'devoluciones':
+        this.cargarDevoluciones(params);
+        break;
+      case 'reembolsos':
+        this.cargarReembolsos(params);
+        break;
+      case 'flujo-financiero':
+        this.cargarFlujoFinanciero(params);
+        break;
+      case 'gastos-externos':
+        this.cargarGastosExternos(params);
+        break;
+      case 'cuentas-por-pagar':
+        this.cargarCuentasPorPagar(params);
+        break;
+      case 'resultados-financieros':
+        this.cargarResultadosFinancieros(params);
+        break;
+      case 'despachos-movilidades':
+        this.cargarDespachosMovilidades(params);
+        break;
+      case 'compras':
+      case 'recepciones-costos':
+        this.cargarCompras(params, source === 'recepciones-costos');
+        break;
+      case 'personal':
+        this.cargarPersonal(params);
+        break;
+      case 'asistencias':
+        this.cargarAsistencias(params);
+        break;
+      case 'auditoria-sistema':
+      case 'actividad-usuarios':
+        this.cargarAuditoria(params, source === 'actividad-usuarios');
         break;
     }
   }
@@ -476,6 +535,221 @@ export class ReportDetailPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  private cargarCotizaciones(params: QueryMap): void {
+    this.run(forkJoin({
+      dashboard: this.cotizacionesApi.GetApiV1CotizacionesDashboard(params),
+      pagina: this.cotizacionesApi.GetApiV1Cotizaciones({ ...params, page: 0, size: 200, sort: 'createdAt,desc' }),
+    }), ({ dashboard, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'codigo', label: 'Cotización', sortable: true },
+        { key: 'clienteNombre', label: 'Cliente', sortable: true },
+        { key: 'createdAt', label: 'Fecha', kind: 'date', sortable: true },
+        { key: 'estado', label: 'Estado', kind: 'badge', sortable: true },
+        { key: 'total', label: 'Total', kind: 'money', align: 'end', sortable: true },
+      ];
+      this.stats = this.statsDesdeDashboard(dashboard, 'Cotizaciones');
+      this.points = this.puntosPorEstado(items, 'estado');
+    });
+  }
+
+  private cargarDevoluciones(params: QueryMap): void {
+    this.run(forkJoin({
+      dashboard: this.devolucionesApi.GetApiV1DevolucionesDashboard(params),
+      pagina: this.devolucionesApi.GetApiV1Devoluciones({ ...params, page: 0, size: 200, sort: 'fechaSolicitud,desc' }),
+    }), ({ dashboard, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'codigo', label: 'Devolución', sortable: true },
+        { key: 'ventaSerie', label: 'Venta', sortable: true },
+        { key: 'clienteNombre', label: 'Cliente', sortable: true },
+        { key: 'fechaSolicitud', label: 'Fecha', kind: 'date', sortable: true },
+        { key: 'estado', label: 'Estado', kind: 'badge', sortable: true },
+        { key: 'montoTotal', label: 'Monto', kind: 'money', align: 'end', sortable: true },
+      ];
+      this.stats = this.statsDesdeObjeto(dashboard, 'Devoluciones');
+      this.points = this.puntosPorEstado(items, 'estado');
+    });
+  }
+
+  private cargarReembolsos(params: QueryMap): void {
+    this.run(this.reembolsosApi.GetApiV1Reembolsos({ ...params, page: 0, size: 200, sort: 'createdAt,desc' }), (pagina) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'ventaSerie', label: 'Venta', sortable: true },
+        { key: 'devolucionCodigo', label: 'Devolución', sortable: true },
+        { key: 'medioPago', label: 'Medio', sortable: true },
+        { key: 'fechaSolicitud', label: 'Fecha', kind: 'date', sortable: true },
+        { key: 'estado', label: 'Estado', kind: 'badge', sortable: true },
+        { key: 'monto', label: 'Monto', kind: 'money', align: 'end', sortable: true },
+      ];
+      this.stats = [
+        this.stat('Reembolsos', this.number(items.length), 'card'),
+        this.stat('Monto solicitado', this.money(this.sumGenerica(items, ['montoTotal', 'monto'])), 'cash'),
+        this.stat('Procesados', this.number(items.filter((item) => this.valor(item, 'estado') === 'PROCESADO').length), 'check'),
+      ];
+      this.points = this.puntosPorEstado(items, 'estado');
+    });
+  }
+
+  private cargarFlujoFinanciero(params: QueryMap): void {
+    this.run(this.finanzasApi.GetApiV1FinanzasFlujoCaja(params), (data) => {
+      const registro = data as unknown as Record<string, unknown>;
+      const movimientos = (registro['movimientos'] ?? registro['detalle'] ?? []) as unknown[];
+      this.setLocalRows(movimientos);
+      this.columns = this.columnasGenericas(movimientos);
+      this.stats = this.statsDesdeObjeto(registro, 'Flujo financiero');
+      this.points = movimientos.slice(0, 8).map((item, index) => ({
+        label: String(this.valor(item, 'fecha') ?? this.valor(item, 'periodo') ?? index + 1),
+        value: Number(this.valor(item, 'monto') ?? this.valor(item, 'saldo') ?? 0),
+      }));
+    });
+  }
+
+  private cargarGastosExternos(params: QueryMap): void {
+    this.run(forkJoin({
+      dashboard: this.finanzasApi.GetApiV1FinanzasRetirosSociosDashboard(params),
+      pagina: this.finanzasApi.GetApiV1FinanzasRetirosSocios({ ...params, page: 0, size: 200 }),
+    }), ({ dashboard, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'fecha', label: 'Fecha', kind: 'date', sortable: true },
+        { key: 'socioNombre', label: 'Concepto / socio', sortable: true },
+        { key: 'estado', label: 'Estado', kind: 'badge', sortable: true },
+        { key: 'monto', label: 'Monto', kind: 'money', align: 'end', sortable: true },
+      ];
+      this.stats = this.statsDesdeObjeto(dashboard, 'Egresos');
+      this.points = this.puntosPorEstado(items, 'estado');
+    });
+  }
+
+  private cargarCuentasPorPagar(params: QueryMap): void {
+    this.run(forkJoin({
+      dashboard: this.cxpApi.GetApiV1CuentasPorPagarDashboard(params),
+      pagina: this.cxpApi.GetApiV1CuentasPorPagar({ ...params, page: 0, size: 200 }),
+    }), ({ dashboard, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'proveedorNombre', label: 'Proveedor', sortable: true },
+        { key: 'compraCodigo', label: 'Compra', sortable: true },
+        { key: 'fechaVencimiento', label: 'Vence', kind: 'date', sortable: true },
+        { key: 'estado', label: 'Estado', kind: 'badge', sortable: true },
+        { key: 'saldoPendiente', label: 'Saldo', kind: 'money', align: 'end', sortable: true },
+      ];
+      this.stats = this.statsDesdeObjeto(dashboard, 'Cuentas por pagar');
+      this.points = this.puntosPorEstado(items, 'estado');
+    });
+  }
+
+  private cargarResultadosFinancieros(params: QueryMap): void {
+    this.run(forkJoin({
+      kpis: this.finanzasApi.GetApiV1FinanzasDashboardKpis(params),
+      evolucion: this.finanzasApi.GetApiV1FinanzasDashboardEvolucionMensual(params),
+      utilidad: this.finanzasApi.GetApiV1FinanzasUtilidadNeta(params),
+    }), ({ kpis, evolucion, utilidad }) => {
+      const serie = ((evolucion as unknown as Record<string, unknown>)['periodos'] ?? []) as unknown[];
+      this.setLocalRows(serie);
+      this.columns = this.columnasGenericas(serie);
+      this.stats = [...this.statsDesdeObjeto(kpis, 'Resultados'), ...this.statsDesdeObjeto(utilidad, 'Utilidad')].slice(0, 5);
+      this.points = serie.map((item) => ({
+        label: String(this.valor(item, 'periodo') ?? this.valor(item, 'mes') ?? ''),
+        value: Number(this.valor(item, 'utilidadNeta') ?? this.valor(item, 'ingresos') ?? 0),
+      }));
+    });
+  }
+
+  private cargarDespachosMovilidades(params: QueryMap): void {
+    this.run(forkJoin({
+      despachos: this.despachosApi.GetApiV1DespachosDashboard(params),
+      movilidades: this.movilidadesApi.GetApiV1MovilidadesDashboard(params),
+      pagina: this.despachosApi.GetApiV1Despachos({ ...params, page: 0, size: 200 }),
+    }), ({ despachos, movilidades, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'codigo', label: 'Despacho', sortable: true },
+        { key: 'fechaProgramada', label: 'Programado', kind: 'date', sortable: true },
+        { key: 'repartidorNombre', label: 'Repartidor', sortable: true },
+        { key: 'vehiculoPlaca', label: 'Vehículo', sortable: true },
+        { key: 'estado', label: 'Estado', kind: 'badge', sortable: true },
+      ];
+      this.stats = [
+        ...this.statsDesdeObjeto(despachos, 'Despachos').slice(0, 3),
+        ...this.statsDesdeObjeto(movilidades, 'Movilidades').slice(0, 2),
+      ];
+      this.points = this.puntosPorEstado(items, 'estado');
+    });
+  }
+
+  private cargarCompras(params: QueryMap, soloRecibidas: boolean): void {
+    this.run(forkJoin({
+      dashboard: this.comprasApi.GetApiV1ComprasDashboard(),
+      pagina: this.comprasApi.GetApiV1Compras({ ...params, page: 0, size: 200, sort: 'createdAt,desc' }),
+    }), ({ dashboard, pagina }) => {
+      const items = (pagina.content ?? []).filter((item) => !soloRecibidas || item.estadoCompra === 'RECIBIDA');
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'codigo', label: 'Compra', sortable: true },
+        { key: 'proveedorNombre', label: 'Proveedor', sortable: true },
+        { key: 'fechaEmision', label: 'Fecha', kind: 'date', sortable: true },
+        { key: 'estadoCompra', label: 'Estado', kind: 'badge', sortable: true },
+        { key: 'total', label: soloRecibidas ? 'Costo real' : 'Total', kind: 'money', align: 'end', sortable: true },
+      ];
+      this.stats = this.statsDesdeDashboard(dashboard, soloRecibidas ? 'Recepciones' : 'Compras');
+      this.points = this.puntosPorEstado(items, 'estadoCompra');
+    });
+  }
+
+  private cargarPersonal(params: QueryMap): void {
+    this.run(forkJoin({
+      dashboard: this.rrhhApi.GetApiV1RrhhLegajosDashboard(params),
+      pagina: this.rrhhApi.GetApiV1RrhhLegajos({ ...params, page: 0, size: 200 }),
+    }), ({ dashboard, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = this.columnasGenericas(items);
+      this.stats = this.statsDesdeObjeto(dashboard, 'Personal');
+      this.points = this.puntosPorEstado(items, 'sedeNombre');
+    });
+  }
+
+  private cargarAsistencias(params: QueryMap): void {
+    this.run(forkJoin({
+      dashboard: this.rrhhApi.GetApiV1RrhhAsistenciasDashboard(params),
+      pagina: this.rrhhApi.GetApiV1RrhhAsistenciasListar({ ...params, page: 0, size: 200 }),
+    }), ({ dashboard, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = this.columnasGenericas(items);
+      this.stats = this.statsDesdeObjeto(dashboard, 'Asistencias');
+      this.points = this.puntosPorEstado(items, 'estado');
+    });
+  }
+
+  private cargarAuditoria(params: QueryMap, porUsuario: boolean): void {
+    this.run(forkJoin({
+      dashboard: this.auditoriaApi.GetApiV1AuditoriaDashboard(params),
+      pagina: this.auditoriaApi.GetApiV1AuditoriaLogs({ ...params, page: 0, size: 200, sort: 'fecha,desc' }),
+    }), ({ dashboard, pagina }) => {
+      const items = pagina.content ?? [];
+      this.setLocalRows(items);
+      this.columns = [
+        { key: 'fecha', label: 'Fecha', kind: 'date', sortable: true },
+        { key: 'usuarioNombre', label: 'Usuario', sortable: true },
+        { key: 'modulo', label: 'Módulo', sortable: true },
+        { key: 'accion', label: 'Acción', kind: 'badge', sortable: true },
+        { key: 'detalle', label: 'Detalle', sortable: true },
+      ];
+      this.stats = this.statsDesdeObjeto(dashboard, porUsuario ? 'Actividad' : 'Auditoría');
+      this.points = this.puntosPorEstado(items, porUsuario ? 'usuarioNombre' : 'modulo');
+    });
+  }
+
   private queryParams(): QueryMap {
     const { desde, hasta, sedeId, almacenId } = this.filtros.getRawValue();
     return { desde, hasta, sedeId, almacenId };
@@ -487,11 +761,13 @@ export class ReportDetailPageComponent implements OnInit, OnDestroy {
       next: (value) => {
         success(value);
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (error: unknown) => {
         this.loading = false;
         this.error = problemText(error);
         this.status = problemStatus(error);
+        this.cdr.detectChanges();
       },
     });
   }
@@ -541,6 +817,58 @@ export class ReportDetailPageComponent implements OnInit, OnDestroy {
 
   private stat(label: string, value: string, icon: string): ReportStat {
     return { label, value, icon };
+  }
+
+  private statsDesdeDashboard(data: Record<string, unknown>, fallback: string): ReportStat[] {
+    return this.statsDesdeObjeto(data, fallback);
+  }
+
+  private statsDesdeObjeto(data: object, fallback: string): ReportStat[] {
+    const entries = Object.entries(data as Record<string, unknown>)
+      .filter(([key, value]) => !['id', 'sedeId', 'desde', 'hasta', 'periodo'].includes(key)
+        && (typeof value === 'number' || typeof value === 'string')
+        && !Array.isArray(value));
+    if (!entries.length) return [this.stat(fallback, '0', 'chart')];
+    return entries.slice(0, 5).map(([key, value], index) => {
+      const label = key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase());
+      const numero = Number(value);
+      const esMonto = /monto|total|ingreso|egreso|saldo|valor|utilidad|diferencia|costo/i.test(key);
+      return this.stat(label, Number.isFinite(numero) ? (esMonto ? this.money(numero) : this.number(numero)) : String(value), index % 2 ? 'chart' : 'report');
+    });
+  }
+
+  private columnasGenericas(items: unknown[]): ColumnDef[] {
+    const primera = items.find((item) => !!item && typeof item === 'object') as Record<string, unknown> | undefined;
+    if (!primera) return [];
+    return Object.entries(primera)
+      .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
+      .slice(0, 8)
+      .map(([key, value]) => ({
+        key,
+        label: key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (letter) => letter.toUpperCase()),
+        kind: /fecha|createdAt|apertura|cierre/i.test(key) ? 'date' as const
+          : /monto|total|saldo|costo|valor|neto/i.test(key) ? 'money' as const
+            : /estado/i.test(key) ? 'badge' as const
+              : typeof value === 'number' ? 'number' as const : undefined,
+        align: typeof value === 'number' ? 'end' as const : undefined,
+        sortable: true,
+      }));
+  }
+
+  private puntosPorEstado(items: unknown[], campo: string): ChartPoint[] {
+    const conteos = new Map<string, number>();
+    for (const item of items) {
+      const etiqueta = String(this.valor(item, campo) ?? 'Sin estado');
+      conteos.set(etiqueta, (conteos.get(etiqueta) ?? 0) + 1);
+    }
+    return [...conteos].slice(0, 8).map(([label, value]) => ({ label, value }));
+  }
+
+  private sumGenerica(items: unknown[], campos: string[]): number {
+    return items.reduce<number>((total, item) => {
+      const valor = campos.map((campo) => this.valor(item, campo)).find((candidate) => candidate !== undefined);
+      return total + Number(valor ?? 0);
+    }, 0);
   }
 
   private number(value: number | undefined): string {

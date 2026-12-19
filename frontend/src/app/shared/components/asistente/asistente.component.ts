@@ -2,7 +2,7 @@ import { ConversacionService } from './conversacion.service';
 import { SelectorIaComponent } from './selector-ia.component';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, HostBinding, Input, inject } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, HostBinding, Input, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, from, of } from 'rxjs';
 import { catchError, map, switchMap, mergeMap, toArray } from 'rxjs/operators';
@@ -51,13 +51,14 @@ interface Reconocimiento {
           <button class="close" type="button" (click)="cambiarAbierto(false)" aria-label="Cerrar asistente">×</button>
         </div>
       </header>
-      <div #mensajesViewport class="messages" [scrollTop]="mensajesViewport.scrollHeight" role="log" aria-label="Historial de conversación" aria-live="polite" aria-relevant="additions">
+      <div #mensajesViewport class="messages" [scrollTop]="desfasado ? mensajesViewport.scrollTop : mensajesViewport.scrollHeight" (scroll)="actualizarSeguimiento(mensajesViewport)" role="log" aria-label="Historial de conversación" aria-live="polite" aria-relevant="additions">
         <div *ngIf="!mensajes.length" class="welcome"><span class="welcome-icon">✦</span><h2>Hola, estoy aquí para ayudarte</h2><p>Consulta tu información comercial o prepara una cotización con datos del ERP.</p><div class="suggestions"><button type="button" (click)="texto = 'Muéstrame las cotizaciones pendientes'">Cotizaciones pendientes <span>↗</span></button><button type="button" (click)="texto = 'Consulta el stock del producto ' ">Consultar stock <span>↗</span></button><button type="button" (click)="texto = 'Ayúdame a preparar una cotización'">Preparar cotización <span>↗</span></button><button type="button" (click)="texto='Biblioteca '">Buscar en documentos internos <span>↗</span></button></div></div>
         <div *ngFor="let item of mensajes" class="message-row" [class.user-row]="item.usuario" [class.assistant-row]="!item.usuario"><span class="avatar">{{ item.usuario ? 'TÚ' : '✦' }}</span><div class="bubble"><strong>{{ item.usuario ? 'Tú' : 'Asistente' }}</strong><app-respuesta-ia [texto]="item.texto"></app-respuesta-ia></div></div>
         <div *ngIf="cargando" class="thinking" role="status" aria-label="El asistente está escribiendo">
           <span>El asistente está escribiendo</span>
           <span class="typing-indicator" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
+        <button *ngIf="desfasado" type="button" class="scroll-latest" (click)="irAlFinal(mensajesViewport)">Bajar al final ↓</button>
       </div>
       <details class="preparacion">
         <summary>Preparar cotización <span class="resize-hint">Desplázate para revisar · ajusta la altura desde la esquina inferior</span></summary>
@@ -92,11 +93,12 @@ interface Reconocimiento {
     </section>`,
   styleUrl: './asistente.component.css',
 })
-export class AsistenteComponent {
+export class AsistenteComponent implements AfterViewChecked {
   @Input() @HostBinding('class.pagina') pagina = false;
   private readonly http = inject(HttpClient);
   readonly tokens = inject(TokenService);
   private readonly conversaciones = inject(ConversacionService);
+  private readonly host = inject(ElementRef<HTMLElement>);
   readonly chat = this.conversaciones.actual().chat;
   get sesionVigente() { return this.chat === this.conversaciones.actual().chat; }
   get texto() { return this.conversaciones.actual().chat.texto; }
@@ -105,12 +107,23 @@ export class AsistenteComponent {
   set cargando(v:boolean) { this.chat.cargando.set(v); }
   get mensajes() { return this.conversaciones.actual().chat.mensajes(); }
   abierto = false; ampliado = false; lanzadorOculto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
+  desfasado = false;
+  @ViewChild('mensajesViewport') private mensajesViewport?: ElementRef<HTMLElement>;
   private arrastreInicioX: number | null = null;
+  private ultimoConteoMensajes = 0;
   sedeId = inject(TokenService).getUser()?.sedeId ?? ''; clienteId = '';
   lineas: { tipo: 'producto' | 'servicio'; id: string; nombre?: string; fraccionId: string; fraccionable?: boolean | null; cantidad: number }[] = [{ tipo: 'producto', id: '', fraccionId: '', cantidad: 1 }];
   sugerencias: { hoja?: string; sku?: string; error?: boolean; busqueda: string; cantidad: number | null; candidatos: { id: string; nombre: string; sku: string; fraccionable: boolean }[] }[] = [];
   confirmarLimpieza = false;
   propuesta: { propuestaId: string; cotizacion: { total: number; lineas: { productoNombre: string; servicioNombre: string; fraccionNombre: string; cantidad: number; precioUnitarioConIgv: number; subtotal: number }[] } } | null = null;
+
+  ngAfterViewChecked(): void {
+    const total = this.mensajes.length;
+    if (total !== this.ultimoConteoMensajes) {
+      this.ultimoConteoMensajes = total;
+      this.seguirConversacion();
+    }
+  }
 
   cambiarAbierto(valor: boolean): void {
     this.abierto = valor;
@@ -145,6 +158,24 @@ export class AsistenteComponent {
     this.arrastreInicioX = null;
   }
 
+  actualizarSeguimiento(elemento: HTMLElement): void {
+    const distancia = elemento.scrollHeight - elemento.scrollTop - elemento.clientHeight;
+    this.desfasado = distancia > 120;
+  }
+
+  irAlFinal(elemento: HTMLElement): void {
+    elemento.scrollTo({ top: elemento.scrollHeight, behavior: 'smooth' });
+    this.desfasado = false;
+  }
+
+  private seguirConversacion(): void {
+    if (this.desfasado) return;
+    const elemento = this.mensajesViewport?.nativeElement
+      ?? (this.host.nativeElement.querySelector('.messages') as HTMLElement | null)
+      ?? undefined;
+    if (elemento) elemento.scrollTop = elemento.scrollHeight;
+  }
+
   enviar(): void {
     if (!this.sesionVigente) return;
     if (this.imagen) { this.leerImagen(); return; }
@@ -157,10 +188,11 @@ export class AsistenteComponent {
     const consulta = contextoDocumento && espacio > 0 ? `${prefijo}${contextoDocumento.contenido.slice(0, espacio)}\nPregunta: ${mensaje}` : mensaje;
     const historial = this.mensajes.filter(m => m.usuario).slice(-3).map(m => ({ rol: 'user', contenido: m.texto.slice(0, 1000) }));
     this.chat.agregar({ usuario: true, texto: mensaje });
+    this.seguirConversacion();
     this.texto = ''; this.cargando = true;
     this.http.post<{ respuesta: string }>(`${environment.apiUrl}/api/v1/asistente`, { mensaje: consulta, historial, pantalla: this.pagina ? 'centro' : 'lateral' }).subscribe({
-      next: r => { this.chat.agregar({ usuario: false, texto: r.respuesta }); this.cargando = false; if (this.chat === this.conversaciones.actual().chat && this.leerEnVoz && 'speechSynthesis' in window) { const voz = new SpeechSynthesisUtterance(r.respuesta); voz.lang = 'es-PE'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(voz); } },
-      error: e => { this.chat.agregar({ usuario: false, texto: e.status === 403 ? 'No tienes acceso a esa consulta.' : e.status === 429 ? 'Se alcanzó el límite de consultas. Intenta más tarde.' : e.status === 504 ? 'El proveedor tardó demasiado. Prueba una consulta local de stock.' : e.status === 503 ? 'El asistente aún no está configurado.' : 'No se pudo completar la consulta. Intenta de nuevo.' }); this.cargando = false; },
+      next: r => { this.chat.agregar({ usuario: false, texto: r.respuesta }); this.seguirConversacion(); this.cargando = false; if (this.chat === this.conversaciones.actual().chat && this.leerEnVoz && 'speechSynthesis' in window) { const voz = new SpeechSynthesisUtterance(r.respuesta); voz.lang = 'es-PE'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(voz); } },
+      error: e => { this.chat.agregar({ usuario: false, texto: e.status === 403 ? 'No tienes acceso a esa consulta.' : e.status === 429 ? 'Se alcanzó el límite de consultas. Intenta más tarde.' : e.status === 504 ? 'El proveedor tardó demasiado. Prueba una consulta local de stock.' : e.status === 503 ? 'El asistente aún no está configurado.' : 'No se pudo completar la consulta. Intenta de nuevo.' }); this.seguirConversacion(); this.cargando = false; },
     });
   }
 

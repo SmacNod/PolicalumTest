@@ -1,4 +1,4 @@
-<section class="module-page wa-pagina">
+﻿<section class="module-page wa-pagina">
   <header class="wa-titulo">
     <div>
       <h1>Mensajes</h1>
@@ -67,12 +67,12 @@
         </div>
       </header>
       <form class="wa-ficha" *ngIf="fichaAbierta && chat.vivo" (ngSubmit)="guardarCliente()">
-        <label>Nombre * <input class="input" [(ngModel)]="ficha.nombre" name="fichaNombre" required /></label>
+        <label>Nombre * <input type="text" class="input" [(ngModel)]="ficha.nombre" name="fichaNombre" required /></label>
         <label>Tipo * <select class="select" [(ngModel)]="ficha.tipoDocumento" name="fichaTipo"><option value="DNI">DNI</option><option value="RUC">RUC</option><option value="CE">CE</option><option value="PASAPORTE">Pasaporte</option></select></label>
-        <label>Número * <input class="input" [(ngModel)]="ficha.numeroDocumento" name="fichaDoc" /> <small>DNI: 8 dígitos. RUC: 11 dígitos.</small></label>
-        <label>Celular <input class="input" [(ngModel)]="ficha.celular" name="fichaCel" /></label>
+        <label>Número * <input type="text" class="input" [(ngModel)]="ficha.numeroDocumento" name="fichaDoc" inputmode="numeric"> <small>DNI: 8 dígitos. RUC: 11 dígitos.</small></label>
+        <label>Celular <app-phone-input inputId="ficha-celular" [(ngModel)]="ficha.celular" name="fichaCel"></app-phone-input></label>
         <label>Correo <input class="input" type="email" [(ngModel)]="ficha.email" name="fichaMail" /></label>
-        <label>Dirección <input class="input" [(ngModel)]="ficha.direccion" name="fichaDir" /></label>
+        <label>Dirección <input type="text" class="input" [(ngModel)]="ficha.direccion" name="fichaDir" /></label>
         <div class="wa-acciones">
           <button type="button" class="btn btn-ghost btn-sm" (click)="guardarNombre()">Guardar nombre</button>
           <button type="submit" class="btn btn-primary btn-sm">Guardar en clientes</button>

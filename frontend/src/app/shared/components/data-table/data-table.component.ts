@@ -185,7 +185,7 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
               [attr.aria-controls]="instanceId + '-mobile-details-' + index"
             >
               <span class="mobile-record-heading">
-                <span class="mobile-record-index">{{ index + 1 + (page * size) }}</span>
+                <span class="mobile-record-index">Ítem {{ index + 1 + (page * size) }}</span>
                 <span class="mobile-record-main">
                   <strong class="mobile-record-title">
                     <ng-container *ngIf="mobileTitleColumn as column; else mobileTitleFallback">

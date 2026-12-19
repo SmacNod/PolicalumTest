@@ -9,6 +9,7 @@ import { LayoutService } from '../../../shared/services/layout.service';
 import { MarcaService } from '../../../shared/services/marca.service';
 import { CanalWebAvisos } from '../../../shared/services/canal-web-avisos.service';
 import { MensajesSinLeer } from '../../../shared/services/mensajes-sin-leer.service';
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { NAV_SECTIONS, NavSection } from '../../navigation';
 
 const GROUPS_KEY = 'erp-nav-groups';
@@ -25,6 +26,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   sections: NavSection[] = [];
   readonly openGroups = signal<Record<string, boolean>>({});
   readonly bandeja = inject(MensajesSinLeer);
+  readonly acceso = inject(RoleAccessService);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly canal = inject(CanalWebAvisos);
@@ -32,6 +34,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
   private readonly alLlegar = effect(() => {
     this.canal.revision();
     untracked(() => this.bandeja.refrescar());
+  });
+  private readonly alCambiarPermisos = effect(() => {
+    this.acceso.revisiones();
+    untracked(() => this.construirSecciones());
   });
 
   constructor(
@@ -42,14 +48,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    const user = this.auth.getCurrentUser();
-    const role = user?.rol ?? '';
-    this.sections = NAV_SECTIONS
-      .map((section) => ({
-        ...section,
-        items: section.items.filter((item) => !item.roles || item.roles.includes(role)),
-      }))
-      .filter((section) => section.items.length > 0);
+    this.construirSecciones();
     this.openGroups.set(this.readGroups());
     this.expandActive(this.router.url);
     this.bandeja.refrescar();
@@ -60,6 +59,19 @@ export class SidebarComponent implements OnInit, OnDestroy {
     ).subscribe((event) => {
       this.expandActive((event as NavigationEnd).urlAfterRedirects);
     });
+  }
+
+  private construirSecciones(): void {
+    const user = this.auth.getCurrentUser();
+    const role = user?.rol ?? '';
+    this.sections = NAV_SECTIONS
+      .map((section) => ({
+        ...section,
+        items: section.items.filter((item) =>
+          (!item.roles || item.roles.includes(role))
+          && (role === 'ROLE_ADMIN' || this.acceso.puedeVer(item.path))),
+      }))
+      .filter((section) => section.items.length > 0);
   }
 
   ngOnDestroy(): void {

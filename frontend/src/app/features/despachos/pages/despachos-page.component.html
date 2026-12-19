@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header title="Despachos" subtitle="Entregas de ventas: programación, repartidor y estado." actionLabel="Nuevo despacho" (action)="abrirCrear()"></app-page-header>
   <div class="stats-grid" *ngIf="dashboard">
     <app-stat-card label="Atrasados" [value]="dashboard.atrasados ?? 0" icon="alert"></app-stat-card>
@@ -25,14 +25,14 @@
 <app-modal [closable]="!guardando" [open]="modal" title="Nuevo despacho" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Id de la venta" inputId="des-venta" [required]="true" [error]="errorDe('ventaId')" hint="Cópialo desde el detalle de la venta."><input id="des-venta" class="input" formControlName="ventaId" /></app-form-field>
+    <app-form-field class="span-2" label="Id de la venta" inputId="des-venta" [required]="true" [error]="errorDe('ventaId')" hint="Cópialo desde el detalle de la venta."><input type="text" id="des-venta" class="input" formControlName="ventaId" /></app-form-field>
     <app-form-field label="Sede" inputId="des-f-sede"><app-select inputId="des-f-sede" [options]="sedes" placeholder="Opcional" formControlName="sedeId"></app-select></app-form-field>
     <app-form-field label="Fecha programada" inputId="des-fecha"><input id="des-fecha" class="input" type="date" formControlName="fechaProgramada" /></app-form-field>
-    <app-form-field class="span-2" label="Dirección" inputId="des-dir" [required]="true" [error]="errorDe('direccionEntrega')"><input id="des-dir" class="input" formControlName="direccionEntrega" /></app-form-field>
-    <app-form-field label="Contacto" inputId="des-nom"><input id="des-nom" class="input" formControlName="contactoNombre" /></app-form-field>
-    <app-form-field label="Teléfono" inputId="des-tel"><input id="des-tel" class="input" formControlName="contactoTelefono" /></app-form-field>
-    <app-form-field label="Referencia" inputId="des-ref"><input id="des-ref" class="input" formControlName="referenciaEntrega" /></app-form-field>
-    <app-form-field label="Observaciones" inputId="des-obs"><input id="des-obs" class="input" formControlName="observaciones" /></app-form-field>
+    <app-form-field class="span-2" label="Dirección" inputId="des-dir" [required]="true" [error]="errorDe('direccionEntrega')"><input type="text" id="des-dir" class="input" formControlName="direccionEntrega" /></app-form-field>
+    <app-form-field label="Contacto" inputId="des-nom"><input type="text" id="des-nom" class="input" formControlName="contactoNombre" /></app-form-field>
+    <app-form-field label="Teléfono" inputId="des-tel"><app-phone-input inputId="des-tel" formControlName="contactoTelefono"></app-phone-input></app-form-field>
+    <app-form-field label="Referencia" inputId="des-ref"><input type="text" id="des-ref" class="input" formControlName="referenciaEntrega" /></app-form-field>
+    <app-form-field label="Observaciones" inputId="des-obs"><input type="text" id="des-obs" class="input" formControlName="observaciones" /></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="modal = false">Cancelar</button>
@@ -54,8 +54,8 @@
     <app-form-field label="Reprogramar" inputId="des-repro"><input id="des-repro" class="input" type="date" formControlName="fechaProgramada" /></app-form-field>
     <app-form-field class="span-2" label="Motivo" inputId="des-motivo" [required]="cambio.controls.estado.value === 'FALLIDO'"><textarea id="des-motivo" class="textarea" formControlName="motivo"></textarea></app-form-field>
     <ng-container *ngIf="cambio.controls.estado.value === 'ENTREGADO'">
-      <app-form-field label="Quién recibe" inputId="des-recibe" [required]="true"><input id="des-recibe" class="input" formControlName="recibidoPorNombre" /></app-form-field>
-      <app-form-field label="Documento" inputId="des-doc"><input id="des-doc" class="input" formControlName="recibidoPorDocumento" /></app-form-field>
+      <app-form-field label="Quién recibe" inputId="des-recibe" [required]="true"><input type="text" id="des-recibe" class="input" formControlName="recibidoPorNombre" /></app-form-field>
+      <app-form-field label="Documento" inputId="des-doc"><input type="text" id="des-doc" class="input" formControlName="recibidoPorDocumento" inputmode="numeric"></app-form-field>
       <label class="file-field span-2" for="des-foto">
         <input id="des-foto" class="file-input" type="file" accept="image/png,image/jpeg,image/webp" (change)="elegirEvidencia($event)" />
         <span>{{ archivoEvidencia ? archivoEvidencia.name : 'Subir foto de la entrega' }}</span>

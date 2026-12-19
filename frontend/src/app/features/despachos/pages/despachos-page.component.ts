@@ -12,6 +12,7 @@ import { ModalComponent } from '../../../shared/components/modal/modal.component
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SelectComponent } from '../../../shared/components/select/select.component';
 import { StatCardComponent } from '../../../shared/components/stat-card/stat-card.component';
+import { PhoneInputComponent } from '../../../shared/components/phone-input/phone-input.component';
 import { ColumnDef, SelectOption } from '../../../shared/models/ui.models';
 import { LookupService } from '../../../shared/services/lookup.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -25,7 +26,7 @@ import { MovilidadesApiService } from '../../movilidades/data-access/movilidades
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-despachos-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, StatCardComponent],
+  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, FilterBarComponent, DataTableComponent, ModalComponent, FormFieldComponent, SelectComponent, StatCardComponent, PhoneInputComponent],
   templateUrl: './despachos-page.component.html',
   styleUrls: ['./despachos-page.component.css'],
 })

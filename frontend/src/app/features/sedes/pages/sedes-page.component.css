@@ -1,4 +1,4 @@
-:host { display: block; min-width: 0; }
+﻿:host { display: block; min-width: 0; }
 .sede-mapa { display: grid; gap: 0.85rem; }
 .sede-mapa h2 { margin: 0; }
 .sede-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(14rem, 0.85fr); gap: 0.85rem; align-items: start; min-width: 0; }
@@ -7,14 +7,14 @@
 .sede-fotos img, .sede-foto-vacia { grid-row: span 3; width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: 10px; background: var(--color-surface); }
 .sede-foto-vacia { display: grid; place-items: center; color: var(--color-text-muted); }
 .sede-fotos strong, .sede-fotos span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sede-fotos span { color: var(--color-text-muted); font-size: 0.78rem; }
+.sede-fotos span { color: var(--color-text-muted); font-size: 0.7800rem; }
 .sede-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.95fr); gap: 1rem; align-items: start; min-width: 0; }
 .sede-lugar, .ubicar, .foto-caja { display: grid; gap: 0.55rem; min-width: 0; }
 .ubicar-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; }
 .ubicar label { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .foto-caja { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; }
 .foto-caja img, .foto-vacia { width: 5.5rem; height: 5.5rem; object-fit: cover; border-radius: 12px; background: var(--color-bg-subtle); border: 1px solid var(--color-border); }
-.foto-vacia { display: grid; place-items: center; gap: 0.15rem; color: var(--color-text-muted); font-size: 0.72rem; text-align: center; padding: 0.3rem; }
+.foto-vacia { display: grid; place-items: center; gap: 0.15rem; color: var(--color-text-muted); font-size: 0.7200rem; text-align: center; padding: 0.3rem; }
 .foto-caja input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
 @media (max-width: 54rem) {
   .sede-layout, .sede-editor { grid-template-columns: minmax(0, 1fr); }
@@ -30,12 +30,12 @@
   border-radius: 12px;
   background: var(--color-bg-subtle);
 }
-.sede-politicas-cabecera h3 { margin: 0; font-size: 0.95rem; }
-.sede-politicas-cabecera p { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: 0.8rem; }
+.sede-politicas-cabecera h3 { margin: 0; font-size: 0.9500rem; }
+.sede-politicas-cabecera p { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: 0.8000rem; }
 .sede-politicas-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; min-width: 0; }
 .sede-dias { min-width: 0; margin: 0; padding: 0.7rem; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
-.sede-dias legend { padding: 0 0.35rem; font-size: 0.85rem; font-weight: var(--weight-semibold); }
-.sede-dias > p:first-of-type { margin: 0 0 0.6rem; color: var(--color-text-muted); font-size: 0.78rem; }
+.sede-dias legend { padding: 0 0.35rem; font-size: 0.8500rem; font-weight: var(--weight-semibold); }
+.sede-dias > p:first-of-type { margin: 0 0 0.6rem; color: var(--color-text-muted); font-size: 0.7800rem; }
 .sede-dias-opciones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
 .sede-dia {
   display: flex;
@@ -47,12 +47,12 @@
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-bg-subtle);
-  font-size: 0.82rem;
+  font-size: 0.8200rem;
   cursor: pointer;
 }
 .sede-dia span { overflow-wrap: anywhere; }
 .sede-dia .checkbox { flex: none; }
-.sede-dias-nota { margin: 0.6rem 0 0; font-size: 0.78rem; }
+.sede-dias-nota { margin: 0.6rem 0 0; font-size: 0.7800rem; }
 @media (max-width: 36rem) {
   .sede-politicas-campos { grid-template-columns: minmax(0, 1fr); }
   .sede-dias-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }

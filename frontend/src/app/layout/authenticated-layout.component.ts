@@ -10,15 +10,18 @@ import { HeaderComponent } from './components/header/header';
 import { NavbarComponent } from './components/navbar/navbar';
 import { SidebarComponent } from './components/sidebar/sidebar';
 import { AsistenteComponent } from '../shared/components/asistente/asistente.component';
+import { NetworkStatusComponent } from '../shared/components/network-status/network-status.component';
+import { RoleAccessService } from '../shared/services/role-access.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-authenticated-layout',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, NavbarComponent, SidebarComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent],
+  imports: [CommonModule, HeaderComponent, NavbarComponent, SidebarComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent, NetworkStatusComponent],
   template: `
     <div class="app-shell" [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()">
       <app-sidebar></app-sidebar>
+      <app-network-status></app-network-status>
       <div class="app-main">
         <app-header></app-header>
         <app-navbar></app-navbar>
@@ -35,12 +38,13 @@ import { AsistenteComponent } from '../shared/components/asistente/asistente.com
 })
 export class AuthenticatedLayoutComponent implements OnInit {
   readonly conversacion = inject(ConversacionService);
-  constructor(readonly layout: LayoutService, private readonly caja: CajaGateService, private readonly avatar: AvatarService, private readonly router: Router) {}
+  constructor(readonly layout: LayoutService, private readonly caja: CajaGateService, private readonly avatar: AvatarService, private readonly router: Router, private readonly acceso: RoleAccessService) {}
 
   enPaginaAsistente(): boolean { return this.router.url.split('?')[0] === '/asistente'; }
 
   ngOnInit(): void {
     this.caja.vigilar();
     this.avatar.cargar();
+    this.acceso.cargar().subscribe();
   }
 }

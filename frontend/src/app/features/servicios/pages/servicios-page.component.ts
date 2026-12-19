@@ -15,6 +15,7 @@ import { PaginationComponent } from '../../../shared/components/pagination/pagin
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { LookupService } from '../../../shared/services/lookup.service';
 import { guardarBlob } from '../../../shared/services/report.service';
+import { ExportProgressService } from '../../../shared/services/export-progress.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { applyServerErrors, fieldError, problemStatus, problemText } from '../../../shared/utils/feedback';
 import { ignoreStale, PageState } from '../../../shared/utils/page-state';
@@ -31,6 +32,7 @@ import { ServiciosApiService } from '../data-access/servicios.api';
 })
 export class ServiciosPageComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
+  private readonly exportProgress = inject(ExportProgressService);
   readonly state = new PageState<Api.ServicioResponseDTO>();
   readonly filtros = this.fb.nonNullable.group({ searchTerm: [''], activo: [''] });
   readonly form = this.fb.nonNullable.group({
@@ -283,9 +285,10 @@ export class ServiciosPageComponent implements OnInit, OnDestroy {
   errorDe(nombre: 'nombre' | 'descripcion' | 'precio'): string | null { return fieldError(this.form.controls[nombre]); }
 
   plantillaServicios(): void {
+    this.exportProgress.begin('plantilla-servicios.xlsx');
     this.http.get(`${environment.apiUrl}/api/v1/servicios/importar/plantilla`, { responseType: 'blob' }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (blob) => guardarBlob(blob, 'plantilla-servicios.xlsx'),
-      error: (error: unknown) => this.toast.error(problemText(error)),
+      next: (blob) => { guardarBlob(blob, 'plantilla-servicios.xlsx'); this.exportProgress.complete(); },
+      error: () => this.exportProgress.fail(),
     });
   }
 

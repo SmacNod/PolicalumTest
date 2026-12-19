@@ -1,4 +1,4 @@
-<section class="module-page">
+﻿<section class="module-page">
   <app-page-header [title]="tab === 'cuentas' ? 'Cuentas financieras' : tab === 'retiros' ? 'Retiros de socios' : tab === 'gastos' ? 'Gastos empresariales' : 'Finanzas'" [subtitle]="'La utilidad resta nómina y gastos de local: alquiler, agua, luz y personal.'" [actionLabel]="tab === 'cuentas' ? 'Nueva cuenta' : tab === 'retiros' ? 'Registrar retiro' : tab === 'gastos' ? 'Registrar gasto' : ''" (action)="accionCabecera()">
     <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
     <app-export-buttons modulo="gastos" [filtros]="textoFiltros"></app-export-buttons>
@@ -67,30 +67,30 @@
 <app-modal [open]="modalCuenta" [title]="editando ? 'Editar cuenta' : 'Nueva cuenta'" (closed)="modalCuenta = false">
   <form class="form-grid" [formGroup]="cuenta">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Nombre" inputId="cta-nom" [required]="true" [error]="errorCuenta('nombre')"><input id="cta-nom" class="input" formControlName="nombre" /></app-form-field>
+    <app-form-field class="span-2" label="Nombre" inputId="cta-nom" [required]="true" [error]="errorCuenta('nombre')"><input type="text" id="cta-nom" class="input" formControlName="nombre" /></app-form-field>
     <app-form-field label="Tipo" inputId="cta-tipo" [required]="true"><select id="cta-tipo" class="select" formControlName="tipo"><option value="EFECTIVO">Efectivo</option><option value="BANCO">Banco</option><option value="BILLETERA_DIGITAL">Billetera</option></select></app-form-field>
     <app-form-field label="Sede" inputId="cta-sede"><app-select inputId="cta-sede" [options]="sedes" placeholder="Opcional" formControlName="sedeId"></app-select></app-form-field>
-    <app-form-field label="Entidad" inputId="cta-ent"><input id="cta-ent" class="input" formControlName="entidad" /></app-form-field>
-    <app-form-field label="Últimos 4" inputId="cta-dig" [error]="errorCuenta('ultimosDigitos')"><input id="cta-dig" class="input" formControlName="ultimosDigitos" inputmode="numeric" /></app-form-field>
+    <app-form-field label="Entidad" inputId="cta-ent"><input type="text" id="cta-ent" class="input" formControlName="entidad" /></app-form-field>
+    <app-form-field label="Últimos 4" inputId="cta-dig" [error]="errorCuenta('ultimosDigitos')"><input type="text" id="cta-dig" class="input" formControlName="ultimosDigitos" inputmode="numeric" /></app-form-field>
   </form>
   <div modalFooter><button type="button" class="btn btn-ghost" (click)="modalCuenta = false">Cancelar</button><button type="button" class="btn btn-primary" (click)="guardarCuenta()" [disabled]="cuenta.invalid || guardando">Guardar</button></div>
 </app-modal>
 
 <app-modal [open]="modalSaldo" title="Registrar saldo" (closed)="modalSaldo = false">
   <form class="form-grid" [formGroup]="saldo">
-    <app-form-field label="Saldo" inputId="sal-mon" [required]="true"><input id="sal-mon" class="input" type="number" min="0" step="0.01" formControlName="saldo" /></app-form-field>
+    <app-form-field label="Saldo" inputId="sal-mon" [required]="true"><input id="sal-mon" class="input" type="number" min="0" step="0.01" formControlName="saldo" inputmode="decimal"></app-form-field>
     <app-form-field label="Fecha de corte" inputId="sal-fecha"><input id="sal-fecha" class="input" type="date" formControlName="fechaCorte" /></app-form-field>
-    <app-form-field class="span-2" label="Observación" inputId="sal-obs"><input id="sal-obs" class="input" formControlName="observacion" /></app-form-field>
+    <app-form-field class="span-2" label="Observación" inputId="sal-obs"><input type="text" id="sal-obs" class="input" formControlName="observacion" /></app-form-field>
   </form>
   <div modalFooter><button type="button" class="btn btn-ghost" (click)="modalSaldo = false">Cancelar</button><button type="button" class="btn btn-primary" (click)="guardarSaldo()" [disabled]="saldo.invalid || guardando">Registrar</button></div>
 </app-modal>
 
 <app-modal [open]="modalRetiro" title="Retiro de socio" (closed)="modalRetiro = false">
   <form class="form-grid" [formGroup]="retiro">
-    <app-form-field label="Monto" inputId="ret-mon" [required]="true"><input id="ret-mon" class="input" type="number" min="0.01" step="0.01" formControlName="montoRetirado" /></app-form-field>
+    <app-form-field label="Monto" inputId="ret-mon" [required]="true"><input id="ret-mon" class="input" type="number" min="0.01" step="0.01" formControlName="montoRetirado" inputmode="decimal"></app-form-field>
     <app-form-field label="Origen" inputId="ret-origen" [required]="true"><select id="ret-origen" class="select" formControlName="origenFondos"><option value="CAJA_FISICA">Caja física</option><option value="CUENTA_BANCARIA">Cuenta bancaria</option></select></app-form-field>
     <app-form-field label="Sede" inputId="ret-f-sede"><app-select inputId="ret-f-sede" [options]="sedes" placeholder="Opcional" formControlName="sedeId"></app-select></app-form-field>
-    <app-form-field label="Descripción" inputId="ret-desc"><input id="ret-desc" class="input" formControlName="descripcion" /></app-form-field>
+    <app-form-field label="Descripción" inputId="ret-desc"><input type="text" id="ret-desc" class="input" formControlName="descripcion" /></app-form-field>
   </form>
   <div modalFooter><button type="button" class="btn btn-ghost" (click)="modalRetiro = false">Cancelar</button><button type="button" class="btn btn-primary" (click)="guardarRetiro()" [disabled]="retiro.invalid || guardando">Registrar</button></div>
 </app-modal>
@@ -104,10 +104,10 @@
 <app-modal [open]="modalGasto" title="Gasto empresarial" (closed)="modalGasto = false">
   <form class="form-grid" [formGroup]="gastoForm">
     <app-form-field label="Tipo" inputId="gas-tipo" [required]="true"><select id="gas-tipo" class="select" formControlName="tipo"><option value="ALQUILER">Alquiler de local</option><option value="AGUA">Agua</option><option value="LUZ">Luz</option><option value="PERSONAL">Personal</option><option value="OTRO">Otro</option></select></app-form-field>
-    <app-form-field label="Monto" inputId="gas-mon" [required]="true"><input id="gas-mon" class="input" type="number" min="0.01" step="0.01" formControlName="monto" /></app-form-field>
+    <app-form-field label="Monto" inputId="gas-mon" [required]="true"><input id="gas-mon" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
     <app-form-field label="Fecha" inputId="gas-fecha" [required]="true"><input id="gas-fecha" class="input" type="date" formControlName="fecha" /></app-form-field>
     <app-form-field label="Sede" inputId="gas-f-sede"><app-select inputId="gas-f-sede" [options]="sedes" placeholder="Opcional" formControlName="sedeId"></app-select></app-form-field>
-    <app-form-field class="span-2" label="Descripción" inputId="gas-desc"><input id="gas-desc" class="input" formControlName="descripcion" /></app-form-field>
+    <app-form-field class="span-2" label="Descripción" inputId="gas-desc"><input type="text" id="gas-desc" class="input" formControlName="descripcion" /></app-form-field>
   </form>
   <div modalFooter><button type="button" class="btn btn-ghost" (click)="modalGasto = false">Cancelar</button><button type="button" class="btn btn-primary" (click)="guardarGasto()" [disabled]="gastoForm.invalid || guardando">Registrar</button></div>
 </app-modal>

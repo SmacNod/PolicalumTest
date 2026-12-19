@@ -1,4 +1,4 @@
-<section class="module-page perfil">
+﻿<section class="module-page perfil">
   <app-page-header title="Editar perfil" subtitle="Actualiza tu información personal, seguridad y datos laborales registrados en el sistema."></app-page-header>
   <div class="estado" *ngIf="!perfil && errorDatos">{{ errorDatos }} <button type="button" class="btn btn-ghost btn-sm" (click)="cargar()">Reintentar</button></div>
 
@@ -28,24 +28,24 @@
       <div class="card-header"><h2>Datos de la cuenta</h2></div>
       <div class="card-body form-grid">
         <div *ngIf="errorDatos" class="alert alert-error span-2">{{ errorDatos }}</div>
-        <app-form-field label="Nombres" inputId="perfil-nombre" [required]="true" [error]="errorDe('nombre')"><input id="perfil-nombre" class="input" formControlName="nombre" /></app-form-field>
-        <app-form-field label="Apellidos" inputId="perfil-apellido" [required]="true" [error]="errorDe('apellido')"><input id="perfil-apellido" class="input" formControlName="apellido" /></app-form-field>
+        <app-form-field label="Nombres" inputId="perfil-nombre" [required]="true" [error]="errorDe('nombre')"><input type="text" id="perfil-nombre" class="input" formControlName="nombre" /></app-form-field>
+        <app-form-field label="Apellidos" inputId="perfil-apellido" [required]="true" [error]="errorDe('apellido')"><input type="text" id="perfil-apellido" class="input" formControlName="apellido" /></app-form-field>
         <app-form-field label="Correo electrónico" inputId="perfil-email" [required]="true" [error]="errorDe('email')"><input id="perfil-email" class="input" type="email" formControlName="email" /></app-form-field>
-        <app-form-field label="Teléfono" inputId="perfil-cel" [required]="true" [error]="errorDe('celular')"><input id="perfil-cel" class="input" formControlName="celular" /></app-form-field>
-        <app-form-field label="Documento (DNI/RUC)" inputId="perfil-doc" [error]="errorDe('documento')"><input id="perfil-doc" class="input" formControlName="documento" /></app-form-field>
+        <app-form-field label="Teléfono" inputId="perfil-cel" [required]="true" [error]="errorDe('celular')"><app-phone-input inputId="perfil-cel" formControlName="celular"></app-phone-input></app-form-field>
+        <app-form-field label="Documento (DNI/RUC)" inputId="perfil-doc" [error]="errorDe('documento')"><input type="text" id="perfil-doc" class="input" formControlName="documento" inputmode="numeric"></app-form-field>
         <app-form-field label="Sede asignada" inputId="perfil-sede"><app-select inputId="perfil-sede" [options]="sedes" placeholder="Sin sede" formControlName="sedeId"></app-select></app-form-field>
         <app-form-field class="span-2" label="Biografía / observaciones" inputId="perfil-bio" [error]="errorDe('biografia')"><textarea id="perfil-bio" class="textarea" rows="4" formControlName="biografia"></textarea></app-form-field>
       </div>
       <div class="card-header"><h2>Datos laborales</h2></div>
       <div class="card-body form-grid">
         <app-form-field label="Sueldo base" inputId="perfil-sueldo" [hint]="perfil.puedeEditarLaboral ? 'Solo administración puede modificarlo.' : 'Visible desde tu legajo.'">
-          <input id="perfil-sueldo" class="input" type="number" min="0.01" step="0.01" formControlName="sueldoBase" />
+          <input id="perfil-sueldo" class="input" type="number" min="0.01" step="0.01" formControlName="sueldoBase" inputmode="decimal">
         </app-form-field>
         <app-form-field label="Día de cobro" inputId="perfil-dia" hint="Día del mes, del 1 al 31.">
-          <input id="perfil-dia" class="input" type="number" min="1" max="31" formControlName="diaCobro" />
+          <input id="perfil-dia" class="input" type="number" min="1" max="31" formControlName="diaCobro" inputmode="decimal">
         </app-form-field>
-        <app-form-field label="Tipo de contrato" inputId="perfil-contrato"><input id="perfil-contrato" class="input" [value]="perfil.tipoContrato || 'Sin legajo'" disabled /></app-form-field>
-        <app-form-field label="Sistema de pensión" inputId="perfil-pension"><input id="perfil-pension" class="input" [value]="perfil.sistemaPension || 'Sin legajo'" disabled /></app-form-field>
+        <app-form-field label="Tipo de contrato" inputId="perfil-contrato"><input type="text" id="perfil-contrato" class="input" [value]="perfil.tipoContrato || 'Sin legajo'" disabled /></app-form-field>
+        <app-form-field label="Sistema de pensión" inputId="perfil-pension"><input type="text" id="perfil-pension" class="input" [value]="perfil.sistemaPension || 'Sin legajo'" disabled /></app-form-field>
         <p class="span-2 ayuda" *ngIf="!perfil.legajoId && perfil.puedeEditarLaboral">Al guardar un sueldo se abre el legajo con contrato PLANILLA, pensión NINGUNO y la fecha de hoy. El detalle se completa en Personas.</p>
         <p class="span-2 ayuda" *ngIf="!perfil.legajoId && !perfil.puedeEditarLaboral">Todavía no tienes un legajo laboral.</p>
       </div>
@@ -62,6 +62,7 @@
           <div *ngIf="errorClave" class="alert alert-error">{{ errorClave }}</div>
           <app-form-field label="Contraseña actual" inputId="clave-actual" [required]="true" [error]="errorClaveDe('actual')"><input id="clave-actual" class="input" type="password" formControlName="actual" autocomplete="current-password" /></app-form-field>
           <app-form-field label="Nueva contraseña" inputId="clave-nueva" [required]="true" [error]="errorClaveDe('nueva')"><input id="clave-nueva" class="input" type="password" formControlName="nueva" autocomplete="new-password" /></app-form-field>
+          <app-password-rules class="span-2" [value]="clave.controls.nueva.value"></app-password-rules>
           <app-form-field label="Confirmar contraseña" inputId="clave-conf" [required]="true" [error]="errorClaveDe('confirmacion')"><input id="clave-conf" class="input" type="password" formControlName="confirmacion" autocomplete="new-password" /></app-form-field>
           <button type="submit" class="btn btn-primary" [disabled]="cambiandoClave">{{ cambiandoClave ? 'Actualizando…' : 'Actualizar contraseña' }}</button>
         </div>

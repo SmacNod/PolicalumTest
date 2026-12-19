@@ -1,9 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
 import { SidebarComponent } from './sidebar';
+
+@Component({ standalone: true, template: '' })
+class SidebarRouteComponent {}
 
 describe('Sidebar', () => {
   let component: SidebarComponent;
@@ -13,9 +17,9 @@ describe('Sidebar', () => {
     await TestBed.configureTestingModule({
       imports: [SidebarComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'inicio', component: SidebarRouteComponent }]),
         provideHttpClient(),
-        { provide: AuthService, useValue: { getCurrentUser: () => null } },
+        { provide: AuthService, useValue: { getCurrentUser: () => ({ rol: 'ROLE_ADMIN' }) } },
       ],
     }).compileComponents();
 
@@ -37,5 +41,28 @@ describe('Sidebar', () => {
   it('keeps profile and session actions out of the side navigation', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Mi perfil');
     expect(fixture.nativeElement.textContent).not.toContain('Cerrar sesión');
+  });
+
+  it('groups every destination into four cognitive categories without an extra sidebar CTA', () => {
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const groups = Array.from(root.querySelectorAll('.nav-group')) as HTMLElement[];
+    const labels = groups.map((group) => group.querySelector('.nav-section-btn span')?.textContent?.trim());
+
+    expect(labels).toEqual(['Inicio', 'Operaciones', 'Finanzas', 'Administración']);
+    expect(fixture.nativeElement.querySelectorAll('.nav-cta')).toHaveLength(0);
+  });
+
+  it('provides an accessible active destination and icon', async () => {
+    await TestBed.inject(Router).navigateByUrl('/inicio');
+    fixture.detectChanges();
+    const active = fixture.nativeElement.querySelector('.nav-link.active') as HTMLElement | null;
+    const root = fixture.nativeElement as HTMLElement;
+    const links = Array.from(root.querySelectorAll('.nav-link')) as HTMLElement[];
+    const dashboard = links.find((link) => link.textContent?.includes('Dashboard'));
+
+    expect(dashboard?.getAttribute('aria-current')).not.toBeNull();
+    expect(dashboard?.querySelector('app-icon')).not.toBeNull();
+    expect(active === null || active.getAttribute('aria-current') === 'page').toBe(true);
   });
 });

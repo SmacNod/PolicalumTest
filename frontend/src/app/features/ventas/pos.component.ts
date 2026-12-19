@@ -2,7 +2,7 @@ import { ConversacionService } from '../../shared/components/asistente/conversac
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, effect, untracked, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, forkJoin, Observable, of, Subject } from 'rxjs';
 import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
 import { expand, reduce } from 'rxjs/operators';
@@ -10,6 +10,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PenPipe } from '../../shared/pipes/format.pipes';
 import { CajaSessionService } from '../../shared/services/caja-session.service';
 import { SedeFiltroService } from '../../shared/services/sede-filtro.service';
+import { ToastService } from '../../shared/services/toast.service';
 import { InventarioSyncService } from '../../shared/services/inventario-sync.service';
 import { LookupService } from '../../shared/services/lookup.service';
 import { MarcaService } from '../../shared/services/marca.service';
@@ -84,7 +85,7 @@ function redondear(valor: number, decimales = 2): number {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, IconComponent, PenPipe, ModalComponent, VentaTicketComponent, PaginationComponent],
   templateUrl: './pos.component.html',
-  styleUrls: ['./pos.component.css', './pos.component.part2.css', './pos.component.part3.css'],
+  styleUrls: ['./pos.component.css', './pos.component.part2.css', './pos.component.part3.css', './pos-reference.css'],
 })
 export class PosComponent implements OnInit, OnDestroy {
   readonly conversacion = inject(ConversacionService);
@@ -130,6 +131,7 @@ export class PosComponent implements OnInit, OnDestroy {
   ventaRegistrada: TicketVentaData | null = null;
   ticketAbierto = false;
   ticketDetalleError = '';
+  preformaId = '';
 
   readonly metodos = PAYMENT_METHODS;
 
@@ -144,6 +146,7 @@ export class PosComponent implements OnInit, OnDestroy {
   private omitirClickFraccion = false;
   private categoriasCacheProductos: Producto[] | null = null;
   private categoriasCache: Array<{ id: string; nombre: string }> = [];
+  private preformaPendiente: Api.PreformaVentaResponseDTO | null = null;
 
   constructor(
     private readonly api: VentasApiService,
@@ -157,6 +160,8 @@ export class PosComponent implements OnInit, OnDestroy {
     readonly marca: MarcaService,
     private readonly cdr: ChangeDetectorRef,
     private readonly sedeFiltro: SedeFiltroService,
+    private readonly toast: ToastService,
+    private readonly route: ActivatedRoute,
   ) {
     effect(() => {
       const seleccion = this.conversacion.actual().chat.seleccion();
@@ -193,6 +198,7 @@ export class PosComponent implements OnInit, OnDestroy {
         const preferida = this.sedeFiltro.sedeId();
         const elegida = this.sedes.find((sede) => sede.id === preferida) ?? this.sedes[0];
         if (elegida) this.seleccionarSede(elegida.id);
+        this.aplicarPreformaSiLista();
         this.refrescar();
       },
       error: () => { this.error = 'No se pudieron cargar las sedes.'; this.refrescar(); },
@@ -203,6 +209,21 @@ export class PosComponent implements OnInit, OnDestroy {
       this.rucEmpresa = panel?.ruc?.trim() ?? '';
       this.rucEmpresa20 = panel?.rucEmpresa20 === true;
       this.refrescar();
+    });
+    this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params.get('preforma') ?? '';
+      if (!id) return;
+      this.preformas.GetApiV1PreformasId({ id }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (preforma) => {
+          this.preformaId = id;
+          this.preformaPendiente = preforma;
+          this.aplicarPreformaSiLista();
+        },
+        error: (error: unknown) => {
+          this.error = `No se pudo reanudar el borrador POS. ${mensajeError(error)}`;
+          this.refrescar();
+        },
+      });
     });
   }
 
@@ -382,6 +403,7 @@ export class PosComponent implements OnInit, OnDestroy {
       if (!servicios) this.error = this.error || 'No se pudieron cargar los servicios.';
       else this.servicios = servicios;
       this.catalogoCargando = false;
+      this.aplicarPreformaSiLista();
       this.aplicarSeleccionAutomatica();
       this.refrescar();
     });
@@ -702,6 +724,19 @@ export class PosComponent implements OnInit, OnDestroy {
     });
   }
 
+  agregarProductoDesdeTarjeta(producto: Producto): void {
+    if (!producto.esFraccionable) {
+      this.agregarProducto(producto);
+      return;
+    }
+    const opcion = this.opcionesFraccion(producto).find((item) => item.factor === 1 && item.disponible);
+    if (!opcion?.fraccion) {
+      this.error = 'No hay una plancha completa disponible para este producto.';
+      return;
+    }
+    this.agregarProducto(producto, opcion.fraccion);
+  }
+
   cantidadEnTicket(productoId: string, fraccionId?: string): number {
     return this.carrito.reduce((suma, linea) => {
       if (linea.tipo !== 'PRODUCTO' || linea.id !== productoId) return suma;
@@ -737,7 +772,9 @@ export class PosComponent implements OnInit, OnDestroy {
   }
 
   quitar(index: number): void {
+    const linea = this.carrito[index];
     this.carrito = this.carrito.filter((_, i) => i !== index);
+    if (linea) this.toast?.info(`Quitado: ${linea.nombre}`);
   }
 
   importe(linea: Linea): { neto: number; igv: number; total: number } {
@@ -786,9 +823,31 @@ export class PosComponent implements OnInit, OnDestroy {
     const sedeNombre = this.sedes.find((sede) => sede.id === this.sedeId)?.nombre;
     const pagos = [{ metodo: this.metodo, monto: total, referencia: this.referencia.trim() || undefined }];
     this.guardando = true;
-    this.ventasApi.PostApiV1Ventas({}, data).pipe(takeUntil(this.destroy$)).subscribe({
+    const registro: Observable<Api.VentaProcesadaResponseDTO | undefined> = this.preformaId
+      ? this.preformas.PutApiV1PreformasId({ id: this.preformaId }, {
+          sedeId: this.sedeId,
+          clienteId: this.clienteId || undefined,
+          lineas: this.lineasVenta(),
+          minutosVigencia: 60,
+        }).pipe(
+          switchMap(() => this.preformas.PostApiV1PreformasIdConfirmar({ id: this.preformaId }, {
+            almacenId: this.almacenId,
+            tipoComprobante: this.comprobante,
+            canalVenta: 'LOCAL',
+            pagos: [{ metodoPago: this.metodo, monto: total, referencia: this.referencia.trim() || undefined }],
+          })),
+          map((resultado) => resultado.venta),
+        )
+      : this.ventasApi.PostApiV1Ventas({}, data);
+    registro.pipe(takeUntil(this.destroy$)).subscribe({
       next: (venta) => {
+        if (!venta) {
+          this.error = 'El servidor confirmó el borrador, pero no devolvió la venta resultante.';
+          this.guardando = false;
+          return;
+        }
         this.carrito = [];
+        this.preformaId = '';
         this.referencia = '';
         this.inventario.marcarCambio();
         this.caja.tocar();
@@ -859,14 +918,20 @@ export class PosComponent implements OnInit, OnDestroy {
   guardarPreforma(): void {
     if (!this.puedeGuardar()) return;
     this.guardando = true;
-    this.preformas.PostApiV1Preformas({}, {
+    const body: Api.PreformaVentaRequestDTO = {
       sedeId: this.sedeId,
       clienteId: this.clienteId || undefined,
       lineas: this.lineasVenta(),
       minutosVigencia: 60,
-    }).pipe(takeUntil(this.destroy$)).subscribe({
+    };
+    const actualizando = !!this.preformaId;
+    const request = actualizando
+      ? this.preformas.PutApiV1PreformasId({ id: this.preformaId }, body)
+      : this.preformas.PostApiV1Preformas({}, body);
+    request.pipe(takeUntil(this.destroy$)).subscribe({
       next: (documento) => {
-        this.mensaje = `Borrador POS ${documento.codigo ?? ''} guardado. No reserva stock ni es un comprobante fiscal.`;
+        this.preformaId = documento.id ?? this.preformaId;
+        this.mensaje = `Borrador POS ${documento.codigo ?? ''} ${actualizando ? 'actualizado' : 'guardado'}. No reserva stock ni es un comprobante fiscal.`;
         this.guardando = false;
       },
       error: (error: unknown) => this.falloGuardado(error),
@@ -910,6 +975,49 @@ export class PosComponent implements OnInit, OnDestroy {
       : { servicioId: linea.id, cantidad: linea.cantidad });
   }
 
+  private aplicarPreformaSiLista(): void {
+    const preforma = this.preformaPendiente;
+    if (!preforma || this.catalogoCargando || (!this.productos.length && !this.servicios.length)) return;
+    if (preforma.sedeId && this.sedeId !== preforma.sedeId) this.seleccionarSede(preforma.sedeId);
+    this.clienteId = preforma.clienteId ?? '';
+    this.carrito = (preforma.lineas ?? []).map((linea): Linea => {
+      if (linea.servicioId) {
+        const servicio = this.servicios.find((item) => item.id === linea.servicioId);
+        return {
+          tipo: 'SERVICIO',
+          id: linea.servicioId,
+          nombre: linea.servicioNombre || servicio?.nombre || 'Servicio',
+          precio: Number(linea.precioUnitarioConIgv ?? servicio?.precio ?? 0),
+          cantidad: Number(linea.cantidad ?? 1),
+        };
+      }
+      const producto = this.productos.find((item) => item.id === linea.productoId);
+      const fraccion = linea.fraccionId
+        ? this.fraccionesDe(producto ?? { id: linea.productoId ?? '', nombre: '', precioVentaBase: 0, esFraccionable: true })
+          .find((item) => item.id === linea.fraccionId)
+          ?? {
+            id: linea.fraccionId,
+            nombreFraccion: linea.fraccionNombre ?? 'Fracción',
+            precioVenta: Number(linea.precioUnitarioConIgv ?? 0),
+            factorDescuentoKardex: 1,
+          }
+        : undefined;
+      return {
+        tipo: 'PRODUCTO',
+        id: linea.productoId ?? '',
+        nombre: linea.productoNombre || producto?.nombre || 'Producto',
+        detalle: linea.fraccionNombre,
+        precio: Number(linea.precioUnitarioConIgv ?? (producto ? this.precioDe(producto) : 0)),
+        cantidad: Number(linea.cantidad ?? 1),
+        unidad: producto?.unidad ?? 'UNID',
+        fraccion,
+      };
+    }).filter((linea) => !!linea.id);
+    this.preformaPendiente = null;
+    this.mensaje = `Borrador POS ${preforma.codigo ?? ''} cargado. Puedes continuar la venta o actualizarlo.`;
+    this.refrescar();
+  }
+
   private agregar(linea: Linea): void {
     this.error = '';
     if (linea.tipo === 'PRODUCTO' && !this.almacenId) {
@@ -919,6 +1027,7 @@ export class PosComponent implements OnInit, OnDestroy {
     const index = this.carrito.findIndex((item) => item.tipo === linea.tipo && item.id === linea.id && item.fraccion?.id === linea.fraccion?.id);
     if (index >= 0) {
       this.ajustar(index, 1);
+      if (!this.error) this.toast?.success(`Agregado: ${linea.nombre}`);
       return;
     }
     if (linea.tipo === 'PRODUCTO' && !this.alcanzaStock(linea, linea.cantidad, -1)) {
@@ -927,6 +1036,7 @@ export class PosComponent implements OnInit, OnDestroy {
     }
     this.carrito = [...this.carrito, linea];
     this.resaltar(linea);
+    this.toast?.success(`Agregado: ${linea.nombre}`);
   }
 
   /** El consumo de una fracción es su factor sobre el saldo en unidad base. */
