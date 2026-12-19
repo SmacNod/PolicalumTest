@@ -1,0 +1,31 @@
+# Servidor estático genérico. Reemplazar <publish-directory> por la carpeta
+# dist/poliFront/browser y <frontend-domain> por el dominio público.
+server {
+  listen 443 ssl http2;
+  server_name <frontend-domain>;
+  root <publish-directory>;
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()" always;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+  location = /sw.js {
+    add_header Cache-Control "no-cache, no-store, must-revalidate, max-age=0" always;
+    add_header Service-Worker-Allowed "/" always;
+    try_files $uri =404;
+  }
+
+  location = /index.html {
+    add_header Cache-Control "no-cache, no-store, must-revalidate, max-age=0" always;
+  }
+
+  location ~* \.(js|css|woff2)$ {
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    try_files $uri =404;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}
