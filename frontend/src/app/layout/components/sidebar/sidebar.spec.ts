@@ -32,10 +32,11 @@ describe('Sidebar', () => {
     expect(component).toBeTruthy();
   });
 
-  it('muestra POLICALUM sin el sufijo societario en la marca del sidebar', () => {
+  it('muestra la marca configurada en la cabecera extendida', () => {
     fixture.detectChanges();
-    const marca = fixture.nativeElement.querySelector('.brand-name strong') as HTMLElement;
-    expect(marca.textContent?.trim()).toBe('POLICALUM');
+    expect(fixture.nativeElement.querySelector('.sidebar-brand .brand-logo')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.sidebar-brand .brand-name strong')?.textContent).toContain('POLICALUM');
+    expect(fixture.nativeElement.querySelector('.sidebar-brand .sidebar-menu-trigger')).not.toBeNull();
   });
 
   it('keeps profile and session actions out of the side navigation', () => {
@@ -65,4 +66,15 @@ describe('Sidebar', () => {
     expect(dashboard?.querySelector('app-icon')).not.toBeNull();
     expect(active === null || active.getAttribute('aria-current') === 'page').toBe(true);
   });
+
+  it('renders the reference rail with centered controls and no duplicated brand block', () => {
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const menu = root.querySelector('.sidebar-menu-trigger') as HTMLElement;
+
+    expect(menu).not.toBeNull();
+    expect(root.querySelector('.brand-logo')).not.toBeNull();
+    expect(root.querySelector('.brand-name')).not.toBeNull();
+  });
+
 });

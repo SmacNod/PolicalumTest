@@ -59,6 +59,7 @@ public class SecurityConfig {
 
                         // ✅ Permitir login sin autenticación
                         .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/sesiones/continuidad/redimir").permitAll()
 
                         // ✅ Documentación OpenAPI / Swagger UI (deshabilitable con springdoc.*.enabled=false)
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()

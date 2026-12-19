@@ -9,7 +9,7 @@ import { IconComponent } from '../icon/icon.component';
   template: `
     <div *ngIf="!online" class="network-status" role="status" aria-live="polite">
       <app-icon name="alert" aria-hidden="true"></app-icon>
-      <span><strong>Sin conexión.</strong> Los cambios pendientes no se enviarán hasta recuperar internet.</span>
+      <span><strong>Sin conexión.</strong> Las operaciones requieren internet; no se confirmarán cambios offline.</span>
     </div>
   `,
   styles: [`

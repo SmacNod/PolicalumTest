@@ -64,7 +64,7 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() exploded = false;
   @ViewChild('canvas') private canvas?: ElementRef<HTMLCanvasElement>;
 
-  webglReady = true;
+  webglReady = false;
   private three?: typeof import('three');
   private renderer?: Three.WebGLRenderer;
   private scene?: Three.Scene;
@@ -86,6 +86,8 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   private elapsed = 0;
   private disposables: Array<{ dispose: () => void }> = [];
   private destroyed = false;
+  private initTimer = 0;
+  private lastFrameAt = 0;
 
   get fallbackFill(): string {
     return this.finish === 'alveolar' ? '#38BDF8' : this.finish === 'solido' ? '#7DD3FC' : '#B45309';
@@ -96,11 +98,9 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (typeof window === 'undefined' || window.innerWidth < 640) {
-      this.webglReady = false;
-      return;
-    }
-    void this.init();
+    if (typeof window === 'undefined' || window.innerWidth < 640) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    this.initTimer = window.setTimeout(() => void this.init(), 1500);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -109,6 +109,7 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    window.clearTimeout(this.initTimer);
     cancelAnimationFrame(this.frameId);
     this.resizeObserver?.disconnect();
     const canvas = this.canvas?.nativeElement;
@@ -141,40 +142,48 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    this.renderer.setClearColor(0x000000, 0);
-    const scene = this.scene = new THREE.Scene();
-    const camera = this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(5.4, 3.3, 6.2);
-    camera.lookAt(0, 0.45, 0);
+    try {
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      this.renderer.setClearColor(0x000000, 0);
+      const scene = this.scene = new THREE.Scene();
+      const camera = this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+      camera.position.set(5.4, 3.3, 6.2);
+      camera.lookAt(0, 0.45, 0);
 
-    scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
-    const key = new THREE.DirectionalLight(0xffffff, 1.15);
-    key.position.set(6, 9, 5);
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0x38bdf8, 0.85);
-    rim.position.set(-6, 4, -5);
-    scene.add(rim);
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
+      const key = new THREE.DirectionalLight(0xffffff, 1.15);
+      key.position.set(6, 9, 5);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x38bdf8, 0.85);
+      rim.position.set(-6, 4, -5);
+      scene.add(rim);
 
-    const root = this.root = new THREE.Group();
-    scene.add(root);
-    this.buildFrame();
-    this.buildRoof();
-    this.buildGround();
-    this.applyFinish();
+      const root = this.root = new THREE.Group();
+      scene.add(root);
+      this.buildFrame();
+      this.buildRoof();
+      this.buildGround();
+      this.applyFinish();
 
-    canvas.addEventListener('pointerdown', this.onPointerDown);
-    canvas.addEventListener('pointermove', this.onPointerMove);
-    canvas.addEventListener('pointerup', this.onPointerUp);
-    canvas.addEventListener('pointercancel', this.onPointerUp);
-    if (typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver(() => this.resize());
-      this.resizeObserver.observe(canvas);
-    } else {
-      window.addEventListener('resize', this.resize);
+      canvas.addEventListener('pointerdown', this.onPointerDown);
+      canvas.addEventListener('pointermove', this.onPointerMove);
+      canvas.addEventListener('pointerup', this.onPointerUp);
+      canvas.addEventListener('pointercancel', this.onPointerUp);
+      if (typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver(() => this.resize());
+        this.resizeObserver.observe(canvas);
+      } else {
+        window.addEventListener('resize', this.resize);
+      }
+      this.resize();
+      this.webglReady = true;
+      this.animate();
+    } catch {
+      this.webglReady = false;
+      cancelAnimationFrame(this.frameId);
+      this.renderer?.dispose();
+      this.scene?.clear();
     }
-    this.resize();
-    this.animate();
   }
 
   private buildFrame(): void {
@@ -298,9 +307,14 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.camera.updateProjectionMatrix();
   }
 
-  private animate = (): void => {
+  private animate = (now = performance.now()): void => {
     if (!this.renderer || !this.scene || !this.camera || !this.root) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (this.lastFrameAt && now - this.lastFrameAt < 33) {
+      this.frameId = requestAnimationFrame(this.animate);
+      return;
+    }
+    this.lastFrameAt = now;
+    const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     if (!this.dragging && !reduced) {
       this.elapsed += 0.008;
       this.targetY += 0.0016;
@@ -312,8 +326,14 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.beams) this.beams.position.y = 0.88 + this.explodeCurrent * 0.25;
     if (this.profiles) this.profiles.position.y = 0.96 + this.explodeCurrent * 0.72;
     if (this.sheets) this.sheets.position.y = 1.03 + this.explodeCurrent * 1.25;
-    this.renderer.render(this.scene, this.camera);
-    if (!reduced || this.dragging || this.explodeCurrent > 0.002) this.frameId = requestAnimationFrame(this.animate);
+    try {
+      this.renderer.render(this.scene, this.camera);
+      if (!reduced || this.dragging || this.explodeCurrent > 0.002) this.frameId = requestAnimationFrame(this.animate);
+    } catch {
+      this.webglReady = false;
+      cancelAnimationFrame(this.frameId);
+      this.renderer?.dispose();
+    }
   };
 
   private onPointerDown = (event: PointerEvent): void => {
@@ -329,12 +349,17 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.targetX = Math.max(-0.22, Math.min(0.42, this.targetX + (event.clientY - this.lastY) * 0.006));
     this.lastX = event.clientX;
     this.lastY = event.clientY;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && this.renderer && this.scene && this.camera) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && this.renderer && this.scene && this.camera) {
       if (this.root) {
         this.root.rotation.y = this.targetY;
         this.root.rotation.x = this.targetX;
       }
-      this.renderer.render(this.scene, this.camera);
+      try {
+        this.renderer.render(this.scene, this.camera);
+      } catch {
+        this.webglReady = false;
+        this.renderer.dispose();
+      }
     }
   };
 

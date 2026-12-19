@@ -17,6 +17,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class RateLimitFilter extends OncePerRequestFilter {
     private static final String LOGIN_PATH = "/api/v1/auth/login";
     private static final String QR_PUBLICO_PATH = "/api/v1/rrhh/asistencias/qr-publico";
+    private static final String CONTINUIDAD_EMITIR_PATH = "/api/v1/sesiones/continuidad/emitir";
+    private static final String CONTINUIDAD_REDIMIR_PATH = "/api/v1/sesiones/continuidad/redimir";
 
     private final RateLimitService rateLimitService;
 
@@ -34,7 +36,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = requestPath(request);
-        return !(LOGIN_PATH.equals(path) || QR_PUBLICO_PATH.equals(path));
+        return !(LOGIN_PATH.equals(path)
+                || QR_PUBLICO_PATH.equals(path)
+                || CONTINUIDAD_EMITIR_PATH.equals(path)
+                || CONTINUIDAD_REDIMIR_PATH.equals(path));
     }
 
     @Override

@@ -24,16 +24,17 @@
       <app-icon name="menu"></app-icon>
     </button>
 
-    <img
-      class="brand-logo"
-      [src]="marca.logoSrc()"
-      [alt]="marca.nombre()"
-      (error)="marca.usarRespaldo()"
-    />
+    <span class="brand-logo-wrap">
+      <img
+        class="brand-logo"
+        [src]="marca.logoSrc()"
+        [alt]="marca.nombre()"
+        (error)="marca.usarRespaldo()">
+    </span>
 
     <span class="brand-name">
-      <strong>POLICALUM</strong>
-      <span class="text-xs">ERP</span>
+      <strong>{{ marca.nombre() }}</strong>
+      <small>ERP</small>
     </span>
   </div>
 

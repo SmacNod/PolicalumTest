@@ -172,7 +172,7 @@
 
 .segmented-control button.active {
   color: #ffffff;
-  background: #1fa2d6;
+  background: #075591;
 }
 
 .finish-control button.active {
@@ -379,8 +379,8 @@
   align-items: center;
   justify-content: center;
   color: #ffffff;
-  background: #1fa2d6;
-  border: 1px solid #1fa2d6;
+  background: #075591;
+  border: 1px solid #075591;
   border-radius: 9px;
   font-size: 0.8750rem;
   font-weight: 700;
@@ -616,4 +616,57 @@
   .login-submit {
     transition: none;
   }
+}
+.login-connect-progress {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 11px 12px;
+  background: var(--color-primary-soft);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+  border-radius: 10px;
+}
+
+.login-connect-copy,
+.login-connect-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.login-connect-copy {
+  color: var(--color-text);
+  font-size: 0.75rem;
+}
+
+.login-connect-copy strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.login-progress-track {
+  height: 7px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-radius: 999px;
+}
+
+.login-progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: inherit;
+  transition: width 400ms ease;
+}
+
+.login-connect-actions button {
+  min-height: 32px;
+  padding: 0 8px;
+  color: var(--color-primary);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
 }

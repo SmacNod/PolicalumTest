@@ -30,7 +30,7 @@
   </div>
 
   <section class="panel-kpis" aria-label="Indicadores principales">
-    <a class="dashboard-kpi" routerLink="/modules/ventas">
+    <a class="dashboard-kpi tv-sensitive" routerLink="/modules/ventas">
       <span class="kpi-label">Ventas totales</span>
       <strong>{{ cargando ? '—' : ((resumen?.total ?? 0) | pen) }}</strong>
       <small>Periodo seleccionado</small>
@@ -76,7 +76,7 @@
       <header class="tile-head">
         <div>
           <h2>Ventas por periodo</h2>
-          <p>Escala {{ 0 | pen }} - {{ maximoEje | pen }}</p>
+          <p class="tv-sensitive">Escala {{ 0 | pen }} - {{ maximoEje | pen }}</p>
         </div>
         <div class="chart-controls">
           <div class="chart-type-switch" role="group" aria-label="Tipo de gráfico de ventas">
@@ -128,7 +128,7 @@
             <strong>{{ (item.cantidadNeta ?? item.cantidadVendida ?? 0) }} uds</strong>
           </div>
           <div class="ranking-track"><span [style.width.%]="anchoBarra(item.ingresoNetoReal ?? item.ingresoNeto ?? 0, maximoProducto)"></span></div>
-          <small>{{ (item.ingresoNetoReal ?? item.ingresoNeto ?? 0) | pen }} en ventas</small>
+          <small class="tv-sensitive">{{ (item.ingresoNetoReal ?? item.ingresoNeto ?? 0) | pen }} en ventas</small>
         </li>
       </ol>
       <ng-template #sinProductos><p class="empty-chart">No hay productos vendidos en este periodo.</p></ng-template>

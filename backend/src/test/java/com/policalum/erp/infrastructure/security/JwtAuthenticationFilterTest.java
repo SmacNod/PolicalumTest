@@ -42,4 +42,17 @@ class JwtAuthenticationFilterTest {
         assertTrue(response.getContentAsString().contains("Sesión expirada o token no válido"));
         verify(chain, never()).doFilter(any(), any());
     }
+
+    @Test
+    void tokenEnQueryNoAutenticaFlujoSse() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/api/v1/canal-web/eventos");
+        request.setParameter("access_token", "no-debe-usarse");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, chain);
+
+        verify(jwtUtil, never()).getClaims(any());
+        verify(chain).doFilter(any(), any());
+    }
 }

@@ -10,6 +10,9 @@ dist/
 build/
 .angular/
 coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.lighthouseci/
 __pycache__/
 *.log
 *.zip

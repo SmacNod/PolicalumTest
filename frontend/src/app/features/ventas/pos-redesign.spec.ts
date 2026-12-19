@@ -262,7 +262,7 @@ describe('rediseño del catálogo y finalización del POS', () => {
       expect(actions?.querySelector('.caja-pendiente')?.textContent).toContain('Sin turno de caja');
       expect(actions?.querySelector('.caja-pendiente a')?.getAttribute('href')).toBe('/modules/turnos-caja');
       expect(root.textContent).not.toContain('Busca productos por nombre, código o medida y agrégalos al carrito');
-      expect(getComputedStyle(root.querySelector('.pasos li button') as HTMLElement).minHeight).toBe('36px');
+      expect(getComputedStyle(root.querySelector('.pasos li button') as HTMLElement).minHeight).toBe('44px');
       fixture.destroy();
     });
 

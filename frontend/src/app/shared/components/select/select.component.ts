@@ -13,6 +13,7 @@ import { IconComponent } from '../icon/icon.component';
   template: `
     <div class="select-box">
       <button
+        #trigger
         type="button"
         class="input select-trigger"
         [id]="inputId"
@@ -61,6 +62,7 @@ export class SelectComponent implements ControlValueAccessor {
   @Input() clearable = true;
   @Output() search = new EventEmitter<string>();
   @ViewChild('searchInput') private searchInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('trigger') private trigger?: ElementRef<HTMLButtonElement>;
   open = false;
   query = '';
   value = '';
@@ -106,12 +108,14 @@ export class SelectComponent implements ControlValueAccessor {
     this.open = false;
     this.query = '';
     this.activeIndex = -1;
+    setTimeout(() => this.trigger?.nativeElement.focus());
   }
 
   onSearchKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
       this.open = false;
+      setTimeout(() => this.trigger?.nativeElement.focus());
       return;
     }
 

@@ -19,6 +19,15 @@ export interface ChartPoint {
         <span class="bar-label">{{ point.label }}</span>
       </div>
       <p *ngIf="!seguros.length" class="text-muted">Sin datos para graficar.</p>
+      <table class="sr-only bar-chart-table" [attr.aria-label]="'Datos de ' + label">
+        <thead><tr><th>Período</th><th>Valor</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let point of seguros">
+            <th scope="row">{{ point.label }}</th>
+            <td>{{ point.value }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   `,
 })

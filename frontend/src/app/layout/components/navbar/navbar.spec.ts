@@ -54,7 +54,7 @@ describe('NavbarComponent', () => {
       const shortLabel = link.querySelector('.quick-link-short-label')?.textContent?.trim() ?? '';
       return shortLabel.length > 0 && !shortLabel.includes(' ');
     })).toBe(true);
-    expect(links[0].getAttribute('aria-label')).toBe('Dashboard');
+    expect(links[0].getAttribute('aria-label')).toBe('Inicio: Dashboard');
   });
 
   it('keeps secondary modules reachable from a mobile More menu', () => {

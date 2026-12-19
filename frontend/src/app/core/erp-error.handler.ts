@@ -18,9 +18,18 @@ export class ErpErrorHandler implements ErrorHandler {
     if (typeof mensaje === 'string' && mensaje.length > 0 && !(error instanceof Error)) return;
     const actual = this.router.url || '';
     if (actual.startsWith('/error/')) return;
+    if (this.esRutaPublica(actual)) return;
     const ahora = Date.now();
     if (ahora - this.ultimo < 2000) return;
     this.ultimo = ahora;
     void this.router.navigate(['/error', '500'], { queryParams: { desde: actual } });
+  }
+
+  private esRutaPublica(url: string): boolean {
+    const ruta = url.split(/[?#]/, 1)[0];
+    return ruta === '/login'
+      || ruta === '/continuidad'
+      || ruta === '/recuperar-password'
+      || ruta === '/';
   }
 }

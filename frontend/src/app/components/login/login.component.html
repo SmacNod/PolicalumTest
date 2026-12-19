@@ -60,6 +60,26 @@
         <span>{{ error }}</span>
       </div>
 
+      <div class="login-connect-progress" *ngIf="isLoading || puedeReintentar" aria-live="polite">
+        <div class="login-connect-copy">
+          <span>{{ isLoading ? 'Conectando con el servidor…' : 'Conexión pendiente' }}</span>
+          <strong>{{ progresoConexion }}%</strong>
+        </div>
+        <div
+          class="login-progress-track"
+          role="progressbar"
+          [attr.aria-valuenow]="progresoConexion"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-label="Progreso de conexión">
+          <span [style.width.%]="progresoConexion"></span>
+        </div>
+        <div class="login-connect-actions">
+          <button *ngIf="puedeReintentar" type="button" (click)="reintentarAhora()">Reintentar ahora</button>
+          <button *ngIf="isLoading" type="button" (click)="cancelarConexion()">Cancelar espera</button>
+        </div>
+      </div>
+
       <form (ngSubmit)="onSubmit()" novalidate>
         <div class="login-field">
           <label for="email">Correo electrónico</label>
@@ -119,8 +139,8 @@
           <span>Recordar mi correo en este equipo</span>
         </label>
 
-        <button type="submit" class="login-submit" [disabled]="isLoading || !online">
-          {{ isLoading ? 'Verificando acceso…' : 'Ingresar al sistema' }}
+        <button type="submit" class="login-submit" [disabled]="!online">
+          {{ isLoading ? 'Conectando… (puedes cancelar)' : 'Ingresar al sistema' }}
         </button>
       </form>
 

@@ -33,6 +33,7 @@
       class="input search-input"
       type="search"
       name="globalSearch"
+      role="combobox"
       autocomplete="off"
       spellcheck="false"
       placeholder="Ir a un módulo..."
@@ -84,7 +85,7 @@
       [href]="sitioWeb"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Abrir sitio web de Policalum"
+      aria-label="Portal web: abrir sitio web de Policalum"
       title="Visitar portal web"
       (click)="abrirSitio($event)">
 
@@ -317,7 +318,6 @@
         (click)="menuOpen = !menuOpen"
         [attr.aria-expanded]="menuOpen"
         aria-controls="profile-panel"
-        [attr.aria-label]="'Cuenta de usuario: ' + userName + (cajaAbierta ? ', caja abierta' : ', caja cerrada')"
         title="Mi cuenta">
 
         <!-- Avatar -->
@@ -457,6 +457,31 @@
 
         </button>
 
+        <div class="dropdown-divider"></div>
+
+        <div class="experience-options" role="group" aria-label="Modo de pantalla">
+          <span class="experience-label">Modo de pantalla</span>
+          <button type="button" class="menu-item" [class.active]="experience.mode() === 'standard'"
+            (click)="cambiarExperiencia('standard')">
+            <app-icon name="settings"></app-icon>
+            <span>Estándar</span>
+          </button>
+          <button type="button" class="menu-item" [class.active]="experience.mode() === 'tv'"
+            (click)="cambiarExperiencia('tv')">
+            <app-icon name="chart"></app-icon>
+            <span>TV y proyector</span>
+          </button>
+          <button type="button" class="menu-item" [class.active]="experience.mode() === 'wearable'"
+            (click)="cambiarExperiencia('wearable')">
+            <app-icon name="bell"></app-icon>
+            <span>Wearable</span>
+          </button>
+          <button type="button" class="menu-item" [class.active]="experience.mode() === 'kiosk'"
+            (click)="cambiarExperiencia('kiosk')">
+            <app-icon name="qr"></app-icon>
+            <span>Kiosco</span>
+          </button>
+        </div>
 
         <div class="dropdown-divider"></div>
 

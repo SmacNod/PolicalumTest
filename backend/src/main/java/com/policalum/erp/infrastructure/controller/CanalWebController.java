@@ -163,7 +163,7 @@ public class CanalWebController {
         return ResponseEntity.noContent().build();
     }
 
-    /** El ERP abre este flujo con access_token porque EventSource no manda Authorization. */
+    /** El cliente conserva el JWT en la cabecera Authorization sobre fetch streaming. */
     @GetMapping(value = "/canal-web/eventos", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter eventos() {
         return notificador.suscribir();

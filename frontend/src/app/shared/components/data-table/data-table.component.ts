@@ -3,12 +3,14 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   ContentChild,
+  ElementRef,
   EventEmitter,
   HostListener,
   Input,
   Output,
   TemplateRef,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  ViewChild
 } from '@angular/core';
 
 import { ColumnDef } from '../../models/ui.models';
@@ -85,6 +87,9 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
                   'align-center': column.align === 'center'
                 }"
                 (click)="sort(column)"
+                (keydown)="sortWithKeyboard($event, column)"
+                [attr.role]="column.sortable ? 'button' : null"
+                [attr.tabindex]="column.sortable ? '0' : null"
                 [attr.aria-sort]="aria(column)"
                 [class.sortable]="!!column.sortable"
               >
@@ -340,10 +345,13 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
 
       <div class="mobile-sheet-backdrop" *ngIf="mobileSheetOpen" (click)="closeMobileSheet()">
         <section
+          #mobileSheet
           class="mobile-sheet"
           role="dialog"
           aria-modal="true"
+          tabindex="-1"
           [attr.aria-labelledby]="instanceId + '-mobile-sheet-title'"
+          (keydown)="trapMobileSheetFocus($event)"
           (click)="$event.stopPropagation()"
         >
           <header class="mobile-sheet-header" *ngIf="mobileSheetRow as sheetRow">
@@ -557,6 +565,8 @@ export class DataTableComponent {
   readonly instanceId = `data-table-${DataTableComponent.nextInstanceId++}`;
   mobileSheetOpen = false;
   mobileSheetRow: unknown = null;
+  @ViewChild('mobileSheet') private mobileSheet?: ElementRef<HTMLElement>;
+  private mobileSheetTrigger: HTMLElement | null = null;
 
   isActionMenuOpen(row: unknown, index: number, context: 'desktop' | 'mobile' | 'sheet'): boolean {
     return this.openActionMenuKey === this.actionMenuKey(row, index, context);
@@ -622,6 +632,12 @@ export class DataTableComponent {
         : 'asc';
 
     this.sortChange.emit({ key, direction });
+  }
+
+  sortWithKeyboard(event: KeyboardEvent, column: ColumnDef): void {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    this.sort(column);
   }
 
   /**
@@ -763,13 +779,40 @@ export class DataTableComponent {
   }
 
   openMobileSheet(row: unknown): void {
+    this.mobileSheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.mobileSheetRow = row;
     this.mobileSheetOpen = true;
+    setTimeout(() => this.mobileSheet?.nativeElement.focus());
   }
 
   closeMobileSheet(): void {
     this.mobileSheetOpen = false;
     this.mobileSheetRow = null;
+    this.mobileSheetTrigger?.focus();
+    this.mobileSheetTrigger = null;
+  }
+
+  trapMobileSheetFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+    const sheet = this.mobileSheet?.nativeElement;
+    if (!sheet) return;
+    const focusable = Array.from(sheet.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )).filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
+    if (!focusable.length) {
+      event.preventDefault();
+      sheet.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === sheet)) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   @HostListener('document:keydown.escape')

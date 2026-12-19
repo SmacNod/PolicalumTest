@@ -22,8 +22,8 @@
 .app-sidebar {
   display: flex;
   flex-direction: column;
-  flex: 0 0 260px;
-  width: 260px;
+  flex: 0 0 var(--sidebar-width);
+  width: var(--sidebar-width);
   min-width: 0;
   height: 100%;
   min-height: 0;
@@ -67,8 +67,8 @@
    ========================================================= */
 
 .app-shell.sidebar-collapsed .app-sidebar {
-  flex-basis: 76px;
-  width: 76px;
+  flex-basis: var(--sidebar-collapsed);
+  width: var(--sidebar-collapsed);
 }
 
 .app-shell.sidebar-collapsed .sidebar-brand {
@@ -740,4 +740,139 @@
     width: min(260px, calc(100vw - 20px));
     max-width: calc(100vw - 20px);
   }
+}
+
+/* Ancla final de componente: evita que reglas antiguas centren o recorten el rail. */
+:host .app-sidebar {
+  background: #101827 !important;
+}
+
+:host .sidebar-brand {
+  display: flex !important;
+  min-height: 112px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  padding: 14px 18px 16px !important;
+  overflow: hidden !important;
+  flex-wrap: nowrap !important;
+}
+
+:host .brand-logo-wrap {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+  :host .sidebar-brand {
+    min-height: 92px !important;
+    gap: 10px !important;
+    padding: 14px 12px !important;
+  }
+
+  :host .sidebar-menu-trigger {
+    width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+
+  :host .brand-logo-wrap {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  :host .brand-logo {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  :host .brand-name {
+    flex: 1 1 auto;
+  }
+
+  :host .brand-name strong {
+    max-width: 138px;
+  }
+}
+
+:host .brand-logo {
+  display: block !important;
+  width: 38px !important;
+  height: 38px !important;
+  object-fit: contain !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+:host .brand-name {
+  display: flex !important;
+  min-width: 0;
+  align-items: flex-start;
+  flex-direction: column;
+  line-height: 1.12;
+}
+
+:host .brand-name strong {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host .nav-link {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  transform: none !important;
+}
+
+:host .nav-link .nav-label {
+  display: block !important;
+  text-align: left !important;
+}
+
+:host .nav-link.active {
+  color: #ffffff !important;
+  background: #4c70ca !important;
+  overflow: hidden !important;
+}
+
+:host .nav-link.active app-icon {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+
+:host .nav-link.active::before,
+:host .nav-link.active::after {
+  content: none !important;
+  display: none !important;
+}
+
+:host-context(.sidebar-collapsed) .sidebar-brand {
+  min-height: 68px !important;
+  justify-content: center !important;
+  padding-inline: 0 !important;
+}
+
+:host-context(.sidebar-collapsed) .brand-logo-wrap,
+:host-context(.sidebar-collapsed) .brand-name {
+  display: none !important;
+}
+
+:host-context(.sidebar-collapsed) .nav-link {
+  width: 50px !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+:host-context(.sidebar-collapsed) .nav-link .nav-label {
+  display: none !important;
 }

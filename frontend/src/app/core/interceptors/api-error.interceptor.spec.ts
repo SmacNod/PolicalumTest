@@ -1,8 +1,8 @@
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { apiErrorInterceptor } from './api-error.interceptor';
+import { apiErrorInterceptor, HTTP_SILENCIOSO } from './api-error.interceptor';
 import { ToastService } from '../../shared/services/toast.service';
 import { TokenService } from '../../services/token.service';
 
@@ -59,5 +59,18 @@ describe('apiErrorInterceptor', () => {
     httpTesting.expectOne('/api/v1/rrhh/legajos/me').flush({ message: 'No hay legajo' }, { status: 404, statusText: 'Not Found' });
     expect(fallo).toMatchObject({ status: 404 });
     expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('keeps silent background failures from showing a global error toast', () => {
+    http.get('/api/v1/configuracion/publica', {
+      context: new HttpContext().set(HTTP_SILENCIOSO, true),
+    }).subscribe({ error: () => undefined });
+
+    httpTesting.expectOne('/api/v1/configuracion/publica').flush(
+      { message: 'Backend unavailable' },
+      { status: 500, statusText: 'Server Error' },
+    );
+
+    expect(toastError).not.toHaveBeenCalled();
   });
 });

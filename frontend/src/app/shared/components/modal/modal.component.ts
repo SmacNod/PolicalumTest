@@ -19,6 +19,7 @@ import { IconComponent } from '../icon/icon.component';
         aria-modal="true"
         tabindex="-1"
         [attr.aria-labelledby]="titleId"
+        (keydown)="trapFocus($event)"
         (click)="$event.stopPropagation()">
         <header class="modal-header">
           <h2 [id]="titleId">{{ title }}</h2>
@@ -42,11 +43,15 @@ export class ModalComponent implements OnChanges, OnDestroy {
   readonly titleId = `modal-${Math.random().toString(36).slice(2, 8)}`;
   private readonly close = () => this.closed.emit();
   private registered = false;
+  private previouslyFocused: HTMLElement | null = null;
 
   constructor(private readonly stack: ModalStackService) {}
 
   ngOnChanges(): void {
     if (this.open && !this.registered) {
+      this.previouslyFocused = document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
       this.stack.register(this.close);
       this.registered = true;
       setTimeout(() => this.dialog?.nativeElement.focus());
@@ -54,11 +59,13 @@ export class ModalComponent implements OnChanges, OnDestroy {
     if (!this.open && this.registered) {
       this.stack.unregister(this.close);
       this.registered = false;
+      this.restoreFocus();
     }
   }
 
   ngOnDestroy(): void {
     if (this.registered) this.stack.unregister(this.close);
+    if (this.open) this.restoreFocus();
   }
 
   @HostListener('document:keydown.escape')
@@ -66,8 +73,39 @@ export class ModalComponent implements OnChanges, OnDestroy {
     if (this.open && this.closable && this.stack.isTop(this.close)) this.requestClose();
   }
 
+  trapFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' || !this.open) return;
+    const dialog = this.dialog?.nativeElement;
+    if (!dialog) return;
+
+    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )).filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
+    if (focusable.length === 0) {
+      event.preventDefault();
+      dialog.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   requestClose(): void {
     if (!this.closable) return;
     this.closed.emit();
+  }
+
+  private restoreFocus(): void {
+    const target = this.previouslyFocused;
+    this.previouslyFocused = null;
+    if (target?.isConnected) target.focus();
   }
 }

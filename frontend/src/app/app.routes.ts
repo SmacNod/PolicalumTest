@@ -13,6 +13,7 @@ const operacion = ['ROLE_ADMIN', 'ROLE_MULTIFUNCIONAL'];
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: '/login' },
   { path: 'login', component: LoginComponent },
+  { path: 'continuidad', loadComponent: () => import('./features/continuidad/continuidad-page.component').then((m) => m.ContinuidadPageComponent), title: 'Continuar sesión' },
   {
     path: 'elegir-sede',
     canActivate: [AuthGuard],

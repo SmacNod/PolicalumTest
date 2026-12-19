@@ -1,6 +1,6 @@
 // src/app/components/login/login.component.ts
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiProblem } from '../../core/api/openapi.types';
@@ -10,6 +10,8 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
 import { MarcaService } from '../../shared/services/marca.service';
 import { ThemeService } from '../../shared/services/theme.service';
 import { Roof3dComponent } from './roof-3d.component';
+import { finalize, takeUntil } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -19,7 +21,7 @@ import { Roof3dComponent } from './roof-3d.component';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
   email: string = '';
   password: string = '';
   isLoading: boolean = false;
@@ -35,6 +37,13 @@ export class LoginComponent implements OnInit {
   roofMode: 'assembled' | 'exploded' = 'assembled';
   roofFinish: 'alveolar' | 'solido' | 'bronce' = 'alveolar';
   online = typeof navigator === 'undefined' ? true : navigator.onLine;
+  reintentoAutomatico = 0;
+  progresoConexion = 0;
+  puedeReintentar = false;
+  private intentoActual?: Subscription;
+  private timerReintento?: ReturnType<typeof setTimeout>;
+  private timerProgreso?: ReturnType<typeof setInterval>;
+  private readonly destroy$ = new Subject<void>();
 
   constructor(
     private authService: AuthService,
@@ -55,6 +64,12 @@ export class LoginComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.detenerIntento();
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   onSubmit(): void {
     this.emailTouched = true;
     this.passwordTouched = true;
@@ -63,23 +78,86 @@ export class LoginComponent implements OnInit {
       return;
     }
 
+    if (this.isLoading) this.detenerIntento();
+    this.intentarAcceso();
+  }
+
+  private intentarAcceso(): void {
+    if (this.isLoading) return;
+    this.detenerIntento();
     this.isLoading = true;
+    this.puedeReintentar = false;
     this.error = null;
+    this.progresoConexion = 4;
     if (typeof localStorage !== 'undefined') {
       if (this.rememberEmail) localStorage.setItem('policalum_remembered_email', this.email.trim());
       else localStorage.removeItem('policalum_remembered_email');
     }
 
-    this.authService.login({ email: this.email, password: this.password }).subscribe({
-      next: (_response: LoginResponse) => {
+    this.timerProgreso = setInterval(() => {
+      if (this.progresoConexion < 88) this.progresoConexion += Math.max(1, Math.round((90 - this.progresoConexion) / 8));
+    }, 900);
+    this.intentoActual = this.authService.login({ email: this.email.trim(), password: this.password }).pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        clearInterval(this.timerProgreso);
+        this.timerProgreso = undefined;
         this.isLoading = false;
+      }),
+    ).subscribe({
+      next: (_response: LoginResponse) => {
+        this.progresoConexion = 100;
+        this.isLoading = false;
+        this.detenerProgramacion();
         void this.router.navigate(['/elegir-sede']);
       },
       error: (err: ApiProblem) => {
         this.isLoading = false;
         this.error = err?.message || 'Error al iniciar sesión. Verifica tus credenciales.';
+        if (this.esFalloTransitorio(err)) {
+          this.puedeReintentar = true;
+          this.programarReintento();
+        }
       },
     });
+  }
+
+  reintentarAhora(): void {
+    this.detenerProgramacion();
+    this.intentarAcceso();
+  }
+
+  cancelarConexion(): void {
+    this.detenerIntento();
+    this.error = 'Conexión cancelada. Puedes volver a intentar cuando el servidor esté disponible.';
+    this.puedeReintentar = true;
+  }
+
+  private programarReintento(): void {
+    this.detenerProgramacion();
+    this.reintentoAutomatico += 1;
+    const demora = Math.min(3000 * this.reintentoAutomatico, 12000);
+    this.error = `El servidor no respondió. Reintentando automáticamente en ${Math.round(demora / 1000)} s.`;
+    this.timerReintento = setTimeout(() => this.intentarAcceso(), demora);
+  }
+
+  private esFalloTransitorio(err: ApiProblem): boolean {
+    const status = err?.status ?? 0;
+    return status === 0 || status === 408 || status >= 500;
+  }
+
+  private detenerProgramacion(): void {
+    clearTimeout(this.timerReintento);
+    this.timerReintento = undefined;
+  }
+
+  private detenerIntento(): void {
+    this.intentoActual?.unsubscribe();
+    this.intentoActual = undefined;
+    clearInterval(this.timerProgreso);
+    this.timerProgreso = undefined;
+    this.isLoading = false;
+    this.detenerProgramacion();
   }
 
   togglePassword(): void {
@@ -132,6 +210,7 @@ export class LoginComponent implements OnInit {
   @HostListener('window:online')
   onOnline(): void {
     this.online = true;
+    if (this.puedeReintentar && this.email.trim() && this.password) this.reintentarAhora();
   }
 
   @HostListener('window:offline')

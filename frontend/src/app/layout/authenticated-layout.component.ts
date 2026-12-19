@@ -35,6 +35,31 @@ import { RoleAccessService } from '../shared/services/role-access.service';
       }
     </div>
   `,
+  styles: [`
+    .app-shell {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      min-width: 0;
+      width: 100%;
+    }
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: 82px minmax(0, 1fr);
+    }
+    .app-main {
+      grid-column: 2;
+      grid-row: 1;
+      min-width: 0;
+      width: 100%;
+    }
+    @media (max-width: 1024px) {
+      .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .app-main {
+        grid-column: 1;
+      }
+    }
+  `],
 })
 export class AuthenticatedLayoutComponent implements OnInit {
   readonly conversacion = inject(ConversacionService);

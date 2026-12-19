@@ -77,11 +77,11 @@
           <span>Cantidad</span>
           <strong>{{ ventasHoyCantidad }}</strong>
         </div>
-        <div class="resumen-dato grande">
+        <div class="resumen-dato grande monto-sensitive">
           <span>Monto total</span>
           <strong>{{ ventasHoyMonto | pen }}</strong>
         </div>
-        <div class="resumen-dato">
+        <div class="resumen-dato monto-sensitive">
           <span>Ticket promedio</span>
           <strong>{{ ticketPromedio | pen }}</strong>
         </div>
@@ -105,7 +105,7 @@
         </small>
       </div>
       <div class="turno-datos" *ngIf="turnoCaja.abierto">
-        <div class="resumen-dato">
+        <div class="resumen-dato monto-sensitive">
           <span>Monto inicial</span>
           <strong>{{ turnoCaja.montoInicial | pen }}</strong>
         </div>
@@ -122,20 +122,20 @@
           <span>Ventas</span>
           <strong>{{ desempenoMes.ventasCantidad }}</strong>
         </div>
-        <div class="resumen-dato">
+        <div class="resumen-dato monto-sensitive">
           <span>Monto vendido</span>
           <strong>{{ desempenoMes.ventasMonto | pen }}</strong>
         </div>
-        <div class="resumen-dato">
+        <div class="resumen-dato monto-sensitive">
           <span>Ticket promedio</span>
           <strong>{{ desempenoMes.ticketPromedio | pen }}</strong>
         </div>
-        <div class="resumen-dato">
+        <div class="resumen-dato monto-sensitive">
           <span>Comisiones</span>
           <strong>{{ desempenoMes.comisionesMonto | pen }}</strong>
           <small>{{ desempenoMes.comisionesEstado }}</small>
         </div>
-        <div class="resumen-dato sueldo">
+        <div class="resumen-dato sueldo monto-sensitive">
           <span>Sueldo base</span>
           <strong>{{ desempenoMes.sueldoBase | pen }}</strong>
         </div>

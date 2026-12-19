@@ -103,4 +103,21 @@ class RateLimitFilterTest {
 
         assertEquals(200, res.getStatus());
     }
+
+    @Test
+    void continuidadUsaElBucketEstrictoDeQrPublico() throws Exception {
+        RateLimitFilter filter = new RateLimitFilter(30, 60, 1, 60);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/api/v1/sesiones/continuidad/redimir");
+        request.setMethod("POST");
+        request.setRemoteAddr("10.0.0.4");
+        MockHttpServletResponse first = new MockHttpServletResponse();
+        MockHttpServletResponse second = new MockHttpServletResponse();
+
+        filter.doFilter(request, first, chain);
+        filter.doFilter(request, second, chain);
+
+        assertEquals(200, first.getStatus());
+        assertEquals(429, second.getStatus());
+    }
 }

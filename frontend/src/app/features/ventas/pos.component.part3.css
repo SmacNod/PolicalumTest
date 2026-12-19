@@ -1494,3 +1494,26 @@
 }
 
 .pos .fichas .ficha-copy { container-type: inline-size; }
+
+/* Controles operativos: el tamaño táctil no depende del breakpoint. */
+.pos .pos-head .pasos li button,
+.pos .pos-acciones .btn,
+.pos .pos-acciones .caja-pendiente,
+.pos .tabs button,
+.pos .stepper button,
+.pos .quitar,
+.pos .guardar button,
+.pos .vista-catalogo button {
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .pos {
+    padding-bottom: calc(170px + env(safe-area-inset-bottom));
+  }
+
+  .ticket-mini {
+    bottom: calc(96px + max(8px, env(safe-area-inset-bottom)));
+    min-height: 52px;
+  }
+}
