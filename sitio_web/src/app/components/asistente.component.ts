@@ -26,7 +26,7 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
   selector: 'app-asistente',
   imports: [ReactiveFormsModule],
   template: `
-    <div class="flotantes" [class.lanzador-oculto]="lanzadorOculto">
+    <div class="flotantes flotantes-horizontal" [class.lanzador-oculto]="lanzadorOculto">
       @if (abierto()) {
         <section class="chat-panel" role="dialog" aria-label="Chat con ventas">
           <header>

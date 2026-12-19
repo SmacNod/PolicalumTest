@@ -96,6 +96,7 @@ export class CmsStore {
   }
 
   private escuchar(): void {
+    if (environment.apiMode === 'mock') return;
     if (typeof EventSource === 'undefined') return;
     this.eventos = new EventSource(`${environment.apiUrl}/api/v1/public/cms/eventos`);
     this.eventos.addEventListener('cms', () => {
