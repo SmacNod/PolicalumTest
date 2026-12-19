@@ -15,7 +15,11 @@ test('multifuncional can reach operational modules', async ({ page }) => {
   } else {
     await expect(page.locator('.app-sidebar')).toBeVisible();
   }
-  await expect(page.locator('.app-navbar a[href="/ventas/pos"]')).toBeVisible();
+  const pos = page.locator('.app-sidebar a[href="/ventas/pos"]');
+  if (page.viewportSize()!.width <= 1024) {
+    await page.getByRole('button', { name: 'Abrir menú principal' }).click();
+  }
+  await expect(pos).toBeVisible();
 });
 
 test('multifuncional is denied an admin-only route', async ({ page }) => {

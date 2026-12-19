@@ -38,3 +38,45 @@ test('login and POS do not create global horizontal overflow', async ({ page }) 
     document.body.scrollWidth - document.documentElement.clientWidth,
   ))).toBeLessThanOrEqual(2);
 });
+
+test('authenticated shell owns its viewport and keeps navigation fixed to the edge', async ({ page }) => {
+  await loginAs(page, 'ROLE_ADMIN');
+  await page.goto('/modules/turnos-caja');
+  await expect(page.locator('.caja-pagina')).toBeVisible();
+
+  const metrics = await page.evaluate(() => {
+    const shell = document.querySelector('.app-shell') as HTMLElement;
+    const sidebar = document.querySelector('.app-sidebar') as HTMLElement;
+    const nav = sidebar.querySelector('.sidebar-scroll') as HTMLElement;
+    const footer = sidebar.querySelector('.sidebar-footer') as HTMLElement;
+    const main = document.querySelector('.app-main') as HTMLElement;
+    const content = document.querySelector('.app-content') as HTMLElement;
+    return {
+      viewport: innerWidth,
+      shellHeight: shell.getBoundingClientRect().height,
+      viewportHeight: innerHeight,
+      sidebarHeight: sidebar.getBoundingClientRect().height,
+      sidebarBottom: sidebar.getBoundingClientRect().bottom,
+      sidebarWidth: sidebar.getBoundingClientRect().width,
+      navOverflow: getComputedStyle(nav).overflowY,
+      contentOverflow: getComputedStyle(content).overflowY,
+      mainWidth: main.getBoundingClientRect().width,
+      footerBottom: footer.getBoundingClientRect().bottom,
+      horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    };
+  });
+
+  expect(metrics.horizontalOverflow).toBeLessThanOrEqual(2);
+  expect(metrics.shellHeight).toBe(metrics.viewportHeight);
+  expect(metrics.sidebarHeight).toBe(metrics.viewportHeight);
+  expect(metrics.sidebarBottom).toBe(metrics.viewportHeight);
+  expect(metrics.footerBottom).toBeLessThanOrEqual(metrics.viewportHeight);
+  expect(metrics.navOverflow).toBe('auto');
+  expect(metrics.contentOverflow).toBe('auto');
+  if (metrics.viewport > 1024) {
+    expect(metrics.sidebarWidth).toBe(260);
+    expect(metrics.mainWidth).toBe(metrics.viewport - 260);
+  } else {
+    expect(metrics.mainWidth).toBe(metrics.viewport);
+  }
+});

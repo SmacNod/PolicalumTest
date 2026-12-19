@@ -85,4 +85,15 @@
       </div>
     </section>
   </nav>
+
+  <footer class="sidebar-footer">
+    <a class="sidebar-account" routerLink="/cuenta/perfil" [title]="userName">
+      <span class="sidebar-account-avatar" aria-hidden="true">{{ initials }}</span>
+      <span class="sidebar-account-copy">
+        <strong>{{ userName }}</strong>
+        <small>{{ userRole }}</small>
+      </span>
+    </a>
+    <app-pwa-controls placement="sidebar"></app-pwa-controls>
+  </footer>
 </aside>

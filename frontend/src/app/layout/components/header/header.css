@@ -1957,7 +1957,7 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .app-header {
     grid-template-columns: minmax(180px, 1fr) auto;
     min-height: 68px;

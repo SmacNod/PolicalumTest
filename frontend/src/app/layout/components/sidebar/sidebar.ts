@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../../services/auth.service';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
+import { PwaControlsComponent } from '../../../shared/components/pwa-controls/pwa-controls.component';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { MarcaService } from '../../../shared/services/marca.service';
 import { CanalWebAvisos } from '../../../shared/services/canal-web-avisos.service';
@@ -18,7 +19,7 @@ const GROUPS_KEY = 'erp-nav-groups';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent],
+  imports: [CommonModule, RouterModule, IconComponent, PwaControlsComponent],
   templateUrl: './sidebar.html',
   styleUrls: ['./sidebar.css'],
 })
@@ -57,8 +58,21 @@ export class SidebarComponent implements OnInit, OnDestroy {
       filter((event) => event instanceof NavigationEnd),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe((event) => {
+      this.layout.closeMobile();
       this.expandActive((event as NavigationEnd).urlAfterRedirects);
     });
+  }
+
+  get userName(): string {
+    return this.auth.getCurrentUser()?.nombre || 'Usuario';
+  }
+
+  get userRole(): string {
+    return this.auth.getCurrentUser()?.rol === 'ROLE_ADMIN' ? 'Administrador' : 'Multifuncional';
+  }
+
+  get initials(): string {
+    return this.userName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || 'U';
   }
 
   private construirSecciones(): void {
@@ -91,8 +105,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   toggleSidebar(): void {
-    if (window.innerWidth <= 640) this.layout.closeMobile();
-    else if (window.innerWidth <= 1024) this.layout.toggleMobile();
+    if (window.innerWidth <= 1024) this.layout.closeMobile();
     else this.layout.toggleCollapsed();
   }
 
