@@ -1,7 +1,7 @@
 <section class="section page-intro">
   <p class="kicker">Carrito</p>
   <h1>Tu proyecto empieza aquí.</h1>
-  <p class="lead">Reúne tus materiales, revisa las cantidades y coordina tu pedido con nuestro equipo. Sin pagos en línea.</p>
+  <p class="lead">Reúne tus materiales, revisa las cantidades y continúa a una cotización o al checkout validado por el ERP.</p>
 </section>
 
 @if (carrito.lineas | async; as lineas) {
@@ -10,7 +10,7 @@
   } @else {
     <div class="lines">
       @for (linea of lineas; track $index) {
-        <article class="panel line">
+        <article class="panel line" [attr.data-line-index]="$index">
           @if (media(linea.imagenUrl); as imagen) {
             <img class="thumb" [src]="imagen" [alt]="linea.nombre" />
           } @else {
@@ -24,13 +24,21 @@
           </div>
           <div>
             <strong>{{ pen(linea.precio * linea.cantidad) }}</strong>
-            <button type="button" class="btn btn-line btn-sm" (click)="carrito.quitar($index)">Quitar</button>
+            @if (porEliminar() === $index) {
+              <div class="remove-confirm" role="alert">
+                <p>¿Quitar {{ linea.nombre }} de la selección?</p>
+                <button type="button" class="btn btn-line btn-sm" (click)="cancelarEliminar()">Mantener producto</button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="confirmarEliminar($index)">Eliminar producto</button>
+              </div>
+            } @else {
+              <button type="button" class="btn btn-line btn-sm btn-delete" (click)="pedirEliminar($index)">Quitar producto</button>
+            }
           </div>
         </article>
       }
     </div>
     @if (carrito.total | async; as total) {
-      <div class="section-head" style="margin-top:1rem">
+      <div class="section-head cart-total-block" style="margin-top:1rem">
         <h2>Total aproximado {{ pen(total) }}</h2>
         <div class="hero-actions no-print">
           <button type="button" class="btn btn-wa" (click)="compra.comprar(total)" [disabled]="compra.enviando() || hayNoDisponibles(lineas)">
@@ -40,6 +48,7 @@
             <span class="btn btn-primary" aria-disabled="true">Solicitar cotización</span>
           } @else {
             <a class="btn btn-primary" routerLink="/cotizar">Solicitar cotización</a>
+            <a class="btn btn-dark" routerLink="/checkout">Comprar con Izipay</a>
           }
         </div>
         @if (compra.aviso()) { <p class="okbox">{{ compra.aviso() }}</p> }

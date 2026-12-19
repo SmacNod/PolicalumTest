@@ -26,7 +26,9 @@ export class PortafolioComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.cms.cambiosPublicos() > 0) this.cargar();
+      const secuencia = this.cms.cambiosPublicos();
+      const invalidacion = this.cms.invalidacion?.();
+      if (secuencia > 0 && (!invalidacion || this.cms.afecta('portafolio'))) this.cargar();
     });
   }
 

@@ -27,7 +27,7 @@
           <option value="QUEJA">Queja</option>
         </select>
       </label>
-      <label class="field"><span>Nombre completo</span><input class="input" formControlName="nombre" autocomplete="name" /></label>
+      <div class="field"><label for="contacto-nombre">Nombre completo</label><input id="contacto-nombre" class="input" formControlName="nombre" autocomplete="name" aria-describedby="contacto-nombre-msg" /><app-field-feedback id="contacto-nombre-msg" [control]="form.controls.nombre" etiqueta="Nombre" [submitted]="intentado()" /></div>
       <div class="libro-par">
         <label class="field"><span>Documento</span>
           <select class="input" formControlName="documentoTipo">
@@ -37,19 +37,19 @@
             <option value="PASAPORTE">Pasaporte</option>
           </select>
         </label>
-        <label class="field"><span>Número</span><input class="input" formControlName="documentoNumero" /></label>
+        <label class="field"><span>Número</span><input class="input" inputmode="numeric" formControlName="documentoNumero" aria-describedby="contacto-documento-msg" /><app-field-feedback id="contacto-documento-msg" [control]="form.controls.documentoNumero" etiqueta="Documento" [submitted]="intentado()" /></label>
       </div>
-      <label class="field"><span>Correo</span><input class="input" type="email" formControlName="correo" autocomplete="email" /></label>
-      <label class="field"><span>Teléfono</span><input class="input" formControlName="telefono" autocomplete="tel" /></label>
+      <div class="field"><label for="contacto-correo">Correo</label><input id="contacto-correo" class="input" type="email" inputmode="email" formControlName="correo" autocomplete="email" aria-describedby="contacto-correo-msg" /><app-field-feedback id="contacto-correo-msg" [control]="form.controls.correo" etiqueta="Correo" ejemplo="nombre@dominio.com" [submitted]="intentado()" /></div>
+      <div class="field"><label for="contacto-telefono">Teléfono</label><input id="contacto-telefono" class="input" type="tel" inputmode="tel" formControlName="telefono" autocomplete="tel" aria-describedby="contacto-telefono-msg" /><app-field-feedback id="contacto-telefono-msg" [control]="form.controls.telefono" etiqueta="Teléfono" ejemplo="+51 999 999 999" [submitted]="intentado()" /></div>
       <label class="field"><span>Empresa</span><input class="input" formControlName="empresa" /></label>
-      <label class="field"><span>Dirección</span><input class="input" formControlName="direccion" autocomplete="street-address" /></label>
+      <div class="field"><label for="contacto-direccion">Dirección</label><input id="contacto-direccion" class="input" formControlName="direccion" autocomplete="street-address" aria-describedby="contacto-direccion-msg" /><app-field-feedback id="contacto-direccion-msg" [control]="form.controls.direccion" etiqueta="Dirección" [submitted]="intentado()" /></div>
       <div class="libro-par">
         <label class="field"><span>Producto o servicio</span><input class="input" formControlName="bien" /></label>
         <label class="field"><span>Monto</span><input class="input" formControlName="monto" placeholder="S/ 0.00" /></label>
       </div>
-      <label class="field"><span>Pedido</span><textarea class="textarea" formControlName="pedido" placeholder="Qué necesitas que hagamos"></textarea></label>
-      <label class="field"><span>Detalle</span><textarea class="textarea" formControlName="mensaje" placeholder="Cuéntanos qué ocurrió"></textarea></label>
-      @if (error()) { <p class="alert">{{ error() }}</p> }
+      <div class="field"><label for="contacto-pedido">Pedido</label><textarea id="contacto-pedido" class="textarea" formControlName="pedido" placeholder="Qué necesitas que hagamos" aria-describedby="contacto-pedido-msg"></textarea><app-field-feedback id="contacto-pedido-msg" [control]="form.controls.pedido" etiqueta="Pedido" [submitted]="intentado()" /></div>
+      <div class="field"><label for="contacto-detalle">Detalle</label><textarea id="contacto-detalle" class="textarea" formControlName="mensaje" placeholder="Cuéntanos qué ocurrió" aria-describedby="contacto-detalle-msg"></textarea><app-field-feedback id="contacto-detalle-msg" [control]="form.controls.mensaje" etiqueta="Detalle" [submitted]="intentado()" /></div>
+      @if (error()) { <p class="form-error-summary" role="alert">{{ error() }}</p> }
       <button type="submit" class="btn btn-primary" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar al libro' }}</button>
     </form>
   }

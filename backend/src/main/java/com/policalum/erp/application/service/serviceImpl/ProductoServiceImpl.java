@@ -67,6 +67,7 @@ public class ProductoServiceImpl implements ProductoService {
     private final FileStorageService fileStorageService;
     private final StockService stockService;
     private final KardexService kardexService;
+    private final CmsPublicador cmsPublicador;
 
     /**
      * {@inheritDoc}
@@ -86,6 +87,7 @@ public class ProductoServiceImpl implements ProductoService {
 
         // ── NUEVO: stock inicial + kardex de apertura (solo en create) ───────
         registrarStockInicialSiAplica(productoGuardado, requestDTO);
+        notificarCambioPublico(requestDTO.tipo());
 
         return productoMapper.toResponseDto(productoGuardado);
     }
@@ -110,6 +112,7 @@ public class ProductoServiceImpl implements ProductoService {
 
         Producto productoActualizado = productoRepository.save(producto);
         descartarImagenAnterior(imagenAnterior, productoActualizado.getImagen());
+        notificarCambioPublico(requestDTO.tipo());
         return productoMapper.toResponseDto(productoActualizado);
     }
 
@@ -166,9 +169,12 @@ public class ProductoServiceImpl implements ProductoService {
                 throw new ValidationException("El producto tiene historial de inventario o ventas y permanece inactivo");
             }
             producto.setActivo(false);
-            return productoMapper.toResponseDto(productoRepository.save(producto));
+            Producto guardado = productoRepository.save(producto);
+            notificarCambioPublico(producto.getTipo());
+            return productoMapper.toResponseDto(guardado);
         }
         productoRepository.delete(producto);
+        notificarCambioPublico(producto.getTipo());
         return null;
     }
 
@@ -181,9 +187,14 @@ public class ProductoServiceImpl implements ProductoService {
         if (codigoSku == null || codigoSku.isBlank()) {
             return true;
         }
+
         return productoRepository.findByCodigoSkuIgnoreCase(codigoSku.trim())
                 .map(producto -> excludeId != null && producto.getId().equals(excludeId))
                 .orElse(true);
+    }
+
+    private void notificarCambioPublico(TipoProducto tipo) {
+        cmsPublicador.publicar(tipo == TipoProducto.SERVICIO ? "servicios" : "catalogo");
     }
 
     /**

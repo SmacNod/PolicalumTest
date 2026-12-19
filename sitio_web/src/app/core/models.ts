@@ -145,3 +145,30 @@ export interface ContactoCreado {
   id: string;
   estado: string;
 }
+
+export interface PedidoWeb {
+  id: string;
+  numero: string;
+  sedeId: string;
+  estadoPedido: string;
+  estadoPago: string;
+  estadoInventario: string;
+  estadoDespacho: string;
+  estadoComprobante: string;
+  subtotal: number;
+  igv: number;
+  despacho: number;
+  total: number;
+  reservaExpira: string;
+  createdAt: string;
+  lineas: Array<{
+    productoId: string; fraccionId?: string; productoNombre: string; fraccionNombre?: string;
+    unidad: string; cantidad: number; precioUnitario: number; subtotal: number;
+  }>;
+}
+
+export interface CoberturaResponse {
+  productoId: string; productoNombre: string; planchas: number; filas: number; columnas: number;
+  orientacion: string; areaSolicitadaMetros: number; areaCubiertaMetros: number;
+  mermaEstimadaPorcentaje: number; subtotalReferencial: number; estimacion: boolean;
+}

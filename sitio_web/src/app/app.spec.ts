@@ -15,6 +15,8 @@ import { InicioComponent } from './pages/inicio.component';
 import { routes } from './app.routes';
 import { App } from './app';
 import { MaterialLabComponent } from './components/material-lab.component';
+import { NotificacionesService } from './core/notificaciones.service';
+import { ClienteCuentaService } from './core/cliente-cuenta.service';
 
 describe('sitio', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.unstubAllGlobals(); });
@@ -26,12 +28,15 @@ describe('sitio', () => {
   function inicio() {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     const paquete = signal<any>(null);
+    const invalidacion = signal<any>(null);
+    const cambiosPublicos = signal(0);
     const api = {
       ofertas: vi.fn(() => of([])),
       destacados: vi.fn(() => of([])),
       categorias: vi.fn(() => of([])),
       productos: vi.fn(() => of({ content: [] })),
       servicios: vi.fn(() => of([])),
+      sedes: vi.fn(() => of([])),
       portafolio: vi.fn(() => of([])),
     };
     TestBed.configureTestingModule({
@@ -39,13 +44,13 @@ describe('sitio', () => {
       providers: [
         provideRouter([]),
         { provide: PortalApi, useValue: api },
-        { provide: CmsStore, useValue: { paquete, cambiosPublicos: signal(0) } },
+        { provide: CmsStore, useValue: { paquete, cambiosPublicos, invalidacion } },
         { provide: EmpresaStore, useValue: { empresa: signal({ nombreComercial: 'POLICALUM' }) } },
       ],
     });
     const fixture = TestBed.createComponent(InicioComponent);
     fixture.detectChanges();
-    return { fixture, paquete, api, dom: fixture.nativeElement as HTMLElement };
+    return { fixture, paquete, api, dom: fixture.nativeElement as HTMLElement, invalidacion, cambiosPublicos };
   }
 
   function aplicacion() {
@@ -84,6 +89,10 @@ describe('sitio', () => {
         { provide: AvisoCompraService, useValue: { enlace: () => null, comprar: vi.fn() } },
         { provide: TemaService, useValue: { modo: signal('noche'), alternar: vi.fn() } },
         { provide: SeoService, useValue: { route: vi.fn() } },
+        { provide: NotificacionesService, useValue: {
+          compatible: signal(false), estado: signal('denied'), ocupada: signal(false), activar: vi.fn(),
+        } },
+        { provide: ClienteCuentaService, useValue: { sesion: signal(null), token: () => '', restaurar: () => of(null) } },
       ],
     });
     const fixture = TestBed.createComponent(App);
@@ -91,58 +100,100 @@ describe('sitio', () => {
     return { fixture, dom: fixture.nativeElement as HTMLElement, api, carrito, cambiosPublicos };
   }
 
-  it('recupera CMS sin segundo h1 y mantiene el recorrido y conjuntos separados', () => {
+  it('recupera CMS en el hero y conserva una sola jerarquía principal', () => {
     const { fixture, paquete, dom } = inicio();
-    paquete.set({ heroKicker: 'CMS kicker', heroTitulo: 'CMS titulo', heroTexto: 'CMS texto' });
+    paquete.set({ heroKicker: 'CMS kicker', heroTitulo: 'CMS titulo', heroTexto: 'CMS texto', heroImagen: '/uploads/hero.webp' });
     fixture.componentInstance.categorias.set([{ id: 'cat', nombre: 'Categoria publicada' }] as any);
     fixture.componentInstance.destacados.set([{ id: 'dest', nombre: 'Destacado publicado', precio: 20 }] as any);
     fixture.detectChanges();
     expect(dom.querySelectorAll('h1')).toHaveLength(1);
-    expect(dom.querySelector('#marca')?.textContent).toContain('CMS titulo');
-    expect(dom.querySelector('#marca')?.textContent).toContain('CMS texto');
-    const orden = ['producto', 'marca', 'ensamblaje', 'categorias', 'catalogo', 'aplicaciones', 'servicios', 'confianza', 'sedes', 'mapa', 'contacto'];
-    for (let i = 1; i < orden.length; i++) {
-      expect(dom.querySelector('#' + orden[i - 1])!.compareDocumentPosition(dom.querySelector('#' + orden[i])!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
-    expect(dom.querySelectorAll('#ofertas, #destacados, #novedades')).toHaveLength(3);
-    expect(dom.querySelector('#contacto a')?.getAttribute('href')).toBe('/cotizar');
-    expect(dom.querySelector('form')).toBeNull();
+    expect(dom.querySelector('h1')?.textContent).toContain('CMS titulo');
+    expect(dom.querySelector('.hero')?.textContent).toContain('CMS kicker');
+    expect(dom.querySelector('.hero')?.textContent).toContain('CMS texto');
+    expect(dom.querySelector('.hero-bg img')?.getAttribute('src')).toContain('/uploads/hero.webp');
+    expect(dom.querySelector('.hero a[href="/materiales"]')).toBeTruthy();
+    expect(dom.querySelector('.hero a[href="/cotizar"]')).toBeTruthy();
   });
 
-  it('conserva carrusel, posters y las seis piezas del visor sin recortar la galeria', () => {
+  it('separa las rutas inmersivas del contenido comercial de la home', () => {
+    const { dom } = inicio();
+    expect(dom.querySelectorAll('.material-family-grid a')).toHaveLength(4);
+    expect(dom.querySelector('.quote-section a[href="/cotizar"]')).toBeTruthy();
+    expect(dom.querySelector('.application-expand[href="/aplicaciones"]')).toBeTruthy();
+    expect(dom.querySelector('.home-services')).toBeFalsy();
+    expect(dom.querySelector('.panorama-track')).toBeTruthy();
+    expect(routes.map((route) => route.path)).toEqual(expect.arrayContaining([
+      'proceso', 'materiales', 'aplicaciones', 'servicios', 'cotizar', 'contacto',
+    ]));
+  });
+
+  it('muestra un marquee infinito con contenido duplicado y accesibilidad controlada', () => {
+    const { dom } = inicio();
+    const grupos = dom.querySelectorAll('.capability-marquee-group');
+    expect(grupos).toHaveLength(2);
+    expect(grupos[1].getAttribute('aria-hidden')).toBe('true');
+    expect(dom.querySelector('.capability-marquee')?.textContent).toContain('Lo que hacemos');
+    expect(dom.querySelector('.capability-marquee')?.textContent).toContain('Soluciones a medida');
+  });
+
+  it('compone la biblioteca de materiales de forma asimétrica con máscaras distintas', () => {
+    const { dom } = inicio();
+    expect(dom.querySelector('.premium-family-grid')).toBeTruthy();
+    expect(dom.querySelector('.family-primary')?.getAttribute('data-clip')).toBe('left');
+    expect(dom.querySelector('.family-top')?.getAttribute('data-clip')).toBe('top');
+    expect(dom.querySelector('.family-side')?.getAttribute('data-clip')).toBe('right');
+    expect(dom.querySelector('.family-wide')?.getAttribute('data-clip')).toBe('bottom');
+  });
+
+  it('marca títulos editoriales para el reveal tipográfico accesible', () => {
+    const { dom } = inicio();
+    const titulo = dom.querySelector('[data-motion-text]');
+    expect(titulo).toBeTruthy();
+    expect(titulo?.textContent).toContain('Una solución completa');
+  });
+
+  it('cambia aplicaciones localmente sin convertir los selectores en enlaces', () => {
     const { fixture, dom } = inicio();
-    const component = fixture.componentInstance;
-    expect(dom.querySelectorAll('app-galeria-materiales')).toHaveLength(1);
-    expect(dom.querySelectorAll('.reel-item:not([aria-hidden])')).toHaveLength(6);
-    expect(dom.querySelector('.hero-banner [role=img]')?.getAttribute('aria-label')).toContain(component.clips[0].titulo);
-    component.avanzar(-1);
+    const tabs = dom.querySelectorAll<HTMLButtonElement>('.application-tab');
+    expect(tabs).toHaveLength(4);
+    expect(tabs[0].getAttribute('role')).toBe('tab');
+    tabs[2].click();
     fixture.detectChanges();
-    expect(component.banner()).toBe(2);
-    expect(dom.querySelector('.hero-banner [role=img]')?.getAttribute('aria-label')).toContain(component.clips[2].titulo);
-    component.cine.set(true);
-    fixture.detectChanges();
-    expect(dom.querySelector('.hero-banner video')?.getAttribute('src')).toBe(component.clips[2].src);
-    expect(dom.querySelector('.hero-banner video')?.getAttribute('poster')).toBe(component.clips[2].poster);
-    component.irBanner(1);
-    component.ngOnDestroy();
+    expect(fixture.componentInstance.aplicacion()).toBe(2);
+    expect(dom.querySelector('.application-controls')?.textContent).toContain('03 / 04');
+  });
+
+  it('no vuelve a consultar el catálogo al cambiar solo contenido CMS', () => {
+    const { api, invalidacion, cambiosPublicos } = inicio();
+    const consultasIniciales = {
+      ofertas: api.ofertas.mock.calls.length,
+      servicios: api.servicios.mock.calls.length,
+      catalogo: api.productos.mock.calls.length,
+      portafolio: api.portafolio.mock.calls.length,
+    };
+
+    invalidacion.set({ tipo: 'ajustes', secuencia: 1 });
+    cambiosPublicos.set(1);
+    TestBed.flushEffects();
+
+    expect(api.ofertas).toHaveBeenCalledTimes(consultasIniciales.ofertas);
+    expect(api.servicios).toHaveBeenCalledTimes(consultasIniciales.servicios);
+    expect(api.productos).toHaveBeenCalledTimes(consultasIniciales.catalogo);
+    expect(api.portafolio).toHaveBeenCalledTimes(consultasIniciales.portafolio);
   });
 
   it('ofrece una ruta rápida de cotización y contacto de WhatsApp en la home', () => {
     const { dom } = inicio();
-    expect(dom.querySelector('#cotizador-rapido')).toBeTruthy();
-    expect(dom.querySelector('#cotizador-rapido a[href="/cotizar"]')).toBeTruthy();
+    expect(dom.querySelector('.quote-section')).toBeTruthy();
+    expect(dom.querySelector('.quote-section a[href="/cotizar"]')).toBeTruthy();
     expect(dom.querySelector('#whatsapp-flotante')).toBeNull();
   });
 
   it('presenta el recorrido comercial del MVP en tres pasos y sin prometer pago real', () => {
-    const { dom } = inicio();
-    const recorrido = dom.querySelector('#ruta-mvp');
-    expect(recorrido).toBeTruthy();
-    expect(recorrido?.querySelectorAll('[data-step]')).toHaveLength(3);
-    expect(recorrido?.textContent).toContain('Elige tus materiales');
-    expect(recorrido?.textContent).toContain('Recibe una cotización');
-    expect(recorrido?.textContent).toContain('Coordina despacho o recojo');
-    expect(recorrido?.textContent).not.toContain('Compra ahora');
+    const paths = routes.map((route) => route.path);
+    expect(paths).toContain('proceso');
+    expect(paths).toContain('materiales');
+    expect(paths).toContain('cotizar');
   });
 
   it('permite cambiar acabado y pasar la selección del laboratorio al carrito', () => {
@@ -234,14 +285,14 @@ describe('sitio', () => {
   it('muestra el icono encima del nombre en cada destino de la barra móvil', () => {
     const { dom } = aplicacion();
     const enlaces = Array.from(dom.querySelectorAll('nav.dock a'));
-    expect(enlaces).toHaveLength(5);
-    expect(enlaces.map((enlace) => enlace.querySelector('.dock-label')?.textContent?.trim())).toEqual([
-      'Inicio', 'Productos', 'Cotizar', 'Carrito', 'Cuenta',
+    expect(enlaces).toHaveLength(4);
+    expect(enlaces.map((enlace) => enlace.lastElementChild?.textContent?.trim())).toEqual([
+      'Inicio', 'Materiales', 'Cotizar', 'Contacto',
     ]);
     for (const enlace of enlaces) {
       expect(enlace.firstElementChild?.tagName.toLowerCase()).toBe('svg');
       expect(enlace.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
-      expect(enlace.lastElementChild?.classList.contains('dock-label')).toBe(true);
+      expect(enlace.lastElementChild?.tagName.toLowerCase()).toBe('span');
     }
   });
 

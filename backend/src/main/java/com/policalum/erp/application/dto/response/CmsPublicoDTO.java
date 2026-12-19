@@ -2,6 +2,8 @@ package com.policalum.erp.application.dto.response;
 
 import com.policalum.erp.application.dto.request.ColoresSitioDTO;
 import com.policalum.erp.application.dto.request.DiaAtencionDTO;
+import com.policalum.erp.application.dto.request.CmsEnlaceDTO;
+import com.policalum.erp.application.dto.request.CmsFooterGrupoDTO;
 import java.util.List;
 
 public record CmsPublicoDTO(
@@ -27,6 +29,16 @@ public record CmsPublicoDTO(
         String heroKicker,
         String heroTitulo,
         String heroTexto,
+        String heroImagen,
+        String heroCtaPrincipal,
+        String heroRutaPrincipal,
+        String heroCtaSecundaria,
+        String heroRutaSecundaria,
+        List<CmsEnlaceDTO> navegacion,
+        List<CmsFooterGrupoDTO> footerGrupos,
+        String seoTitulo,
+        String seoDescripcion,
+        String seoImagen,
         String materialesKicker,
         String materialesTitulo,
         String materialesTexto,
@@ -34,5 +46,17 @@ public record CmsPublicoDTO(
         AtencionPublicaDTO atencion,
         List<DiaAtencionDTO> dias,
         String avisoImagen,
-        ColoresSitioDTO colores
-) {}
+        ColoresSitioDTO colores,
+        String revision
+) {
+    public CmsPublicoDTO conRevision(String valor) {
+        return new CmsPublicoDTO(
+                primaryColor, secondaryColor, baseFontSize, themeMode, aviso, avisoActivo, banner, resumen,
+                horarioSemana, horarioSabado, facebook, instagram, linkedin, youtube, correoSoporte,
+                textoPrivacidad, textoTerminos, textoGarantia, textoFaq, heroKicker, heroTitulo, heroTexto, heroImagen,
+                heroCtaPrincipal, heroRutaPrincipal, heroCtaSecundaria, heroRutaSecundaria, navegacion, footerGrupos,
+                seoTitulo, seoDescripcion, seoImagen,
+                materialesKicker, materialesTitulo, materialesTexto, materiales, atencion, dias, avisoImagen,
+                colores, valor);
+    }
+}

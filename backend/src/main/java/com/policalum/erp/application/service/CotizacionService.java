@@ -13,6 +13,7 @@ import com.policalum.erp.application.dto.response.FormatoCotizacionDTO;
 import com.policalum.erp.application.dto.response.VentaProcesadaResponseDTO;
 import com.policalum.erp.application.dto.response.VistaCotizacionDTO;
 import com.policalum.erp.domain.enums.EstadoCotizacion;
+import com.policalum.erp.domain.model.Cliente;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,9 @@ public interface CotizacionService {
 
     /** Recibe un carrito del portal, recalcula precios y la deja pendiente para ventas. */
     CotizacionResponseDTO crearDesdeWeb(CotizacionWebRequestDTO request);
+    CotizacionResponseDTO crearDesdeWeb(CotizacionWebRequestDTO request, Cliente clienteCuenta);
+    List<CotizacionListadoDTO> listarCliente(UUID clienteId);
+    CotizacionResponseDTO obtenerCliente(UUID clienteId, UUID cotizacionId);
 
     /** Formato vigente: utilidad, movilidad por distrito y otros cargos. */
     FormatoCotizacionDTO formatoPublico();
@@ -62,6 +66,7 @@ public interface CotizacionService {
 
     /** Accepts an issued quotation. */
     CotizacionResponseDTO aceptar(UUID id);
+    CotizacionResponseDTO aceptarCliente(UUID clienteId, UUID id);
 
     /** Rejects an issued quotation with an auditable reason. */
     CotizacionResponseDTO rechazar(UUID id, RechazarCotizacionRequestDTO request);

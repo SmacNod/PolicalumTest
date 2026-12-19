@@ -4,6 +4,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import com.policalum.erp.infrastructure.config.SoltarConexion;
+import com.policalum.erp.domain.model.CmsEvento;
+import com.policalum.erp.infrastructure.repository.CmsEventoRepository;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -22,6 +25,7 @@ class CmsPublicadorTest {
 
     @Mock CacheManager cacheManager;
     @Mock SoltarConexion soltarConexion;
+    @Mock CmsEventoRepository eventos;
     @InjectMocks CmsPublicador publicador;
 
     @AfterEach
@@ -39,6 +43,8 @@ class CmsPublicadorTest {
         publicador.publicar("ajustes");
 
         verify(cache).clear();
+        verify(eventos).save(org.mockito.ArgumentMatchers.argThat(evento ->
+                evento.getTipo().equals("ajustes") && evento.getId() == null));
     }
 
     @Test
@@ -54,5 +60,6 @@ class CmsPublicadorTest {
             sincronizacion.afterCommit();
         }
         verify(cache).clear();
+        verify(eventos).save(any(CmsEvento.class));
     }
 }

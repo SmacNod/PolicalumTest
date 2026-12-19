@@ -1,0 +1,137 @@
+@if (sesion(); as cliente) {
+  <section class="account-page">
+    <div class="account-session-shell">
+      <aside class="account-session-visual">
+        <img src="/images/premium-2027/hero-architectural-large.webp" alt="" loading="eager" />
+        <div>
+          <span class="eyebrow">Tu espacio comercial</span>
+          <h1>Todo tu proyecto,<br>en un solo lugar.</h1>
+          <p>Consulta cotizaciones, pedidos, pagos y documentos con la misma información que usa el equipo comercial.</p>
+        </div>
+      </aside>
+      <article class="account-session-card">
+        <span class="eyebrow">Sesión activa</span>
+        <h2>{{ cliente.nombre }}</h2>
+        <p class="account-session-email">{{ cliente.email }}</p>
+        <dl>
+          <div><dt>Documento</dt><dd>{{ cliente.documento }}</dd></div>
+          <div><dt>Origen</dt><dd>Cuenta segura del sitio POLICALUM</dd></div>
+        </dl>
+        <div class="account-session-actions">
+          <a class="btn btn-primary" routerLink="/seguimiento">Ver mis pedidos y cotizaciones</a>
+          <a class="btn" routerLink="/cotizar">Crear nueva cotización</a>
+          <button type="button" class="btn btn-line" (click)="cerrar()">Cerrar sesión</button>
+        </div>
+      </article>
+    </div>
+  </section>
+} @else {
+  <section class="account-page account-auth-page">
+    <div class="auth-stage" [attr.data-mode]="registro() ? 'register' : 'login'">
+      <aside class="auth-visual">
+        <img src="/images/premium-2027/hero-architectural-large.webp" width="2560" height="1707" alt="" fetchpriority="high" />
+        <div class="auth-visual-shade" aria-hidden="true"></div>
+        <div class="auth-brand">
+          <span class="eyebrow">Espacio de clientes</span>
+          <h1>{{ registro() ? 'Una cuenta para construir con continuidad.' : 'Tu proyecto, siempre a la vista.' }}</h1>
+          <p>{{ cms.paquete()?.resumen || 'Cotiza, compra y consulta el avance de tus pedidos con datos conectados al ERP.' }}</p>
+          <ul>
+            <li>Precios y disponibilidad publicados.</li>
+            <li>Cotizaciones y pedidos vinculados.</li>
+            <li>Sesión segura para este sitio, separada del ERP interno.</li>
+          </ul>
+        </div>
+        <div class="auth-visual-contact">
+          @if (marca.empresa().telefono) { <a [href]="'tel:' + marca.empresa().telefono">{{ marca.empresa().telefono }}</a> }
+          <span>{{ cms.paquete()?.horarioSemana || 'Atención comercial en Trujillo' }}</span>
+        </div>
+      </aside>
+
+      <main class="auth-panel">
+        <div class="auth-panel-top">
+          <a routerLink="/" class="auth-home-link">← Volver al inicio</a>
+          <div class="auth-mode-switch" role="group" aria-label="Tipo de acceso">
+            <button type="button" [class.active]="!registro()" [attr.aria-pressed]="!registro()" (click)="cambiarAcceso(false)">Ingresar</button>
+            <button type="button" [class.active]="registro()" [attr.aria-pressed]="registro()" (click)="cambiarAcceso(true)">Crear cuenta</button>
+          </div>
+        </div>
+
+        <div class="auth-form-wrap">
+          @if (resetToken()) {
+            <span class="eyebrow">Recuperación segura</span>
+            <h2>Crea una contraseña nueva</h2>
+            <p class="auth-intro">Usa una contraseña de al menos 8 caracteres que no utilices en otro servicio.</p>
+            @if (error()) { <p class="form-error-summary" role="alert">{{ error() }}</p> }
+            <form [formGroup]="restablecer" (ngSubmit)="guardarNuevaPassword()">
+              <div class="auth-field">
+                <label for="reset-password">Nueva contraseña</label>
+                <input id="reset-password" class="input" type="password" autocomplete="new-password" formControlName="password" aria-describedby="reset-password-msg">
+                <app-field-feedback id="reset-password-msg" [control]="restablecer.controls.password" etiqueta="Contraseña" [submitted]="intentado()" />
+              </div>
+              <div class="auth-field">
+                <label for="reset-confirm">Confirma la contraseña</label>
+                <input id="reset-confirm" class="input" type="password" autocomplete="new-password" formControlName="confirmPassword" aria-describedby="reset-confirm-msg">
+                <app-field-feedback id="reset-confirm-msg" [control]="restablecer.controls.confirmPassword" etiqueta="Confirmación" [submitted]="intentado()" />
+              </div>
+              <button class="btn btn-primary auth-submit" type="submit" [disabled]="ocupada()">Guardar contraseña</button>
+            </form>
+          } @else if (recuperando()) {
+            <span class="eyebrow">Recuperar acceso</span>
+            <h2>Volvemos a abrir tu cuenta.</h2>
+            <p class="auth-intro">Si el correo está registrado, recibirás un enlace válido durante 30 minutos.</p>
+            @if (error()) { <p class="form-error-summary" role="alert">{{ error() }}</p> }
+            <form [formGroup]="recuperacion" (ngSubmit)="solicitarRecuperacion()">
+              <div class="auth-field">
+                <label for="recover-email">Correo</label>
+                <input id="recover-email" class="input" type="email" inputmode="email" autocomplete="email" formControlName="email" aria-describedby="recover-email-msg">
+                <app-field-feedback id="recover-email-msg" [control]="recuperacion.controls.email" etiqueta="Correo" ejemplo="nombre@dominio.com" [submitted]="intentado()" />
+              </div>
+              <div class="auth-actions">
+                <button class="btn btn-primary auth-submit" type="submit" [disabled]="ocupada()">{{ ocupada() ? 'Enviando…' : 'Enviar enlace' }}</button>
+                <button class="btn btn-line" type="button" (click)="recuperando.set(false)">Volver a ingresar</button>
+              </div>
+            </form>
+          } @else if (!registro()) {
+            <span class="eyebrow">Bienvenido de nuevo</span>
+            <h2>Ingresa a tu cuenta</h2>
+            <p class="auth-intro">Continúa con cotizaciones, pedidos y seguimiento.</p>
+            @if (error()) { <p class="form-error-summary" role="alert">{{ error() }}</p> }
+            <form [formGroup]="login" (ngSubmit)="entrar()">
+              <div class="auth-field">
+                <label for="login-email">Correo</label>
+                <input id="login-email" class="input" type="email" inputmode="email" autocomplete="email" formControlName="email" aria-describedby="login-email-msg" [attr.aria-invalid]="login.controls.email.invalid && (login.controls.email.touched || intentado())">
+                <app-field-feedback id="login-email-msg" [control]="login.controls.email" etiqueta="Correo" ejemplo="nombre@dominio.com" [submitted]="intentado()" />
+              </div>
+              <div class="auth-field">
+                <div class="auth-label-line"><label for="login-password">Contraseña</label><button type="button" (click)="recuperando.set(true); intentado.set(false)">Recuperar contraseña</button></div>
+                <div class="password-control">
+                  <input id="login-password" class="input" [type]="mostrarPassword() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" aria-describedby="login-password-msg" [attr.aria-invalid]="login.controls.password.invalid && (login.controls.password.touched || intentado())">
+                  <button type="button" class="password-toggle" (click)="mostrarPassword.update(v => !v)" [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">{{ mostrarPassword() ? 'Ocultar' : 'Mostrar' }}</button>
+                </div>
+                <app-field-feedback id="login-password-msg" [control]="login.controls.password" etiqueta="Contraseña" [submitted]="intentado()" />
+              </div>
+              <button class="btn btn-primary auth-submit" type="submit" [disabled]="ocupada()">{{ ocupada() ? 'Ingresando…' : 'Ingresar a mi cuenta' }}</button>
+            </form>
+          } @else {
+            <span class="eyebrow">Crea tu cuenta comercial</span>
+            <h2>Comencemos tu proyecto</h2>
+            <p class="auth-intro">Solo pedimos los datos necesarios para identificarte y dar seguimiento a tus operaciones.</p>
+            @if (error()) { <p class="form-error-summary" role="alert">{{ error() }}</p> }
+            <form [formGroup]="alta" (ngSubmit)="crear()">
+              <div class="auth-form-grid">
+                <div class="auth-field"><label for="alta-nombre">Nombre</label><input id="alta-nombre" class="input" formControlName="nombre" autocomplete="given-name" aria-describedby="alta-nombre-msg"><app-field-feedback id="alta-nombre-msg" [control]="alta.controls.nombre" etiqueta="Nombre" [submitted]="intentado()" /></div>
+                <div class="auth-field"><label for="alta-apellidos">Apellidos</label><input id="alta-apellidos" class="input" formControlName="apellidos" autocomplete="family-name" aria-describedby="alta-apellidos-msg"><app-field-feedback id="alta-apellidos-msg" [control]="alta.controls.apellidos" etiqueta="Apellidos" [submitted]="intentado()" /></div>
+                <div class="auth-field auth-field-wide"><label for="alta-email">Correo</label><input id="alta-email" class="input" type="email" inputmode="email" formControlName="email" autocomplete="email" aria-describedby="alta-email-msg"><app-field-feedback id="alta-email-msg" [control]="alta.controls.email" etiqueta="Correo" ejemplo="nombre@dominio.com" [submitted]="intentado()" /></div>
+                <div class="auth-field"><label for="alta-password">Contraseña</label><input id="alta-password" class="input" type="password" minlength="8" formControlName="password" autocomplete="new-password" aria-describedby="alta-password-msg"><app-field-feedback id="alta-password-msg" [control]="alta.controls.password" etiqueta="Contraseña" [submitted]="intentado()" /></div>
+                <div class="auth-field"><label for="alta-confirm-password">Confirma</label><input id="alta-confirm-password" class="input" type="password" minlength="8" formControlName="confirmPassword" autocomplete="new-password" aria-describedby="alta-confirm-msg"><app-field-feedback id="alta-confirm-msg" [control]="alta.controls.confirmPassword" etiqueta="Confirmación" [submitted]="intentado()" /></div>
+                <div class="auth-field auth-field-wide"><label for="alta-telefono">Teléfono <small>Opcional</small></label><input id="alta-telefono" class="input" type="tel" inputmode="tel" formControlName="telefono" autocomplete="tel" aria-describedby="alta-telefono-msg"><app-field-feedback id="alta-telefono-msg" [control]="alta.controls.telefono" etiqueta="Teléfono" ejemplo="+51 999 999 999" [submitted]="intentado()" /></div>
+              </div>
+              <button class="btn btn-primary auth-submit" type="submit" [disabled]="ocupada()">{{ ocupada() ? 'Creando cuenta…' : 'Crear cuenta' }}</button>
+              <p class="auth-legal">Al crear la cuenta aceptas el tratamiento de tus datos según las políticas publicadas por POLICALUM.</p>
+            </form>
+          }
+        </div>
+      </main>
+    </div>
+  </section>
+}

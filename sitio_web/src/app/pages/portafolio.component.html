@@ -12,7 +12,7 @@
 }
 @if (!cargando() && !error() && !obras().length) { <p class="portfolio-state">Próximamente compartiremos nuestros proyectos.</p> }
 @if (!cargando() && !error() && obras().length) {
-<div class="mosaico">
+<div class="mosaico" [attr.data-many]="obras().length > 4" data-motion-horizontal>
   @for (obra of obras(); track obra.id; let i = $index) {
     <button type="button" class="obra {{ ritmo(i) }}" [class.sin-imagen]="!portada(obra)" (click)="abrir(obra)">
       @if (portada(obra); as imagen) {
@@ -43,7 +43,7 @@
       <button type="button" class="x" (click)="cerrar()" aria-label="Cerrar">×</button>
       <div class="escena">
         @if (fotoActual(); as imagen) {
-          <img [src]="imagen" [alt]="obra.titulo" />
+          <img [src]="imagen" [alt]="obra.titulo" [attr.data-photo-index]="fotoIndice()" />
         } @else {
           <div class="hueco" aria-hidden="true"></div>
         }

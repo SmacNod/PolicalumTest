@@ -41,6 +41,7 @@ public interface CotizacionRepository extends JpaRepository<Cotizacion, UUID> {
 
     @EntityGraph(attributePaths = {"sede", "user", "cliente", "venta"})
     List<Cotizacion> findByEstadoAndFechaVigenciaBefore(EstadoCotizacion estado, LocalDate fecha);
+    List<Cotizacion> findByClienteIdOrderByCreatedAtDesc(UUID clienteId);
 
     long countByEstado(EstadoCotizacion estado);
 

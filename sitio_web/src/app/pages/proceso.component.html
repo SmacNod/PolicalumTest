@@ -1,0 +1,48 @@
+<section class="build-story" [attr.data-step]="paso()" data-tone="dark" data-motion-skip aria-label="Construcción por capas de una cubierta">
+  <div class="build-pin">
+    <div class="build-visual">
+      <div class="build-topline"><span>POLICALUM / SISTEMA DE CUBIERTA</span><span>EXPLORA LAS CAPAS</span></div>
+      <div class="roof-model" aria-hidden="true">
+        <div class="model-plane frame"></div>
+        <div class="model-plane panel"></div>
+        <div class="model-plane joint"></div>
+        <div class="model-beam beam-a"></div>
+        <div class="model-beam beam-b"></div>
+        <div class="model-beam beam-c"></div>
+        <div class="fixings"><i class="fixing"></i><i class="fixing"></i><i class="fixing"></i><i class="fixing"></i></div>
+      </div>
+      <div class="build-photo-tag">VISUALIZACIÓN CONCEPTUAL · ELEMENTOS DE UN SISTEMA</div>
+      <div class="build-number">CAPA 0{{ paso() + 1 }} / 04</div>
+    </div>
+    <div class="build-copy">
+      <span class="eyebrow">Ingeniería de cada detalle</span>
+      <h1>{{ pasos[paso()].titulo }}</h1>
+      <p>{{ pasos[paso()].descripcion }}</p>
+      <div class="build-material">
+        <span>Materiales asociados</span>
+        <strong>{{ pasos[paso()].material }}</strong>
+        <a routerLink="/materiales">{{ pasos[paso()].accion }} →</a>
+      </div>
+      <div class="build-step-meta"><span>SECUENCIA DE MONTAJE</span><span>0{{ paso() + 1 }} — 04</span></div>
+      <div class="build-progress"><span [style.width.%]="(paso() + 1) * 25"></span></div>
+      <div class="build-step-list">
+        @for (item of ['Estructura de soporte', 'Plancha de policarbonato', 'Perfiles de unión y cierre', 'Fijaciones y terminación']; track item; let i = $index) {
+          <button class="build-step" [class.active]="paso() === i" [class.completed]="paso() > i"
+            [attr.aria-current]="paso() === i ? 'step' : null" type="button" (click)="seleccionarPaso(i)">
+            <b>0{{ i + 1 }}</b> {{ item }}
+          </button>
+        }
+      </div>
+      <div class="build-nav">
+        <button class="build-next" type="button" (click)="anterior()">← Capa anterior</button>
+        <button class="build-next" type="button" (click)="siguiente()">Siguiente capa →</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section process-route-footer">
+  <div class="wrap hero-actions">
+    <a class="btn btn-primary" routerLink="/materiales">Ver materiales ↗</a>
+    <a class="btn" routerLink="/cotizar">Cotizar este sistema →</a>
+  </div>
+</section>

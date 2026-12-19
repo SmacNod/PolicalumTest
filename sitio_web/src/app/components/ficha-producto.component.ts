@@ -11,7 +11,7 @@ import { VisorProductoComponent } from './visor-producto.component';
   template: `
     <article class="tile" [class.elegida]="enCarrito" [class.lista]="lista">
       <div class="tile-photo" [class.gira]="girando()">
-        <a [routerLink]="['/catalogo', producto.id]" [attr.aria-label]="producto.nombre">
+        <a [routerLink]="['/catalogo', producto.id]" [attr.aria-label]="producto.nombre" (click)="prepararTransicion($event)">
           <app-visor [src]="foto" [alt]="producto.nombre" [nombre]="producto.nombre" />
         </a>
         @if (producto.oferta) {
@@ -82,6 +82,13 @@ export class FichaProductoComponent {
   girar(): void {
     this.girando.set(true);
     window.setTimeout(() => this.girando.set(false), 1100);
+  }
+
+  prepararTransicion(event: Event): void {
+    const enlace = event.currentTarget;
+    if (enlace instanceof HTMLElement && 'startViewTransition' in document) {
+      enlace.closest<HTMLElement>('.tile-photo')?.style.setProperty('view-transition-name', 'product-media');
+    }
   }
 
   sumar(): void {

@@ -1,9 +1,12 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AvisoCompraService } from '../core/aviso-compra.service';
 import { CarritoService } from '../core/carrito.service';
 import { EmpresaStore } from '../core/empresa.store';
 import { LineaChat, PortalApi, mensajeError } from '../core/portal.api';
+import { ClienteCuentaService } from '../core/cliente-cuenta.service';
+import { FieldFeedbackComponent } from '../shared/field-feedback.component';
 
 const FICHA = 'policalum-chat';
 
@@ -24,7 +27,7 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
 
 @Component({
   selector: 'app-asistente',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink, FieldFeedbackComponent],
   template: `
     <div class="flotantes flotantes-horizontal" [class.lanzador-oculto]="lanzadorOculto">
       @if (abierto()) {
@@ -66,16 +69,12 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
               <button type="button" (click)="confirmar(false)">No, soy otra persona</button>
             </div>
           } @else if (!identidad()) {
-            <form class="chat-form" [formGroup]="datos" (ngSubmit)="guardarDatos()">
-              <input class="input" formControlName="nombre" placeholder="Nombre" aria-label="Nombre" />
-              <input class="input" type="email" formControlName="correo" placeholder="Correo" aria-label="Correo" />
-              <input class="input" formControlName="telefono" placeholder="Teléfono" aria-label="Teléfono" />
-              <button type="submit" class="btn btn-primary btn-sm">Continuar</button>
-            </form>
+            <a class="btn btn-primary btn-sm" routerLink="/cuenta">Inicia sesión para hablar con ventas</a>
           } @else {
             <form class="chat-form" [formGroup]="texto" (ngSubmit)="enviar()">
-              <textarea class="textarea" formControlName="mensaje" rows="2" placeholder="Escribe un mensaje" aria-label="Mensaje" (input)="presencia()" (keydown)="tecla($event)"></textarea>
-              <button type="submit" class="btn btn-primary btn-sm" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar' }}</button>
+              <textarea id="chat-mensaje" class="textarea" formControlName="mensaje" rows="2" placeholder="Escribe un mensaje" aria-label="Mensaje" aria-describedby="chat-mensaje-msg" (input)="presencia()" (keydown)="tecla($event)"></textarea>
+              <app-field-feedback id="chat-mensaje-msg" [control]="texto.controls.mensaje" etiqueta="Mensaje" />
+              <button type="submit" class="btn btn-primary btn-sm" [disabled]="enviando() || texto.invalid">{{ enviando() ? 'Enviando...' : 'Enviar' }}</button>
             </form>
           }
         </section>
@@ -112,6 +111,7 @@ export class AsistenteComponent implements OnDestroy {
   private readonly marca = inject(EmpresaStore);
   private readonly carrito = inject(CarritoService);
   private readonly compra = inject(AvisoCompraService);
+  private readonly cuenta = inject(ClienteCuentaService);
   private reloj = 0;
   private ultimaPresencia = 0;
   readonly abierto = signal(false);
@@ -137,7 +137,11 @@ export class AsistenteComponent implements OnDestroy {
   });
 
   constructor() {
-    const ficha = this.leer();
+    const sesion = this.cuenta.sesion();
+    if (sesion) localStorage.removeItem(FICHA);
+    const ficha: FichaChat | null = sesion ? {
+      nombre: sesion.nombre, correo: sesion.email, telefono: sesion.telefono ?? '', empresa: '',
+    } : this.leer();
     if (ficha) {
       this.identidad.set(ficha);
       this.clave.set(ficha.clave ?? '');
@@ -237,7 +241,7 @@ export class AsistenteComponent implements OnDestroy {
       empresa: valor.empresa.trim(),
     };
     this.error.set('');
-    this.api.coincidencias(ficha.correo, ficha.telefono, dispositivo()).subscribe({
+    this.api.coincidencias(ficha.correo, ficha.telefono, dispositivo(), this.cuenta.token()).subscribe({
       next: (coincidencia) => {
         if (!coincidencia.encontrada || !coincidencia.referencia) {
           this.guardar(ficha);
@@ -279,7 +283,7 @@ export class AsistenteComponent implements OnDestroy {
   }
 
   private retomar(referencia: string, ficha: FichaChat): void {
-    this.api.continuarChat({ referencia, correo: ficha.correo, telefono: ficha.telefono, dispositivo: dispositivo() }).subscribe({
+    this.api.continuarChat({ referencia, correo: ficha.correo, telefono: ficha.telefono, dispositivo: dispositivo() }, this.cuenta.token()).subscribe({
       next: (respuesta) => {
         ficha.clave = respuesta.clave;
         this.clave.set(respuesta.clave);
@@ -310,7 +314,7 @@ export class AsistenteComponent implements OnDestroy {
       empresa: quien.empresa || undefined,
       texto: mensaje,
       dispositivo: dispositivo(),
-    }).subscribe({
+    }, this.cuenta.token()).subscribe({
       next: (hilo) => {
         this.enviando.set(false);
         this.clave.set(hilo.clave);
@@ -332,7 +336,7 @@ export class AsistenteComponent implements OnDestroy {
     const ahora = Date.now();
     if (!clave || ahora - this.ultimaPresencia < 2000) return;
     this.ultimaPresencia = ahora;
-    this.api.presenciaChat(clave, activo).subscribe({ error: () => undefined });
+    this.api.presenciaChat(clave, activo, this.cuenta.token()).subscribe({ error: () => undefined });
   }
 
   tecla(event: KeyboardEvent): void {
@@ -373,7 +377,7 @@ export class AsistenteComponent implements OnDestroy {
   private refrescar(): void {
     const clave = this.clave();
     if (!clave) return;
-    this.api.leerChat(clave).subscribe({
+    this.api.leerChat(clave, this.cuenta.token()).subscribe({
       next: (hilo) => {
         const anteriores = this.lineas().filter((linea) => linea.autor === 'EQUIPO').length;
         const actuales = (hilo.lineas ?? []).filter((linea) => linea.autor === 'EQUIPO').length;
@@ -383,7 +387,7 @@ export class AsistenteComponent implements OnDestroy {
         this.equipoEscribiendo.set(hilo.equipoEscribiendo);
         if (this.abierto()) {
           this.noLeidos.set(0);
-          if (hilo.noLeidos > 0) this.api.leerChatCliente(clave).subscribe({ error: () => undefined });
+          if (hilo.noLeidos > 0) this.api.leerChatCliente(clave, this.cuenta.token()).subscribe({ error: () => undefined });
         } else {
           this.noLeidos.set(hilo.noLeidos ?? 0);
         }
@@ -418,7 +422,7 @@ export class AsistenteComponent implements OnDestroy {
   private marcarLeido(): void {
     this.noLeidos.set(0);
     const clave = this.clave();
-    if (clave) this.api.leerChatCliente(clave).subscribe({ error: () => undefined });
+    if (clave) this.api.leerChatCliente(clave, this.cuenta.token()).subscribe({ error: () => undefined });
     this.bajar();
   }
 
@@ -444,7 +448,7 @@ export class AsistenteComponent implements OnDestroy {
   }
 
   private guardar(ficha: FichaChat): void {
-    localStorage.setItem(FICHA, JSON.stringify(ficha));
+    if (!this.cuenta.activa()) localStorage.setItem(FICHA, JSON.stringify(ficha));
     this.identidad.set(ficha);
   }
 

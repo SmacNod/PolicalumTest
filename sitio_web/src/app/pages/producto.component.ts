@@ -11,10 +11,11 @@ import { CmsStore } from '../core/cms.store';
 import { PortalApi, cortePalabras, media, mensajeError, pen } from '../core/portal.api';
 import { ProductoPublico } from '../core/models';
 import { SeoService } from '../core/seo.service';
+import { FieldFeedbackComponent } from '../shared/field-feedback.component';
 
 @Component({
   selector: 'app-producto',
-  imports: [ReactiveFormsModule, RouterLink, VisorProductoComponent, FichaProductoComponent],
+  imports: [ReactiveFormsModule, RouterLink, VisorProductoComponent, FichaProductoComponent, FieldFeedbackComponent],
   templateUrl: './producto.component.html',
 })
 export class ProductoComponent implements OnInit {
@@ -40,7 +41,9 @@ export class ProductoComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.cms.cambiosPublicos() > 0) this.refrescarActual();
+      const secuencia = this.cms.cambiosPublicos();
+      const invalidacion = this.cms.invalidacion?.();
+      if (secuencia > 0 && (!invalidacion || this.cms.afecta('catalogo'))) this.refrescarActual();
     });
   }
 

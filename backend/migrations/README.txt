@@ -1,0 +1,50 @@
+DESPLIEGUE CMS 2027
+
+1. Aplicar 20261219_cms_publicaciones.sql contra PostgreSQL antes de desplegar el backend nuevo.
+2. Montar un disco/volumen persistente para el backend.
+3. Configurar POLICALUM_UPLOADS_BASE_PATH con la ruta absoluta del volumen.
+4. Configurar POLICALUM_UPLOADS_PERSISTENT=true.
+5. Mantener spring.jpa.hibernate.ddl-auto=validate en producción.
+
+El backend en perfil prod no inicia si POLICALUM_UPLOADS_PERSISTENT no es true.
+Los binarios de medios se guardan en el volumen; PostgreSQL conserva metadatos,
+versiones CMS y referencias públicas.
+
+6. Para Izipay, configurar:
+   IZIPAY_ENABLED=true
+   IZIPAY_MERCHANT_CODE
+   IZIPAY_HASH_KEY
+   IZIPAY_PUBLIC_KEY_RSA
+   IZIPAY_SESSION_TOKEN_URL
+   IZIPAY_API_KEY
+   IZIPAY_CHECKOUT_SCRIPT
+   IZIPAY_WEBHOOK_URL
+
+7. Registrar el webhook en Izipay:
+   https://DOMINIO_API/api/v1/public/pagos/izipay/webhook
+
+8. Para WhatsApp Cloud API, configurar:
+   WHATSAPP_ENABLED=true
+   WHATSAPP_PHONE_NUMBER_ID
+   WHATSAPP_ACCESS_TOKEN
+   WHATSAPP_VERIFY_TOKEN
+   WHATSAPP_APP_SECRET
+   WHATSAPP_TEMPLATE_QUOTE_RECEIVED
+   WHATSAPP_TEMPLATE_ORDER_CREATED
+   WHATSAPP_TEMPLATE_PAYMENT_CONFIRMED
+   WHATSAPP_TEMPLATE_ORDER_STATUS
+
+9. Registrar el webhook Meta:
+   https://DOMINIO_API/api/v1/public/webhooks/whatsapp
+
+10. Para correo, configurar:
+    MAIL_ENABLED=true, MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM
+
+11. La sesión cliente usa cookie HttpOnly y no almacena tokens en localStorage.
+12. `POLICALUM_WEB_URL` debe apuntar al dominio público para enlaces de recuperación.
+13. En producción, la cookie cliente usa Secure + SameSite=None; CORS debe incluir el
+    dominio exacto del sitio porque el backend valida también el encabezado Origin.
+
+Las plantillas WhatsApp deben estar creadas y aprobadas en Meta antes de habilitar
+WHATSAPP_ENABLED. Sin credenciales, ninguna integración se considera operativa:
+el backend rechaza inicio de pago o deja la comunicación pendiente sin inventar éxito.

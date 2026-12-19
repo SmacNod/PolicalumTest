@@ -6,6 +6,7 @@ import { CarritoService } from '../core/carrito.service';
 import { EmpresaStore } from '../core/empresa.store';
 import { PortalApi } from '../core/portal.api';
 import { AsistenteComponent } from './asistente.component';
+import { ClienteCuentaService } from '../core/cliente-cuenta.service';
 
 describe('Asistente flotante del sitio', () => {
   afterEach(() => {
@@ -22,6 +23,7 @@ describe('Asistente flotante del sitio', () => {
         { provide: EmpresaStore, useValue: { empresa: signal({}) } },
         { provide: CarritoService, useValue: { snapshot: () => [] } },
         { provide: AvisoCompraService, useValue: { enlace: () => null, comprar: vi.fn() } },
+        { provide: ClienteCuentaService, useValue: { sesion: signal(null) } },
       ],
     });
     const fixture = TestBed.createComponent(AsistenteComponent);

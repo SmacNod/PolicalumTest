@@ -28,4 +28,11 @@ describe('SEO publico', () => {
     expect(data.url).toBeUndefined();
     expect(data.openingHours).toBeUndefined();
   });
+  it('marca como no indexables las rutas incompletas o privadas', () => {
+    seo.route('/seguimiento', 'Seguimiento | POLICALUM');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex,nofollow');
+
+    seo.route('/catalogo', 'Catalogo | POLICALUM');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow');
+  });
 });

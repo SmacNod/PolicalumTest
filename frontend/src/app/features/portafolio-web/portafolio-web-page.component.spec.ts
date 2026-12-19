@@ -93,4 +93,16 @@ describe('PortafolioWebPageComponent', () => {
     expect(component.guardando).toBe(false);
     expect(toasts.error).toHaveBeenCalledOnce();
   });
+
+  it('usa el uploader autorizado por gestión de portafolio', () => {
+    const archivo = new File(['imagen'], 'proyecto.png', { type: 'image/png' });
+    const input = document.createElement('input');
+    Object.defineProperty(input, 'files', { value: [archivo], configurable: true });
+
+    component.subirImagen({ target: input } as unknown as Event);
+
+    const request = http.expectOne(`${environment.apiUrl}/api/v1/portafolio/medios`);
+    expect(request.request.method).toBe('POST');
+    request.flush({ ruta: '/api/v1/public/medios?ruta=sitio/proyecto.png' });
+  });
 });

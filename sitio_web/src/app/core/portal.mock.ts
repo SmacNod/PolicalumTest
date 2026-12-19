@@ -1,5 +1,6 @@
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 import { CategoriaPublica, ContactoCreado, EmpresaPublica, FormatoCotizacion, PaginaPublica, ProductoPublico, ProyectoPublico, SedePublica, ServicioPublico, VistaCotizacion } from './models';
 
 const categorias: CategoriaPublica[] = [
@@ -33,6 +34,28 @@ const empresa: EmpresaPublica = {
   email: 'policalum@hotmail.com',
   whatsapp: '',
 };
+
+let sesionMock: {
+  clienteId: string; nombre: string; email: string; documento: string | null; telefono: string | null; expiresAt: string | null;
+} | null = null;
+const CLAVE_SESION_MOCK = 'policalum-mock-session';
+
+function leerSesionMock() {
+  if (sesionMock) return sesionMock;
+  try {
+    const guardada = localStorage.getItem(CLAVE_SESION_MOCK);
+    sesionMock = guardada ? JSON.parse(guardada) : null;
+  } catch {
+    sesionMock = null;
+  }
+  return sesionMock;
+}
+
+function guardarSesionMock(sesion: typeof sesionMock): void {
+  sesionMock = sesion;
+  if (sesion) localStorage.setItem(CLAVE_SESION_MOCK, JSON.stringify(sesion));
+  else localStorage.removeItem(CLAVE_SESION_MOCK);
+}
 
 const pagina = (content: ProductoPublico[], page = 0): PaginaPublica<ProductoPublico> => ({ content, page, size: content.length, totalElements: content.length, totalPages: 1 });
 
@@ -73,5 +96,57 @@ export const portalMockInterceptor: HttpInterceptorFn = (req, next) => {
   if (req.method === 'POST' && path === '/api/v1/public/contacto') return jsonResponse<ContactoCreado>({ id: 'mock-contacto-001', estado: 'RECIBIDO' });
   if (req.method === 'POST' && path === '/api/v1/public/pedidos-whatsapp') return jsonResponse('mock-pedido-001');
   if (req.method === 'GET' && path === '/api/v1/public/cms') return jsonResponse({ primaryColor: '#7FD6E8', secondaryColor: '#F2A93B', baseFontSize: 16, themeMode: 'noche', aviso: '', avisoActivo: false });
+  if (req.method === 'GET' && path === '/api/v1/public/clientes/sesion') {
+    const sesion = leerSesionMock();
+    return sesion ? jsonResponse(sesion) : throwError(() => new HttpErrorResponse({
+      status: 401, statusText: 'Unauthorized', url: req.url, error: { message: 'Sin sesión' },
+    }));
+  }
+  if (req.method === 'POST' && path === '/api/v1/public/clientes/login') {
+    const body = req.body as Record<string, unknown> | null;
+    guardarSesionMock({ clienteId: 'mock-cliente-1', nombre: 'Cliente de prueba', email: String(body?.['email'] ?? 'cliente@prueba.test'), documento: null, telefono: null, expiresAt: null });
+    return jsonResponse(leerSesionMock());
+  }
+  if (req.method === 'POST' && path === '/api/v1/public/clientes/registro') {
+    const body = req.body as Record<string, unknown> | null;
+    guardarSesionMock({
+      clienteId: 'mock-cliente-1',
+      nombre: `${body?.['nombre'] ?? 'Cliente'} ${body?.['apellidos'] ?? 'Prueba'}`.trim(),
+      email: String(body?.['email'] ?? 'cliente@prueba.test'),
+      documento: null,
+      telefono: String(body?.['telefono'] ?? '') || null,
+      expiresAt: null,
+    });
+    return jsonResponse(leerSesionMock());
+  }
+  if (req.method === 'POST' && path === '/api/v1/public/clientes/logout') {
+    guardarSesionMock(null);
+    return of(new HttpResponse({ status: 204 }));
+  }
+  if (req.method === 'PUT' && path === '/api/v1/public/clientes/perfil') {
+    const body = req.body as Record<string, unknown> | null;
+    guardarSesionMock({ ...(leerSesionMock() ?? { clienteId: 'mock-cliente-1', nombre: 'Cliente de prueba', email: 'cliente@prueba.test', expiresAt: null, telefono: null, documento: null }), documento: String(body?.['numeroDocumento'] ?? ''), telefono: String(body?.['telefono'] ?? '') });
+    return jsonResponse(leerSesionMock());
+  }
+  if (req.method === 'POST' && path === '/api/v1/public/pedidos') {
+    const body = req.body as Record<string, unknown> | null;
+    return jsonResponse({
+      id: 'mock-pedido-1',
+      numero: 'PC-MOCK-0001',
+      sedeId: String(body?.['sedeId'] ?? 'mock-sede-principal'),
+      estadoPedido: 'PENDIENTE_PAGO',
+      estadoPago: 'PENDIENTE',
+      estadoInventario: 'RESERVADO',
+      estadoDespacho: 'PENDIENTE',
+      estadoComprobante: 'PENDIENTE',
+      subtotal: 189,
+      igv: 28.83,
+      despacho: 0,
+      total: 189,
+      reservaExpira: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+      createdAt: new Date().toISOString(),
+      lineas: [],
+    });
+  }
   return next(req);
 };

@@ -137,7 +137,9 @@ export class CatalogoComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.cms.cambiosPublicos() > 0) {
+      const secuencia = this.cms.cambiosPublicos();
+      const invalidacion = this.cms.invalidacion?.();
+      if (secuencia > 0 && (!invalidacion || this.cms.afecta('catalogo'))) {
         this.api.categorias().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: (lista) => this.categorias.set(lista),
           error: () => undefined,
@@ -176,8 +178,18 @@ export class CatalogoComponent implements OnInit {
   }
 
   cambiarVista(lista: boolean): void {
-    this.vistaLista.set(lista);
-    localStorage.setItem('policalum-vista', lista ? 'lista' : 'cuadros');
+    const aplicar = () => {
+      this.vistaLista.set(lista);
+      localStorage.setItem('policalum-vista', lista ? 'lista' : 'cuadros');
+    };
+    const documento = document as Document & {
+      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !documento.startViewTransition) {
+      aplicar();
+      return;
+    }
+    void documento.startViewTransition(aplicar).finished.catch(() => undefined);
   }
 
   ordenar(valor: string): void {

@@ -13,6 +13,7 @@ import java.util.List;
 public class FileStorageProperties {
 
     private String basePath = "./uploads";
+    private boolean persistent;
     private long maxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
     private List<String> allowedExtensions = List.of("pdf", "jpg", "jpeg", "png", "webp");
     private List<String> allowedTypes = List.of("FACTURA", "GUIA_REMISION", "ORDEN_COMPRA", "OTRO");

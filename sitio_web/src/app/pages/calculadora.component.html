@@ -1,0 +1,43 @@
+<section class="mvp-page-hero"><div class="wrap">
+  <span class="eyebrow">Calculadora de cobertura</span>
+  <h1>De metros cuadrados<br><em>a materiales medidos.</em></h1>
+  <p>Calculamos con el largo, ancho efectivo, traslape y merma configurados en el ERP.</p>
+</div></section>
+<section class="section">
+  <div class="wrap quote-shell">
+    <aside class="quote-aside">
+      <span class="eyebrow">Simulación del proyecto</span>
+      <h2>Medidas que sí caben.</h2>
+      <p>La recomendación es estimativa. No reserva stock ni sustituye la revisión técnica.</p>
+      @if (resultado(); as calculo) {
+        <div class="estimator-result">
+          <strong>{{ calculo.planchas }} planchas</strong>
+          <p>{{ calculo.filas }} filas × {{ calculo.columnas }} columnas · {{ calculo.orientacion.toLowerCase() }}</p>
+          <p>{{ calculo.areaSolicitadaMetros }} m² solicitados · merma {{ calculo.mermaEstimadaPorcentaje }} %</p>
+          <p>Presupuesto referencial: <b>{{ pen(calculo.subtotalReferencial) }}</b></p>
+        </div>
+      }
+    </aside>
+    <article class="quote-form">
+      @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+      <form [formGroup]="form" (ngSubmit)="calcular()">
+        <div class="quote-grid">
+          <div class="field-group span-2"><label for="calc-material">Material</label><select id="calc-material" class="select" formControlName="productoId" aria-describedby="calc-material-msg">
+            @for (producto of productos(); track producto.id) { <option [value]="producto.id">{{ producto.nombre }}</option> }
+          </select><app-field-feedback id="calc-material-msg" [control]="form.controls.productoId" etiqueta="Material" [submitted]="intentado()" /></div>
+          <div class="field-group"><label for="calc-largo">Largo (m)</label><input id="calc-largo" class="input" type="number" inputmode="decimal" min=".1" step=".1" formControlName="largo" aria-describedby="calc-largo-msg"><app-field-feedback id="calc-largo-msg" [control]="form.controls.largo" etiqueta="Largo" ejemplo="6.0" [submitted]="intentado()" /></div>
+          <div class="field-group"><label for="calc-ancho">Ancho (m)</label><input id="calc-ancho" class="input" type="number" inputmode="decimal" min=".1" step=".1" formControlName="ancho" aria-describedby="calc-ancho-msg"><app-field-feedback id="calc-ancho-msg" [control]="form.controls.ancho" etiqueta="Ancho" ejemplo="8.0" [submitted]="intentado()" /></div>
+          <div class="field-group"><label for="calc-areas">Número de áreas</label><input id="calc-areas" class="input" type="number" inputmode="numeric" min="1" max="100" formControlName="areas" aria-describedby="calc-areas-msg"><app-field-feedback id="calc-areas-msg" [control]="form.controls.areas" etiqueta="Número de áreas" ejemplo="1" [submitted]="intentado()" /></div>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="calculando()">{{ calculando() ? 'Calculando…' : 'Calcular cobertura' }}</button>
+      </form>
+      @if (resultado()) {
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" (click)="agregar()">Agregar selección al carrito</button>
+          <a class="btn btn-line" routerLink="/cotizar">Continuar a cotización</a>
+        </div>
+        <p class="muted">Estimación, no reserva de inventario. El servidor vuelve a validar stock y precio al crear el pedido.</p>
+      }
+    </article>
+  </div>
+</section>

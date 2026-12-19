@@ -52,6 +52,8 @@ public class CotizacionServiceImpl implements CotizacionService {
     private final AuditService auditService;
     private final ConfiguracionService configuracionService;
     private final FormatoCotizacionService formatoCotizacion;
+    private final EventoNegocioService eventosNegocio;
+    private final CorreoTransaccionalService correo;
 
     @Override
     public CotizacionResponseDTO create(CotizacionRequestDTO request) {
@@ -101,6 +103,11 @@ public class CotizacionServiceImpl implements CotizacionService {
 
     @Override
     public CotizacionResponseDTO crearDesdeWeb(CotizacionWebRequestDTO request) {
+        return crearDesdeWeb(request, clienteWeb(request));
+    }
+
+    @Override
+    public CotizacionResponseDTO crearDesdeWeb(CotizacionWebRequestDTO request, Cliente clienteCuenta) {
         String rucEmpresa = configuracionService.obtenerEmpresa().ruc();
         if (rucEmpresa != null && request.ruc().trim().equals(rucEmpresa.trim())) {
             throw new BusinessException("No puedes cotizar a nombre de la propia empresa");
@@ -108,7 +115,7 @@ public class CotizacionServiceImpl implements CotizacionService {
         Sede sede = sedeRecepcionWeb();
         User receptor = userRepository.findFirstByActivoTrueAndRol_NombreOrderByEmailAsc(RolNombre.ROLE_ADMIN)
                 .orElseThrow(() -> new IllegalStateException("Registra un administrador activo para recibir cotizaciones de la web"));
-        Cliente cliente = clienteWeb(request);
+        Cliente cliente = clienteCuenta;
         Cotizacion cotizacion = Cotizacion.builder()
                 .sede(sede)
                 .user(receptor)
@@ -128,8 +135,39 @@ public class CotizacionServiceImpl implements CotizacionService {
         aplicarCargos(guardada, formatoCotizacion.calcular(guardada.getTotal(), piezas, request.distrito()));
         auditService.registrar("cotizaciones", guardada.getId(), AccionAudit.INSERT,
                 Map.of("estado", guardada.getEstado().name(), "canal", CanalCotizacion.WEB.name(), "total", guardada.getTotal()));
+        eventosNegocio.registrar("QUOTE_CREATED", guardada.getId(), guardada.getId().toString(),
+                guardada.getSede().getId(), "COMERCIAL", Map.of("total", guardada.getTotal(), "estado", guardada.getEstado().name()));
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCommit() {
+                            correo.enviar(cliente.getEmail(), "Cotización " + guardada.getId(),
+                                    "Hemos recibido tu solicitud. Puedes seguir su estado desde tu cuenta.");
+                        }
+                    });
+        } else {
+            correo.enviar(cliente.getEmail(), "Cotización " + guardada.getId(),
+                    "Hemos recibido tu solicitud. Puedes seguir su estado desde tu cuenta.");
+        }
         log.info("Cotización web recibida");
         return response(guardada).sinMargen();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CotizacionListadoDTO> listarCliente(UUID clienteId) {
+        return cotizacionRepository.findByClienteIdOrderByCreatedAtDesc(clienteId).stream()
+                .map(this::listado).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CotizacionResponseDTO obtenerCliente(UUID clienteId, UUID cotizacionId) {
+        Cotizacion cotizacion = obtener(cotizacionId);
+        if (cotizacion.getCliente() == null || !cotizacion.getCliente().getId().equals(clienteId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Cotización no autorizada");
+        }
+        return response(cotizacion).sinMargen();
     }
 
     @Override
@@ -261,8 +299,28 @@ public class CotizacionServiceImpl implements CotizacionService {
         }
         cotizacion.setEstado(EstadoCotizacion.ACEPTADA);
         auditService.registrar("cotizaciones", id, AccionAudit.UPDATE, Map.of("operacion", "aceptacion"));
+        eventosNegocio.registrar("QUOTE_ACCEPTED", id, id.toString(), cotizacion.getSede().getId(),
+                "COMERCIAL", Map.of("estado", cotizacion.getEstado().name(), "total", cotizacion.getTotal()));
         log.info("Cotización {} ACEPTADA", id);
         return response(cotizacion);
+    }
+
+    @Override
+    public CotizacionResponseDTO aceptarCliente(UUID clienteId, UUID id) {
+        Cotizacion cotizacion = obtener(id);
+        if (cotizacion.getCliente() == null || !cotizacion.getCliente().getId().equals(clienteId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Cotización no autorizada");
+        }
+        exigirEstado(cotizacion, EstadoCotizacion.EMITIDA, "aceptar");
+        if (cotizacion.getFechaVigencia().isBefore(LocalDate.now())) {
+            cotizacion.setEstado(EstadoCotizacion.VENCIDA);
+            throw new IllegalStateException("La cotización está vencida");
+        }
+        cotizacion.setEstado(EstadoCotizacion.ACEPTADA);
+        auditService.registrar("cotizaciones", id, AccionAudit.UPDATE, Map.of("operacion", "aceptacion_cliente"));
+        eventosNegocio.registrar("QUOTE_ACCEPTED", id, id.toString(), cotizacion.getSede().getId(),
+                "COMERCIAL", Map.of("estado", cotizacion.getEstado().name(), "origen", "CLIENTE"));
+        return response(cotizacion).sinMargen();
     }
 
     @Override
@@ -273,6 +331,8 @@ public class CotizacionServiceImpl implements CotizacionService {
         cotizacion.setEstado(EstadoCotizacion.RECHAZADA);
         cotizacion.setObservaciones((cotizacion.getObservaciones() == null ? "" : cotizacion.getObservaciones() + "\n") + "Rechazada: " + request.motivo().trim());
         auditService.registrar("cotizaciones", id, AccionAudit.UPDATE, Map.of("operacion", "rechazo", "motivo", request.motivo()));
+        eventosNegocio.registrar("QUOTE_REJECTED", id, id.toString(), cotizacion.getSede().getId(),
+                "COMERCIAL", Map.of("estado", cotizacion.getEstado().name()));
         log.info("Cotización {} RECHAZADA", id);
         return response(cotizacion);
     }

@@ -199,7 +199,7 @@ export class PortafolioWebPageComponent implements OnInit {
     datos.append('archivo', archivo);
     this.subiendo = true;
     this.pintar();
-    this.http.post<{ ruta: string }>(`${environment.apiUrl}/api/v1/cms/medios`, datos).subscribe({
+    this.http.post<{ ruta: string }>(`${environment.apiUrl}/api/v1/portafolio/medios`, datos).subscribe({
       next: (respuesta) => {
         this.subiendo = false;
         if (respuesta?.ruta) this.agregarControl(respuesta.ruta);
@@ -239,12 +239,12 @@ export class PortafolioWebPageComponent implements OnInit {
   }
 
   eliminar(proyecto: ProyectoWeb): void {
-    if (this.eliminandoId || !window.confirm(`¿Eliminar el proyecto "${proyecto.titulo}"? Esta acción no se puede deshacer.`)) return;
+    if (this.eliminandoId || !window.confirm(`¿Despublicar el proyecto "${proyecto.titulo}"? La ficha se conservará en el ERP.`)) return;
     this.eliminandoId = proyecto.id;
     this.http.delete(`${environment.apiUrl}/api/v1/portafolio/${proyecto.id}`).subscribe({
       next: () => {
         this.eliminandoId = null;
-        this.toast.success('Proyecto eliminado.');
+        this.toast.success('Proyecto despublicado. La ficha se conserva en el ERP.');
         this.cargar();
       },
       error: (error: unknown) => {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EmpresaStore } from '../core/empresa.store';
 import { PortalApi } from '../core/portal.api';
 import { ContactoComponent } from './contacto.component';
+import { ClienteCuentaService } from '../core/cliente-cuenta.service';
 
 describe('ContactoComponent local transport', () => {
   let component: ContactoComponent;
@@ -13,6 +14,7 @@ describe('ContactoComponent local transport', () => {
     TestBed.configureTestingModule({ providers: [
       { provide: PortalApi, useValue: { contacto } },
       { provide: EmpresaStore, useValue: {} },
+      { provide: ClienteCuentaService, useValue: { token: () => 'customer-token', sesion: () => null } },
     ] });
     component = TestBed.runInInjectionContext(() => new ContactoComponent());
   });

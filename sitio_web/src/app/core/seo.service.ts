@@ -10,11 +10,14 @@ export class SeoService {
   private readonly title = inject(Title);
 
   route(path: string, title: string): void {
+    const limpio = path.split('?')[0].replace(/\/+$/, '') || '/';
     this.product(null);
     this.update(title, `${title.split(' | ')[0]}. Materiales y atención desde Trujillo. Consulta precio, disponibilidad y cotización con POLICALUM.`);
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     // Runtime URL only: no guessed production domain or canonical for filtered pages.
-    this.meta.updateTag({ property: 'og:url', content: new URL(path.split('?')[0], this.document.location.origin).href });
+    this.meta.updateTag({ property: 'og:url', content: new URL(limpio, this.document.location.origin).href });
+    const privado = new Set(['/cuenta', '/seguimiento', '/500', '/cookies', '/seguridad', '/cambios']);
+    this.meta.updateTag({ name: 'robots', content: privado.has(limpio) ? 'noindex,nofollow' : 'index,follow' });
     this.meta.removeTag("property='og:image'");
     this.json('local-business', {
       '@context': 'https://schema.org', '@type': 'LocalBusiness', name: 'POLICALUM',

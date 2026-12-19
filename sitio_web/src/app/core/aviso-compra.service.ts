@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { CarritoService, enlaceWhatsapp } from './carrito.service';
 import { EmpresaStore } from './empresa.store';
 import { PortalApi, mensajeError, pen } from './portal.api';
+import { ClienteCuentaService } from './cliente-cuenta.service';
 
 /** Abre WhatsApp con el carrito y deja el mismo pedido como aviso en el ERP. */
 @Injectable({ providedIn: 'root' })
@@ -10,6 +11,7 @@ export class AvisoCompraService {
   private readonly carrito = inject(CarritoService);
   private readonly marca = inject(EmpresaStore);
   private firma = '';
+  private readonly cuenta = inject(ClienteCuentaService);
 
   readonly aviso = signal('');
   readonly enviando = signal(false);
@@ -29,6 +31,10 @@ export class AvisoCompraService {
     const enlace = this.enlace(total);
     if (enlace) window.open(enlace, '_blank', 'noopener,noreferrer');
     if (!lineas.length) return;
+    if (!this.cuenta.activa()) {
+      this.aviso.set('Inicia sesión para registrar el pedido en el ERP.');
+      return;
+    }
     const firma = lineas.map((linea) => `${linea.productoId}:${linea.fraccionId ?? ''}:${linea.cantidad}`).join('|');
     if (firma === this.firma) {
       this.aviso.set('Ventas ya tiene esta lista. Te abrimos WhatsApp de nuevo.');
@@ -43,7 +49,7 @@ export class AvisoCompraService {
         fraccionId: linea.fraccionId || null,
         cantidad: linea.cantidad,
       })),
-    }).subscribe({
+    }, this.cuenta.token()).subscribe({
       next: () => {
         this.firma = firma;
         this.enviando.set(false);

@@ -10,8 +10,8 @@
   "orientation": "any",
   "scope": "/",
   "start_url": "/",
-  "theme_color": "#075591",
-  "background_color": "#0b071b",
+  "theme_color": "#1fa2d6",
+  "background_color": "#f3f6fb",
   "categories": ["shopping", "business"],
   "icons": [
     {
@@ -39,6 +39,13 @@
       "short_name": "Catálogo",
       "description": "Busca policarbonatos, perfiles y accesorios.",
       "url": "/catalogo",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Explorar el proceso",
+      "short_name": "Proceso",
+      "description": "Descubre las capas de un sistema de cubierta.",
+      "url": "/proceso",
       "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {

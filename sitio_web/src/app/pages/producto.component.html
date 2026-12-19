@@ -1,7 +1,7 @@
 @if (error()) { <section class="empty-state" role="alert"><p class="kicker">Catálogo</p><h1>No pudimos cargar este material.</h1><p>{{ error() }}</p><a class="btn btn-primary" routerLink="/catalogo">Volver al catálogo</a></section> }
 @if (producto(); as item) {
   <article class="product section">
-    <div class="product-photo">
+    <div class="product-photo" style="view-transition-name: product-media">
       <app-visor [src]="foto(item)" [alt]="item.nombre" [nombre]="item.nombre" />
     </div>
     <div>
@@ -27,10 +27,11 @@
             </select>
           </label>
         }
-        <label class="field">
-          <span>Cantidad</span>
-          <input class="input qty" type="number" min="0.0001" step="0.0001" formControlName="cantidad" />
-        </label>
+        <div class="field">
+          <label for="product-quantity">Cantidad</label>
+          <input id="product-quantity" class="input qty" type="number" inputmode="decimal" min="0.0001" step="0.0001" formControlName="cantidad" aria-describedby="product-quantity-msg" />
+          <app-field-feedback id="product-quantity-msg" [control]="form.controls.cantidad" etiqueta="Cantidad" />
+        </div>
         <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Agregar al carrito</button>
         @if (aviso()) { <p class="okbox">{{ aviso() }} <a routerLink="/carrito">Ir al carrito</a></p> }
       </form>

@@ -49,6 +49,8 @@ class CotizacionServiceImplTest {
     @Mock AuditService auditService;
     @Mock ConfiguracionService configuracionService;
     @Mock FormatoCotizacionService formatoCotizacion;
+    @Mock EventoNegocioService eventosNegocio;
+    @Mock CorreoTransaccionalService correo;
     @InjectMocks CotizacionServiceImpl service;
 
     UUID cotizacionId = UUID.randomUUID();

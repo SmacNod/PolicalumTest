@@ -1,4 +1,5 @@
 ﻿import { HttpClient } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink, Routes } from '@angular/router';
@@ -106,12 +107,23 @@ interface CmsPublico {
   heroKicker?: string;
   heroTitulo?: string;
   heroTexto?: string;
+  heroImagen?: string;
   materialesKicker?: string;
   materialesTitulo?: string;
   materialesTexto?: string;
   materiales?: MaterialCms[];
   atencion?: Atencion;
   dias?: DiaHorario[];
+}
+
+interface CmsPublicacion {
+  id: string;
+  version: number;
+  estado: string;
+  autor?: string;
+  createdAt?: string;
+  publishedAt?: string;
+  revierteA?: string;
 }
 
 interface MaterialCms {
@@ -256,7 +268,7 @@ const SEMANA = [
 @Component({
   selector: 'app-gestor-web-page',
   standalone: true,
-  imports: [ReactiveFormsModule, PageHeaderComponent, RouterLink],
+  imports: [ReactiveFormsModule, PageHeaderComponent, RouterLink, DatePipe],
   template: `
     <section class="stack">
       <app-page-header title="Sitio web" subtitle="El nombre, el RUC, el teléfono y la dirección se copian de Parámetros globales. Si los cambias aquí, solo cambia el sitio web." />
@@ -302,6 +314,10 @@ const SEMANA = [
               <label class="field">Antetítulo <input class="input" type="text" maxlength="80" formControlName="heroKicker" /></label>
               <label class="field">Título <input class="input" type="text" maxlength="180" formControlName="heroTitulo" /></label>
               <label class="field span-2">Texto de la portada <textarea class="textarea" rows="3" maxlength="400" formControlName="heroTexto"></textarea></label>
+              <label class="field span-2">Imagen de portada
+                <input class="input" type="file" accept="image/jpeg,image/png,image/webp" (change)="subirHero($event)" />
+                <input class="input" type="text" maxlength="500" formControlName="heroImagen" placeholder="URL o medio publicado desde el CMS" />
+              </label>
               <label class="field span-2">Franja superior <input class="input" type="text" maxlength="180" formControlName="banner" /></label>
               <label class="field span-2">Texto del pie <textarea class="textarea" rows="3" maxlength="500" formControlName="resumen"></textarea></label>
             </div>
@@ -415,9 +431,12 @@ const SEMANA = [
                 </section>
               </div>
               <aside class="muestra" [style.background]="colorDe('dia', 'fondo')" [style.color]="colorDe('dia', 'texto')">
-                <p [style.background]="colorDe('dia', 'franja')" [style.color]="tinta(colorDe('dia', 'franja'))">{{ forma.controls.banner.value || 'Franja del sitio' }}</p>
+                @if (forma.controls.heroImagen.value; as hero) {
+                  <img class="muestra-portada" [src]="medio(hero)" alt="Vista previa de la portada publicada" />
+                }
+                <p class="muestra-franja" [style.background]="colorDe('dia', 'franja')" [style.color]="tinta(colorDe('dia', 'franja'))">{{ forma.controls.banner.value || 'Franja del sitio' }}</p>
                 <strong [style.color]="colorDe('dia', 'acento')">{{ forma.controls.nombreComercial.value || 'POLICALUM' }}</strong>
-                <p>{{ forma.controls.heroTexto.value || 'Así se ve el texto sobre el fondo.' }}</p>
+                <p class="muestra-copy">{{ forma.controls.heroTexto.value || 'Así se ve el texto sobre el fondo.' }}</p>
                 <span class="muestra-btn" [style.background]="colorDe('dia', 'acento')" [style.color]="tinta(colorDe('dia', 'acento'))">Cotizar</span>
                 <span [style.color]="colorDe('dia', 'oferta')">Oferta</span>
               </aside>
@@ -425,8 +444,42 @@ const SEMANA = [
         }
         @if (seccion !== 'ofertas') {
           <div class="actions">
-            <button type="submit" class="btn btn-primary" [disabled]="guardando || !empresaCargada">Guardar sitio</button>
+            <button type="submit" class="btn btn-outline" [disabled]="guardando || !empresaCargada">Guardar borrador</button>
+            <button type="button" class="btn btn-primary" (click)="publicarBorrador()" [disabled]="guardando || !borradorActual">Publicar borrador</button>
           </div>
+          @if (historial.length) {
+            <section class="historial-cms span-2" aria-label="Historial de publicaciones">
+              <strong>Versiones del sitio</strong>
+              @for (version of historial; track version.id) {
+                <article>
+                  <span>v{{ version.version }} · {{ version.estado }}</span>
+                  <small>{{ version.autor || 'Equipo' }} · {{ version.createdAt | date:'short' }}</small>
+                  @if (version.estado === 'BORRADOR') {
+                    <button type="button" class="btn btn-outline" (click)="cargarBorrador(version.id)">Abrir</button>
+                    <button type="button" class="btn btn-primary" (click)="publicarBorrador(version.id)">Publicar</button>
+                  } @else {
+                    <button type="button" class="btn btn-outline" (click)="revertir(version.id)">Restaurar</button>
+                  }
+                </article>
+              }
+            </section>
+          }
+        }
+        @if (seccion === 'cobertura') {
+          <section class="panel form-grid">
+            <p class="nota span-2">La calculadora usa únicamente estas medidas publicadas. No inferirá tamaños del nombre.</p>
+            <label class="field span-2">Producto<select class="input" [value]="productoCoberturaId" (change)="productoCoberturaId = $any($event.target).value; cargarCobertura()">
+              <option value="">Selecciona un producto</option>
+              @for (producto of productosOferta; track producto.id) { <option [value]="producto.id">{{ producto.nombre }} · {{ producto.codigoSku }}</option> }
+            </select></label>
+            <label class="field">Largo efectivo (mm)<input class="input" type="number" min="100" [value]="cobertura.largoMm" (input)="cobertura.largoMm=+$any($event.target).value"></label>
+            <label class="field">Ancho efectivo (mm)<input class="input" type="number" min="100" [value]="cobertura.anchoMm" (input)="cobertura.anchoMm=+$any($event.target).value"></label>
+            <label class="field">Traslape (mm)<input class="input" type="number" min="0" [value]="cobertura.traslapeMm" (input)="cobertura.traslapeMm=+$any($event.target).value"></label>
+            <label class="field">Merma adicional (%)<input class="input" type="number" min="0" max="50" step=".1" [value]="cobertura.mermaPorcentaje" (input)="cobertura.mermaPorcentaje=+$any($event.target).value"></label>
+            <label class="field span-2">Orientaciones permitidas<input class="input" [value]="cobertura.orientaciones" (input)="cobertura.orientaciones=$any($event.target).value" placeholder="LONGITUDINAL, TRANSVERSAL"></label>
+            <label class="check-row"><input type="checkbox" [checked]="cobertura.activo" (change)="cobertura.activo = $any($event.target).checked"> Habilitar calculadora para este producto</label>
+            <div class="actions span-2"><button type="button" class="btn btn-primary" (click)="guardarCobertura()">Guardar regla de cobertura</button></div>
+          </section>
         }
         @if (seccion === 'ofertas') {
         <div class="panel ofertas-margen">
@@ -614,9 +667,13 @@ const SEMANA = [
     .aviso-foto { width: min(100%, 22rem); border-radius: 12px; }
     .muestra { display: grid; gap: 8px; padding: 0 0 14px; border-radius: 12px; overflow: hidden; border: 1px solid var(--color-border); }
     .muestra p { margin: 0; }
-    .muestra > p:first-child { margin: 0; padding: 8px 14px; text-align: center; font-size:0.7500rem; }
-    .muestra strong, .muestra > p:nth-child(3), .muestra-btn, .muestra > span:last-child { margin-left: 14px; margin-right: 14px; }
+    .muestra-franja { margin: 0; padding: 8px 14px; text-align: center; font-size:0.7500rem; }
+    .muestra strong, .muestra-copy, .muestra-btn, .muestra > span:last-child { margin-left: 14px; margin-right: 14px; }
+    .muestra-portada { width:100%; height:130px; object-fit:cover; }
     .muestra-btn { justify-self: start; padding: 8px 14px; border-radius: 999px; font-weight:700; }
+    .historial-cms { display:grid; gap:8px; padding:14px; border:1px solid var(--color-border); border-radius:12px; }
+    .historial-cms article { display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; padding-top:8px; border-top:1px solid var(--color-border); }
+    .historial-cms small { grid-column:1; color:var(--color-text-muted); }
     @media (max-width: 720px) { .paleta, .tonos { grid-template-columns: 1fr; } }
   `,
 })
@@ -629,6 +686,8 @@ export class GestorWebPageComponent implements OnInit {
   sincronizando = false;
   cargandoProductos = false;
   empresaCargada = false;
+  borradorActual = '';
+  historial: CmsPublicacion[] = [];
   errorProductos = '';
   subiendoMedio = -1;
   subiendoAviso = false;
@@ -643,6 +702,7 @@ export class GestorWebPageComponent implements OnInit {
     { id: 'redes', label: 'Redes y contacto' },
     { id: 'legales', label: 'Textos legales' },
     { id: 'aviso', label: 'Aviso y color' },
+    { id: 'cobertura', label: 'Calculadora de cobertura' },
     { id: 'ofertas', label: 'Ofertas y margen' },
   ];
   busqueda = '';
@@ -659,6 +719,8 @@ export class GestorWebPageComponent implements OnInit {
   productosRecortados = false;
   propuestas: PropuestaEmpresa[] = [];
   productosOferta: ProductoOferta[] = [];
+  productoCoberturaId = '';
+  cobertura = { productoId: '', largoMm: 8000, anchoMm: 1050, traslapeMm: 50, mermaPorcentaje: 0, orientaciones: 'LONGITUDINAL, TRANSVERSAL', activo: true };
   private readonly porcentajes: Record<string, number> = {};
   private readonly descartados = new Set<string>();
   private readonly fraccionesAbiertas = new Set<string>();
@@ -694,6 +756,7 @@ export class GestorWebPageComponent implements OnInit {
     heroKicker: ['', Validators.maxLength(80)],
     heroTitulo: ['', Validators.maxLength(180)],
     heroTexto: ['', Validators.maxLength(400)],
+    heroImagen: ['', Validators.maxLength(500)],
     materialesKicker: ['', Validators.maxLength(80)],
     materialesTitulo: ['', Validators.maxLength(180)],
     materialesTexto: ['', Validators.maxLength(400)],
@@ -712,6 +775,7 @@ export class GestorWebPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.cargarHistorial();
     this.cargarProductosOferta();
     this.http.get<CmsPublico>(`${environment.apiUrl}/api/v1/cms/settings`).subscribe({
       next: (paquete) => {
@@ -810,7 +874,7 @@ export class GestorWebPageComponent implements OnInit {
   }
 
   private guardarCms(valor: ReturnType<GestorWebPageComponent['forma']['getRawValue']>): void {
-    this.http.put<CmsPublico>(`${environment.apiUrl}/api/v1/cms/settings`, {
+    const ajustes = {
       primaryColor: this.colorHex(valor.colores.dia.acento, PALETA_SITIO.dia.acento),
       secondaryColor: this.colorHex(valor.colores.dia.tarjeta, PALETA_SITIO.dia.tarjeta),
       colores: valor.colores,
@@ -832,6 +896,7 @@ export class GestorWebPageComponent implements OnInit {
       heroKicker: valor.heroKicker,
       heroTitulo: valor.heroTitulo,
       heroTexto: valor.heroTexto,
+      heroImagen: valor.heroImagen,
       materialesKicker: valor.materialesKicker,
       materialesTitulo: valor.materialesTitulo,
       materialesTexto: valor.materialesTexto,
@@ -846,43 +911,81 @@ export class GestorWebPageComponent implements OnInit {
       direccionFiscal: valor.direccionFiscal,
       ubigeo: valor.ubigeo,
       descartados: [...this.descartados],
-    }).subscribe({
-      next: () => {
-        this.http.put(`${environment.apiUrl}/api/v1/cms/horario`, {
-          mensaje: valor.aviso,
-          activo: valor.avisoActivo && (valor.aviso.trim().length > 0 || valor.avisoImagen.trim().length > 0),
-          avisoImagen: valor.avisoImagen,
-          dias: this.dias.getRawValue().map((dia) => ({ dia: dia.dia, abierto: dia.abierto, desde: dia.desde, hasta: dia.hasta })),
-        }).subscribe({
-          next: () => {
-            this.http.get<EmpresaSitio>(`${environment.apiUrl}/api/v1/cms/empresa`).subscribe({
-              next: (empresa) => {
-                this.propuestas = empresa.propuestas ?? [];
-                this.descartados.clear();
-                this.guardando = false;
-                this.toast.success('Sitio guardado. La configuración global sigue igual.');
-                this.pintar();
-              },
-              error: () => {
-                this.guardando = false;
-                this.descartados.clear();
-                this.toast.success('Sitio guardado. La configuración global sigue igual.');
-                this.pintar();
-              },
-            });
-          },
-          error: (error: unknown) => {
-            this.guardando = false;
-            this.toast.error(problemText(error));
-            this.pintar();
-          },
-        });
+    };
+    const horario = {
+      mensaje: valor.aviso,
+      activo: valor.avisoActivo && (valor.aviso.trim().length > 0 || valor.avisoImagen.trim().length > 0),
+      avisoImagen: valor.avisoImagen,
+      dias: this.dias.getRawValue().map((dia) => ({ dia: dia.dia, abierto: dia.abierto, desde: dia.desde, hasta: dia.hasta })),
+    };
+    this.http.post<CmsPublicacion>(`${environment.apiUrl}/api/v1/cms/borradores`, { ajustes, horario }).subscribe({
+      next: (borrador) => {
+        this.borradorActual = borrador.id;
+        this.guardando = false;
+        this.toast.success(`Borrador v${borrador.version} guardado. Revísalo antes de publicar.`);
+        this.cargarHistorial();
+        this.pintar();
       },
       error: (error: unknown) => {
         this.guardando = false;
         this.toast.error(problemText(error));
         this.pintar();
       },
+    });
+  }
+
+  publicarBorrador(id = this.borradorActual): void {
+    if (!id || this.guardando) return;
+    this.guardando = true;
+    this.http.post<CmsPublicacion>(`${environment.apiUrl}/api/v1/cms/publicaciones/${id}/publicar`, {}).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.borradorActual = '';
+        this.cargarHistorial();
+        this.toast.success('Sitio publicado. La web recibirá una versión única de configuración y horario.');
+      },
+      error: (error: unknown) => { this.guardando = false; this.toast.error(problemText(error)); },
+    });
+  }
+
+  cargarBorrador(id: string): void {
+    this.http.get<{ ajustes: ReturnType<GestorWebPageComponent['forma']['getRawValue']>; horario: {
+      mensaje?: string; activo: boolean; avisoImagen?: string; dias?: DiaHorario[];
+    } }>(
+      `${environment.apiUrl}/api/v1/cms/publicaciones/${id}`).subscribe({
+      next: (borrador) => {
+        this.forma.patchValue(borrador.ajustes);
+        this.forma.patchValue({
+          aviso: borrador.horario?.mensaje ?? '',
+          avisoActivo: Boolean(borrador.horario?.activo),
+          avisoImagen: borrador.horario?.avisoImagen ?? '',
+        });
+        for (const dia of borrador.horario?.dias ?? []) {
+          this.dias.controls.find((control) => control.controls.dia.value === dia.dia)?.patchValue(dia);
+        }
+        this.borradorActual = id;
+        this.toast.success('Borrador cargado para revisar o publicar.');
+      },
+      error: (error: unknown) => this.toast.error(problemText(error)),
+    });
+  }
+
+  revertir(id: string): void {
+    this.guardando = true;
+    this.http.post<CmsPublicacion>(`${environment.apiUrl}/api/v1/cms/publicaciones/${id}/revertir`, {}).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.cargarHistorial();
+        this.toast.success('Versión restaurada y publicada.');
+      },
+      error: (error: unknown) => { this.guardando = false; this.toast.error(problemText(error)); },
+    });
+  }
+
+  private cargarHistorial(): void {
+    this.http.get<CmsPublicacion[]>(`${environment.apiUrl}/api/v1/cms/publicaciones`).subscribe({
+      next: (historial) => { this.historial = historial; },
+      error: (error: unknown) => this.toast.error(problemText(error)),
     });
   }
 
@@ -899,6 +1002,24 @@ export class GestorWebPageComponent implements OnInit {
         this.aplicarProductos(lista);
       },
       error: (error: unknown) => this.falloProductos(error),
+    });
+  }
+
+  cargarCobertura(): void {
+    if (!this.productoCoberturaId) return;
+    this.http.get<typeof this.cobertura>(`${environment.apiUrl}/api/v1/productos/${this.productoCoberturaId}/cobertura`).subscribe({
+      next: (regla) => { this.cobertura = { ...regla, productoId: this.productoCoberturaId }; },
+      error: () => { this.cobertura = { productoId: this.productoCoberturaId, largoMm: 8000, anchoMm: 1050, traslapeMm: 50, mermaPorcentaje: 0, orientaciones: 'LONGITUDINAL, TRANSVERSAL', activo: true }; },
+    });
+  }
+
+  guardarCobertura(): void {
+    if (!this.productoCoberturaId) return;
+    this.http.put(`${environment.apiUrl}/api/v1/productos/cobertura`, {
+      ...this.cobertura, productoId: this.productoCoberturaId,
+    }).subscribe({
+      next: () => this.toast.success('Regla de cobertura publicada para la calculadora.'),
+      error: (error: unknown) => this.toast.error(problemText(error)),
     });
   }
 
@@ -1249,6 +1370,22 @@ export class GestorWebPageComponent implements OnInit {
         this.subiendoMedio = -1;
         this.toast.error(problemText(error));
       },
+    });
+  }
+
+  subirHero(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!archivo) return;
+    const datos = new FormData();
+    datos.append('archivo', archivo);
+    this.http.post<{ ruta: string }>(`${environment.apiUrl}/api/v1/cms/medios`, datos).subscribe({
+      next: (respuesta) => {
+        this.forma.controls.heroImagen.setValue(respuesta.ruta);
+        this.toast.success('Imagen de portada lista. Guarda y publica el sitio.');
+      },
+      error: (error: unknown) => this.toast.error(problemText(error)),
     });
   }
 

@@ -1,0 +1,1182 @@
+RESUMEN VISUAL Y FUNCIONAL DEL SITIO WEB POLICALUM
+==================================================
+
+Fecha: 19/12/2026
+Proyecto: sitio_web/
+Framework: Angular 22 standalone
+Diseño: MVP Inmersivo 2027
+Backend de producción: https://policalumtest.onrender.com
+API pública: /api/v1/public
+PWA: Angular Service Worker
+
+Este documento inventaría la interfaz, componentes, átomos, cards, widgets,
+vistas, estados, animaciones, responsive y conexión real con el ERP.
+
+SISTEMA DE MOVIMIENTO CENTRALIZADO (2027)
+=========================================
+
+Auditoría por fases:
+
+- FASE A — Completa: servicio MotionService, tokens, MatchMedia, contexto,
+  MutationObserver y limpieza.
+- FASE B — Completa: Angular View Transitions, fallback GSAP/CSS, clip-path,
+  foco en main, restauración de scroll y navegación repetida.
+- FASE C — Completa: reveals, stagger, textos, image masking, scroll zoom,
+  parallax moderado, contadores y progreso.
+- FASE D — Completa: bandas horizontales, proceso sticky, galería/visor y
+  continuidad tarjeta-producto y catálogo cuadros/lista.
+- FASE E — Completa: botones, cards, filtros, formularios, carrito, drawer,
+  badges, chat, FAQ y feedback de estado.
+- FASE F — Completa: 10 breakpoints, móvil/tablet/escritorio, reduced motion,
+  axe, navegación repetida y diagnóstico de triggers.
+
+- Servicio: sitio_web/src/app/core/motion.service.ts.
+- GSAP 3.15 y ScrollTrigger ya instalados; no se añadieron librerías.
+- Angular View Transitions se habilita en app.config.ts.
+- La transición de ruta usa wipe/clipPath, mantiene foco accesible en main
+  y deja que Angular preserve carrito, formularios y restauración.
+- Reveals, stagger, image masks, parallax moderado, scroll zoom,
+  desplazamiento horizontal de catálogos, contadores ERP y footer reveal
+  se ejecutan desde una infraestructura única.
+- Los elementos dinámicos del CMS/ERP se detectan con MutationObserver y se
+  inicializan una sola vez.
+- gsap.context(), MatchMedia, ScrollTrigger y MutationObserver se limpian al
+  cambiar de ruta.
+- `/proceso` conserva su controlador único de sticky/ScrollTrigger; está
+  excluido del motor genérico para evitar pinning duplicado.
+- Producto tarjeta→detalle usa View Transition compartida.
+- `prefers-reduced-motion` muestra contenido final, elimina parallax/zoom,
+  pinning prolongado y transiciones, sin ocultar funcionalidades.
+- Microinteracciones cubren botones, filtros, inputs, modales, badges, drawer,
+  productos, cards, tabs, FAQ y feedback de formularios.
+- Portafolio con más de cuatro proyectos cambia a banda horizontal táctil;
+  en escritorio recibe scrub visual moderado sin ocultar acceso natural.
+- Carrito anima líneas, totales y confirmación destructiva sin retrasar la
+  eliminación real ni anticipar el resultado.
+- Cotización y checkout revelan cada etapa cuando Angular la monta; progreso,
+  vista previa, confirmación y feedback conservan su lógica y sus estados.
+- El visor de proyectos anima la transición entre fotografías y la aparición
+  editorial de su ficha.
+- La intensidad baja automáticamente en móvil/tablet; el desplazamiento
+  horizontal controlado sólo se aplica a escritorio.
+
+Limitaciones deliberadas:
+
+- No se inventan marcas, proyectos, certificaciones ni métricas.
+- No se usa GSAP Flip porque la continuidad requerida ya se resuelve con
+  View Transitions nativa y fallback CSS/GSAP sin instalar plugins adicionales.
+- El zoom/parallax se omite en cuenta, checkout, formularios, legales y
+  estados donde completar una operación es prioritario.
+- HLS/DASH y medios reales dependen de lo publicado por el ERP.
+
+
+1. CONEXIÓN CON ERP Y BASE DE DATOS
+===================================
+
+Modo de producción:
+
+- entorno: sitio_web/src/environments/environment.production.ts
+- apiMode: real
+- apiUrl: https://policalumtest.onrender.com
+- los datos de negocio terminan en el backend Spring Boot y PostgreSQL
+- el frontend no consulta directamente la base de datos
+
+Modo de desarrollo:
+
+- entorno: sitio_web/src/environments/environment.ts
+- apiMode: mock
+- usa interceptores y respuestas locales para desarrollo/pruebas
+
+Endpoints públicos utilizados:
+
+EMPRESA Y CONFIGURACIÓN
+- GET /api/v1/public/empresa
+- GET /api/v1/public/cms
+- GET /api/v1/public/cms/eventos
+- GET /api/v1/public/sedes
+
+CATÁLOGO
+- GET /api/v1/public/catalogo/categorias
+- GET /api/v1/public/catalogo/productos
+- GET /api/v1/public/catalogo/productos/:id
+- GET /api/v1/public/catalogo/ofertas
+- GET /api/v1/public/catalogo/destacados
+- GET /api/v1/public/catalogo/productos/pdf
+
+SERVICIOS Y PROYECTOS
+- GET /api/v1/public/servicios
+- GET /api/v1/public/portafolio
+
+COTIZACIÓN
+- GET /api/v1/public/cotizaciones/formato
+- POST /api/v1/public/cotizaciones/vista
+- POST /api/v1/public/cotizaciones
+- GET /api/v1/public/cotizaciones/:id/pdf
+- POST /api/v1/public/pedidos-whatsapp
+
+CONTACTO Y CHAT
+- POST /api/v1/public/contacto
+- GET /api/v1/public/chat/:clave
+- POST /api/v1/public/chat
+- GET /api/v1/public/chat-coincidencias
+- POST /api/v1/public/chat-continuar
+- POST /api/v1/public/chat/:clave/leido
+- POST /api/v1/public/chat/:clave/escribiendo
+
+Verificación live:
+
+- CMS: HTTP 200
+- Productos: HTTP 200
+- Servicios: HTTP 200
+- Portafolio: HTTP 200
+- La portada de producción solicitó los endpoints reales.
+- Renderizó 6 productos y servicios publicados.
+- No presentó overflow horizontal.
+
+
+2. MAPA VISUAL DEL SHELL
+=========================
+
++------------------------------------------------------------------------+
+| BARRA DE ANUNCIO: atención, sede, mensaje comercial y CMS               |
++------------------------------------------------------------------------+
+| HEADER STICKY                                                           |
+| [marca] Inicio | Proceso | Materiales | Aplicaciones | Servicios        |
+| Contacto | búsqueda | carrito | Cotizar proyecto | menú móvil            |
++------------------------------------------------------------------------+
+|                                                                        |
+| CONTENIDO DE LA RUTA SPA                                               |
+|                                                                        |
+| /                 Hero editorial                                      |
+| /proceso          Modelo inmersivo de capas                            |
+| /materiales       Catálogo real conectado al ERP                       |
+| /aplicaciones     Portafolio real                                      |
+| /servicios        Servicios publicados                                |
+| /cotizar          Cotización real                                      |
+| /contacto         Sedes y FAQ                                          |
+|                                                                        |
++------------------------------------------------------------------------+
+| FOOTER: marca | materiales | soluciones | empresa | legal              |
++------------------------------------------------------------------------+
+| Dock móvil: Inicio | Materiales | Cotizar | Contacto                   |
++------------------------------------------------------------------------+
+
+Elementos flotantes:
+
+- Asistente/chat comercial.
+- Accesos de WhatsApp.
+- Progreso superior de lectura.
+- Aviso CMS.
+- Banner offline.
+- Cookies/privacidad.
+
+No existe sidebar en el sitio público. La navegación principal es horizontal;
+en móvil se convierte en menú desplegable y dock inferior.
+
+
+3. SISTEMA VISUAL MVP 2027
+===========================
+
+Dirección:
+
+- Arquitectura editorial y cinematográfica.
+- Policarbonato, aluminio, vidrio, perfiles y luz como lenguaje visual.
+- Superficies claras para contenido.
+- Fondo navy profundo para hero, proceso, aplicaciones y footer.
+- Fotos arquitectónicas a gran escala.
+- Cards rectangulares de radio contenido.
+- Azul cian para acentos, CTAs, estados y enlaces.
+- Animaciones de movimiento sobrio, no decorativas.
+
+Paleta base:
+
+- Fondo claro: #F3F6FB
+- Papel: #FFFFFF
+- Papel secundario: #EAF1F7
+- Tinta: #122033
+- Texto suave: #5E6D82
+- Línea: #D7E1EC
+- Azul principal: #1FA2D6
+- Azul oscuro: #087EAE
+- Azul soft: rgba(31,162,214,.12)
+- Navy: #102538
+- Navy 2: #18384D
+- Ice: #DFF5FB
+- Éxito: #188C62
+- Advertencia: #B97719
+
+Tipografía:
+
+- Base: Segoe UI / Inter / system UI.
+- Headings editoriales grandes mediante clamp.
+- Mono: ui-monospace / Consolas.
+- Hero:
+  - máximo aproximado: 7.8 rem.
+  - tracking negativo.
+  - acento cyan en la segunda línea.
+- Eyebrows:
+  - 11 px.
+  - tracking amplio.
+  - mayúsculas.
+  - línea previa.
+
+Geometría:
+
+- Radio general: 20 px.
+- Radio pequeño: 12 px.
+- Contenedor: 1380 px.
+- Header: 78 px.
+- Padding de sección: entre 76 y 136 px.
+- Sombras suaves: rgba(18,32,51,.12).
+- Max-width de texto para legibilidad.
+
+Archivos principales:
+
+- sitio_web/src/mvp.css
+- sitio_web/src/styles.css
+- sitio_web/public/images/hero-mvp.jpg
+
+
+4. ÁTOMOS
+=========
+
+Botones:
+
+- `.btn`: botón estándar.
+- `.btn-primary`: cyan, texto blanco.
+- `.btn-dark`: navy.
+- `.btn-ghost`: transparente.
+- `.btn-sm`: compacto.
+- Hover:
+  - desplazamiento vertical.
+  - borde cyan.
+  - sombra suave.
+
+Icon buttons:
+
+- Círculo de 43 px.
+- Borde.
+- Fondo blanco.
+- SVG currentColor.
+- Uso: búsqueda, carrito, menú.
+
+Inputs:
+
+- Fondo blanco.
+- Borde #D7E1EC.
+- Radio 8 px.
+- Focus cyan.
+- Tipos:
+  - texto.
+  - correo.
+  - teléfono.
+  - fecha.
+  - número.
+  - select.
+  - textarea.
+
+Eyebrow:
+
+- Etiqueta editorial.
+- Línea decorativa.
+- Texto compacto azul.
+
+Badge/count:
+
+- Contador de carrito.
+- Pills de categorías/proyectos.
+- Badge de ofertas, destacados y últimas unidades.
+
+Tipografía:
+
+- H1/H2 fluidos.
+- H1 sin duplicación por ruta.
+- Texto secundario.
+- Meta compacta.
+- Precio tabular.
+- Mono para número de capa/progreso.
+
+Iconografía:
+
+- SVG lineales.
+- Sin imágenes de iconos externas.
+- Search, cart, menu, chat, home, materials y contacto.
+
+Imágenes:
+
+- Foto hero embebida originalmente en el MVP.
+- Extraída a `/images/hero-mvp.jpg`.
+- Productos desde CMS/ERP.
+- Proyectos desde CMS/ERP.
+- Fallbacks visuales cuando no existe imagen.
+- Lazy loading en listados.
+
+
+5. MOLÉCULAS Y ORGANISMOS
+==========================
+
+Header:
+
+- Barra de anuncio.
+- Logo CMS/ERP.
+- Fallback de monograma “P”.
+- Navegación principal.
+- Búsqueda.
+- Carrito con conteo.
+- CTA de cotización.
+- Menú móvil.
+- Sticky con blur.
+
+Mobile menu:
+
+- Overlay bajo header.
+- Cierre al seleccionar.
+- Aria-expanded.
+- Enlaces a las rutas SPA.
+
+Mobile dock:
+
+- Cuatro accesos:
+  - Inicio.
+  - Materiales.
+  - Cotizar.
+  - Contacto.
+- Icono arriba y etiqueta abajo.
+- Safe-area inferior.
+
+Footer:
+
+- Marca y resumen CMS.
+- Materiales.
+- Soluciones.
+- Empresa.
+- Enlaces legales.
+- Redes sociales.
+- Copyright.
+- Texto “Catálogo conectado al ERP”.
+
+Cards de producto:
+
+- Imagen/visor.
+- Estado oferta/destacado/últimas unidades.
+- Categoría.
+- Nombre.
+- Descripción opcional.
+- Stock.
+- SKU.
+- Fracción/corte si aplica.
+- Precio.
+- Agregar al carrito.
+- Modo cuadrícula/lista.
+
+Cards de proyecto:
+
+- Imagen principal.
+- Título.
+- Servicio.
+- Cliente/lugar.
+- Etiquetas.
+- Referencia.
+- Número de fotos.
+- Indicador de video.
+- Apertura de visor.
+
+Cards de familia de material:
+
+- Ilustración CSS.
+- Número/función.
+- Título.
+- Descripción.
+- CTA filtrado al catálogo.
+
+Cards de servicio:
+
+- Índice.
+- Símbolo inicial.
+- Nombre.
+- Descripción.
+- Precio cuando viene del ERP.
+- CTA a cotización.
+
+Modales:
+
+- Aviso CMS.
+- Detalle de proyecto.
+- Diálogo de carrito.
+- Confirmaciones.
+- Backdrop blur.
+- Cierre con botón/Escape según componente.
+
+Chat:
+
+- Launcher flotante.
+- Panel.
+- Datos del cliente.
+- Conversación.
+- Mensajes no leídos.
+- Typing indicator.
+- Persistencia de clave.
+- Cierre/reapertura.
+
+PWA:
+
+- Manifest standalone.
+- Inicio `/`.
+- Atajos:
+  - Catálogo.
+  - Cotización.
+  - Proceso.
+- Angular Service Worker.
+- Precarga de app/assets.
+- No cachear indiscriminadamente APIs privadas.
+- Actualización PWA gestionada por Angular.
+
+
+6. VISTAS POR RUTA
+==================
+
+`/` — INICIO
+------------
+
+Objetivo:
+
+- Presentar la marca.
+- Conducir a material/cotización.
+- Mostrar datos reales del ERP.
+
+Layout:
+
+1. Barra de anuncio.
+2. Header sticky.
+3. Hero inmersivo.
+4. Ribbon de capacidades.
+5. Familias de materiales.
+6. Productos ERP.
+7. Aplicaciones ERP.
+8. Servicios ERP.
+9. Bloque de cotización.
+10. Footer.
+
+Hero:
+
+- Kicker configurable por CMS.
+- Título configurable por CMS; fallback “La luz también se construye”.
+- Texto configurable.
+- Dos CTAs.
+- Card “Policarbonato + aluminio”.
+- Pruebas:
+  - plancha/fracción;
+  - corte;
+  - despacho.
+- Cue hacia `/proceso`.
+- Imagen configurable por CMS mediante `heroImagen`.
+- Fallback local responsivo:
+  - `/images/premium/hero-cubierta-small.webp`
+  - `/images/premium/hero-cubierta-medium.webp`
+  - `/images/premium/hero-cubierta-large.webp`
+- Las imágenes publicadas desde ERP se procesan por el uploader del CMS y
+  pasan por las mismas reglas de borrador, publicación, revisión y caché.
+- El hero cambia al actualizar/publicar desde el ERP sin recargar el código.
+
+Families:
+
+- Policarbonato alveolar.
+- Policarbonato sólido.
+- Perfiles.
+- Accesorios.
+- Imágenes conceptuales locales bajo `/images/premium/`, optimizadas WebP
+  small/medium/large para móvil, escritorio y 4K cuando el original lo permite.
+- Dirección visual final 2027:
+  - fotografías arquitectónicas libres, descargadas y almacenadas localmente en
+    `/images/premium-2027/`;
+  - portada 4K con versiones small/medium/large/4K;
+  - perfiles, policarbonato, fijaciones, aplicaciones y servicio con fuentes
+    documentadas en `premium-2027/CREDITS.txt`;
+  - Inter local 400/500/600/700, sin dependencia tipográfica externa;
+  - imágenes de referencia separadas de proyectos reales del ERP.
+- Las visualizaciones conceptuales nunca se presentan como obras ejecutadas.
+
+ERP:
+
+- Ofertas.
+- Destacados.
+- Productos.
+- Servicios.
+- Portafolio.
+- Categorías.
+- Footer conectado con nombre comercial, teléfonos, correo, horarios y redes.
+- Cuando no hay servicios o proyectos publicados, se muestra un estado vacío
+  verificable en vez de inventar capacidades o trabajos ejecutados.
+- El inicio muestra datos vivos de Render: total de productos, cantidad de sedes,
+  atención, horarios, contacto, categorías, servicios y publicaciones CMS.
+- Acceso de cliente:
+  - layout dividido 50/50;
+  - login a la derecha con imagen a la izquierda;
+  - registro a la izquierda con imagen a la derecha;
+  - cambio deslizante espacial y `prefers-reduced-motion`;
+  - formulario vertical, foco visible, validación y recuperación accesible.
+
+Animaciones:
+
+- Entrada GSAP del hero.
+- Stagger del ribbon.
+- Reveal de cards.
+- Hover/zoom.
+- `prefers-reduced-motion` respetado.
+
+
+`/proceso` — CÓMO SE CONSTRUYE
+------------------------------
+
+Objetivo:
+
+- Explicar el montaje por capas.
+
+Layout:
+
+- Visual izquierda.
+- Panel narrativo derecha.
+- Scroll story/pinned section.
+- Footer de CTA.
+
+Pasos:
+
+1. Estructura de soporte.
+2. Plancha de policarbonato.
+3. Perfiles de unión/cierre.
+4. Fijaciones/terminación.
+
+Widgets:
+
+- Modelo CSS 3D.
+- Número de capa.
+- Barra de progreso.
+- Botones de paso.
+- Botón siguiente.
+- CTAs:
+  - materiales;
+  - cotización.
+
+Animación:
+
+- Scroll actualiza la capa.
+- GSAP en cambios de paso.
+- Capas aparecen gradualmente.
+
+
+`/materiales` — CATÁLOGO INMERSIVO
+---------------------------------
+
+Alias funcional de `/catalogo`.
+
+Layout:
+
+- Encabezado editorial:
+  - breadcrumb;
+  - H1;
+  - descripción;
+  - descarga PDF;
+  - orden;
+  - lista/cuadrícula.
+- Sidebar de filtros.
+- Grilla/lista de productos.
+- Paginación.
+
+Filtros:
+
+- Categoría.
+- Búsqueda.
+- Ofertas.
+- Destacados.
+- Corte.
+- Stock.
+- Últimas unidades.
+- Tipo.
+- Material.
+- Presentación.
+- Color.
+- Espesor.
+
+Cards:
+
+- Visor.
+- Oferta/destacado.
+- Nombre.
+- Categoría.
+- Descripción.
+- SKU.
+- Stock.
+- Fracciones.
+- Precio.
+- Agregar.
+
+Estado:
+
+- Cargando.
+- Sin resultados.
+- Error.
+- Retry.
+- Catálogo cacheado offline.
+
+
+`/catalogo` — CATÁLOGO ERP
+-------------------------
+
+Misma vista que `/materiales`.
+
+Datos:
+
+- Página pública de productos.
+- Paginación API.
+- Consulta por query.
+- PDF.
+
+
+`/catalogo/:id` — DETALLE DE PRODUCTO
+-------------------------------------
+
+Layout:
+
+- Visor principal.
+- Datos del producto.
+- Fracciones.
+- Selector de cantidad.
+- Precio.
+- Stock.
+- Descripción.
+- Recomendados.
+- Relacionados.
+
+Acciones:
+
+- Agregar carrito.
+- Cambiar fracción.
+- Continuar cotización.
+- Navegar a productos relacionados.
+
+
+`/carrito` — CARRITO
+-------------------
+
+Layout:
+
+- Lista de líneas.
+- Controles de cantidad.
+- Eliminar.
+- Total aproximado.
+- CTA cotizar.
+- CTA WhatsApp.
+
+Datos:
+
+- Producto.
+- Fracción.
+- Unidad.
+- Precio.
+- Imagen.
+- Disponibilidad.
+
+Persistencia:
+
+- localStorage.
+- Detección de carrito de otro día.
+
+No confirma stock, precio final ni reserva.
+
+
+`/cotizar` — COTIZACIÓN REAL ERP
+-------------------------------
+
+Hero:
+
+- “Demos forma a tu proyecto”.
+- Mensaje de conexión ERP.
+
+Layout:
+
+- Aside navy:
+  - instrucciones;
+  - beneficios.
+- Formulario blanco.
+- Vista previa.
+- Documento final.
+
+Form:
+
+- RUC.
+- Razón social.
+- Correo.
+- Teléfono.
+- Distrito.
+- Observaciones.
+- Honeypot website.
+
+Estados:
+
+- Carrito vacío.
+- Calculando.
+- Vista previa.
+- Enviando.
+- Creada.
+- Error.
+
+Vista previa:
+
+- Líneas.
+- Materiales.
+- Movilidad.
+- Otros cargos.
+- Total.
+
+Final:
+
+- Número.
+- Estado.
+- Vigencia.
+- Cliente.
+- Total.
+- PDF.
+- WhatsApp.
+- Mensaje al sitio.
+
+Backend:
+
+- Formato y cálculo real.
+- Registro en ERP.
+- Descarga del PDF.
+
+
+`/servicios` — SERVICIOS
+------------------------
+
+Hero:
+
+- “Cada detalle, a tu medida”.
+
+Grid:
+
+- Servicios publicados desde ERP.
+- Índice.
+- Nombre.
+- Descripción.
+- Precio.
+- CTA.
+
+Fallback:
+
+- Corte.
+- Asesoría.
+- Despacho.
+- B2B.
+
+
+`/aplicaciones` — APLICACIONES
+-----------------------------
+
+Alias de `/portafolio`.
+
+Layout:
+
+- Intro.
+- Mosaico.
+- Visor modal.
+
+Proyecto:
+
+- Título.
+- Descripción.
+- Cliente/lugar/año.
+- Servicio.
+- Referencia.
+- Etiquetas.
+- Fotos.
+- Videos.
+
+Controles:
+
+- Abrir.
+- Cerrar.
+- Siguiente/anterior.
+- Thumbnails.
+- Teclas de flecha.
+
+
+`/portafolio` — PROYECTOS
+------------------------
+
+Misma vista que `/aplicaciones`.
+
+El contenido se carga desde ERP/CMS.
+
+
+`/contacto` — CONTACTO Y SEDES
+------------------------------
+
+Hero:
+
+- “Atención desde Trujillo”.
+
+Sedes:
+
+- Nombre.
+- Dirección.
+- Ciudad.
+- Teléfono.
+- Link a Maps.
+
+FAQ:
+
+- Compra por fracciones.
+- Corte.
+- Materiales necesarios.
+- Envíos.
+- Stock/precios reales.
+
+CTA:
+
+- Cotización.
+- Reclamaciones/chat.
+
+
+`/reclamaciones` — CONTACTO/RECLAMOS
+-----------------------------------
+
+Formulario conectado a:
+
+- POST /public/contacto
+
+Estados:
+
+- Validación.
+- Enviando.
+- Éxito.
+- Error.
+
+
+RUTAS LEGALES Y AUXILIARES
+-------------------------
+
+Todas comparten la página legal:
+
+- `/privacidad`
+- `/terminos`
+- `/envios`
+- `/reclamaciones`
+- `/nosotros`
+- `/blog`
+- `/garantia`
+- `/faq`
+- `/cookies`
+- `/seguridad`
+- `/cambios`
+- `/seguimiento`
+- `/cuenta`
+- `/500`
+- `**` 404
+
+Contenido:
+
+- Textos CMS cuando existen.
+- Datos de empresa.
+- Enlaces comerciales.
+- Formularios o placeholders según la página.
+
+Limitaciones reales:
+
+- Seguimiento consume pedidos y cotizaciones de la cuenta autenticada.
+- Cuenta implementa login, registro mínimo, recuperación y sesión por cookie HttpOnly.
+- El seguimiento de invitados no está habilitado; la política actual exige iniciar sesión.
+
+
+7. CHAT, AVISOS Y PWA
+=====================
+
+Chat:
+
+- Launcher flotante.
+- Panel modal.
+- Flujo conversacional.
+- Persistencia de clave.
+- Coincidencias.
+- Continuación.
+- Estado leído.
+- Estado escribiendo.
+- Mensaje no leído.
+
+Aviso CMS:
+
+- Modal con imagen.
+- Texto.
+- Persistencia de visualización por imagen.
+
+Offline:
+
+- Banner.
+- Catálogo cacheado localmente.
+- Cotización/chat/pagos requieren internet.
+
+PWA:
+
+- Manifest.
+- Angular SW.
+- Iconos 192 y 512.
+- Maskable.
+- Atajos.
+- Assets precargados/lazy.
+- Actualización.
+
+
+8. ANIMACIONES
+==============
+
+GSAP:
+
+- Hero.
+- Proceso.
+- Cambios de capa.
+
+CSS:
+
+- Hover cards.
+- Zoom imagen.
+- Paneles.
+- Ribbon.
+- Reveal.
+- Drawer.
+- Toast.
+- Scroll cue.
+- Typing chat.
+- Progreso de lectura.
+
+Reduced motion:
+
+- Se usa duración mínima/desactivación visual.
+
+
+9. RESPONSIVE
+=============
+
+Desktop:
+
+- Header completo.
+- Hero de 650–900 px.
+- Proceso pinned.
+- Catálogo con sidebar.
+- Grillas 3–4 columnas.
+
+Tablet:
+
+- Header compacto.
+- Catálogo 2 columnas.
+- Proceso apilado.
+- Menú móvil.
+
+Móvil:
+
+- Hero a pantalla.
+- Dock inferior.
+- Menú desplegable.
+- Secciones a una columna.
+- Cards horizontales o apiladas.
+- Cotización a una columna.
+- Safe area.
+- Sin overflow global.
+
+
+10. CONEXIÓN Y SEGURIDAD VISUAL
+===============================
+
+Producción:
+
+- Render real.
+- CORS debe admitir el dominio del sitio.
+- `environment.production.ts` usa URL real.
+- No hay credenciales privadas frontend.
+
+CMS:
+
+- Colores.
+- Tipografía.
+- Hero.
+- Materiales.
+- Horarios.
+- Avisos.
+- Redes.
+- Legales.
+- Cada paquete publicado incluye una revisión SHA-256 y ETag.
+- El cliente revalida por SSE, visibilidad y reconexión, sin recargar la SPA.
+- La revisión publicada versiona logo y favicon sin interrumpir formularios o carrito.
+- El endpoint responde 304 cuando el navegador conserva la misma versión.
+- Los eventos indican el recurso afectado: ajustes, empresa, catálogo, servicios o portafolio.
+- Las vistas solo recargan las APIs relacionadas; un cambio de horario o texto no reinicia catálogo ni formularios.
+- Altas, ediciones, ocultamiento y movimientos de stock del ERP invalidan catálogo/servicios después del commit.
+- Imágenes y videos CMS se validan por firma real antes de guardarse, además de extensión y MIME.
+- Rutas incompletas o privadas usan `noindex,nofollow` y se excluyen de robots y sitemap.
+- La PWA captura `beforeinstallprompt`, muestra CTA solo cuando es compatible y evita repetirlo al instalar.
+- El ERP ofrece borrador, publicación atómica, historial y reversión del CMS.
+- Las versiones CMS se guardan en PostgreSQL y el outbox propaga eventos entre instancias.
+- La publicación no mezcla ajustes y horario: ambos se confirman dentro de la misma transacción.
+- Producción requiere volumen persistente configurado mediante `POLICALUM_UPLOADS_BASE_PATH`.
+- Web Push público exige consentimiento y permite suscripción/baja separadas del push interno del ERP.
+- La cuenta cliente autentica cotizaciones, carrito, checkout, contacto, chat y seguimiento.
+- Calculadora pública usa reglas persistidas por producto: largo, ancho, traslape y merma.
+- Checkout en tres etapas: datos, entrega y pago; el total se confirma en backend.
+- Pedido web conserva estados independientes de pedido, pago, inventario, despacho y comprobante.
+- Reservas de stock expiran a 72 horas y no descuentan inventario sin pago confirmado.
+- Izipay usa token de sesión backend y webhook HMAC-SHA256 con control idempotente.
+- Cotizaciones aceptadas pueden convertirse en pedido sin reconstruir el carrito ni alterar precios.
+- Centro ERP "Pedidos Web" prepara, despacha y entrega con movimientos Kardex.
+- WhatsApp Cloud envía plantillas desde eventos persistentes y registra estado de entrega.
+- Correo transaccional es posterior al commit y no puede invalidar una operación confirmada.
+- Conciliación financiera mantiene comisión, monto liquidado y diferencias separadas del pago.
+- Cuenta cliente con registro/login/expiración y protección por token en cotización, contacto, chat y checkout.
+- Calculadora accesible desde navegación principal y móvil, con selección directa al carrito.
+- Checkout visual de tres pasos con total del servidor, reserva de 72 horas y pago Izipay.
+- Seguimiento autenticado de pedidos y cotizaciones, con aceptación de propuesta desde la cuenta.
+- ERP: nuevo centro “Pedidos Web” para preparar, marcar listo, despachar y entregar.
+- ERP: reglas de cobertura configurables desde el gestor web.
+- Sesión cliente por cookie HttpOnly/Secure; el token no se guarda ni expone en localStorage.
+- Protección de origen en operaciones autenticadas mediante cookie.
+- Recuperación de contraseña con token aleatorio, hash, caducidad y un solo uso.
+- Registro cliente mínimo: nombre, apellidos, correo, teléfono opcional y contraseña confirmada.
+- Cuenta visible en header y menú móvil, con Mis pedidos/cotizaciones cuando existe sesión.
+- Feedback compartido para campos: neutral, válido, inválido, pendiente y mensaje ARIA.
+- Formularios de cuenta, checkout, cotización, contacto, producto, chat y calculadora con foco al primer error.
+- Checkout conserva los pasos y permite volver sin perder datos.
+- Proceso muestra cuatro capas con anterior/siguiente, estado completado, materiales asociados y fallback CSS.
+- Overflow móvil corregido ocultando controles secundarios del header en <=390 px.
+
+12. MATRIZ UX DE FORMULARIOS Y ACCESIBILIDAD
+===========================================
+
+Estado del campo:
+- neutral: pristine, sin mensaje.
+- pending: control busy con texto "Validando…".
+- valid: borde semántico de éxito después de interacción.
+- invalid: borde/error, mensaje breve y aria-live polite.
+- error de servidor: resumen con role alert; no se pierden valores.
+- disabled: conserva contraste y no admite acción duplicada.
+
+Formulario / controles optimizados:
+- Cuenta: login, registro mínimo, confirmación, recuperación y restablecimiento.
+- Checkout: sede, documento, modalidad, distrito, dirección y observaciones por pasos.
+- Cotización: documento, razón social, correo, teléfono, distrito y observaciones.
+- Contacto/Reclamos: tipo, identidad, contacto, producto, pedido y detalle.
+- Calculadora: material y dimensiones con teclado decimal.
+- Producto: cantidad y presentación.
+- Chat: mensaje autenticado y presencia.
+
+Asociación accesible:
+- labels visibles y for/id.
+- aria-describedby hacia feedback contextual.
+- aria-invalid reactivo en campos clave.
+- aria-live polite para validación no urgente.
+- role alert para fallo de envío.
+- foco trasladado al primer control inválido.
+
+Acciones:
+- primaria: continuar, ingresar, enviar, calcular, pagar.
+- secundaria: anterior, revisar, volver, recuperar.
+- destructiva: cerrar sesión/eliminar selección usa semántica separada.
+- botones táctiles >= 38-48 px según contexto.
+
+Responsive:
+- /cuenta, /calculadora, /proceso y guard de /checkout: 0 px overflow en 320 y 1440.
+- header mantiene acceso a cuenta en móvil.
+- proceso conserva controles anterior/siguiente y estados completed.
+
+Tema:
+- tokens semánticos compartidos para bg, paper, ink, muted, line, focus, success y danger.
+- feedback, inputs y account header se adaptan a modo claro/oscuro.
+
+QA ejecutado:
+- Axe Playwright/E2E: 28/28 pruebas en móvil/escritorio y tema día/noche.
+- Cero violaciones críticas o serious en /cuenta, /calculadora y /proceso.
+- Login valida y enfoca el primer campo inválido.
+- Checkout sin sesión redirige a /cuenta.
+- Contraste corregido en botones, password toggle, dock móvil, tagline y quote aside.
+- ID duplicado del feedback eliminado; el host no conserva el id del mensaje.
+- E2E ampliado: incluye registro, checkout autenticado, aviso offline, header Hick y matriz 320-2560.
+- Header aplica Hick-Hyman: navegación prioritaria visible y secciones secundarias agrupadas en “Más”.
+- Cotización usa pasos reales con regreso a datos y confirmación separada.
+- Carrito confirma “Eliminar producto” con acción roja explícita y alternativa “Mantener producto”.
+- Login/cuenta usa composición editorial de dos columnas en escritorio y una columna en móvil.
+- Hero LCP precargado con fetchpriority high.
+- Matriz responsive ampliada y aprobada: 320, 360, 768, 1024, 1440, 1920 y 2560 px.
+- El checkout autenticado valida documentos y completa las etapas en móvil/escritorio.
+- Offline se anuncia de forma explícita y no muestra confirmaciones comerciales falsas.
+
+Contrast:
+
+- Hero usa blanco sobre overlay oscuro.
+- Header usa texto navy sobre blanco.
+- CTAs cyan con blanco y hover oscuro.
+- Footer navy con texto claro.
+- Estados y links con foco visible.
+- Los colores CMS se ajustan con validación de contraste.
+- El backend impide publicar paletas con contraste inferior a WCAG 4.5:1 antes de persistirlas.
+
+
+11. RESUMEN DE COMPONENTES
+===========================
+
+Páginas:
+
+- Inicio
+- Proceso
+- Catálogo
+- Producto
+- Carrito
+- Cotizar
+- Servicios
+- Portafolio
+- Contacto
+- Reclamaciones
+- Legal/FAQ/Errores
+
+Organismos:
+
+- Shell global
+- Hero editorial
+- Proceso inmersivo
+- Catálogo
+- Portafolio
+- Cotización
+- Contacto
+- Footer
+- Chat
+
+Cards:
+
+- Producto
+- Familia
+- Servicio
+- Proyecto
+- Sede
+- KPI/beneficio
+
+Átomos:
+
+- Botón
+- Icon button
+- Input/select/textarea
+- Eyebrow
+- Badge
+- Count
+- Chip
+- Toggle
+- Link
+- Icono SVG
+
+
+12. RESULTADO
+=============
+
+El sitio ya no es una landing de una sola página ni una maqueta desconectada:
+
+- Cada gran módulo del MVP tiene una ruta SPA.
+- El catálogo, portafolio, servicios, cotización y chat se conectan a ERP.
+- CMS controla marca, textos, horarios, colores y avisos.
+- PWA permite instalación y uso web app.
+- El diseño conserva la estética inmersiva del HTML recibido.
+- El backend, PostgreSQL, inventario, precios y cotizaciones siguen como autoridad.

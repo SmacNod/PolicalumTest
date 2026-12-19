@@ -78,45 +78,101 @@ export class PortalApi {
     return this.http.post<VistaCotizacion>(`${this.base}/cotizaciones/vista`, cuerpo);
   }
 
-  cotizar(cuerpo: unknown): Observable<CotizacionCreada> {
-    return this.http.post<CotizacionCreada>(`${this.base}/cotizaciones`, cuerpo);
+  cotizar(cuerpo: unknown, token: string): Observable<CotizacionCreada> {
+    return this.http.post<CotizacionCreada>(`${this.base}/cotizaciones`, cuerpo, {
+      headers: { 'X-Customer-Token': token },
+    });
   }
 
-  pdfUrl(id: string): string {
-    return `${this.base}/cotizaciones/${id}/pdf`;
+  pdfCotizacion(id: string, token: string): Observable<Blob> {
+    return this.http.get(`${this.base}/cotizaciones/${id}/pdf`, {
+      headers: { 'X-Customer-Token': token }, responseType: 'blob',
+    });
   }
 
-  pedidoWhatsapp(cuerpo: { website?: string; lineas: Array<{ productoId: string; fraccionId?: string | null; cantidad: number }> }): Observable<string> {
-    return this.http.post(`${this.base}/pedidos-whatsapp`, cuerpo, { responseType: 'text' });
+  pedidoWhatsapp(cuerpo: { website?: string; lineas: Array<{ productoId: string; fraccionId?: string | null; cantidad: number }> }, token: string): Observable<string> {
+    return this.http.post(`${this.base}/pedidos-whatsapp`, cuerpo, { responseType: 'text', headers: { 'X-Customer-Token': token } });
   }
 
-  contacto(cuerpo: unknown): Observable<ContactoCreado> {
-    return this.http.post<ContactoCreado>(`${this.base}/contacto`, cuerpo);
+  crearPedido(cuerpo: unknown, token: string): Observable<import('./models').PedidoWeb> {
+    return this.http.post<import('./models').PedidoWeb>(`${this.base}/pedidos`, cuerpo, {
+      headers: { 'X-Customer-Token': token },
+    });
   }
 
-  leerChat(clave: string): Observable<HiloPublico> {
-    return this.http.get<HiloPublico>(`${this.base}/chat/${clave}`);
+  iniciarIzipay(pedidoId: string, token: string): Observable<{
+    pedidoId: string; transactionId: string; checkoutScript: string;
+    authorization: string; keyRsa: string; config: Record<string, unknown>;
+  }> {
+    return this.http.post<{
+      pedidoId: string; transactionId: string; checkoutScript: string;
+      authorization: string; keyRsa: string; config: Record<string, unknown>;
+    }>(`${this.base}/pagos/izipay/${pedidoId}/iniciar`, {}, {
+      headers: { 'X-Customer-Token': token },
+    });
   }
 
-  enviarChat(cuerpo: { clave?: string; nombre: string; correo: string; telefono?: string; empresa?: string; texto: string; dispositivo?: string }): Observable<HiloPublico> {
-    return this.http.post<HiloPublico>(`${this.base}/chat`, cuerpo);
+  pedidosCliente(token: string): Observable<import('./models').PedidoWeb[]> {
+    return this.http.get<import('./models').PedidoWeb[]>(`${this.base}/pedidos`, {
+      headers: { 'X-Customer-Token': token },
+    });
   }
 
-  coincidencias(correo: string, telefono: string, dispositivoId: string): Observable<{ encontrada: boolean; mismoDispositivo: boolean; nombre?: string; referencia?: string }> {
+  pedidoDesdeCotizacion(cotizacionId: string, cuerpo: unknown, token: string): Observable<import('./models').PedidoWeb> {
+    return this.http.post<import('./models').PedidoWeb>(`${this.base}/pedidos/desde-cotizacion/${cotizacionId}`, cuerpo, {
+      headers: { 'X-Customer-Token': token },
+    });
+  }
+
+  cotizacionesCliente(token: string): Observable<Array<{
+    id: string; estado: string; total: number; fechaVigencia?: string; createdAt: string; canal?: string;
+  }>> {
+    return this.http.get<Array<{
+      id: string; estado: string; total: number; fechaVigencia?: string; createdAt: string; canal?: string;
+    }>>(`${this.base}/cuenta/cotizaciones`, { headers: { 'X-Customer-Token': token } });
+  }
+
+  aceptarCotizacion(id: string, token: string) {
+    return this.http.post(`${this.base}/cuenta/cotizaciones/${id}/aceptar`, {}, {
+      headers: { 'X-Customer-Token': token },
+    });
+  }
+
+  calcularCobertura(productoId: string, largoMm: number, anchoMm: number, areas: number) {
+    return this.http.get<import('./models').CoberturaResponse>(`${this.base}/calculadora-cobertura`, {
+      params: { productoId, largoMm: String(largoMm), anchoMm: String(anchoMm), areas: String(areas) },
+    });
+  }
+
+  contacto(cuerpo: unknown, token: string): Observable<ContactoCreado> {
+    return this.http.post<ContactoCreado>(`${this.base}/contacto`, cuerpo, { headers: { 'X-Customer-Token': token } });
+  }
+
+  leerChat(clave: string, token: string): Observable<HiloPublico> {
+    return this.http.get<HiloPublico>(`${this.base}/chat/${clave}`, { headers: { 'X-Customer-Token': token } });
+  }
+
+  enviarChat(cuerpo: { clave?: string; nombre: string; correo: string; telefono?: string; empresa?: string; texto: string; dispositivo?: string }, token: string): Observable<HiloPublico> {
+    return this.http.post<HiloPublico>(`${this.base}/chat`, cuerpo, { headers: { 'X-Customer-Token': token } });
+  }
+
+  coincidencias(correo: string, telefono: string, dispositivoId: string, token: string): Observable<{ encontrada: boolean; mismoDispositivo: boolean; nombre?: string; referencia?: string }> {
     const params = new HttpParams().set('correo', correo).set('telefono', telefono).set('dispositivo', dispositivoId);
-    return this.http.get<{ encontrada: boolean; mismoDispositivo: boolean; nombre?: string; referencia?: string }>(`${this.base}/chat-coincidencias`, { params });
+    return this.http.get<{ encontrada: boolean; mismoDispositivo: boolean; nombre?: string; referencia?: string }>(`${this.base}/chat-coincidencias`, {
+      params, headers: { 'X-Customer-Token': token },
+    });
   }
 
-  continuarChat(cuerpo: { referencia: string; correo: string; telefono?: string; dispositivo?: string }): Observable<{ clave: string }> {
-    return this.http.post<{ clave: string }>(`${this.base}/chat-continuar`, cuerpo);
+  continuarChat(cuerpo: { referencia: string; correo: string; telefono?: string; dispositivo?: string }, token: string): Observable<{ clave: string }> {
+    return this.http.post<{ clave: string }>(`${this.base}/chat-continuar`, cuerpo, { headers: { 'X-Customer-Token': token } });
   }
 
-  leerChatCliente(clave: string): Observable<string> {
-    return this.http.post(`${this.base}/chat/${clave}/leido`, {}, { responseType: 'text' });
+  leerChatCliente(clave: string, token: string): Observable<string> {
+    return this.http.post(`${this.base}/chat/${clave}/leido`, {}, { responseType: 'text', headers: { 'X-Customer-Token': token } });
   }
 
-  presenciaChat(clave: string, activo: boolean): Observable<string> {
-    return this.http.post(`${this.base}/chat/${clave}/escribiendo`, { activo }, { responseType: 'text' });
+  presenciaChat(clave: string, activo: boolean, token: string): Observable<string> {
+    return this.http.post(`${this.base}/chat/${clave}/escribiendo`, { activo }, { responseType: 'text', headers: { 'X-Customer-Token': token } });
   }
 }
 

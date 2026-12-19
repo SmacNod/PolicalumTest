@@ -19,6 +19,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final String QR_PUBLICO_PATH = "/api/v1/rrhh/asistencias/qr-publico";
     private static final String CONTINUIDAD_EMITIR_PATH = "/api/v1/sesiones/continuidad/emitir";
     private static final String CONTINUIDAD_REDIMIR_PATH = "/api/v1/sesiones/continuidad/redimir";
+    private static final String PUSH_PUBLICO_PATH = "/api/v1/public/notificaciones";
 
     private final RateLimitService rateLimitService;
 
@@ -39,7 +40,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         return !(LOGIN_PATH.equals(path)
                 || QR_PUBLICO_PATH.equals(path)
                 || CONTINUIDAD_EMITIR_PATH.equals(path)
-                || CONTINUIDAD_REDIMIR_PATH.equals(path));
+                || CONTINUIDAD_REDIMIR_PATH.equals(path)
+                || PUSH_PUBLICO_PATH.equals(path)
+                || publicoSensible(request, path));
     }
 
     @Override
@@ -48,7 +51,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String path = requestPath(request);
         ConsumptionProbe probe = LOGIN_PATH.equals(path)
                 ? rateLimitService.consumirLoginIp(ipDe(request))
-                : rateLimitService.consumirQrIp(ipDe(request));
+                : publicoSensible(request, path)
+                    ? rateLimitService.consumirPublicoIp(ipDe(request))
+                    : rateLimitService.consumirQrIp(ipDe(request));
         if (!probe.isConsumed()) {
             escribirDemasiadasPeticiones(response, probe);
             return;
@@ -72,6 +77,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String ctx = request.getContextPath();
         if (ctx != null && !ctx.isEmpty() && uri.startsWith(ctx)) uri = uri.substring(ctx.length());
         return uri;
+    }
+
+    private static boolean publicoSensible(HttpServletRequest request, String path) {
+        return "POST".equals(request.getMethod()) && (
+                path.startsWith("/api/v1/public/clientes/")
+                        || path.equals("/api/v1/public/pedidos")
+                        || path.equals("/api/v1/public/cotizaciones")
+                        || path.startsWith("/api/v1/public/pagos/izipay/"));
     }
 
     /** Para producción debe configurarse el proxy para sobrescribir este encabezado de forma confiable. */

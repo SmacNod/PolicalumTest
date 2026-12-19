@@ -44,6 +44,7 @@ class KardexServiceImplTest {
     @Spy KardexConsultaMapper consultaMapper = Mappers.getMapper(KardexConsultaMapper.class);
     @Mock AuditService auditService;
     @Mock ConfiguracionService configuracionService;
+    @Mock CmsPublicador cmsPublicador;
     @InjectMocks KardexServiceImpl service;
 
     private static final String EMAIL = "admin@policalum.com";
@@ -372,6 +373,7 @@ class KardexServiceImplTest {
         assertEquals(new BigDecimal("14.5"), m.getStockResultante());
         assertEquals(TipoReferencia.COMPRA, m.getTipoReferencia());
         assertSame(admin, m.getUser());
+        verify(cmsPublicador).publicar("catalogo");
     }
 
     @Test

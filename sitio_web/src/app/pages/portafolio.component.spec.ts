@@ -49,4 +49,20 @@ describe('PortafolioComponent', () => {
     expect(component.error()).toContain('No hay conexión');
     expect(component.cargando()).toBe(false);
   });
+
+  it('activa la galería horizontal solo con una colección extensa', () => {
+    const obras = Array.from({ length: 5 }, (_, indice) => ({ ...proyecto, id: `proyecto-${indice}` }));
+    const api = { portafolio: vi.fn(() => of(obras)) };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [PortafolioComponent],
+      providers: [
+        { provide: PortalApi, useValue: api },
+        { provide: CmsStore, useValue: { cambiosPublicos: signal(0) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(PortafolioComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.mosaico')?.getAttribute('data-many')).toBe('true');
+  });
 });

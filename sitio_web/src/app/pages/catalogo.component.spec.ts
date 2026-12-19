@@ -35,4 +35,24 @@ describe('CatalogoComponent', () => {
 
     expect(api.productos).toHaveBeenCalledTimes(2);
   });
+
+  it('changes grid and list without depending on View Transitions', () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
+    const api = {
+      categorias: vi.fn(() => of([])),
+      productos: vi.fn(() => of({ content: [], totalPages: 0, totalElements: 0 })),
+      destacados: vi.fn(() => of([])),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PortalApi, useValue: api },
+        { provide: CmsStore, useValue: { cambiosPublicos: signal(0) } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+      ],
+    });
+    const component = TestBed.runInInjectionContext(() => new CatalogoComponent());
+    component.cambiarVista(true);
+    expect(component.vistaLista()).toBe(true);
+    expect(localStorage.getItem('policalum-vista')).toBe('lista');
+  });
 });

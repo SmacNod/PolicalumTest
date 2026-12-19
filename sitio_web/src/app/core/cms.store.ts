@@ -13,6 +13,7 @@ export interface PaletaPublica {
 }
 
 export interface CmsPublico {
+  revision?: string;
   primaryColor: string;
   secondaryColor: string;
   baseFontSize: number;
@@ -40,6 +41,7 @@ export interface CmsPublico {
   heroKicker?: string;
   heroTitulo?: string;
   heroTexto?: string;
+  heroImagen?: string;
   materialesKicker?: string;
   materialesTitulo?: string;
   materialesTexto?: string;
@@ -48,19 +50,28 @@ export interface CmsPublico {
   dias?: Array<{ dia: string; abierto: boolean; desde?: string; hasta?: string }>;
 }
 
+export interface InvalidacionPublica {
+  tipo: string;
+  secuencia: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CmsStore {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   readonly paquete = signal<CmsPublico | null>(null);
   readonly revision = signal(0);
+  readonly revisionPublica = signal('');
   readonly cambiosPublicos = signal(0);
+  readonly invalidacion = signal<InvalidacionPublica | null>(null);
   private eventos?: EventSource;
   private estilo?: HTMLStyleElement;
   private cargaEnCurso = false;
+  private invalidacionPendiente?: string;
   private readonly alCambiarVisibilidad = (): void => {
-    if (document.visibilityState === 'visible') this.refrescarPublicos();
+    if (document.visibilityState === 'visible') this.refrescarPublicos(this.invalidacionPendiente);
   };
+  private readonly alConectar = (): void => this.refrescarPublicos();
 
   constructor() {
     this.cargar();
@@ -69,9 +80,11 @@ export class CmsStore {
       if (document.visibilityState === 'visible') this.refrescarPublicos();
     }, 30_000);
     document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
+    window.addEventListener('online', this.alConectar);
     this.destroyRef.onDestroy(() => {
       window.clearInterval(temporizador);
       document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
+      window.removeEventListener('online', this.alConectar);
       this.eventos?.close();
     });
   }
@@ -82,6 +95,7 @@ export class CmsStore {
     this.http.get<CmsPublico>(`${environment.apiUrl}/api/v1/public/cms`).subscribe({
       next: (paquete) => {
         this.paquete.set(paquete);
+        this.revisionPublica.set(paquete.revision ?? '');
         this.aplicar(paquete);
         this.revision.update((valor) => valor + 1);
       },
@@ -90,17 +104,33 @@ export class CmsStore {
     });
   }
 
-  private refrescarPublicos(): void {
+  private refrescarPublicos(tipo = 'general'): void {
+    this.invalidacionPendiente = undefined;
+    this.invalidacion.set({ tipo, secuencia: this.invalidacion()?.secuencia ? this.invalidacion()!.secuencia + 1 : 1 });
     this.cambiosPublicos.update((valor) => valor + 1);
     this.cargar();
+  }
+
+  afecta(tipo: string): boolean {
+    const cambio = this.invalidacion();
+    return cambio?.tipo === 'general' || cambio?.tipo === tipo;
   }
 
   private escuchar(): void {
     if (environment.apiMode === 'mock') return;
     if (typeof EventSource === 'undefined') return;
     this.eventos = new EventSource(`${environment.apiUrl}/api/v1/public/cms/eventos`);
-    this.eventos.addEventListener('cms', () => {
-      if (document.visibilityState === 'visible') this.refrescarPublicos();
+    this.eventos.addEventListener('cms', (evento) => {
+      let tipo = 'general';
+      try {
+        const invalidador = JSON.parse(evento.data) as { tipo?: string; revision?: string | number };
+        if (invalidador.revision !== undefined && String(invalidador.revision) === this.revisionPublica()) return;
+        tipo = invalidador.tipo?.trim() || 'general';
+      } catch {
+        // A minimal SSE invalidation event is still valid; authoritative data is fetched below.
+      }
+      if (document.visibilityState === 'visible') this.refrescarPublicos(tipo);
+      else this.invalidacionPendiente = tipo;
     });
     this.eventos.onerror = () => undefined;
   }
@@ -112,7 +142,7 @@ export class CmsStore {
     const noche = paquete.colores?.noche;
     // Legacy ERP fields apply only when the per-mode palette is absent.
     const legado = [
-      hex(paquete.primaryColor, '') ? `--accent:${paquete.primaryColor};--accent-ink:${textoSobre(paquete.primaryColor)}` : '',
+      hex(paquete.primaryColor, '') ? `--accent:${paquete.primaryColor};--brand:${paquete.primaryColor};--brand-dark:${oscurecer(paquete.primaryColor)};--accent-ink:${textoSobre(paquete.primaryColor)}` : '',
     ].filter(Boolean).join(';');
     const css = `:root, [data-tema="dia"] { ${dia ? variables(dia) : legado} } [data-tema="noche"] { ${noche ? variables(noche, true) : legado} }`;
     if (!this.estilo) {
@@ -136,6 +166,9 @@ function variables(paleta: PaletaPublica, noche = false): string {
   const franja = hex(paleta.franja, '#0c1724');
   return [
     `--accent:${acento}`,
+    `--brand:${acento}`,
+    `--brand-dark:${oscurecer(acento)}`,
+    `--brand-soft:color-mix(in srgb, ${acento} 12%, transparent)`,
     `--accent-ink:${textoSobre(acento)}`,
     `--bg:${fondo}`,
     `--paper:${tarjeta}`,
@@ -175,6 +208,13 @@ function ratio(a: string, b: string): number {
 
 function textoSobre(color: string): string {
   return ratio('#000000', color) >= ratio('#ffffff', color) ? '#000000' : '#ffffff';
+}
+
+function oscurecer(color: string): string {
+  const factor = .78;
+  const canales = [1, 3, 5].map((i) => Math.max(0, Math.round(parseInt(color.slice(i, i + 2), 16) * factor))
+    .toString(16).padStart(2, '0'));
+  return `#${canales.join('')}`;
 }
 
 function contraste(color: string, fondo: string, tarjeta: string): string {

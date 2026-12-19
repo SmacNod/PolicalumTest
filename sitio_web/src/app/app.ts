@@ -11,6 +11,11 @@ import { PortalApi, media, pen } from './core/portal.api';
 import { TemaService } from './core/tema.service';
 import { AsistenteComponent } from './components/asistente.component';
 import { SeoService } from './core/seo.service';
+import { PwaUpdateService } from './core/pwa-update.service';
+import { PwaInstallService } from './core/pwa-install.service';
+import { NotificacionesService } from './core/notificaciones.service';
+import { ClienteCuentaService } from './core/cliente-cuenta.service';
+import { MotionService } from './core/motion.service';
 
 interface FraseVoz { transcript: string; }
 interface ResultadoVoz extends ArrayLike<FraseVoz> { isFinal: boolean; }
@@ -38,15 +43,22 @@ export class App implements OnDestroy {
   readonly bannerVisible = computed(() => (this.cms.paquete()?.banner ?? '').split('·').map(texto => texto.trim()).filter(texto => !['Stock publicado desde el almacén', 'Cotización formal con RUC', 'Atención B2B desde Trujillo'].includes(texto)).join(' · '));
   readonly avisos = inject(AvisoService);
   readonly tema = inject(TemaService);
+  readonly pwa = inject(PwaUpdateService);
+  readonly instalacion = inject(PwaInstallService);
+  readonly notificaciones = inject(NotificacionesService);
+  readonly cuenta = inject(ClienteCuentaService);
   private readonly api = inject(PortalApi);
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
   private readonly zona = inject(NgZone);
+  private readonly motion = inject(MotionService);
   private readonly navegacion: Subscription;
 
   readonly media = media;
   readonly pen = pen;
   readonly menu = signal(false);
+  readonly masSecciones = signal(false);
+  readonly logoVisible = signal(true);
   readonly desplazando = signal(false);
   readonly enLinea = signal(navigator.onLine);
   readonly modalAviso = signal(false);
@@ -126,6 +138,7 @@ export class App implements OnDestroy {
   @ViewChild('caja') caja?: ElementRef<HTMLInputElement>;
 
   constructor() {
+    this.cuenta.restaurar().subscribe();
     this.zona.runOutsideAngular(() => {
       document.addEventListener('pointermove', this.alMoverPuntero, { passive: true });
       document.addEventListener('pointerout', this.alSalirPuntero);
@@ -137,9 +150,17 @@ export class App implements OnDestroy {
       filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
     ).subscribe((evento) => {
       this.ruta.set(evento.urlAfterRedirects);
+      this.masSecciones.set(false);
       let snapshot = this.router.routerState.snapshot.root;
       while (snapshot.firstChild) snapshot = snapshot.firstChild;
       this.seo.route(evento.urlAfterRedirects, String(snapshot.title || 'POLICALUM'));
+      window.setTimeout(() => {
+        const stage = document.getElementById('contenido');
+        if (stage) {
+          this.motion.start(stage, evento.urlAfterRedirects);
+          stage.focus({ preventScroll: true });
+        }
+      }, 0);
       if (this.angosto()) {
         this.menu.set(false);
         this.bloquearFondo();
@@ -149,7 +170,12 @@ export class App implements OnDestroy {
     this.consultaAncho.addEventListener('change', this.alCambiarAncho);
     this.cargarDatosPublicos();
     effect(() => {
-      if (this.cms.cambiosPublicos() > 0) this.cargarDatosPublicos();
+      const secuencia = this.cms.cambiosPublicos();
+      const invalidacion = this.cms.invalidacion?.();
+      if (secuencia > 0 && (!invalidacion || invalidacion.tipo === 'general' ||
+        invalidacion.tipo === 'catalogo' || invalidacion.tipo === 'empresa')) {
+        this.cargarDatosPublicos();
+      }
     });
     this.preguntarCarrito.set(this.carrito.deOtroDia());
     effect(() => {
@@ -173,6 +199,7 @@ export class App implements OnDestroy {
     window.removeEventListener('online', this.alConectar);
     window.removeEventListener('offline', this.alDesconectar);
     this.detenerDesplazamientoPorBorde();
+    this.motion.dispose();
     document.body.style.overflow = '';
   }
 
@@ -205,6 +232,8 @@ export class App implements OnDestroy {
 
   @HostListener('window:scroll')
   alDesplazar(): void {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    document.documentElement.style.setProperty('--scroll', String(window.scrollY / max));
     this.desplazando.set(true);
     window.clearTimeout(this.timerDesplazamiento);
     this.timerDesplazamiento = window.setTimeout(() => this.desplazando.set(false), 900);
@@ -214,6 +243,14 @@ export class App implements OnDestroy {
     if (!this.angosto()) return;
     this.menu.update((abierto) => !abierto);
     this.bloquearFondo();
+  }
+
+  alternarMas(): void {
+    this.masSecciones.update((abierto) => !abierto);
+  }
+
+  cerrarMas(): void {
+    this.masSecciones.set(false);
   }
 
   private aplicarAncho(): void {
@@ -421,7 +458,14 @@ export class App implements OnDestroy {
   }
 
   enfocarBusqueda(): void {
-    this.caja?.nativeElement.focus();
+    if (this.caja?.nativeElement) this.caja.nativeElement.focus();
+    else void this.router.navigate(['/materiales']);
+  }
+
+  logoError(event: Event): void {
+    const image = event.target;
+    if (image instanceof HTMLImageElement) image.hidden = true;
+    this.logoVisible.set(false);
   }
 
   sumar(producto: ProductoPublico, evento: Event): void {

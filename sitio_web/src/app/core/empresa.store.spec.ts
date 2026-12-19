@@ -21,7 +21,7 @@ describe('EmpresaStore', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PortalApi, useValue: { empresa: () => of({ nombreComercial: 'POLICALUM' }) } },
-        { provide: CmsStore, useValue: { revision: signal(0) } },
+        { provide: CmsStore, useValue: { revision: signal(0), revisionPublica: signal('') } },
       ],
     });
 
