@@ -42,4 +42,16 @@ describe('AuthenticatedLayoutComponent', () => {
     expect(getComputedStyle(shell).display).toBe('grid');
     expect(getComputedStyle(main).gridColumn).toBe('2');
   });
+
+  it('owns viewport height and keeps the module area as the independent scroll region', () => {
+    const shell = fixture.nativeElement.querySelector('.app-shell') as HTMLElement;
+    const main = fixture.nativeElement.querySelector('.app-main') as HTMLElement;
+    const content = fixture.nativeElement.querySelector('.app-content') as HTMLElement;
+
+    expect(shell.getAttribute('data-app-shell')).toBe('');
+    expect(getComputedStyle(shell).height).toBe('100dvh');
+    expect(getComputedStyle(shell).overflow).toBe('hidden');
+    expect(getComputedStyle(main).minWidth).toBe('0px');
+    expect(getComputedStyle(content).overflowY).toBe('auto');
+  });
 });

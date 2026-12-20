@@ -55,7 +55,7 @@ jobs:
         run: npm ci
       - name: Build de producción del ERP
         working-directory: frontend
-        run: npm run build -- --configuration production
+        run: npm run build
       - name: Suite de pruebas del ERP
         working-directory: frontend
         run: npm run test -- --watch=false

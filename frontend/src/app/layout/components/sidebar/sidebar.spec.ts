@@ -77,4 +77,19 @@ describe('Sidebar', () => {
     expect(root.querySelector('.brand-name')).not.toBeNull();
   });
 
+  it('keeps brand, scrollable navigation, and footer as separate shell zones', () => {
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const sidebar = root.querySelector('.app-sidebar') as HTMLElement;
+    const brand = sidebar.querySelector('.sidebar-brand');
+    const nav = sidebar.querySelector('.sidebar-scroll') as HTMLElement;
+    const footer = sidebar.querySelector('.sidebar-footer');
+
+    expect(brand?.parentElement).toBe(sidebar);
+    expect(nav?.parentElement).toBe(sidebar);
+    expect(footer?.parentElement).toBe(sidebar);
+    expect(getComputedStyle(nav).overflowY).toBe('auto');
+    expect(getComputedStyle(nav).flex).toContain('1');
+  });
+
 });

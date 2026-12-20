@@ -1,6 +1,6 @@
 {
   "framework": "angular",
-  "buildCommand": "NODE_OPTIONS=--max-old-space-size=6144 npm run build -- --configuration production",
+  "buildCommand": "NODE_OPTIONS=--max-old-space-size=6144 npm run build",
   "outputDirectory": "dist/poliFront/browser",
   "installCommand": "npm ci",
   "rewrites": [

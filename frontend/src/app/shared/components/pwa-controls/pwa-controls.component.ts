@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, Input, inject, signal } from '@angular/core';
 import { PwaService } from '../../services/pwa.service';
 import { ExperienceModeService } from '../../services/experience-mode.service';
+import { TokenService } from '../../../services/token.service';
 import { IconComponent } from '../icon/icon.component';
 
 @Component({
@@ -22,7 +23,7 @@ import { IconComponent } from '../icon/icon.component';
       </button>
     </aside>
 
-    <div *ngIf="!pwa.installed()" class="pwa-install">
+    <div *ngIf="!pwa.installed() && showInstall" class="pwa-install" [class.sidebar-placement]="placement === 'sidebar'">
       <button *ngIf="pwa.canInstall()" type="button" class="install-button"
         (click)="pwa.install()">
         <app-icon name="download" aria-hidden="true"></app-icon>
@@ -36,7 +37,7 @@ import { IconComponent } from '../icon/icon.component';
       </button>
     </div>
 
-    <section *ngIf="instructionsOpen()" class="pwa-instructions" aria-label="Instrucciones de instalación">
+    <section *ngIf="instructionsOpen()" class="pwa-instructions" [class.sidebar-placement]="placement === 'sidebar'" aria-label="Instrucciones de instalación">
       <header>
         <strong>Instala POLICALUM ERP</strong>
         <button type="button" class="btn btn-ghost btn-sm icon-btn" aria-label="Cerrar"
@@ -67,6 +68,34 @@ import { IconComponent } from '../icon/icon.component';
       z-index: var(--z-sticky);
       left: max(16px, env(safe-area-inset-left));
       bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .pwa-install.sidebar-placement {
+      position: static;
+      width: 100%;
+    }
+    .pwa-install.sidebar-placement .install-button {
+      width: 100%;
+      justify-content: center;
+      box-shadow: none;
+    }
+    :host-context(.app-sidebar) .pwa-install.sidebar-placement .install-button {
+      color: #dce7f4;
+      background: #192334;
+      border-color: #4a5b70;
+    }
+    :host-context(.app-sidebar) .pwa-install.sidebar-placement .install-button:hover {
+      color: #ffffff;
+      background: #243149;
+      border-color: #8aa0b8;
+    }
+    :host-context(.app-sidebar) .pwa-instructions {
+      color: #edf3fb;
+      background: #192334;
+      border-color: #4a5b70;
+    }
+    :host-context(.app-sidebar) .pwa-instructions p,
+    :host-context(.app-sidebar) .pwa-instructions li {
+      color: #c0cede;
     }
     .install-button {
       display: inline-flex;
@@ -114,6 +143,12 @@ import { IconComponent } from '../icon/icon.component';
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-xl);
     }
+    .pwa-instructions.sidebar-placement {
+      position: absolute;
+      left: 12px;
+      bottom: calc(100% + 8px);
+      width: min(330px, calc(100vw - 24px));
+    }
     .pwa-instructions header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .pwa-instructions ol { padding-left: 20px; }
     .pwa-instructions p { margin-bottom: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
@@ -148,7 +183,13 @@ import { IconComponent } from '../icon/icon.component';
   `],
 })
 export class PwaControlsComponent {
+  @Input() placement: 'global' | 'sidebar' = 'global';
   readonly pwa = inject(PwaService);
   readonly experience = inject(ExperienceModeService);
+  private readonly tokens = inject(TokenService);
   readonly instructionsOpen = signal(false);
+
+  get showInstall(): boolean {
+    return this.placement === 'sidebar' || !this.tokens.isAuthenticated();
+  }
 }

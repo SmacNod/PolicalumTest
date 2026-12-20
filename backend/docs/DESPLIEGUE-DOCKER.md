@@ -28,7 +28,20 @@ Para Render con la rama main publicada, configurar el servicio Docker con Root D
 
 El contenedor no aplica automaticamente los scripts SQL. Comprobar el esquema de Neon ya migrado antes de desplegar y, si se selecciona el perfil prod, recordar que Hibernate valida el esquema. No ejecutar migraciones de nuevo solo para construir la imagen.
 
-Para el ERP en Vercel configurar Production Branch main y Root Directory frontend. frontend/vercel.json fija la compilacion de produccion y la salida dist/poliFront/browser, y mantiene las rutas Angular mediante index.html. environment.ts contiene la URL publica de Render. environment.development.ts conserva localhost para npm start mediante fileReplacements de Angular. Las claves de OpenRouter se configuran solamente en Render. APP_CORS_ORIGINS debe incluir el origen publico del frontend. El proyecto sitio_web, si esta desplegado por separado, conserva su propio directorio y configuracion.
+Para el ERP, publicar `frontend/dist/poliFront/browser` como sitio estático. El
+comando portable es `cd frontend && npm ci && npm run build`. La salida incluye
+CSP con hashes, fallback SPA y configuración para Vercel, Netlify, Cloudflare
+Pages, Azure Static Web Apps, Apache e IIS. La guía completa está en
+`frontend/DEPLOYMENT.md`. Para nginx existe
+`frontend/deploy/nginx.conf.example`.
+
+En Vercel, la Production Branch debe ser `main` y el Root Directory
+`frontend`; `frontend/vercel.json` conserva las rutas Angular. En cualquier
+otro servidor se aplican las reglas de reescritura y caché documentadas.
+`environment.ts` contiene la URL pública de Render y
+`environment.development.ts` conserva localhost. Las claves de OpenRouter se
+configuran solamente en Render. `APP_CORS_ORIGINS` debe incluir el origen
+público de cada frontend. El sitio `sitio_web` conserva su propia configuración.
 
 Estas opciones de Root Directory y Production Branch son ajustes de los servicios ya existentes. El commit no modifica los paneles de Render o Vercel. Revisarlos antes de publicar y comprobar que los despliegues automaticos esten habilitados.
 

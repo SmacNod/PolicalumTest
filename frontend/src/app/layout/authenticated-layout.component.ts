@@ -7,7 +7,6 @@ import { AvatarService } from '../shared/services/avatar.service';
 import { CajaGateService } from '../shared/services/caja-gate.service';
 import { LayoutService } from '../shared/services/layout.service';
 import { HeaderComponent } from './components/header/header';
-import { NavbarComponent } from './components/navbar/navbar';
 import { SidebarComponent } from './components/sidebar/sidebar';
 import { AsistenteComponent } from '../shared/components/asistente/asistente.component';
 import { NetworkStatusComponent } from '../shared/components/network-status/network-status.component';
@@ -17,15 +16,14 @@ import { RoleAccessService } from '../shared/services/role-access.service';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-authenticated-layout',
   standalone: true,
-  imports: [CommonModule, HeaderComponent, NavbarComponent, SidebarComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent, NetworkStatusComponent],
+  imports: [CommonModule, HeaderComponent, SidebarComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent, NetworkStatusComponent],
   template: `
-    <div class="app-shell" [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()">
+    <div class="app-shell" data-app-shell [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()">
       <app-sidebar></app-sidebar>
       <app-network-status></app-network-status>
       <div class="app-main">
         <app-header></app-header>
-        <app-navbar></app-navbar>
-        <main class="app-content">
+        <main class="app-content" tabindex="-1">
           <app-breadcrumbs></app-breadcrumbs>
           <router-outlet></router-outlet>
         </main>
@@ -35,31 +33,7 @@ import { RoleAccessService } from '../shared/services/role-access.service';
       }
     </div>
   `,
-  styles: [`
-    .app-shell {
-      display: grid;
-      grid-template-columns: 268px minmax(0, 1fr);
-      min-width: 0;
-      width: 100%;
-    }
-    .app-shell.sidebar-collapsed {
-      grid-template-columns: 82px minmax(0, 1fr);
-    }
-    .app-main {
-      grid-column: 2;
-      grid-row: 1;
-      min-width: 0;
-      width: 100%;
-    }
-    @media (max-width: 1024px) {
-      .app-shell {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .app-main {
-        grid-column: 1;
-      }
-    }
-  `],
+  styleUrls: ['./authenticated-layout.component.css'],
 })
 export class AuthenticatedLayoutComponent implements OnInit {
   readonly conversacion = inject(ConversacionService);

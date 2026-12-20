@@ -234,7 +234,7 @@ No se marcarán como cumplidos sin evidencia:
   bloqueo pesimista y uso único.
 - QR público generado con paquete local; sin scripts CDN/SRI externos.
 - Dependencias npm de producción: 0 vulnerabilidades reportadas por npm audit.
-- Cabeceras Vercel: CSP, HSTS, `nosniff`, referrer y permissions policy.
+- CSP generada por Angular y cabeceras portables sin dependencia de Vercel.
 - Notificaciones nativas minimizadas; no muestran detalle privado.
 - Lighthouse producción:
   - Rendimiento: 0.80–0.81.
@@ -268,7 +268,8 @@ Correcciones concretas:
 - Rutas de notificación restringidas al mismo origen.
 - Notificaciones nativas muestran texto genérico, no detalles del negocio.
 - Scripts QR externos eliminados; QR queda en paquetes locales.
-- CSP, HSTS, nosniff, referrer policy y permissions policy configuradas en Vercel.
+- CSP generada con hashes dentro del artefacto; headers compatibles incluidos
+  para Vercel, Netlify, Cloudflare Pages, Azure Static Web Apps, Apache, IIS y nginx.
 - Cabeceras y decisiones sensibles conservan autorización backend.
 
 Riesgo residual no explotado:

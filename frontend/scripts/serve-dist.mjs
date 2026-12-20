@@ -24,6 +24,11 @@ createServer((request, response) => {
   const relative = pathname.replace(/^[/\\]+/, '');
   let file = resolve(root, relative);
   if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) {
+    if (extname(pathname)) {
+      response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('Not found');
+      return;
+    }
     file = join(root, 'index.html');
   }
 

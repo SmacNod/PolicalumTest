@@ -3,12 +3,242 @@
  * Esta capa normaliza el shell sin reemplazar los estilos funcionales de cada módulo.
  */
 :root {
-  --sidebar-width: 244px;
+  --sidebar-width: 260px;
   --sidebar-collapsed: 72px;
   --header-height: 58px;
   --mobile-nav-height: 76px;
   --content-reading-width: 1920px;
   --touch-target: 44px;
+}
+
+html,
+body,
+app-root {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+}
+
+body {
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+.app-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) !important;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.app-shell.sidebar-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr) !important;
+}
+
+.app-main {
+  grid-column: 2;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  flex-direction: column;
+}
+
+.app-main > app-header,
+.app-main > app-navbar {
+  flex: 0 0 auto;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.app-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  width: 260px !important;
+  flex-basis: 260px !important;
+  min-width: 0;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  position: sticky;
+  inset-block: 0;
+  background: var(--color-bg-subtle);
+}
+
+.app-sidebar .sidebar-brand {
+  flex: 0 0 var(--header-height);
+  min-height: var(--header-height);
+}
+
+.app-sidebar .sidebar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-block: 12px 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sidebar-footer {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 0 auto;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  color: #e8eef7;
+  background: #101827;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.sidebar-account {
+  display: flex;
+  min-width: 0;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  color: #edf3fb;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.sidebar-account:hover {
+  color: #ffffff;
+  background: rgb(255 255 255 / 8%);
+}
+
+.sidebar-account-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  color: var(--color-primary-contrast);
+  background: var(--color-primary);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.sidebar-account-copy {
+  display: grid;
+  min-width: 0;
+}
+
+.sidebar-account-copy strong,
+.sidebar-account-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-account-copy small {
+  color: #afbdd0;
+}
+
+.sidebar-footer app-pwa-controls {
+  display: block;
+  min-width: 0;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar {
+  width: 72px !important;
+  flex-basis: 72px !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-account {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.app-shell.sidebar-collapsed .sidebar-account-copy,
+.app-shell.sidebar-collapsed .sidebar-footer .install-button span {
+  display: none;
+}
+
+.app-shell.sidebar-collapsed .sidebar-footer {
+  padding-inline: 6px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-footer .install-button {
+  min-width: 44px;
+  width: 44px;
+  margin-inline: auto;
+  padding: 0;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar .nav-link {
+  position: relative;
+  color: #d7e2ee !important;
+  background: transparent !important;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar .nav-link:hover,
+.app-shell.sidebar-collapsed .app-sidebar .nav-link:focus-visible {
+  color: #ffffff !important;
+  background: rgb(255 255 255 / 8%) !important;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar .nav-link app-icon {
+  color: #d7e2ee !important;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar .nav-link:hover app-icon,
+.app-shell.sidebar-collapsed .app-sidebar .nav-link:focus-visible app-icon,
+.app-shell.sidebar-collapsed .app-sidebar .nav-link.active app-icon {
+  color: #ffffff !important;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar .nav-link.active {
+  color: #ffffff !important;
+  background: #2f66b8 !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%) !important;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar .nav-link::after {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  top: 50%;
+  left: calc(100% + 10px);
+  display: none;
+  width: max-content;
+  max-width: 220px;
+  padding: 7px 10px;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  content: attr(title);
+  font-size: var(--text-sm);
+  line-height: 1.25;
+  transform: translateY(-50%);
+  white-space: normal;
+  pointer-events: none;
+}
+
+.app-shell.sidebar-collapsed .app-sidebar .nav-link:hover::after,
+.app-shell.sidebar-collapsed .app-sidebar .nav-link:focus-visible::after {
+  display: block;
 }
 
 html,
@@ -79,6 +309,63 @@ body {
   select,
   textarea {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 1024px) {
+  body {
+    overflow: hidden;
+  }
+
+  .app-shell,
+  .app-shell.sidebar-collapsed,
+  .app-shell.sidebar-open {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .app-main {
+    grid-column: 1 !important;
+    width: 100% !important;
+  }
+
+  .mobile-sidebar-trigger {
+    display: grid !important;
+  }
+
+  .app-sidebar,
+  .app-shell.sidebar-collapsed .app-sidebar {
+    position: fixed;
+    z-index: calc(var(--z-sidebar-backdrop) + 1);
+    inset-block: 0;
+    left: 0;
+    width: min(320px, calc(100vw - 32px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 32px) !important;
+    flex-basis: min(320px, calc(100vw - 32px)) !important;
+    height: 100vh;
+    height: 100dvh;
+    transform: translateX(-102%) !important;
+    visibility: hidden;
+    box-shadow: var(--shadow-xl);
+  }
+
+  .app-shell.sidebar-open .app-sidebar {
+    transform: translateX(0) !important;
+    visibility: visible;
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-account-copy,
+  .app-shell.sidebar-collapsed .sidebar-footer .install-button span {
+    display: grid;
+  }
+
+  .sidebar-backdrop {
+    position: fixed !important;
+    z-index: var(--z-sidebar-backdrop) !important;
+    inset: 0 !important;
+    display: block !important;
+    background: rgb(6 12 20 / 68%) !important;
+    border: 0;
   }
 }
 
