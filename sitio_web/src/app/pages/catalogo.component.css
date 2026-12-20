@@ -1,0 +1,58 @@
+.explorar-catalogo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .85rem 1.25rem;
+}
+
+.explorar-catalogo h2 { margin: 0; font-size: clamp(1.3rem, 4vw, 2.15rem); letter-spacing: -.035em; }
+.buscar-material { display: flex; flex-wrap: wrap; gap: .5rem; width: min(100%, 28rem); }
+.buscar-material input { flex: 1 1 10rem; min-width: 0; min-height: 2.75rem; border: 1px solid var(--line); padding-inline: .75rem; }
+
+.categorias-catalogo {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(8rem, 29%, 12.5rem);
+  gap: .75rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: .25rem .25rem .65rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.categorias-catalogo a {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface, var(--paper));
+  color: var(--ink);
+  scroll-snap-align: start;
+}
+
+.categorias-catalogo img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: #19394c; }
+.categorias-catalogo span { display: grid; align-content: center; min-height: 2.75rem; padding: .4rem .6rem; font-weight: 650; line-height: 1.2; font-size: .84rem; }
+.categorias-catalogo a[aria-current] { border-color: var(--interactive, var(--action)); }
+.categorias-catalogo a[aria-current] span { font-weight: 800; box-shadow: inset 0 -2px var(--interactive, var(--action)); }
+
+.catalogo-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-bottom: .8rem;
+}
+.catalogo-barra p { margin: 0; color: var(--muted); font-size: .85rem; }
+.catalogo-contenido .catalogo-barra .catalogo-acciones { margin: 0; justify-content: start; gap: .45rem; }
+.catalogo-barra .vista-toggle button, .catalogo-barra select { min-height: 2.75rem; }
+
+:host .catalogo .catalogo-tarjetas {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: clamp(.55rem, 1.6vw, 1.1rem);
+}
+:host .catalogo .catalogo-tarjetas.lista { grid-template-columns: 1fr; }
+@media (min-width: 320px) and (max-width: 767px) {
+  :host .catalogo .catalogo-tarjetas:not(.lista) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

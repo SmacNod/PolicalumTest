@@ -82,8 +82,6 @@
       </button>
     </div>
   </div>
-</header>
-
 <nav id="mobileMenu" [hidden]="!menu()" aria-label="Menú móvil">
   <div class="wrap">
     @if (navegacionCms().length) {
@@ -94,12 +92,18 @@
     <a routerLink="/" (click)="alternarMenu()">Inicio</a>
     <a routerLink="/proceso" (click)="alternarMenu()">Cómo se construye</a>
     <a routerLink="/materiales" (click)="alternarMenu()">Materiales</a>
+    <a routerLink="/calculadora" (click)="alternarMenu()">Calculadora</a>
+    <a routerLink="/servicios" (click)="alternarMenu()">Servicios</a>
+    <a routerLink="/aplicaciones" (click)="alternarMenu()">Aplicaciones</a>
+    <a routerLink="/portafolio" (click)="alternarMenu()">Proyectos</a>
+    <a routerLink="/nosotros" (click)="alternarMenu()">Nosotros</a>
     <a routerLink="/cotizar" (click)="alternarMenu()">Cotizar proyecto</a>
     <a routerLink="/contacto" (click)="alternarMenu()">Contacto</a>
     }
     <a routerLink="/cuenta" (click)="alternarMenu()">{{ cuenta.sesion() ? 'Mi cuenta' : 'Iniciar sesión' }}</a>
   </div>
 </nav>
+</header>
 
 @if (!enLinea()) {
   <p class="offline-banner" role="status">Sin conexión. Los pagos, cotizaciones y el chat necesitan internet.</p>

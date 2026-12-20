@@ -1,0 +1,186 @@
+:host {
+  --proceso-navy: #102b3d;
+  --proceso-deep: #091f2d;
+  --proceso-cyan: #ace8f3;
+  --proceso-gutter: clamp(.75rem, 4vw, 3rem);
+}
+
+.proceso-wrap {
+  width: min(76rem, calc(100% - 2 * var(--proceso-gutter)));
+  margin-inline: auto;
+}
+
+.proceso-intro p {
+  max-width: 46ch;
+  margin: .85rem 0 0;
+  font-size: clamp(.9rem, 2.1vw, 1.1rem);
+  line-height: 1.55;
+}
+
+.proceso-modelo-boton {
+  margin-top: 1rem;
+  border: 1px solid var(--proceso-cyan);
+  background: var(--proceso-navy);
+  color: #fff;
+}
+
+.proceso-etapas {
+  padding-block: clamp(1.5rem, 5vw, 4rem);
+}
+
+.proceso-etapas h2,
+.proceso-controles h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.3rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+
+.proceso-lista {
+  display: grid;
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proceso-etapa {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface, var(--paper));
+}
+
+.proceso-foto {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--proceso-deep);
+}
+
+.proceso-foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proceso-detalle {
+  padding: clamp(.75rem, 3vw, 1.5rem);
+}
+
+.proceso-detalle h3 {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  margin: 0;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  line-height: 1.25;
+}
+
+.proceso-detalle h3 span {
+  color: var(--action);
+  font: 700 .8em var(--mono);
+}
+
+:host-context([data-tema="noche"]) .proceso-detalle h3 span {
+  color: var(--proceso-cyan);
+}
+
+.proceso-detalle p {
+  max-width: 52ch;
+  margin: .6rem 0;
+  line-height: 1.55;
+}
+
+.proceso-detalle small {
+  display: block;
+  margin-top: .8rem;
+  color: var(--text-strong, var(--ink));
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.proceso-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.proceso-acciones .btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+.proceso-modelo:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  margin-top: 1.5rem;
+  background: var(--proceso-navy);
+  color: #fff;
+}
+
+.proceso-visor {
+  position: relative;
+  min-height: 26rem;
+  background: radial-gradient(ellipse at center, #305970, var(--proceso-deep) 76%);
+}
+
+.proceso-visor canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.proceso-carga {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.proceso-controles {
+  align-self: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+.proceso-controles p { margin: 0 0 1rem; }
+.proceso-capas { display: grid; gap: .35rem; }
+
+.proceso-herramientas,
+.proceso-herramientas [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+
+.proceso-herramientas { margin-top: 1rem; }
+
+.proceso-controles button {
+  min-height: 2.75rem;
+  padding: .45rem .7rem;
+  border: 1px solid #638799;
+  background: transparent;
+  color: #fff;
+  text-align: start;
+}
+
+.proceso-controles button[aria-pressed="true"] {
+  border-color: var(--proceso-cyan);
+  background: var(--proceso-cyan);
+  color: var(--proceso-deep);
+}
+
+@media (min-width: 640px) {
+  .proceso-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 319px) {
+  .proceso-acciones .btn { width: 100%; }
+}
+
+@media (min-width: 320px) and (max-width: 639px) {
+  .proceso-detalle { padding-inline-end: max(.75rem, calc(3.75rem - var(--proceso-gutter))); }
+}

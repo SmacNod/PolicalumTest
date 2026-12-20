@@ -1,11 +1,14 @@
-import { Component, DestroyRef, HostListener, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FichaProductoComponent } from '../components/ficha-producto.component';
+import { TarjetaCatalogoComponent } from '../components/tarjeta-catalogo.component';
+import { atributosDe, entradasCatalogo, variantesDe } from '../core/catalogo-publico';
 import { CmsStore } from '../core/cms.store';
 import { CategoriaPublica, ProductoPublico } from '../core/models';
-import { PortalApi, mensajeError } from '../core/portal.api';
+import { PortalApi, media, mensajeError } from '../core/portal.api';
+import { environment } from '../../environments/environment';
 
 const COLORES: ReadonlyArray<readonly [string, string]> = [
   ['transparente', 'Transparente'],
@@ -32,6 +35,8 @@ function textoDe(producto: ProductoPublico): string {
 }
 
 function tipoDe(producto: ProductoPublico): string {
+  const tipo = atributosDe(producto)['Tipo'];
+  if (tipo) return tipo;
   const nombre = producto.nombre.toLocaleLowerCase('es');
   if (nombre.includes('alveolar')) return 'Alveolar';
   if (nombre.includes('sólido') || nombre.includes('solido')) return 'Sólido';
@@ -59,8 +64,17 @@ function presentacionDe(producto: ProductoPublico): string {
 }
 
 function colorDe(producto: ProductoPublico): string {
+  const color = atributosDe(producto)['Color'];
+  if (color) return color;
   const texto = textoDe(producto);
   return COLORES.find(([clave]) => texto.includes(clave))?.[1] ?? '';
+}
+
+function espesorDe(producto: ProductoPublico): string {
+  const publicado = atributosDe(producto)['Espesor'];
+  if (publicado) return publicado;
+  const medida = textoDe(producto).match(/(\d+(?:[.,]\d+)?)\s*mm\b/);
+  return medida ? `${medida[1].replace(',', '.')} mm` : '';
 }
 
 function unicos(valores: string[]): string[] {
@@ -74,8 +88,9 @@ function esUltima(producto: ProductoPublico): boolean {
 
 @Component({
   selector: 'app-catalogo',
-  imports: [FichaProductoComponent, RouterLink],
+  imports: [TarjetaCatalogoComponent, NgTemplateOutlet, RouterLink],
   templateUrl: './catalogo.component.html',
+  styleUrl: './catalogo.component.css',
 })
 export class CatalogoComponent implements OnInit, OnDestroy {
   private readonly api = inject(PortalApi);
@@ -84,7 +99,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private solicitud?: Subscription;
-  private overflowPrevio: string | null = null;
+  private readonly panelFiltros = viewChild<ElementRef<HTMLDialogElement>>('panelFiltros');
   readonly categorias = signal<CategoriaPublica[]>([]);
   readonly productos = signal<ProductoPublico[]>([]);
   readonly pagina = signal(0);
@@ -103,13 +118,16 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   readonly presentacion = signal('');
   readonly color = signal('');
   readonly espesor = signal('');
+  readonly atributos = signal<Record<string, string>>({});
   readonly vistaLista = signal(localStorage.getItem('policalum-vista') === 'lista');
   readonly filtrosAbiertos = signal(false);
+  readonly filtrosCompactos = signal(false);
   readonly cargando = signal(true);
   readonly descargandoCatalogo = signal(false);
   readonly errorCatalogo = signal('');
   readonly error = signal('');
   readonly enCache = signal(false);
+  readonly catalogoDemostracion = environment.apiMode === 'mock';
   readonly titulo = computed(() => {
     if (this.q()) return 'Resultados';
     if (this.vista() === 'destacados') return 'Destacados';
@@ -118,44 +136,75 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     if (!id) return 'Todos los productos';
     return this.categorias().find((categoria) => categoria.id === id)?.nombre ?? 'Colección';
   });
-  readonly espesores = computed(() => {
-    const hallados = new Set<string>();
-    for (const producto of this.productos()) {
-      const coincide = `${producto.nombre} ${producto.descripcion ?? ''}`.match(/(\d+(?:[.,]\d+)?)\s*mm/i);
-      if (coincide) hallados.add(coincide[1].replace(',', '.'));
-    }
-    return [...hallados].sort((a, b) => Number(a) - Number(b));
-  });
-  readonly tipos = computed(() => unicos(this.productos().map(tipoDe)));
-  readonly materiales = computed(() => unicos(this.productos().map(materialDe)));
-  readonly presentaciones = computed(() => unicos(this.productos().map(presentacionDe)));
-  readonly colores = computed(() => unicos(this.productos().map(colorDe)));
-  readonly hayDestacados = computed(() => this.productos().some((producto) => producto.destacado));
-  readonly hayCortes = computed(() => this.productos().some((producto) => producto.esFraccionable));
-  readonly hayUltimas = computed(() => this.productos().some(esUltima));
+  private readonly referencias = computed(() =>
+    [...new Map(this.productos().flatMap(variantesDe).map((sku) => [sku.id, sku])).values()]);
+  readonly espesores = computed(() => unicos(this.referencias().map(espesorDe)));
+  readonly tipos = computed(() => unicos(this.referencias().map(tipoDe)));
+  readonly materiales = computed(() => unicos(this.referencias().map(materialDe)));
+  readonly presentaciones = computed(() => unicos(this.referencias().map(presentacionDe)));
+  readonly colores = computed(() => unicos(this.referencias().map(colorDe)));
+  readonly atributosDisponibles = computed(() => ['Modelo', 'Medida', 'Acabado'].map((nombre) => ({
+    nombre,
+    valores: unicos(this.referencias().map((sku) => atributosDe(sku)[nombre] ?? '')),
+  })).filter((atributo) => atributo.valores.length));
+  readonly hayDestacados = computed(() => this.referencias().some((producto) => producto.destacado));
+  readonly hayCortes = computed(() => this.referencias().some((producto) => producto.esFraccionable));
+  readonly hayUltimas = computed(() => this.referencias().some(esUltima));
   readonly hayFiltro = computed(() =>
     this.vista() === 'ofertas' || this.soloStock() || this.soloDestacado() || this.soloCorte() || this.soloUltimas()
-    || Boolean(this.tipo() || this.material() || this.presentacion() || this.color() || this.espesor()));
+    || Boolean(this.tipo() || this.material() || this.presentacion() || this.color() || this.espesor())
+    || Object.values(this.atributos()).some(Boolean));
   readonly filtrosActivos = computed(() => [
     this.vista() === 'ofertas', this.soloStock(), this.soloDestacado(), this.soloCorte(),
     this.soloUltimas(), !!this.tipo(), !!this.material(), !!this.presentacion(), !!this.color(), !!this.espesor(),
+    ...Object.values(this.atributos()),
   ].filter(Boolean).length);
 
-  @HostListener('document:keydown.escape')
+  imagenCategoria(categoria: CategoriaPublica): string {
+    const publicada = media(categoria.imagenUrl);
+    if (publicada) return publicada;
+    const nombre = categoria.nombre.toLocaleLowerCase('es');
+    const archivo = nombre.includes('alveolar') ? 'material-alveolar'
+      : /s[oó]lido/.test(nombre) ? 'material-solid'
+      : nombre.includes('perfil') ? 'material-profiles'
+      : /accesorio|fijaci/.test(nombre) ? 'material-fixings' : 'applications';
+    return `/images/premium-2027/${archivo}-small.webp`;
+  }
+
+  elegirAtributo(nombre: string, valor: string): void {
+    this.atributos.update((actuales) => ({ ...actuales, [nombre]: valor }));
+  }
+
+  buscar(evento: Event, consulta: string): void {
+    evento.preventDefault();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: consulta.trim() || null, page: null },
+      queryParamsHandling: 'merge',
+      scroll: 'manual',
+    });
+  }
+
+  abrirFiltros(boton: HTMLButtonElement): void {
+    const panel = this.panelFiltros()?.nativeElement;
+    if (!panel || panel.open) return;
+    boton.focus({ preventScroll: true });
+    panel.showModal();
+    this.filtrosAbiertos.set(true);
+  }
+
   cerrarFiltros(): void {
+    this.panelFiltros()?.nativeElement.close();
     this.filtrosAbiertos.set(false);
   }
 
+  cerrarDesdeFondo(evento: MouseEvent, panel: HTMLDialogElement): void {
+    if (evento.target === panel && evento.clientX >= panel.getBoundingClientRect().right) {
+      this.cerrarFiltros();
+    }
+  }
+
   constructor() {
-    effect(() => {
-      const abierto = this.filtrosAbiertos();
-      if (abierto) {
-        if (this.overflowPrevio === null) this.overflowPrevio = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-      } else {
-        this.restaurarOverflow();
-      }
-    });
     effect(() => {
       const secuencia = this.cms.cambiosPublicos();
       const invalidacion = this.cms.invalidacion?.();
@@ -169,18 +218,11 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     });
   }
   ngOnDestroy(): void {
-    this.restaurarOverflow();
     this.solicitud?.unsubscribe();
   }
 
-  private restaurarOverflow(): void {
-    if (this.overflowPrevio === null) return;
-    document.body.style.overflow = this.overflowPrevio;
-    this.overflowPrevio = null;
-  }
-
   readonly visibles = computed(() => {
-    let lista = [...this.productos()];
+    let lista = [...this.referencias()];
     if (this.vista() === 'ofertas') lista = lista.filter((producto) => producto.oferta);
     if (this.soloDestacado()) lista = lista.filter((producto) => producto.destacado);
     if (this.soloCorte()) lista = lista.filter((producto) => producto.esFraccionable);
@@ -191,13 +233,29 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     if (this.presentacion()) lista = lista.filter((producto) => presentacionDe(producto) === this.presentacion());
     if (this.color()) lista = lista.filter((producto) => colorDe(producto) === this.color());
     const mm = this.espesor();
-    if (mm) lista = lista.filter((producto) => new RegExp(`(?:^|\\D)${mm.replace('.', '\\.')}\\s*mm`, 'i').test(`${producto.nombre} ${producto.descripcion ?? ''}`));
-    if (this.orden() === 'precio') lista.sort((a, b) => a.precioPublico - b.precioPublico);
+    if (mm) lista = lista.filter((producto) => espesorDe(producto) === mm);
+    const atributos = Object.entries(this.atributos()).filter(([, valor]) => valor);
+    if (atributos.length) lista = lista.filter((sku) => {
+      const disponibles = atributosDe(sku);
+      return atributos.every(([nombre, valor]) => disponibles[nombre] === valor);
+    });
+    if (this.orden() === 'precio') lista.sort((a, b) =>
+      (a.precioVisible === false ? Infinity : a.precioPublico) - (b.precioVisible === false ? Infinity : b.precioPublico));
     if (this.orden() === 'nombre') lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     return lista;
   });
+  readonly entradas = computed(() => entradasCatalogo(this.visibles()));
 
   ngOnInit(): void {
+    const consulta = window.matchMedia('(max-width: 767px), (max-width: 1023px) and (max-height: 500px)');
+    const actualizarAncho = () => {
+      if (!consulta.matches) this.cerrarFiltros();
+      this.filtrosCompactos.set(consulta.matches);
+    };
+    actualizarAncho();
+    consulta.addEventListener('change', actualizarAncho);
+    this.destroyRef.onDestroy(() => consulta.removeEventListener('change', actualizarAncho));
+
     this.api.categorias().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (lista) => this.categorias.set(lista), error: () => undefined });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.categoriaId.set(params.get('categoria') ?? '');
@@ -232,6 +290,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
       relativeTo: this.route,
       queryParams: { vista: activo ? 'ofertas' : null },
       queryParamsHandling: 'merge',
+      scroll: this.filtrosAbiertos() ? 'manual' : undefined,
     });
   }
 
@@ -245,6 +304,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     this.presentacion.set('');
     this.color.set('');
     this.espesor.set('');
+    this.atributos.set({});
     if (this.vista() === 'ofertas') this.verOfertas(false);
   }
 

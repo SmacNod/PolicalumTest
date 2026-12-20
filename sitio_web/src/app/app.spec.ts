@@ -292,23 +292,6 @@ describe('sitio', () => {
     vi.useRealTimers();
   });
 
-  it('desplaza en la dirección del borde y se detiene en el centro o al final del contenido', () => {
-    const pasoBorde = Reflect.get(App, 'pasoBorde') as ((
-      coordenada: number,
-      inicio: number,
-      fin: number,
-      desplazamiento: number,
-      contenido: number,
-      visible: number,
-    ) => number) | undefined;
-    expect(pasoBorde).toBeTypeOf('function');
-    expect(pasoBorde?.(980, 0, 1000, 100, 1200, 1000)).toBeCloseTo(6);
-    expect(pasoBorde?.(20, 0, 1000, 100, 1200, 1000)).toBeCloseTo(-6);
-    expect(pasoBorde?.(500, 0, 1000, 100, 1200, 1000)).toBe(0);
-    expect(pasoBorde?.(980, 0, 1000, 100, 1200, 1000)).toBeLessThanOrEqual(12);
-    expect(pasoBorde?.(980, 0, 1000, 200, 1000, 1000)).toBe(0);
-  });
-
   it('muestra el icono encima del nombre en cada destino de la barra móvil', () => {
     const { dom } = aplicacion();
     const enlaces = Array.from(dom.querySelectorAll('nav.dock a'));

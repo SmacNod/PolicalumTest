@@ -1,33 +1,43 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import * as THREE from 'three';
+import type * as Three from 'three';
 
 const PASOS = [
   {
-    titulo: 'Una cubierta toma forma.',
-    descripcion: 'Una solución bien pensada combina soporte, plancha, unión y fijación. Descubre cómo cada componente cumple una función.',
-    material: 'Soportes, vigas y puntos de apoyo',
-    accion: 'Revisar estructura',
+    titulo: 'Estructura de soporte',
+    descripcion: 'Las vigas y los apoyos forman la base que recibe las planchas y distribuye el peso de la cubierta.',
+    material: 'Vigas y puntos de apoyo',
+    imagen: '/images/premium/estructura-conceptual-small.webp',
+    ancho: 605,
+    alto: 580,
+    alt: 'Detalle de vigas metálicas y sus uniones',
   },
   {
-    titulo: 'La plancha deja pasar la luz.',
-    descripcion: 'El policarbonato aporta transmisión lumínica, ligereza y protección según espesor, color y configuración.',
-    material: 'Alveolar y sólido',
-    accion: 'Comparar planchas',
+    titulo: 'Planchas de policarbonato',
+    descripcion: 'Las planchas cubren la estructura y dejan pasar la luz. El espesor y el acabado se eligen según el proyecto.',
+    material: 'Policarbonato alveolar o sólido',
+    imagen: '/images/premium/hero-policarbonato-small.webp',
+    ancho: 635,
+    alto: 620,
+    alt: 'Detalle de los canales de una plancha alveolar translúcida',
   },
   {
-    titulo: 'Los perfiles conectan el sistema.',
-    descripcion: 'H y U ordenan juntas, cierres y terminaciones para mantener la secuencia de montaje.',
+    titulo: 'Perfiles de unión y cierre',
+    descripcion: 'Los perfiles H unen planchas contiguas y los perfiles U rematan los bordes del sistema.',
     material: 'Perfiles H, U y cierres',
-    accion: 'Explorar perfiles',
+    imagen: '/images/premium/conector-aluminio-small.webp',
+    ancho: 467,
+    alto: 418,
+    alt: 'Perfil de aluminio visto desde su extremo',
   },
   {
-    titulo: 'La fijación completa la obra.',
-    descripcion: 'Arandelas, tornillería y terminaciones aseguran la continuidad visual y la estabilidad de cada encuentro.',
+    titulo: 'Fijaciones y terminación',
+    descripcion: 'La tornillería y las arandelas sujetan los componentes, y los sellos completan el acabado de las uniones.',
     material: 'Fijaciones, sellos y accesorios',
-    accion: 'Ver accesorios',
+    imagen: '/images/premium/accesorios-fijacion-small.webp',
+    ancho: 469,
+    alto: 418,
+    alt: 'Tornillos, arandelas y accesorios para la cubierta',
   },
 ] as const;
 
@@ -35,82 +45,93 @@ const PASOS = [
   selector: 'app-proceso',
   imports: [RouterLink],
   templateUrl: './proceso.component.html',
+  styleUrl: './proceso.component.css',
 })
-export class ProcesoComponent implements AfterViewInit, OnDestroy {
-  readonly paso = signal(0);
+export class ProcesoComponent implements OnInit {
+  readonly paso = signal(PASOS.length - 1);
   readonly pasos = PASOS;
+  readonly luces = [
+    { valor: 'dia', nombre: 'Día' },
+    { valor: 'calida', nombre: 'Cálida' },
+    { valor: 'noche', nombre: 'Noche' },
+  ] as const;
   readonly despiece = signal(false);
   readonly iluminacion = signal<'dia' | 'noche' | 'calida'>('dia');
-  private readonly host = inject(ElementRef<HTMLElement>);
-  private scrollTrigger?: ScrollTrigger;
-  private renderer?: THREE.WebGLRenderer;
-  private scene?: THREE.Scene;
-  private camera?: THREE.PerspectiveCamera;
-  private assembly?: THREE.Group;
-  private layers: THREE.Group[] = [];
-  private targetProgress = 0;
-  private renderedProgress = 0;
+  readonly puedeVerModelo = signal(false);
+  readonly modeloAbierto = signal(false);
+  readonly modeloListo = signal(false);
+  readonly modeloNoDisponible = signal(false);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
+  private renderer?: Three.WebGLRenderer;
+  private scene?: Three.Scene;
+  private camera?: Three.PerspectiveCamera;
+  private assembly?: Three.Group;
+  private layers: Three.Group[] = [];
+  private renderedProgress = 1;
   private frame = 0;
   private resizeObserver?: ResizeObserver;
 
-  ngAfterViewInit(): void {
-    gsap.registerPlugin(ScrollTrigger);
-    const root = (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>('.build-story');
-    if (root) {
-      const usarWebgl = ['desktop', 'wide', 'tv'].includes(document.documentElement.dataset['experience'] ?? '')
-        && document.documentElement.dataset['connection'] !== 'constrained';
-      root.dataset['renderMode'] = usarWebgl ? 'webgl' : 'css';
-      this.scrollTrigger = ScrollTrigger.create({
-        trigger: root,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: (self) => this.aplicarProgreso(self.progress),
-        onRefresh: (self) => this.aplicarProgreso(self.progress),
+  constructor() {
+    effect((onCleanup) => {
+      const canvas = this.canvas()?.nativeElement;
+      if (!canvas) return;
+      let activo = true;
+      onCleanup(() => {
+        activo = false;
+        this.liberarModelo();
       });
-    }
-    this.aplicarProgreso(0);
-    if (root?.dataset['renderMode'] === 'webgl') this.iniciarModelo();
+      void import('three').then((three) => {
+        if (!activo || !canvas.isConnected) return;
+        this.iniciarModelo(canvas, three);
+        this.modeloListo.set(true);
+      }).catch(() => {
+        if (!activo) return;
+        this.modeloNoDisponible.set(true);
+        this.modeloAbierto.set(false);
+      });
+    });
   }
 
-  ngOnDestroy(): void {
-    this.scrollTrigger?.kill();
+  ngOnInit(): void {
+    const consulta = window.matchMedia('(min-width: 1024px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const actualizar = () => {
+      const disponible = consulta.matches && document.documentElement.dataset['connection'] !== 'constrained';
+      this.puedeVerModelo.set(disponible);
+      if (!disponible) this.modeloAbierto.set(false);
+    };
+    actualizar();
+    consulta.addEventListener('change', actualizar);
+    this.destroyRef.onDestroy(() => consulta.removeEventListener('change', actualizar));
+  }
+
+  alternarModelo(): void {
+    this.modeloNoDisponible.set(false);
+    this.modeloListo.set(false);
+    this.modeloAbierto.update((abierto) => !abierto);
+  }
+
+  private liberarModelo(): void {
     cancelAnimationFrame(this.frame);
     this.resizeObserver?.disconnect();
     this.scene?.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-      object.geometry.dispose();
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      const mesh = object as Three.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.dispose();
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       materials.forEach((material) => material.dispose());
     });
     this.renderer?.dispose();
+    this.renderer?.forceContextLoss();
+    this.renderer = undefined;
+    this.scene = undefined;
+    this.camera = undefined;
+    this.assembly = undefined;
+    this.layers = [];
   }
 
-  seleccionarPaso(index: number): void {
-    this.paso.set(index);
-  }
-
-  siguiente(): void {
-    this.seleccionarPaso((this.paso() + 1) % this.pasos.length);
-  }
-
-  anterior(): void {
-    this.seleccionarPaso((this.paso() - 1 + this.pasos.length) % this.pasos.length);
-  }
-
-  private aplicarProgreso(progress: number): void {
-    const root = (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>('.build-story');
-    if (!root) return;
-    const siguiente = Math.min(3, Math.floor(progress * 4));
-    this.targetProgress = progress;
-    root.style.setProperty('--build-progress', String(progress));
-    if (siguiente !== this.paso()) {
-      this.paso.set(siguiente);
-    }
-  }
-
-  private iniciarModelo(): void {
-    const canvas = (this.host.nativeElement as HTMLElement).querySelector<HTMLCanvasElement>('#proceso-canvas');
-    if (!canvas) return;
+  private iniciarModelo(canvas: HTMLCanvasElement, THREE: typeof Three): void {
+    this.renderedProgress = this.paso() / (this.pasos.length - 1);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -136,7 +157,7 @@ export class ProcesoComponent implements AfterViewInit, OnDestroy {
     const metal = new THREE.MeshStandardMaterial({ color: 0xb5c5cd, metalness: .82, roughness: .24 });
     const darkMetal = new THREE.MeshStandardMaterial({ color: 0x425b69, metalness: .76, roughness: .3 });
     const sheet = new THREE.MeshPhysicalMaterial({ color: 0x78d8f0, metalness: .02, roughness: .2, transmission: .18, transparent: true, opacity: .72, side: THREE.DoubleSide });
-    const box = (x: number, y: number, z: number, material: THREE.Material) => new THREE.Mesh(new THREE.BoxGeometry(x, y, z), material);
+    const box = (x: number, y: number, z: number, material: Three.Material) => new THREE.Mesh(new THREE.BoxGeometry(x, y, z), material);
 
     const estructura = new THREE.Group();
     for (let x = -2; x <= 2; x += 1) {
@@ -182,18 +203,17 @@ export class ProcesoComponent implements AfterViewInit, OnDestroy {
 
     this.layers = [estructura, planchas, perfiles, fijaciones];
     this.layers.forEach((layer) => this.assembly?.add(layer));
-    this.resizeObserver = new ResizeObserver(() => this.redimensionar());
-    this.resizeObserver.observe(canvas.parentElement ?? canvas);
-    this.redimensionar();
+    const area = canvas.parentElement ?? canvas;
+    this.resizeObserver = new ResizeObserver(() => this.redimensionar(area));
+    this.resizeObserver.observe(area);
+    this.redimensionar(area);
     this.renderLoop();
   }
 
-  private redimensionar(): void {
-    const canvas = (this.host.nativeElement as HTMLElement).querySelector<HTMLCanvasElement>('#proceso-canvas');
-    const parent = canvas?.parentElement;
-    if (!canvas || !parent || !this.renderer || !this.camera) return;
-    const width = Math.max(1, parent.clientWidth);
-    const height = Math.max(1, parent.clientHeight);
+  private redimensionar(area: HTMLElement): void {
+    if (!this.renderer || !this.camera) return;
+    const width = Math.max(1, area.clientWidth);
+    const height = Math.max(1, area.clientHeight);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -203,17 +223,17 @@ export class ProcesoComponent implements AfterViewInit, OnDestroy {
     this.frame = requestAnimationFrame(() => this.renderLoop());
     if (!this.renderer || !this.scene || !this.camera || !this.assembly) return;
     if (document.hidden) return;
-    this.renderedProgress += (this.targetProgress - this.renderedProgress) * .085;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = this.paso();
+    const progress = step / (this.pasos.length - 1);
+    this.renderedProgress += (progress - this.renderedProgress) * .085;
     const explode = this.despiece() ? 1 : 0;
-    const reveal = Math.max(.015, 1 - Math.abs(this.renderedProgress - step / 3) * 2);
+    const reveal = Math.max(.015, 1 - Math.abs(this.renderedProgress - progress) * 2);
     this.assembly.rotation.y = -.38 + Math.sin(this.renderedProgress * Math.PI * 2) * .055;
     this.layers.forEach((layer, index) => {
       const visible = index <= step;
       layer.visible = visible;
       const targetY = explode * (index - 1.25) * .55;
-      layer.position.y += (targetY - layer.position.y) * (reduce ? 1 : .12);
+      layer.position.y += (targetY - layer.position.y) * .12;
     });
     const light = this.iluminacion();
     const exposure = light === 'noche' ? .58 : light === 'calida' ? .93 : 1.08;

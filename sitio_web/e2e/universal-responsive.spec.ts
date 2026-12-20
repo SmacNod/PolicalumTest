@@ -8,6 +8,11 @@ const rutas = [
   '/500', '/no-existe',
 ];
 
+const rutasConParallax = [
+  '/', '/materiales', '/catalogo', '/servicios', '/portafolio', '/calculadora',
+  '/proceso', '/aplicaciones', '/aplicaciones/cubiertas', '/nosotros', '/contacto', '/faq',
+];
+
 const resoluciones = [
   { nombre: 'wear-160', ancho: 160, alto: 280 },
   { nombre: 'wear-240', ancho: 240, alto: 320 },
@@ -35,6 +40,60 @@ const resoluciones = [
 ];
 
 test.describe('universally responsive public site', () => {
+  for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
+    test(`full-viewport parallax keeps the image behind the content at ${width} × ${height}`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width, height });
+      for (const ruta of rutasConParallax) {
+        await page.goto(ruta, { waitUntil: 'networkidle' });
+        const hero = page.locator('[data-viewport-hero]');
+        const media = hero.locator(':scope > .viewport-hero-media');
+        await expect(hero, ruta).toHaveAttribute('data-hero-motion', '');
+        const metricas = () => hero.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const cover = element.querySelector('.viewport-hero-media')!.getBoundingClientRect();
+          const dock = document.querySelector('.mobile-dock')!.getBoundingClientRect().height;
+          return {
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+            viewport: document.documentElement.clientWidth,
+            visibleBottom: window.innerHeight - dock,
+            coverGap: Math.max(cover.top - rect.top, rect.bottom - cover.bottom),
+          };
+        });
+        const before = await metricas();
+        expect(Math.abs(before.left), ruta).toBeLessThanOrEqual(1);
+        expect(Math.abs(before.right - before.viewport), ruta).toBeLessThanOrEqual(1);
+        expect(before.bottom, ruta).toBeGreaterThanOrEqual(before.visibleBottom - 1);
+        expect(before.coverGap, ruta).toBeLessThanOrEqual(1);
+        const transform = await media.evaluate((image) => getComputedStyle(image).transform);
+        await page.evaluate(() => window.scrollTo({ top: innerHeight * .52, behavior: 'instant' }));
+        await expect(media, ruta).not.toHaveCSS('transform', transform);
+        expect((await metricas()).coverGap, ruta).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+
+  test('reduced motion keeps the full-viewport image still and the cursor does not scroll the page', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errores: string[] = [];
+    page.on('pageerror', (error) => errores.push(error.message));
+    await page.goto('/proceso', { waitUntil: 'networkidle' });
+    const hero = page.locator('[data-viewport-hero]');
+    const image = hero.locator('.viewport-hero-media');
+    await expect(image).toHaveCSS('transform', 'none');
+    await page.mouse.move(720, 885);
+    await expect.poll(() => page.evaluate(() => new Promise<number>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve(window.scrollY)))))).toBe(0);
+    await page.getByRole('link', { name: 'Ver etapas', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Etapas del montaje' })).toBeInViewport();
+    await expect(image).toHaveCSS('transform', 'none');
+    expect(errores).toEqual([]);
+  });
+
   for (const viewport of resoluciones) {
     test(`${viewport.nombre}: every route has no global overflow or hidden essential content`, async ({ page }) => {
       test.setTimeout(240_000);
@@ -104,27 +163,85 @@ test.describe('universally responsive public site', () => {
       expect.arrayContaining(['72x72', '96x96', '192x192', '384x384', '512x512']));
   });
 
-  test('catalog filters become a touch drawer on compact screens', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/materiales');
-    const toggle = page.getByRole('button', { name: /Filtrar materiales/ });
-    await expect(toggle).toBeVisible();
-    await expect(page.locator('.filtros')).not.toBeVisible();
-    await toggle.click();
-    await expect(page.locator('.filtros')).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await page.getByRole('button', { name: 'Cerrar filtros', exact: true }).click();
-    await expect(page.locator('.filtros')).not.toBeVisible();
-  });
+  for (const [width, height] of [[320, 568], [390, 844], [767, 850], [844, 390]]) {
+    test(`Materiales: fixed filter panel at ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/materiales', { waitUntil: 'networkidle' });
+      const toggle = page.locator('.mobile-filter-actions button');
+      await expect(toggle).toBeVisible();
+      await toggle.evaluate((button) => {
+        button.scrollIntoView({ block: 'center', behavior: 'instant' });
+        button.addEventListener('click', () => button.setAttribute('data-scroll-before-open', String(window.scrollY)), {
+          capture: true,
+          once: true,
+        });
+      });
+      await toggle.click();
+      const scroll = Number(await toggle.getAttribute('data-scroll-before-open'));
+      expect(scroll).toBeGreaterThan(0);
 
-  test('process uses a lightweight vertical assembly on mobile', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/proceso');
-    await expect(page.locator('.build-story')).toHaveAttribute('data-render-mode', 'css');
-    await expect(page.locator('.build-pin')).toHaveCSS('position', 'relative');
-    await expect(page.locator('.process-static-model')).toBeVisible();
-    await expect(page.locator('#proceso-canvas')).not.toBeVisible();
-  });
+      const panel = page.getByRole('dialog', { name: 'Filtrar materiales' });
+      const cerrar = panel.getByRole('button', { name: 'Cerrar filtros', exact: true });
+      await expect(cerrar).toBeFocused();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+      const box = (await panel.boundingBox())!;
+      expect(box.x).toBe(0);
+      expect(box.y).toBe(0);
+      expect(box.width).toBeLessThan(width);
+      expect(box.height).toBe(height);
+      await expect(panel.getByRole('button', { name: /Ver \d+ resultado/ })).toBeInViewport();
+
+      await page.mouse.move(width - 4, height / 2);
+      await page.mouse.wheel(0, 550);
+      const opciones = panel.locator('.catalog-filter-options');
+      if (height < 600) {
+        const optionsBox = (await opciones.boundingBox())!;
+        await page.mouse.move(optionsBox.x + optionsBox.width / 2, optionsBox.y + optionsBox.height / 2);
+        await page.mouse.wheel(0, 200);
+        await expect.poll(() => opciones.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+      }
+      const stock = panel.getByRole('checkbox', { name: 'Solo con stock' });
+      await stock.check();
+      await expect(stock).toBeChecked();
+      await expect(opciones).toHaveCSS('overscroll-behavior-y', 'contain');
+      expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+
+      await page.keyboard.press('Escape');
+      await expect(toggle).toBeFocused();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+      expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+
+      await toggle.click();
+      await page.mouse.click(width - 4, height / 2);
+      await expect(panel).not.toBeVisible();
+
+      await toggle.click();
+      await page.setViewportSize({ width: 1024, height: 800 });
+      await expect(panel).not.toBeVisible();
+      await expect(page.getByRole('complementary', { name: 'Filtros de materiales' })).toBeVisible();
+      await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+    });
+  }
+
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+    test(`process shows all illustrated stages without triggering a model at ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/proceso');
+      await expect(page.getByRole('heading', { name: 'Cómo se construye una cubierta' })).toBeVisible();
+      const etapas = page.getByRole('region', { name: 'Etapas del montaje' }).getByRole('listitem');
+      await expect(etapas).toHaveCount(4);
+      const imagenes = etapas.getByRole('img');
+      await expect.poll(() => imagenes.evaluateAll((items: HTMLImageElement[]) =>
+        items.filter((item) => item.complete && item.naturalWidth > 0).length)).toBe(4);
+      const titulos = await etapas.getByRole('heading').allTextContents();
+      await etapas.last().scrollIntoViewIfNeeded();
+      await expect(etapas.last().getByRole('heading')).toBeInViewport();
+      expect(await etapas.getByRole('heading').allTextContents()).toEqual(titulos);
+      await expect(page.locator('#proceso-canvas')).toHaveCount(0);
+    });
+  }
 
   for (const viewport of [
     { nombre: 'móvil horizontal', ancho: 844, alto: 390, touch: true },
@@ -189,6 +306,36 @@ test.describe('universally responsive public site', () => {
     });
     expect(bottom.top).toBeGreaterThan(0);
     expect(bottom.bottom).toBeLessThanOrEqual(bottom.viewport);
+  });
+
+  test('catalog groups published variants and adds the selected SKU', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/materiales');
+    const tarjeta = page.locator('.catalogo-tarjeta').filter({ has: page.getByRole('heading', { name: 'Policarbonato sólido', exact: true }) });
+    await expect(tarjeta).toHaveCount(1);
+    await expect(tarjeta).toContainText('2 modelos');
+    await expect(tarjeta).toContainText('3 colores');
+    await tarjeta.getByRole('link', { name: 'Explorar Policarbonato sólido' }).click();
+    const foto = page.locator('.product-gallery-stage img');
+    const precio = page.locator('.product-commercial .price');
+    await expect(precio).toContainText('265');
+    const original = await foto.getAttribute('src');
+    await page.getByRole('button', { name: 'Ver foto 2', exact: true }).click();
+    await expect(foto).not.toHaveAttribute('src', original!);
+    await page.getByRole('button', { name: 'Bronce', exact: true }).click();
+    await expect(page.getByText('SKU MOCK-SOL-06')).toBeVisible();
+    await expect(precio).toContainText('319');
+    await expect(foto).toHaveAttribute('src', /material-solid-large/);
+    await expect(page.getByRole('button', { name: '6 mm', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: '4 mm', exact: true })).toHaveCount(0);
+    await page.locator('#product-quantity').fill('2');
+    await page.getByRole('button', { name: 'Agregar al carrito', exact: true }).click();
+    const lineas = await page.evaluate(() => JSON.parse(localStorage.getItem('policalum-carrito') || '[]'));
+    expect(lineas).toEqual([expect.objectContaining({ productoId: 'mock-sol-06', cantidad: 2, precio: 319 })]);
+    await page.getByRole('button', { name: 'Difusor', exact: true }).click();
+    await expect(page.getByText('SKU MOCK-SOL-OPAL')).toBeVisible();
+    await expect(page.getByText('Sin stock · consultar reposición')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Producto no disponible', exact: true })).toBeDisabled();
   });
 
   test('home mobile keeps material cards, CTAs and footer in coherent columns', async ({ page }) => {

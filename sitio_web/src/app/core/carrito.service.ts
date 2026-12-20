@@ -53,11 +53,11 @@ export class CarritoService {
       const fraccion = linea.fraccionId
         ? producto.fracciones.find((item) => item.id === linea.fraccionId)
         : undefined;
-      const disponible = producto.disponible && (!linea.fraccionId || !!fraccion);
+      const disponible = producto.disponible && producto.precioVisible !== false && (!linea.fraccionId || !!fraccion);
       const actualizada: LineaCarrito = {
         ...linea,
         nombre: producto.nombre,
-        precio: fraccion?.precio ?? (linea.fraccionId ? linea.precio : producto.precioPublico),
+        precio: producto.precioVisible === false ? linea.precio : fraccion?.precio ?? (linea.fraccionId ? linea.precio : producto.precioPublico),
         fraccionNombre: fraccion?.nombre ?? linea.fraccionNombre,
         imagenUrl: producto.imagenUrl,
         unidad: producto.unidad || linea.unidad,

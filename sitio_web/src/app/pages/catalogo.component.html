@@ -1,47 +1,119 @@
-<section class="shop-head page-intro catalog-hero" data-motion-text>
-  <p class="crumb">Muestrario técnico / <b>{{ titulo() }}</b></p>
-  <h1>Materiales que<br>definen el espacio.</h1>
-  <div class="shop-sub">
-    <p class="deck">{{ titulo() }} · Policarbonatos, aluminio y accesorios publicados desde el ERP.</p>
-    <div class="catalogo-acciones">
-      <button type="button" class="btn btn-primary btn-sm" (click)="descargarCatalogo()" [disabled]="descargandoCatalogo()">
+<section class="shop-head page-intro catalog-hero" data-viewport-hero data-tone="dark">
+  <div class="viewport-hero-media" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="crumb">Muestrario técnico / <b>{{ titulo() }}</b></p>
+    <h1>Materiales que definen el espacio.</h1>
+    <p class="deck">Policarbonatos, aluminio y accesorios publicados desde el ERP.</p>
+    <div class="viewport-hero-actions">
+      <a class="btn btn-primary" routerLink="." fragment="catalogo-productos" queryParamsHandling="preserve">Explorar catálogo</a>
+      <button type="button" class="btn btn-outline" (click)="descargarCatalogo()" [disabled]="descargandoCatalogo()">
         {{ descargandoCatalogo() ? 'Preparando catálogo…' : 'Descargar catálogo PDF' }}
       </button>
-      <label class="sort">
-        <span class="sr">Orden</span>
-        <select [value]="orden()" (change)="ordenar($any($event.target).value)" aria-label="Ordenar">
-          <option value="reciente">Recientes</option>
-          <option value="precio">Precio</option>
-          <option value="nombre">Nombre</option>
-        </select>
-      </label>
-      <div class="vista-toggle" role="group" aria-label="Forma de ver los productos">
-        <button type="button" [class.on]="!vistaLista()" (click)="cambiarVista(false)">Cuadros</button>
-        <button type="button" [class.on]="vistaLista()" (click)="cambiarVista(true)">Lista</button>
-      </div>
     </div>
+    @if (errorCatalogo()) { <p class="alert" role="alert">{{ errorCatalogo() }}</p> }
   </div>
-  @if (errorCatalogo()) { <p class="alert" role="alert">{{ errorCatalogo() }}</p> }
 </section>
 
-<div class="mobile-filter-actions">
-  <button type="button" class="btn btn-line" (click)="filtrosAbiertos.set(true)" [attr.aria-expanded]="filtrosAbiertos()" aria-controls="catalogo-filtros">
-    <span>Filtrar materiales</span><b>{{ filtrosActivos() || visibles().length }}</b>
-  </button>
-</div>
-<button type="button" class="catalog-filter-backdrop" [hidden]="!filtrosAbiertos()" (click)="filtrosAbiertos.set(false)" aria-label="Cerrar panel de filtros"></button>
-<div class="catalogo">
-  <aside id="catalogo-filtros" class="filtros" [class.open]="filtrosAbiertos()">
-    <div class="mobile-filter-head">
-      <div><small>Selección en tiempo real</small><strong>Filtrar materiales</strong></div>
-      <button type="button" (click)="filtrosAbiertos.set(false)" aria-label="Cerrar filtros">×</button>
+<div class="wrap catalogo-contenido" id="catalogo-productos" tabindex="-1">
+  <div class="explorar-catalogo">
+    <h2>Explora los materiales</h2>
+    <form class="buscar-material" role="search" (submit)="buscar($event, consulta.value)">
+      <label for="catalogo-buscar" class="sr">Buscar materiales</label>
+      <input #consulta id="catalogo-buscar" type="search" [value]="q()" placeholder="Buscar materiales" />
+      <button class="btn btn-primary" type="submit">Buscar</button>
+    </form>
+  </div>
+  @if (catalogoDemostracion) { <p class="catalogo-demo muted">Catálogo de demostración. Precios y existencias de ejemplo.</p> }
+  @if (categorias().length) {
+    <nav class="categorias-catalogo" aria-label="Categorías del catálogo">
+      <a routerLink="." fragment="catalogo-productos" [queryParams]="{ categoria: null, page: null }"
+        queryParamsHandling="merge" [attr.aria-current]="!categoriaId() ? 'true' : null">
+        <img src="/images/premium-2027/applications-small.webp" alt="" loading="lazy" />
+        <span>Todas</span>
+      </a>
+      @for (categoria of categorias(); track categoria.id) {
+        <a routerLink="." fragment="catalogo-productos" [queryParams]="{ categoria: categoria.id, page: null }"
+          queryParamsHandling="merge" [attr.aria-current]="categoriaId() === categoria.id ? 'true' : null">
+          <img [src]="imagenCategoria(categoria)" alt="" loading="lazy" decoding="async" />
+          <span>{{ categoria.nombre }}</span>
+        </a>
+      }
+    </nav>
+  }
+@if (filtrosCompactos()) {
+  <div class="mobile-filter-actions">
+    <button #abrir type="button" class="btn btn-line" (click)="abrirFiltros(abrir)" aria-haspopup="dialog"
+      [attr.aria-expanded]="filtrosAbiertos()" aria-controls="catalogo-filtros">
+      <span>Filtrar materiales</span><b>{{ filtrosActivos() || entradas().length }}</b>
+    </button>
+  </div>
+  <dialog #panelFiltros id="catalogo-filtros" class="filtros catalog-filter-dialog" aria-labelledby="catalog-filter-title"
+    (click)="cerrarDesdeFondo($event, panelFiltros)" (close)="filtrosAbiertos.set(panelFiltros.open)">
+    <header class="mobile-filter-head">
+      <strong id="catalog-filter-title">Filtrar materiales</strong>
+      <button type="button" (click)="cerrarFiltros()" aria-label="Cerrar filtros" autofocus>×</button>
+    </header>
+    <div class="catalog-filter-options">
+      <ng-container [ngTemplateOutlet]="opcionesFiltros"></ng-container>
     </div>
+    <footer class="mobile-filter-footer">
+      <button type="button" class="btn btn-primary" (click)="cerrarFiltros()">Ver {{ entradas().length }} {{ entradas().length === 1 ? 'resultado' : 'resultados' }}</button>
+    </footer>
+  </dialog>
+}
+<div class="catalogo" [class.catalogo-compacto]="filtrosCompactos()">
+  @if (!filtrosCompactos()) {
+    <aside class="filtros" aria-label="Filtros de materiales">
+      <ng-container [ngTemplateOutlet]="opcionesFiltros"></ng-container>
+    </aside>
+  }
+  <div class="catalog-results">
+    <div class="catalogo-barra">
+      <p aria-live="polite">{{ entradas().length }} {{ entradas().length === 1 ? 'resultado' : 'resultados' }} en esta página</p>
+      <div class="catalogo-acciones">
+        <label class="sort">
+          <span class="sr">Orden</span>
+          <select [value]="orden()" (change)="ordenar($any($event.target).value)" aria-label="Ordenar">
+            <option value="reciente">Recientes</option>
+            <option value="precio">Precio</option>
+            <option value="nombre">Nombre</option>
+          </select>
+        </label>
+        <div class="vista-toggle" role="group" aria-label="Forma de ver los productos">
+          <button type="button" [class.on]="!vistaLista()" [attr.aria-pressed]="!vistaLista()" (click)="cambiarVista(false)">Cuadros</button>
+          <button type="button" [class.on]="vistaLista()" [attr.aria-pressed]="vistaLista()" (click)="cambiarVista(true)">Lista</button>
+        </div>
+      </div>
+    </div>
+@if (error()) { <p class="alert" role="alert">{{ error() }} <button type="button" class="btn btn-line btn-sm" (click)="reintentar()">Reintentar</button></p> }
+@if (cargando()) { <p class="muted">Cargando catálogo...</p> }
+@if (!cargando() && !error() && !visibles().length) { <div class="empty-state"><p class="kicker">Explora otras opciones</p><h2>No encontramos materiales con esos filtros.</h2><p>Prueba otro nombre o consulta todas las categorías.</p><button type="button" class="btn btn-line" (click)="limpiar()">Ver todos los productos</button></div> }
+
+<div class="product-grid catalogo-tarjetas" [class.lista]="vistaLista()">
+  @for (entrada of entradas(); track entrada.clave) {
+    <app-tarjeta-catalogo [entrada]="entrada" [lista]="vistaLista()" />
+  }
+</div>
+
+@if (paginas() > 1) {
+  <div class="pager">
+    <button type="button" class="btn btn-line btn-sm" (click)="mover(-1)" [disabled]="pagina() === 0">Anterior</button>
+    <span>Página {{ pagina() + 1 }} de {{ paginas() }}</span>
+    <button type="button" class="btn btn-line btn-sm" (click)="mover(1)" [disabled]="pagina() + 1 >= paginas()">Siguiente</button>
+  </div>
+}
+  </div>
+</div>
+
+</div>
+
+<ng-template #opcionesFiltros>
     <details class="filter-group" open>
       <summary><span>Categorías</span><b>{{ categorias().length + 1 }}</b></summary>
       <div class="filter-options">
-        <a [class.on]="!categoriaId()" routerLink="/catalogo">Todas</a>
+        <a [class.on]="!categoriaId()" routerLink="/catalogo" (click)="cerrarFiltros()">Todas</a>
         @for (categoria of categorias(); track categoria.id) {
-          <a [class.on]="categoriaId() === categoria.id" routerLink="/catalogo" [queryParams]="{ categoria: categoria.id }">{{ categoria.nombre }}</a>
+          <a [class.on]="categoriaId() === categoria.id" routerLink="/catalogo" [queryParams]="{ categoria: categoria.id }" (click)="cerrarFiltros()">{{ categoria.nombre }}</a>
         }
       </div>
     </details>
@@ -86,33 +158,24 @@
       <details class="filter-group"><summary><span>Espesor</span></summary><div class="chips">
         <button type="button" class="chip-btn" [class.on]="!espesor()" (click)="espesor.set('')">Todos</button>
         @for (mm of espesores(); track mm) {
-          <button type="button" class="chip-btn" [class.on]="espesor() === mm" (click)="espesor.set(mm)">{{ mm }} mm</button>
+          <button type="button" class="chip-btn" [class.on]="espesor() === mm" (click)="espesor.set(mm)">{{ mm }}</button>
         }
       </div></details>
+    }
+    @for (atributo of atributosDisponibles(); track atributo.nombre) {
+      <details class="filter-group">
+        <summary><span>{{ atributo.nombre }}</span></summary>
+        <div class="chips">
+          <button type="button" class="chip-btn" [attr.aria-pressed]="!atributos()[atributo.nombre]"
+            [class.on]="!atributos()[atributo.nombre]" (click)="elegirAtributo(atributo.nombre, '')">Todos</button>
+          @for (valor of atributo.valores; track valor) {
+            <button type="button" class="chip-btn" [attr.aria-pressed]="atributos()[atributo.nombre] === valor"
+              [class.on]="atributos()[atributo.nombre] === valor" (click)="elegirAtributo(atributo.nombre, valor)">{{ valor }}</button>
+          }
+        </div>
+      </details>
     }
     @if (hayFiltro()) {
       <button type="button" class="filtro-limpiar" (click)="limpiar()">Limpiar filtros</button>
     }
-    <button type="button" class="btn btn-primary mobile-filter-apply" (click)="filtrosAbiertos.set(false)">{{ visibles().length }} resultados · Cerrar filtros</button>
-  </aside>
-  <div class="catalog-results">
-    <div class="catalog-results-head"><span>{{ visibles().length }} materiales</span><span>{{ filtrosActivos() }} filtros activos</span></div>
-@if (error()) { <p class="alert" role="alert">{{ error() }} <button type="button" class="btn btn-line btn-sm" (click)="reintentar()">Reintentar</button></p> }
-@if (cargando()) { <p class="muted">Cargando catálogo...</p> }
-@if (!cargando() && !error() && !visibles().length) { <div class="empty-state"><p class="kicker">Explora otras opciones</p><h2>No encontramos materiales con esos filtros.</h2><p>Prueba otro nombre o consulta todas las categorías.</p><button type="button" class="btn btn-line" (click)="limpiar()">Ver todos los productos</button></div> }
-
-<div class="product-grid" [class.lista]="vistaLista()">
-  @for (producto of visibles(); track producto.id) {
-    <app-ficha [producto]="producto" [lista]="vistaLista()"></app-ficha>
-  }
-</div>
-
-@if (paginas() > 1) {
-  <div class="pager">
-    <button type="button" class="btn btn-line btn-sm" (click)="mover(-1)" [disabled]="pagina() === 0">Anterior</button>
-    <span>{{ total() }} productos</span>
-    <button type="button" class="btn btn-line btn-sm" (click)="mover(1)" [disabled]="pagina() + 1 >= paginas()">Siguiente</button>
-  </div>
-}
-  </div>
-</div>
+</ng-template>

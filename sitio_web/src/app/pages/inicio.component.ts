@@ -1,8 +1,9 @@
-import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CmsStore } from '../core/cms.store';
+import { entradasCatalogo } from '../core/catalogo-publico';
 import { EmpresaStore } from '../core/empresa.store';
 import { PortalApi, cortePalabras, media, mensajeError, pen, ritmoObra } from '../core/portal.api';
 import { CategoriaPublica, ProductoPublico, ProyectoPublico, SedePublica, ServicioPublico } from '../core/models';
@@ -31,6 +32,7 @@ export class InicioComponent implements OnInit, OnDestroy {
   readonly destacados = signal<ProductoPublico[]>([]);
   readonly categorias = signal<CategoriaPublica[]>([]);
   readonly catalogo = signal<ProductoPublico[]>([]);
+  readonly entradasCatalogo = computed(() => entradasCatalogo(this.catalogo()));
   readonly catalogoTotal = signal(0);
   readonly servicios = signal<ServicioPublico[]>([]);
   readonly sedes = signal<SedePublica[]>([]);

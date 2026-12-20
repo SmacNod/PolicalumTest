@@ -62,7 +62,7 @@ for (const viewport of [
         const tile = page.locator('.tile').first();
         await expect(tile).toBeVisible();
         await expect(tile).toHaveCSS('border-radius', '0px');
-        const photo = tile.locator('.tile-photo');
+        const photo = tile.locator('.catalogo-tarjeta-foto');
         await expect(photo).toHaveCSS('border-radius', '0px');
         await expect(page.locator('.filtros')).toHaveCSS('border-radius', '0px');
       }
@@ -152,14 +152,29 @@ for (const viewport of [
       )).toBe('none');
     });
 
-    test('process exposes exploded assembly and material lighting controls', async ({ page }) => {
+    test('process keeps the desktop 3D controls optional', async ({ page }) => {
       await page.goto('/proceso');
-      const story = page.locator('.build-story');
-      await page.getByRole('button', { name: 'Separar capas' }).click();
-      await expect(story).toHaveAttribute('data-explode', 'true');
-      await page.getByRole('button', { name: 'Cálida' }).click();
-      await expect(story).toHaveAttribute('data-light', 'calida');
-      await expect(page.getByRole('button', { name: 'Siguiente capa' })).toBeVisible();
+      const abrir = page.getByRole('button', { name: 'Explorar modelo 3D' });
+      await expect(page.locator('#proceso-canvas')).toHaveCount(0);
+      if (viewport.name === 'mobile') {
+        await expect(abrir).toHaveCount(0);
+        return;
+      }
+
+      await abrir.click();
+      const canvas = page.locator('#proceso-canvas');
+      await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => element.width)).toBeGreaterThan(300);
+      const separar = page.getByRole('button', { name: 'Separar capas' });
+      await separar.click();
+      await expect(separar).toHaveAttribute('aria-pressed', 'true');
+      const calida = page.getByRole('button', { name: 'Cálida' });
+      await calida.click();
+      await expect(calida).toHaveAttribute('aria-pressed', 'true');
+      const soporte = page.getByRole('button', { name: '1. Estructura de soporte' });
+      await soporte.click();
+      await expect(soporte).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', { name: 'Ocultar modelo 3D' }).click();
+      await expect(canvas).toHaveCount(0);
     });
 
     test('repeated SPA navigation cleans motion and preserves route content', async ({ page }) => {

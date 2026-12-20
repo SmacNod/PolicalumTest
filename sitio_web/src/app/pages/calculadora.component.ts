@@ -45,7 +45,8 @@ export class CalculadoraComponent implements OnInit {
   ngOnInit(): void {
     this.api.productos({ size: 100, page: 0 }).subscribe({
       next: (pagina) => {
-        const lista = pagina.content.filter((producto) => producto.disponible && producto.unidad?.toUpperCase().includes('PLANCHA'));
+        const lista = pagina.content.filter((producto) =>
+          producto.disponible && producto.precioVisible !== false && producto.unidad?.toUpperCase().includes('PLANCHA'));
         this.productos.set(lista);
         if (lista[0]) this.form.controls.productoId.setValue(lista[0].id);
       },

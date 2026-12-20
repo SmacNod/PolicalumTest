@@ -1,6 +1,5 @@
 :host { display:block; }
 .about-hero { position:relative; min-height:82vh; display:flex; align-items:center; overflow:hidden; isolation:isolate; background:#0b2638; color:#fff; }
-.about-hero-image { position:absolute; z-index:-2; inset:-5%; background:linear-gradient(90deg,rgb(8 28 42 / 96%) 0%,rgb(8 28 42 / 82%) 48%,rgb(8 28 42 / 42%)),url('/images/premium-2027/hero-architectural-large.webp') center/cover; animation:about-drift 18s ease-in-out infinite alternate; }
 .about-hero::after { content:""; position:absolute; z-index:-1; inset:0; background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),rgb(255 255 255 / 8%) 25%); }
 .about-hero-inner { padding-block:110px; }
 .about-hero .eyebrow { color:#9be3f0; }
@@ -8,7 +7,6 @@
 .about-hero p:not(.eyebrow) { max-width:640px; color:#d4e2e8; font-size:16px; line-height:1.8; }
 .about-hero .btn { margin-top:30px; min-height:48px; border-radius:0; background:#8eddeb; border-color:#8eddeb; color:#092638; }
 .about-coordinate { position:absolute; right:25px; bottom:28px; color:rgb(255 255 255 / 55%); font-size:9px; letter-spacing:.16em; writing-mode:vertical-rl; }
-@keyframes about-drift { to { transform:scale(1.04) translateX(-1%); } }
 .about-statement { background:#eef5f8; }
 .about-statement p { max-width:1050px; margin:18px 0 0; color:#102e40; font-size:clamp(2rem,4.6vw,4.8rem); line-height:1.05; letter-spacing:-.055em; }
 .about-story { padding-block:70px; background:#0d293b; color:#fff; }
@@ -107,7 +105,6 @@
   .reel-dialog-copy button { grid-column:2; justify-self:start; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .about-hero-image { animation:none; }
   .reel-rail { animation:none; width:auto; overflow-x:auto; scroll-snap-type:x mandatory; }
   .story-reel { scroll-snap-align:start; }
 }

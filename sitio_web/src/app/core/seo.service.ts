@@ -69,7 +69,7 @@ export class SeoService {
       data['image'] = image;
       this.meta.updateTag({ property: 'og:image', content: image });
     } else this.meta.removeTag("property='og:image'");
-    if (!product.esFraccionable && typeof product.precioPublico === 'number' && Number.isFinite(product.precioPublico) && product.precioPublico >= 0 && typeof product.stock === 'number') {
+    if (product.precioVisible !== false && !product.esFraccionable && typeof product.precioPublico === 'number' && Number.isFinite(product.precioPublico) && product.precioPublico >= 0 && typeof product.stock === 'number') {
       data['offers'] = { '@type': 'Offer', priceCurrency: 'PEN', price: product.precioPublico, availability: product.disponible && product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', inventoryLevel: { '@type': 'QuantitativeValue', value: product.stock } };
     }
     this.json('product', data);

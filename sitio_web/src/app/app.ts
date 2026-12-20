@@ -1,4 +1,4 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, ViewportScroller } from '@angular/common';
 import { Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
@@ -98,72 +98,14 @@ export class App implements OnDestroy {
   readonly vozAviso = signal('');
   private espera = 0;
   private timerDesplazamiento = 0;
-  private punteroBorde: { x: number; y: number } | null = null;
-  private cuadroBorde = 0;
-  private ultimoCuadroBorde = 0;
-  private readonly alMoverPuntero = (evento: PointerEvent): void => {
-    if (evento.pointerType === 'touch') {
-      this.detenerDesplazamientoPorBorde();
-      return;
-    }
-    this.punteroBorde = { x: evento.clientX, y: evento.clientY };
-    if (!this.cuadroBorde) this.cuadroBorde = window.requestAnimationFrame(this.desplazarPorBorde);
-  };
-  private readonly alSalirPuntero = (evento: PointerEvent): void => {
-    if (evento.relatedTarget === null) this.detenerDesplazamientoPorBorde();
-  };
-  private readonly alPerderFoco = (): void => this.detenerDesplazamientoPorBorde();
   private readonly alConectar = (): void => this.enLinea.set(true);
   private readonly alDesconectar = (): void => this.enLinea.set(false);
-  private readonly desplazarPorBorde = (marca: number): void => {
-    this.cuadroBorde = 0;
-    const puntero = this.punteroBorde;
-    if (!puntero) return;
-
-    const factor = this.ultimoCuadroBorde ? Math.min((marca - this.ultimoCuadroBorde) / 16.67, 2) : 1;
-    this.ultimoCuadroBorde = marca;
-    const objetivo = document.elementFromPoint(puntero.x, puntero.y) as HTMLElement | null;
-    for (let elemento = objetivo; elemento && elemento !== document.body && elemento !== document.documentElement; elemento = elemento.parentElement) {
-      const estilo = window.getComputedStyle(elemento);
-      const rect = elemento.getBoundingClientRect();
-      const horizontal = estilo.overflowX === 'auto' || estilo.overflowX === 'scroll';
-      const vertical = estilo.overflowY === 'auto' || estilo.overflowY === 'scroll';
-      const dx = horizontal
-        ? App.pasoBorde(puntero.x, rect.left, rect.right, elemento.scrollLeft, elemento.scrollWidth, elemento.clientWidth)
-        : 0;
-      const dy = vertical
-        ? App.pasoBorde(puntero.y, rect.top, rect.bottom, elemento.scrollTop, elemento.scrollHeight, elemento.clientHeight)
-        : 0;
-      if (dx || dy) {
-        elemento.scrollLeft += dx * factor;
-        elemento.scrollTop += dy * factor;
-        this.cuadroBorde = window.requestAnimationFrame(this.desplazarPorBorde);
-        return;
-      }
-    }
-
-    const raiz = document.scrollingElement;
-    if (!raiz) return;
-    const dx = App.pasoBorde(puntero.x, 0, window.innerWidth, raiz.scrollLeft, raiz.scrollWidth, raiz.clientWidth);
-    const dy = App.pasoBorde(puntero.y, 0, window.innerHeight, raiz.scrollTop, raiz.scrollHeight, raiz.clientHeight);
-    if (dx || dy) {
-      raiz.scrollLeft += dx * factor;
-      raiz.scrollTop += dy * factor;
-      this.cuadroBorde = window.requestAnimationFrame(this.desplazarPorBorde);
-    } else {
-      this.ultimoCuadroBorde = 0;
-    }
-  };
   @ViewChild('caja') caja?: ElementRef<HTMLInputElement>;
 
   constructor() {
     this.responsive.start();
+    inject(ViewportScroller).setOffset(() => [0, (document.querySelector('.header')?.getBoundingClientRect().height ?? 0) + 12]);
     this.cuenta.restaurar().subscribe();
-    this.zona.runOutsideAngular(() => {
-      document.addEventListener('pointermove', this.alMoverPuntero, { passive: true });
-      document.addEventListener('pointerout', this.alSalirPuntero);
-      window.addEventListener('blur', this.alPerderFoco);
-    });
     window.addEventListener('online', this.alConectar);
     window.addEventListener('offline', this.alDesconectar);
     this.navegacion = this.router.events.pipe(
@@ -177,8 +119,8 @@ export class App implements OnDestroy {
       window.setTimeout(() => {
         const stage = document.getElementById('contenido');
         if (stage) {
-          this.motion.start(stage, evento.urlAfterRedirects);
-          stage.focus({ preventScroll: true });
+          this.zona.runOutsideAngular(() => this.motion.start(stage, evento.urlAfterRedirects));
+          if (!snapshot.fragment) stage.focus({ preventScroll: true });
         }
       }, 0);
       if (this.angosto()) {
@@ -214,41 +156,10 @@ export class App implements OnDestroy {
     this.navegacion.unsubscribe();
     this.consultaAncho.removeEventListener('change', this.alCambiarAncho);
     window.clearTimeout(this.timerDesplazamiento);
-    document.removeEventListener('pointermove', this.alMoverPuntero);
-    document.removeEventListener('pointerout', this.alSalirPuntero);
-    window.removeEventListener('blur', this.alPerderFoco);
     window.removeEventListener('online', this.alConectar);
     window.removeEventListener('offline', this.alDesconectar);
-    this.detenerDesplazamientoPorBorde();
     this.motion.dispose();
     document.body.style.overflow = '';
-  }
-
-  static pasoBorde(
-    coordenada: number,
-    inicio: number,
-    fin: number,
-    desplazamiento: number,
-    contenido: number,
-    visible: number,
-    zona = 40,
-    velocidadMaxima = 12,
-  ): number {
-    const limite = Math.max(0, contenido - visible);
-    if (coordenada < inicio + zona && desplazamiento > 0) {
-      return -velocidadMaxima * Math.min(1, (inicio + zona - coordenada) / zona);
-    }
-    if (coordenada > fin - zona && desplazamiento < limite) {
-      return velocidadMaxima * Math.min(1, (coordenada - (fin - zona)) / zona);
-    }
-    return 0;
-  }
-
-  private detenerDesplazamientoPorBorde(): void {
-    this.punteroBorde = null;
-    this.ultimoCuadroBorde = 0;
-    if (this.cuadroBorde) window.cancelAnimationFrame(this.cuadroBorde);
-    this.cuadroBorde = 0;
   }
 
   @HostListener('window:scroll')
@@ -492,6 +403,7 @@ export class App implements OnDestroy {
   sumar(producto: ProductoPublico, evento: Event): void {
     evento.preventDefault();
     evento.stopPropagation();
+    if (!producto.disponible || producto.precioVisible === false) return;
     this.carrito.agregar({
       productoId: producto.id,
       nombre: producto.nombre,

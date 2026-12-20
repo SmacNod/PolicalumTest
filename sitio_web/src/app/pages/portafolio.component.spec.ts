@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CmsStore } from '../core/cms.store';
@@ -20,6 +21,7 @@ describe('PortafolioComponent', () => {
     TestBed.configureTestingModule({
       imports: [PortafolioComponent],
       providers: [
+        provideRouter([]),
         { provide: PortalApi, useValue: api },
         { provide: CmsStore, useValue: { cambiosPublicos: signal(0) } },
       ],
@@ -57,6 +59,7 @@ describe('PortafolioComponent', () => {
     TestBed.configureTestingModule({
       imports: [PortafolioComponent],
       providers: [
+        provideRouter([]),
         { provide: PortalApi, useValue: api },
         { provide: CmsStore, useValue: { cambiosPublicos: signal(0) } },
       ],

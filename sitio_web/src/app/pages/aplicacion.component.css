@@ -1,14 +1,10 @@
 :host{display:block}
 .application-detail-hero{position:relative;min-height:720px;display:flex;align-items:end;isolation:isolate;overflow:hidden;background:#071e2d;color:#fff}
-.application-detail-hero::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(208 247 252 / 18%) 48%,transparent 61%);transform:translateX(-115%);animation:application-sweep 1.25s .32s cubic-bezier(.2,.75,.2,1) both;pointer-events:none}
-.application-detail-hero>img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;animation:detail-focus 1.2s cubic-bezier(.2,.75,.2,1) both}
-.application-detail-overlay{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgb(4 22 32 / 25%),rgb(4 22 32 / 82%) 80%,#071e2d)}
 .application-detail-hero .wrap{padding-block:95px 75px}
 .application-back{display:inline-block;margin-bottom:70px;color:#e7f6fa;font-size:11px;font-weight:750}
 .application-detail-hero .eyebrow{color:#9be3f0}
 .application-detail-hero h1{max-width:1050px;margin:14px 0 20px;color:#fff;font-size:clamp(4rem,7.5vw,8rem);line-height:.88;letter-spacing:-.075em}
 .application-detail-hero .wrap>p:last-child{max-width:650px;color:#d4e5eb;font-size:16px;line-height:1.7}
-@keyframes detail-focus{from{transform:scale(1.08);filter:blur(8px);opacity:.4}to{transform:scale(1);filter:none;opacity:1}}
 .application-detail-intro .wrap{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:end}
 .application-detail-intro h2,.application-components h2,.application-next h2{margin:12px 0;color:#102f42;font-size:clamp(2.4rem,5vw,5rem);line-height:.98;letter-spacing:-.065em}
 .application-detail-intro p{color:#4e6674;font-size:15px;line-height:1.9}
@@ -59,7 +55,6 @@
 :host-context([data-tema="dia"]) .application-detail-intro p{color:#405c6b}
 :host-context([data-tema="dia"]) .application-components h2{color:#102f42}
 :host-context([data-tema="dia"]) .application-next h2{color:#102f42}
-@keyframes application-sweep{to{transform:translateX(115%)}}
 @media(max-width:900px){.application-detail-hero{min-height:620px}.application-detail-intro .wrap,.application-build>.wrap,.application-components .wrap{grid-template-columns:1fr;gap:35px}.application-visual{min-height:520px}}
 @media(max-width:620px){.application-detail-hero{min-height:540px}.application-detail-hero .wrap{padding-block:60px 45px}.application-back{margin-bottom:45px}.application-detail-hero h1{font-size:clamp(3.2rem,16vw,5rem)}.application-visual{min-height:420px}.assembly-layer{left:8%;width:84%}}
-@media(prefers-reduced-motion:reduce){.application-detail-hero>img,.application-detail-hero::after{animation:none}.assembly-layer,.application-visual::after,.application-components li::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.assembly-layer,.application-visual::after,.application-components li::after{transition:none}}

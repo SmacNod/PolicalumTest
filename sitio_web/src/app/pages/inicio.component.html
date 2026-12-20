@@ -1,5 +1,5 @@
-<section class="hero home-premium-hero" id="inicio" data-tone="dark">
-  <picture class="hero-bg">
+<section class="hero home-premium-hero" id="inicio" data-viewport-hero data-tone="dark">
+  <picture class="hero-bg viewport-hero-media">
     @if (cms.paquete()?.heroImagen) {
       <img [src]="heroImagen()" width="3840" height="2560" fetchpriority="high" alt="" />
     } @else {
@@ -7,7 +7,6 @@
       <img src="/images/premium-2027/hero-architectural-4k.webp" width="3840" height="2560" fetchpriority="high" alt="" />
     }
   </picture>
-  <div class="hero-overlay" aria-hidden="true"></div>
   <div class="wrap hero-layout">
     <div class="hero-content">
       <div class="hero-kicker"><i></i> {{ cms.paquete()?.heroKicker || 'Materiales para arquitectura luminosa' }}</div>
@@ -115,22 +114,28 @@
         <div><span class="eyebrow">Publicado desde el ERP</span><h2>Stock, medidas y <em>precio.</em></h2></div>
         <a class="btn" routerLink="/materiales">Ver los {{ catalogoTotal() }} productos ↗</a>
       </div>
-        <div class="mvp-product-track" data-reveal data-motion-horizontal>
-        @for (producto of catalogo(); track producto.id) {
+        <div class="mvp-product-track" data-reveal>
+        @for (entrada of entradasCatalogo(); track entrada.clave) {
+          @let producto = entrada.producto;
           <article class="product-card erp-product-card">
             <a class="product-image" [routerLink]="['/catalogo', producto.id]">
-              @if (producto.imagenUrl; as imagen) {
-                <img [src]="media(imagen)" [alt]="producto.nombre" loading="lazy" />
+              @if (entrada.familia?.imagenUrl || producto.imagenUrl; as imagen) {
+                <img [src]="media(imagen)" [alt]="entrada.familia?.nombre || producto.nombre" loading="lazy" />
               } @else {
                 <span class="product-material-fallback"><b>{{ producto.codigoSku || 'ERP' }}</b><small>Imagen pendiente de publicar</small></span>
               }
             </a>
             <div class="product-body">
               <div class="product-meta">{{ producto.categoriaNombre || 'Material' }}</div>
-              <h3><a [routerLink]="['/catalogo', producto.id]">{{ producto.nombre }}</a></h3>
-              <p>{{ producto.descripcion || 'Revisa medidas, colores, stock y precio publicado.' }}</p>
+              <h3><a [routerLink]="['/catalogo', producto.id]">{{ entrada.familia?.nombre || producto.nombre }}</a></h3>
+              <p>{{ entrada.familia?.descripcion || producto.descripcion || 'Consulta las características del material.' }}</p>
               <div class="product-foot">
-                <span class="product-price">{{ pen(producto.precioPublico) }} <small>/ {{ producto.unidad || 'unidad' }}</small></span>
+                <span class="product-price">
+                  @if (entrada.familia) { {{ entrada.variantes.length }} {{ entrada.variantes.length === 1 ? 'variante' : 'variantes' }} }
+                  @else if (producto.precioVisible !== false) {
+                    {{ pen(producto.precioPublico) }} <small>/ {{ producto.unidad || 'unidad' }}</small>
+                  } @else { Consultar precio }
+                </span>
                 <a class="btn btn-sm" [routerLink]="['/catalogo', producto.id]">Ver material →</a>
               </div>
             </div>

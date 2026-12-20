@@ -1,37 +1,86 @@
 @if (error()) { <section class="empty-state" role="alert"><p class="kicker">Catálogo</p><h1>No pudimos cargar este material.</h1><p>{{ error() }}</p><a class="btn btn-primary" routerLink="/catalogo">Volver al catálogo</a></section> }
+@else if (!producto()) { <p class="product-loading" role="status">Cargando ficha del material…</p> }
 @if (producto(); as item) {
+  <nav class="product-breadcrumb" aria-label="Ruta del producto">
+    <a routerLink="/materiales">Materiales</a>
+    @if (item.categoriaId && item.categoriaNombre) {
+      <span aria-hidden="true">/</span>
+      <a routerLink="/materiales" [queryParams]="{ categoria: item.categoriaId }">{{ item.categoriaNombre }}</a>
+    }
+  </nav>
   <article class="product product-detail section">
     <div class="product-photo product-detail-media" style="view-transition-name: product-media">
-      <div class="product-media-label">
-        <span>{{ item.destacado ? 'Selección destacada' : 'Material POLICALUM' }}</span>
-        @if (item.oferta) { <span class="product-offer">Oferta vigente</span> }
+      <div class="product-gallery-stage">
+        @for (imagen of [foto()]; track imagen) {
+          <app-visor [src]="imagen" [alt]="item.nombre" [nombre]="item.nombre" />
+        }
+        @if (item.oferta && item.precioVisible !== false) {
+          <div class="product-media-label"><span class="product-offer">Oferta vigente</span></div>
+        }
       </div>
-      <app-visor [src]="foto(item)" [alt]="item.nombre" [nombre]="item.nombre" />
-      <p class="product-image-note">Imagen referencial · consulta acabado, color y disponibilidad</p>
+      @if (fotos().length > 1) {
+        <div class="product-thumbs" role="group" aria-label="Fotos del SKU seleccionado">
+          @for (imagen of fotos(); track imagen; let indice = $index) {
+            <button type="button" [attr.aria-label]="'Ver foto ' + (indice + 1)"
+              [attr.aria-pressed]="foto() === imagen" (click)="fotoElegida.set(imagen)">
+              <img [src]="imagen" alt="" decoding="async" loading="lazy" />
+            </button>
+          }
+        </div>
+      }
     </div>
     <div class="product-detail-copy">
-      <p class="kicker">{{ item.categoriaNombre || 'Catálogo' }}</p>
-      <h1>{{ item.nombre }}</h1>
-      <p class="lead">{{ item.descripcion || 'Material publicado desde el ERP. Consulta las medidas, el acabado y la disponibilidad para tu proyecto.' }}</p>
-      <div class="product-commercial">
+      <h1>{{ item.familia?.nombre || item.nombre }}</h1>
+      @if (item.codigoSku) { <p class="product-reference">SKU {{ item.codigoSku }}</p> }
+      @if (catalogoDemostracion) { <p class="product-reference">Datos de demostración</p> }
+      @if (item.descripcion || item.familia?.descripcion; as descripcion) { <p class="lead">{{ descripcion }}</p> }
+      <div class="product-commercial" aria-live="polite" aria-atomic="true">
         <div>
-          <span class="product-price-label">Precio publicado</span>
+          @if (item.precioVisible !== false) { <span class="product-price-label">Precio publicado</span> }
           <p class="price">
-            @if (precioAnterior(item)) { <span class="precio-antes">{{ precioAnterior(item) }}</span> }
-            {{ precioVisible(item) }} <span class="muted">/ {{ item.unidad || 'unidad' }}</span>
-            @if (descuento(item)) { <span class="product-discount">−{{ descuento(item) }}%</span> }
+            @if (item.precioVisible !== false && precioAnterior(item)) { <span class="precio-antes">{{ precioAnterior(item) }}</span> }
+            {{ precioVisible(item) }}
+            @if (item.precioVisible !== false && !item.esFraccionable) { <span class="muted">/ {{ item.unidad || 'unidad' }}</span> }
+            @if (item.precioVisible !== false && !item.esFraccionable && descuento(item)) { <span class="product-discount">−{{ descuento(item) }}%</span> }
           </p>
         </div>
         <div class="product-availability" [class.off]="!item.disponible">
           <span class="availability-dot" aria-hidden="true"></span>
-          <span>{{ item.disponible ? 'Disponible · ' + (item.stock ?? 0) + ' ' + (item.unidad || 'unid.') : 'Consultar reposición' }}</span>
+          <span>{{ item.disponible ? (item.stock != null ? 'Disponible · ' + item.stock + ' ' + (item.unidad || 'unid.') : 'Disponible') : 'Sin stock · consultar reposición' }}</span>
         </div>
       </div>
-      <div class="product-quick-specs" aria-label="Resumen técnico">
-        @if (item.codigoSku) { <div><small>Código</small><b>{{ item.codigoSku }}</b></div> }
-        <div><small>Unidad de venta</small><b>{{ item.unidad || 'Unidad' }}</b></div>
-        <div><small>Presentación</small><b>{{ item.esFraccionable ? item.fracciones.length + ' cortes' : 'Completa' }}</b></div>
-      </div>
+      @if (variantes().length > 1) {
+        <section class="product-config" aria-labelledby="configurar-producto">
+          <h2 id="configurar-producto">Configura tu producto</h2>
+          @for (campo of configuracion(); track campo.nombre) {
+            <fieldset class="product-options">
+              <legend>{{ campo.nombre }}</legend>
+              <div class="product-options-list">
+                @for (opcion of campo.opciones; track opcion) {
+                  <button type="button" [attr.aria-pressed]="campo.seleccion === opcion"
+                    (click)="elegirAtributo(campo.nombre, opcion)">
+                    @if (media(campo.muestras.get(opcion)); as muestra) {
+                      <img [src]="muestra" alt="" loading="lazy" decoding="async" />
+                    }
+                    {{ opcion || 'Sin dato publicado' }}
+                  </button>
+                }
+              </div>
+            </fieldset>
+          }
+          @if (referenciasCompatibles().length > 1) {
+            <label class="product-sku-select">
+              Referencia
+              <select [value]="item.id" (change)="elegirReferencia($any($event.target).value)">
+                @for (sku of referenciasCompatibles(); track sku.id) {
+                  <option [value]="sku.id">{{ sku.codigoSku || sku.nombre }}</option>
+                }
+              </select>
+            </label>
+          }
+        </section>
+      }
+      @if (item.precioVisible !== false) {
       <form class="buy" [formGroup]="form" (ngSubmit)="agregar(item)">
         @if (item.esFraccionable) {
           <label class="field">
@@ -49,46 +98,47 @@
           <app-field-feedback id="product-quantity-msg" [control]="form.controls.cantidad" etiqueta="Cantidad" />
         </div>
         <div class="product-order-total"><span>Subtotal estimado</span><strong>{{ subtotal(item) }}</strong></div>
-        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || !item.disponible">
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)">
           {{ item.disponible ? 'Agregar al carrito' : 'Producto no disponible' }}
         </button>
-        @if (aviso()) { <p class="okbox">{{ aviso() }} <a routerLink="/carrito">Ir al carrito</a></p> }
+        @if (aviso()) { <p class="okbox" role="status">{{ aviso() }} <a routerLink="/carrito">Ver mi selección</a></p> }
       </form>
+      } @else {
+        <a class="btn btn-primary" routerLink="/contacto">Consultar este SKU</a>
+      }
       <nav class="product-actions" aria-label="Ayuda para comprar">
         <a routerLink="/calculadora">Calcular cobertura</a>
-        <a routerLink="/cotizar">Solicitar cotización</a>
+        @if (aviso() && carrito.tiene(item.id)) { <a routerLink="/cotizar">Continuar a cotización</a> }
+        @if (fichaTecnica(); as ficha) { <a [href]="ficha" target="_blank" rel="noopener">Ficha técnica (PDF)</a> }
       </nav>
-      <ul class="product-service-points" aria-label="Beneficios de compra">
-        <li><span aria-hidden="true">01</span><div><b>Corte y asesoría</b><small>Confirma medidas antes de despachar.</small></div></li>
-        <li><span aria-hidden="true">02</span><div><b>Despacho coordinado</b><small>Recojo y entrega sujetos a disponibilidad.</small></div></li>
-        <li><span aria-hidden="true">03</span><div><b>Información vigente</b><small>Precio y stock publicados desde el ERP.</small></div></li>
-      </ul>
     </div>
   </article>
-  <section class="product-information section" data-reveal>
+  <section class="product-information section" aria-labelledby="ficha-material">
     <div>
-      <p class="kicker">Ficha del material</p>
-      <h2>Información para decidir</h2>
-      <p>{{ item.descripcion || 'Solicita asesoría para confirmar la mejor solución para tu proyecto.' }}</p>
+      <h2 id="ficha-material">Especificaciones técnicas</h2>
+      @if (item.familia) { <p>{{ item.nombre }}</p> }
     </div>
     <dl class="product-spec-list">
       <div><dt>Categoría</dt><dd>{{ item.categoriaNombre || 'Catálogo POLICALUM' }}</dd></div>
       <div><dt>Código SKU</dt><dd>{{ item.codigoSku || 'Disponible bajo consulta' }}</dd></div>
       <div><dt>Unidad</dt><dd>{{ item.unidad || 'Unidad' }}</dd></div>
-      <div><dt>Cortes</dt><dd>{{ item.esFraccionable ? cortes(item) : 'Presentación completa' }}</dd></div>
-      <div><dt>Disponibilidad</dt><dd>{{ item.disponible ? 'Stock publicado actualmente' : 'Consultar reposición' }}</dd></div>
-      <div><dt>Atención</dt><dd>Comercial · cotización · recojo o despacho</dd></div>
+      @for (dato of especificaciones(); track dato[0]) {
+        <div><dt>{{ dato[0] }}</dt><dd>{{ dato[1] }}</dd></div>
+      }
+      @if (item.esFraccionable && item.fracciones.length) { <div><dt>Cortes</dt><dd>{{ cortes(item) }}</dd></div> }
     </dl>
   </section>
-  <div class="product-sticky-cta" aria-label="Compra rápida">
-    <div><strong>{{ precioVisible(item) }}</strong><span>{{ item.disponible ? 'Disponible' : 'Sin stock' }}</span></div>
-    <button type="button" class="btn btn-primary" [disabled]="form.invalid || !item.disponible" (click)="agregar(item)">Agregar</button>
-  </div>
+  @if (item.precioVisible !== false) {
+    <div class="product-sticky-cta" aria-label="Compra rápida">
+      <div><strong>{{ precioVisible(item) }}</strong><span>{{ item.disponible ? 'Disponible' : 'Sin stock' }}</span></div>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)" (click)="agregar(item)">Agregar</button>
+    </div>
+  }
   @if (relacionados().length) {
     <section class="section product-related-section">
       <div class="product-section-heading"><p class="kicker">Continúa eligiendo</p><h2>Productos relacionados</h2></div>
       <div class="product-grid">
-        @for (producto of relacionados(); track producto.id) { <app-ficha [producto]="producto" /> }
+        @for (entrada of relacionados(); track entrada.clave) { <app-tarjeta-catalogo [entrada]="entrada" /> }
       </div>
     </section>
   }
@@ -96,7 +146,7 @@
     <section class="section product-related-section">
       <div class="product-section-heading"><p class="kicker">Alternativas</p><h2>También te puede interesar</h2></div>
       <div class="product-grid">
-        @for (producto of interes(); track producto.id) { <app-ficha [producto]="producto" /> }
+        @for (entrada of interes(); track entrada.clave) { <app-tarjeta-catalogo [entrada]="entrada" /> }
       </div>
     </section>
   }
@@ -104,7 +154,7 @@
     <section class="section product-related-section">
       <div class="product-section-heading"><p class="kicker">Catálogo actualizado</p><h2>Recién llegados</h2></div>
       <div class="product-grid">
-        @for (producto of nuevos(); track producto.id) { <app-ficha [producto]="producto" /> }
+        @for (entrada of nuevos(); track entrada.clave) { <app-tarjeta-catalogo [entrada]="entrada" /> }
       </div>
     </section>
   }

@@ -1,11 +1,16 @@
-<section class="section page-intro collection-intro" [class.applications-intro]="esAplicaciones" [class.projects-intro]="!esAplicaciones">
-  <p class="kicker">{{ esAplicaciones ? 'Soluciones por uso' : 'Portafolio' }}</p>
-  <h1>{{ tituloColeccion() }}</h1>
-  <p class="lead">{{ descripcionColeccion() }}</p>
-  @if (!esAplicaciones && obras().length) {
-    <div class="project-count"><strong>{{ obras().length }}</strong><span>proyectos<br>publicados</span></div>
-  }
+<section class="section page-intro collection-intro" data-viewport-hero data-tone="dark" [class.applications-intro]="esAplicaciones" [class.projects-intro]="!esAplicaciones">
+  <div class="viewport-hero-media" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">{{ esAplicaciones ? 'Soluciones por uso' : 'Portafolio' }}</p>
+    <h1>{{ tituloColeccion() }}</h1>
+    <p class="lead">{{ descripcionColeccion() }}</p>
+    <a class="btn btn-primary viewport-hero-action" routerLink="." fragment="coleccion" queryParamsHandling="preserve">{{ esAplicaciones ? 'Ver aplicaciones' : 'Ver proyectos' }}</a>
+    @if (!esAplicaciones && obras().length) {
+      <div class="project-count"><strong>{{ obras().length }}</strong><span>proyectos<br>publicados</span></div>
+    }
+  </div>
 </section>
+<div class="wrap portfolio-contenido" id="coleccion" tabindex="-1">
 @if (esAplicaciones) {
   <section class="application-types" aria-label="Tipos de aplicación">
     @for (tipo of aplicaciones; track tipo.numero; let i = $index) {
@@ -62,6 +67,7 @@
 </div>
 }
 
+</div>
 <dialog class="visor-obra" #visor aria-label="Ficha del proyecto" (close)="alCerrar()">
   @if (seleccion(); as obra) {
     <div class="obra-panel">

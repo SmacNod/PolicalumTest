@@ -30,6 +30,22 @@ La integración real permanece fuera de este perfil local. No activar Izipay, fa
 
 La base existente conserva inicio, catálogo, ficha, carrito, cotización, servicios, portafolio y páginas legales. El mock cubre empresa, sedes, categorías, catálogo, detalle, ofertas, destacados, servicios, portafolio vacío, formato/vista/registro de cotización, contacto, pedido informativo, CMS y PDF sintético.
 
+### Catálogo visual y configuración
+
+La web usa el identificador del SKU para consultar el detalle y para agregar la selección al carrito. La respuesta pública actual de Policalum sigue siendo compatible. Cada registro que llega sin familia se presenta como ficha individual y sus cortes publicados siguen disponibles.
+
+El contrato web admite estos datos opcionales del ERP.
+
+| Campo | Uso |
+| --- | --- |
+| `familia` | Identificador estable, nombre y, si se publican, referencia, descripción e imagen de la familia. |
+| `variantes` | Registros públicos de los SKU asociados, con sus propios atributos, precio, existencia, imágenes y cortes. |
+| `modelo`, `atributos` | Modelo y atributos publicados por SKU, como color, espesor, medida o acabado. |
+| `imagenes`, `fichaTecnicaUrl` | Galería y ficha del SKU seleccionado. |
+| `precioVisible` | Con `false`, la ficha ofrece una consulta comercial y el SKU queda fuera de la compra rápida. El ERP debe excluir de la respuesta los precios sin autorización. |
+
+La agrupación usa `familia.id` en los resultados de la página. Para publicar familias en varias páginas, la API debe paginar familias antes de entregar una ficha de catálogo por familia. El detalle debe incluir todos sus SKU públicos y sus combinaciones válidas. Cada selector se genera a partir de esas combinaciones. El catálogo de demostración incluye una familia sintética para comprobar el flujo.
+
 Cuenta de cliente, checkout, Izipay, seguimiento, comprobantes y notificaciones quedan como fases posteriores. No se deben presentar como implementados.
 
 ## Verificación de seguridad local

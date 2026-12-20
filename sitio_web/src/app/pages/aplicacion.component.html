@@ -1,7 +1,10 @@
 @let item = solucion();
-<section class="application-detail-hero" data-application-hero>
-  <img [src]="item.imagen" [alt]="item.titulo + ' · visualización realista'" width="2560" height="1440" />
-  <div class="application-detail-overlay"></div>
+<section class="application-detail-hero" data-viewport-hero data-tone="dark">
+  <picture class="viewport-hero-media">
+    <source media="(max-width: 767px)" [srcset]="item.imagen.replace(/-(large|4k)\.webp$/, '-small.webp')" />
+    <source media="(max-width: 1599px)" [srcset]="item.imagen.replace(/-(large|4k)\.webp$/, '-medium.webp')" />
+    <img [src]="item.imagen" alt="" fetchpriority="high" />
+  </picture>
   <div class="wrap">
     <a class="application-back" routerLink="/aplicaciones">← Volver a aplicaciones</a>
     <p class="eyebrow">Aplicación · cómo se construye</p>

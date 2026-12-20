@@ -9,9 +9,8 @@ import { PortalApi, pen, mensajeError } from '../core/portal.api';
   selector: 'app-servicios',
   imports: [RouterLink],
   template: `
-    <section class="services-hero" data-tone="dark">
-      <div class="services-hero-image" aria-hidden="true"></div>
-      <div class="services-hero-shade" aria-hidden="true"></div>
+    <section class="services-hero" data-viewport-hero data-tone="dark">
+      <div class="viewport-hero-media" aria-hidden="true"></div>
       <div class="wrap">
         <span class="eyebrow">Servicios</span>
         <h1>Cada detalle,<br><em>a tu medida.</em></h1>

@@ -58,7 +58,7 @@ describe('ServiciosComponent', () => {
     const fixture = TestBed.createComponent(ServiciosComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('[data-motion-count]')).toHaveLength(3);
-    expect(fixture.nativeElement.querySelector('.services-hero-image')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.services-hero > .viewport-hero-media')).toBeTruthy();
   });
 
   it('does not reload services for an unrelated catalog invalidation', () => {

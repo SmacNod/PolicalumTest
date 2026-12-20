@@ -13,107 +13,139 @@ export class MotionService {
   private context?: gsap.Context;
   private media?: gsap.MatchMedia;
   private observer?: MutationObserver;
+  private layoutObserver?: ResizeObserver;
+  private page?: Element;
   private scheduled = 0;
-  private readonly revealed = new WeakSet<Element>();
-  private readonly imaged = new WeakSet<Element>();
-  private readonly counted = new WeakSet<Element>();
-  private readonly horizontalized = new WeakSet<Element>();
-  private readonly progressed = new WeakSet<Element>();
+  private revealed = new WeakSet<Element>();
+  private imaged = new WeakSet<Element>();
+  private counted = new WeakSet<Element>();
+  private progressed = new WeakSet<Element>();
+  private assembled = new WeakSet<Element>();
   private readonly triggers = new Set<ScrollTrigger>();
 
   start(root: HTMLElement, route: string): void {
+    const page = root.querySelector('router-outlet')?.nextElementSibling;
+    document.documentElement.dataset['motionRoute'] = route || '/';
+    if (this.root === root && this.page === page) return;
     this.dispose();
     gsap.registerPlugin(ScrollTrigger);
     this.root = root;
-    document.documentElement.dataset['motionRoute'] = route || '/';
-    if (this.esCompacto()) {
-      root.dataset['motionTriggers'] = '0';
-      return;
-    }
-    this.context = gsap.context(() => this.routeEntrance(), root);
-    this.observer = new MutationObserver(() => this.schedule());
-    this.observer.observe(root, { childList: true, subtree: true });
+    this.page = page ?? undefined;
+    const acciones = document.querySelectorAll('.mobile-dock, .wearable-actions');
+    const medir = () => {
+      const inferior = Math.max(0, ...Array.from(acciones, (barra) => {
+        const rect = barra.getBoundingClientRect();
+        return rect.height > 0 ? window.innerHeight - rect.top : 0;
+      }));
+      const chrome = Math.round(root.getBoundingClientRect().top + window.scrollY + inferior);
+      const alto = Math.max(chrome, 0) + 'px';
+      if (root.style.getPropertyValue('--viewport-chrome') !== alto) root.style.setProperty('--viewport-chrome', alto);
+    };
+    medir();
+    this.layoutObserver = new ResizeObserver(medir);
+    this.layoutObserver.observe(document.body);
+    acciones.forEach((barra) => this.layoutObserver?.observe(barra));
+
     this.media = gsap.matchMedia();
     this.media.add({
+      all: 'all',
       reduce: '(prefers-reduced-motion: reduce)',
-      compact: '(max-width: 767px)',
-      tablet: '(min-width: 768px) and (max-width: 1199px)',
-      desktop: '(min-width: 1200px) and (prefers-reduced-motion: no-preference)',
+      desktop: '(min-width: 1200px) and (hover: hover) and (pointer: fine)',
+      tablet: '(min-width: 768px)',
+      wearable: '(max-width: 280px)',
     }, (context) => {
-      if (context.conditions?.['reduce']) {
-        const elements = this.selectable();
-        if (elements.length) gsap.set(elements, { clearProps: 'all' });
-        return;
-      }
-      this.scan(Boolean(context.conditions?.['desktop']), route);
-      return () => this.killTriggers();
+      root.dataset['motionTriggers'] = '0';
+      if (context.conditions?.['reduce'] || context.conditions?.['wearable'] || this.movimientoLimitado()) return;
+      this.context = context;
+      this.revealed = new WeakSet();
+      this.imaged = new WeakSet();
+      this.counted = new WeakSet();
+      this.progressed = new WeakSet();
+      this.assembled = new WeakSet();
+      const desktop = Boolean(context.conditions?.['desktop']);
+      const recorrido = desktop ? 19 : context.conditions?.['tablet'] ? 12 : 7;
+      this.heroParallax(recorrido);
+      this.routeEntrance(desktop);
+      this.scan(desktop);
+      this.observer = new MutationObserver((changes) => {
+        if (!changes.some((change) => [...change.addedNodes, ...change.removedNodes].some((node) => node instanceof Element))) return;
+        if (this.scheduled) return;
+        this.scheduled = requestAnimationFrame(() => {
+          this.scheduled = 0;
+          context.add(() => {
+            this.heroParallax(recorrido);
+            this.scan(desktop);
+          });
+        });
+      });
+      this.observer.observe(root, { childList: true, subtree: true });
+      return () => {
+        this.observer?.disconnect();
+        if (this.scheduled) cancelAnimationFrame(this.scheduled);
+        this.scheduled = 0;
+        this.killTriggers();
+        this.context = undefined;
+        for (const hero of this.page?.querySelectorAll<HTMLElement>('[data-hero-motion]') ?? []) {
+          hero.removeAttribute('data-hero-motion');
+          hero.style.removeProperty('--hero-overscan');
+        }
+      };
     }, root);
-    if (document.fonts?.ready) void document.fonts.ready.then(() => ScrollTrigger.refresh());
+    void document.fonts?.ready.then(() => {
+      if (this.root === root && this.context) ScrollTrigger.refresh();
+    });
   }
 
   dispose(): void {
-    if (this.scheduled) cancelAnimationFrame(this.scheduled);
-    this.scheduled = 0;
-    this.observer?.disconnect();
+    this.layoutObserver?.disconnect();
     this.media?.revert();
-    this.context?.revert();
-    this.killTriggers();
-    if (this.root) this.root.dataset['motionTriggers'] = '0';
     this.media = undefined;
-    this.context = undefined;
     this.observer = undefined;
+    this.layoutObserver = undefined;
+    if (this.root) this.root.dataset['motionTriggers'] = '0';
     this.root = undefined;
+    this.page = undefined;
   }
 
-  private routeEntrance(): void {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const compacto = ['mobile', 'tablet'].includes(document.documentElement.dataset['experience'] ?? '');
-    const page = this.root?.querySelector<HTMLElement>(':scope > :not(router-outlet)') ?? null;
-    if (!page) return;
-    const title = Array.from(page.querySelectorAll<HTMLElement>(':scope > .wrap h1, .mvp-page-hero h1, .page-intro h1, .shop-head h1, .hero h1'));
-    const support = Array.from(page.querySelectorAll<HTMLElement>('.hero-kicker, .hero-lead, .eyebrow, .page-intro .lead, .shop-sub'));
-    const actions = Array.from(page.querySelectorAll<HTMLElement>('.hero-actions > *'));
-    gsap.set(page, { transformOrigin: '50% 0%' });
-    gsap.fromTo(page, { autoAlpha: .55, clipPath: 'inset(0 0 12% 0)' }, {
-      autoAlpha: 1, clipPath: 'inset(0 0 0 0)', duration: MOTION.duration.base, ease: MOTION.ease.inOut,
-      clearProps: 'clipPath,opacity,visibility',
-    });
-    if (title.length) gsap.from(title, {
-      y: compacto ? 10 : 28,
-      duration: compacto ? MOTION.duration.fast : MOTION.duration.slow,
-      delay: compacto ? 0 : .08,
-      ease: MOTION.ease.out,
-    });
-    if (support.length) gsap.from(support, { y: 14, autoAlpha: 0, duration: MOTION.duration.base, stagger: .05, delay: .14, ease: MOTION.ease.out });
-    if (actions.length) gsap.from(actions, { y: 10, autoAlpha: 0, duration: MOTION.duration.base, stagger: .05, delay: .22, ease: MOTION.ease.out });
+  private routeEntrance(desktop: boolean): void {
+    const title = this.page?.querySelector<HTMLElement>('[data-viewport-hero] h1');
+    if (!title) return;
+    gsap.from(title, { y: desktop ? 22 : 10, duration: desktop ? .66 : .4, ease: MOTION.ease.out, clearProps: 'transform' });
   }
 
-  private schedule(): void {
-    if (this.scheduled || !this.root) return;
-    this.scheduled = requestAnimationFrame(() => {
-      this.scheduled = 0;
-      this.scan(window.innerWidth >= 1200, document.documentElement.dataset['motionRoute'] || '/');
-    });
+  private heroParallax(recorrido: number): void {
+    for (const hero of this.page?.querySelectorAll<HTMLElement>('[data-viewport-hero]') ?? []) {
+      if (hero.hasAttribute('data-hero-motion')) continue;
+      const image = hero.querySelector<HTMLElement>(':scope > .viewport-hero-media');
+      if (!image) continue;
+      hero.setAttribute('data-hero-motion', '');
+      hero.style.setProperty('--hero-overscan', String(recorrido + 7) + '%');
+      const tween = gsap.to(image, {
+        yPercent: recorrido,
+        ease: 'none',
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .35 },
+      });
+      if (tween.scrollTrigger) this.triggers.add(tween.scrollTrigger);
+    }
   }
 
-  private esCompacto(): boolean {
-    return document.documentElement.dataset['experience'] === 'wearable'
-      || document.documentElement.dataset['connection'] === 'constrained'
+  private movimientoLimitado(): boolean {
+    return document.documentElement.dataset['connection'] === 'constrained'
       || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  private scan(desktop: boolean, route: string): void {
-    if (!this.root || this.esCompacto()) return;
+  private scan(desktop: boolean): void {
+    if (!this.root || this.movimientoLimitado()) return;
     const revealSelector = [
       '[data-motion-reveal]', '[data-reveal]',
       '.section-head:not([data-motion-ignore])',
-      '.page-intro:not([data-motion-ignore])',
-      '.shop-head:not([data-motion-ignore])',
+      '.page-intro:not([data-motion-ignore], [data-viewport-hero])',
+      '.shop-head:not([data-motion-ignore], [data-viewport-hero])',
       '.family-card', '.product-card', '.tile', '.service-card',
       '.line', '.obra', '.branch-card', '.faq-item', '.quote-form', '.quote-pane',
       '.sheet', '.quote-confirmation', '.cart-item',
       '.service-list-editorial article', '.project-route li', '.cms-material-card',
-      '.process-route-footer', '.footer-grid > *',
+      '.footer-grid > *',
     ].join(',');
     const footer = document.querySelector<HTMLElement>('.footer');
     this.reveal([
@@ -126,11 +158,8 @@ export class MotionService {
     this.clipReveal(Array.from(this.root.querySelectorAll<HTMLElement>('[data-clip]')), desktop);
     this.panorama(desktop);
     this.textReveal(Array.from(this.root.querySelectorAll<HTMLElement>('[data-motion-text]')), desktop);
-    this.serviceParallax(desktop);
     this.contactReveal(Array.from(this.root.querySelectorAll<HTMLElement>('[data-contact-clip]')), desktop);
     this.applicationStory(desktop);
-    this.horizontal(Array.from(this.root.querySelectorAll<HTMLElement>('[data-motion-horizontal]')), desktop);
-    if (desktop && !route.startsWith('/cuenta') && !route.startsWith('/checkout')) this.depth();
     ScrollTrigger.refresh();
     if (this.root) this.root.dataset['motionTriggers'] = String(this.triggers.size);
   }
@@ -138,7 +167,8 @@ export class MotionService {
   private reveal(elements: HTMLElement[], desktop: boolean): void {
     const groups = new Map<Element | Document, HTMLElement[]>();
     for (const element of elements) {
-      if (this.revealed.has(element) || element.closest('[data-motion-skip], [data-motion-ignore]')) continue;
+      if (this.revealed.has(element) || element.matches('[data-clip]') ||
+        element.closest('[data-motion-skip], [data-motion-ignore]')) continue;
       this.revealed.add(element);
       const parent = element.parentElement ?? document;
       const list = groups.get(parent) ?? [];
@@ -152,14 +182,14 @@ export class MotionService {
         once: true,
         interval: .04,
         batchMax: limit,
-        onEnter: (batch) => gsap.fromTo(batch, {
-          y: desktop ? 26 : 14,
+        onEnter: (batch) => this.context?.add(() => gsap.fromTo(batch, {
+          y: desktop ? 18 : 8,
           scale: desktop ? .985 : 1,
         }, {
           autoAlpha: 1, y: 0, scale: 1, duration: desktop ? MOTION.duration.base : MOTION.duration.fast,
           stagger: { each: desktop ? .055 : .025, from: 'start' },
           ease: MOTION.ease.out, clearProps: 'transform,opacity,visibility',
-        }),
+        })),
       });
       for (const item of trigger) this.triggers.add(item);
     }
@@ -173,48 +203,51 @@ export class MotionService {
         trigger: image,
         start: 'top 92%',
         once: true,
-        onEnter: () => gsap.fromTo(image, { scale: 1.08, clipPath: 'inset(12% 0 12% 0)' }, {
-          scale: 1, clipPath: 'inset(0% 0 0% 0)', duration: .9, ease: MOTION.ease.out,
+        onEnter: () => this.context?.add(() => gsap.fromTo(image, { scale: 1.045, clipPath: 'inset(4% 0 4% 0)' }, {
+          scale: 1, clipPath: 'inset(0% 0 0% 0)', duration: .58, ease: MOTION.ease.out,
           clearProps: 'transform,clipPath',
-        }),
+        })),
       });
       this.triggers.add(trigger);
     }
   }
 
   private clipReveal(elements: HTMLElement[], desktop: boolean): void {
+    const avance = desktop ? 20 : 8;
     const masks = {
-      left: 'inset(0 100% 0 0)',
-      right: 'inset(0 0 0 100%)',
-      top: 'inset(0 0 100% 0)',
-      bottom: 'inset(100% 0 0 0)',
-      center: 'inset(50% 50% 50% 50%)',
-      diagonal: 'polygon(0 0, 0 0, 0 0)',
+      left: `inset(0 ${avance}% 0 0)`,
+      right: `inset(0 0 0 ${avance}%)`,
+      top: `inset(0 0 ${avance}% 0)`,
+      bottom: `inset(${avance}% 0 0 0)`,
+      center: `inset(${avance / 2}%)`,
+      diagonal: `polygon(0 0, ${100 - avance}% 0, 100% ${100 - avance}%, 0 100%)`,
     };
     for (const element of elements) {
       if (this.revealed.has(element) || element.closest('[data-motion-skip]')) continue;
       this.revealed.add(element);
       const image = element.querySelector<HTMLElement>('picture, img, .family-visual');
-      const from = masks[(element.dataset['clip'] || 'bottom') as keyof typeof masks] ?? masks.bottom;
+      const direccion = element.dataset['clip'] as keyof typeof masks;
+      const from = masks[direccion] ?? masks.bottom;
+      const to = direccion === 'diagonal' ? 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' : 'inset(0% 0% 0% 0%)';
       const trigger = ScrollTrigger.create({
         trigger: element,
         start: 'top 90%',
         once: true,
-        onEnter: () => {
+        onEnter: () => this.context?.add(() => {
           const timeline = gsap.timeline();
           if (image) timeline.fromTo(image, { clipPath: from }, {
-            clipPath: 'inset(0 0 0 0)',
-            duration: desktop ? .78 : .5,
+            clipPath: to,
+            duration: desktop ? .64 : .36,
             ease: MOTION.ease.inOut,
             clearProps: 'clipPath',
           });
           const copy = element.querySelectorAll<HTMLElement>('.family-copy > *, h3, p, .collection-link');
-          timeline.fromTo(copy, { autoAlpha: 0, y: desktop ? 16 : 9 }, {
+          timeline.fromTo(copy, { autoAlpha: .84, y: desktop ? 12 : 6 }, {
             autoAlpha: 1, y: 0, duration: desktop ? .42 : .28,
             stagger: desktop ? .045 : .025, ease: MOTION.ease.out,
             clearProps: 'transform,opacity,visibility',
           }, image ? '-=.18' : 0);
-        },
+        }),
       });
       this.triggers.add(trigger);
     }
@@ -226,13 +259,19 @@ export class MotionService {
       const target = Number(element.dataset['count']);
       if (!Number.isFinite(target) || target <= 0) continue;
       this.counted.add(element);
-      const value = { current: 0 };
+      const value = { current: target >= 10 ? target * .72 : 0 };
       const decimals = String(target).includes('.') ? 2 : 0;
+      const format = new Intl.NumberFormat('es-PE', { maximumFractionDigits: decimals });
+      const mostrar = (numero: number) => {
+        if (Number(element.dataset['count']) !== target) return;
+        const label = format.format(numero);
+        if (element.textContent !== label) element.textContent = label;
+      };
       const trigger = ScrollTrigger.create({
         trigger: element, start: 'top 92%', once: true,
-        onEnter: () => gsap.to(value, {
-          current: target, duration: element.closest('.service-numbers-section') ? 1.55 : .9, ease: 'power3.out',
-          onUpdate: () => { element.textContent = new Intl.NumberFormat('es-PE', { maximumFractionDigits: decimals }).format(value.current); },
+        onEnter: () => this.context?.add(() => {
+          gsap.to(value, { current: target, duration: .75, ease: MOTION.ease.out, onUpdate: () => mostrar(value.current) });
+          return () => mostrar(target);
         }),
       });
       this.triggers.add(trigger);
@@ -240,35 +279,7 @@ export class MotionService {
   }
 
   private textReveal(elements: HTMLElement[], desktop: boolean): void {
-    for (const element of elements) {
-      if (this.revealed.has(element) || element.dataset['motionTextReady']) continue;
-      const original = element.textContent?.trim() ?? '';
-      if (!original) continue;
-      element.setAttribute('aria-label', original);
-      element.dataset['motionTextReady'] = 'true';
-      const words = original.split(/\s+/);
-      element.replaceChildren(...words.map((word, index) => {
-        const span = document.createElement('span');
-        span.className = 'motion-word';
-        span.textContent = word + (index < words.length - 1 ? ' ' : '');
-        span.setAttribute('aria-hidden', 'true');
-        return span;
-      }));
-      this.revealed.add(element);
-      const targets = Array.from(element.querySelectorAll<HTMLElement>('.motion-word'));
-      const trigger = ScrollTrigger.create({
-        trigger: element, start: 'top 90%', once: true,
-        onEnter: () => {
-          if (targets.length) gsap.fromTo(targets, {
-            yPercent: 105,
-          }, {
-            yPercent: 0, duration: desktop ? .48 : .3,
-            stagger: desktop ? .035 : .02, ease: MOTION.ease.out,
-          });
-        },
-      });
-      this.triggers.add(trigger);
-    }
+    this.reveal(elements.filter((element) => !element.closest('[data-viewport-hero]')), desktop);
   }
 
   private progress(elements: HTMLElement[]): void {
@@ -279,27 +290,12 @@ export class MotionService {
         trigger: element,
         start: 'top 88%',
         once: true,
-        onEnter: () => gsap.from(Array.from(element.querySelectorAll<HTMLElement>('.quote-step, .quote-connector')), {
-          autoAlpha: 0, y: 8, duration: MOTION.duration.fast, stagger: .045, ease: MOTION.ease.out,
-        }),
+        onEnter: () => this.context?.add(() => gsap.from(element.querySelectorAll('.quote-step, .quote-connector'), {
+          opacity: .8, y: 5, duration: MOTION.duration.fast, stagger: .045, ease: MOTION.ease.out,
+          clearProps: 'opacity,transform',
+        })),
       });
       this.triggers.add(trigger);
-    }
-  }
-
-  private horizontal(elements: HTMLElement[], desktop: boolean): void {
-    if (!desktop) return;
-    for (const element of elements) {
-      if (this.horizontalized.has(element)) continue;
-      this.horizontalized.add(element);
-      const overflow = element.scrollWidth - element.clientWidth;
-      if (overflow <= 24) continue;
-      const trigger = gsap.to(element, {
-        x: () => -Math.min(overflow * .42, 180),
-        ease: 'none',
-        scrollTrigger: { trigger: element, start: 'top bottom', end: 'bottom top', scrub: .65 },
-      });
-      this.triggers.add(trigger.scrollTrigger as ScrollTrigger);
     }
   }
 
@@ -308,28 +304,15 @@ export class MotionService {
     const cards = Array.from(this.root.querySelectorAll<HTMLElement>('.panorama-card'));
     for (const card of cards) {
       const image = card.querySelector<HTMLImageElement>('img');
-      if (!image || image.dataset['motionPanorama']) continue;
-      image.dataset['motionPanorama'] = 'true';
-      const trigger = gsap.fromTo(image, { scale: 1, objectPosition: '50% 50%' }, {
-        scale: 1.08,
-        objectPosition: '54% 50%',
+      if (!image || this.imaged.has(image)) continue;
+      this.imaged.add(image);
+      const trigger = gsap.to(image, {
+        scale: 1.055,
         ease: 'none',
         scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: .8 },
       });
       this.triggers.add(trigger.scrollTrigger as ScrollTrigger);
     }
-  }
-
-  private serviceParallax(desktop: boolean): void {
-    if (!this.root || !desktop) return;
-    const image = this.root.querySelector<HTMLElement>('.services-hero-image');
-    if (!image || image.dataset['motionService']) return;
-    image.dataset['motionService'] = 'true';
-    const trigger = gsap.fromTo(image, { yPercent: 0, scale: 1.03 }, {
-      yPercent: 9, scale: 1.13, ease: 'none',
-      scrollTrigger: { trigger: this.root.querySelector('.services-hero'), start: 'top top', end: 'bottom top', scrub: .85 },
-    });
-    this.triggers.add(trigger.scrollTrigger as ScrollTrigger);
   }
 
   private contactReveal(elements: HTMLElement[], desktop: boolean): void {
@@ -339,69 +322,35 @@ export class MotionService {
       const reverse = element.dataset['contactClip'] === 'right';
       const trigger = ScrollTrigger.create({
         trigger: element, start: 'top 88%', once: true,
-        onEnter: () => gsap.fromTo(element, {
-          autoAlpha: 0, x: reverse ? (desktop ? 48 : 18) : (desktop ? -48 : -18),
+        onEnter: () => this.context?.add(() => gsap.fromTo(element, {
+          autoAlpha: .85, x: (reverse ? 1 : -1) * (desktop ? 22 : 8),
         }, {
           autoAlpha: 1, x: 0, duration: desktop ? .78 : .42, ease: MOTION.ease.out,
           clearProps: 'transform,opacity,visibility',
-        }),
+        })),
       });
       this.triggers.add(trigger);
     }
   }
 
-  private depth(): void {
-    if (!this.root) return;
-    const layers = this.root.querySelectorAll<HTMLElement>('.home-premium-hero .hero-bg img, .app-photo-panel img');
-    for (const layer of layers) {
-      const key = `${layer.className || layer.tagName}-depth`;
-      if (layer.dataset['motionDepth'] === key) continue;
-      layer.dataset['motionDepth'] = key;
-      const trigger = gsap.fromTo(layer, { scale: 1.01, yPercent: 0 }, {
-        scale: 1.08, yPercent: 4, ease: 'none',
-        scrollTrigger: { trigger: layer.parentElement ?? layer, start: 'top bottom', end: 'bottom top', scrub: .8 },
-      });
-      this.triggers.add(trigger.scrollTrigger as ScrollTrigger);
-    }
-  }
-
   private applicationStory(desktop: boolean): void {
-    if (!this.root) return;
-    const hero = this.root.querySelector<HTMLElement>('[data-application-hero]');
+    if (!this.root || !desktop) return;
     const visual = this.root.querySelector<HTMLElement>('[data-assembly]');
-    const layers = Array.from(this.root.querySelectorAll<HTMLElement>('[data-assembly] .assembly-layer'));
-    if (hero && !hero.dataset['motionApplicationHero']) {
-      hero.dataset['motionApplicationHero'] = 'true';
-      const trigger = gsap.fromTo(hero, { clipPath: 'inset(0 100% 0 0)' }, {
-        clipPath: 'inset(0 0 0 0)', duration: desktop ? .86 : .5, ease: MOTION.ease.inOut,
-        clearProps: 'clipPath',
-      });
-      this.context?.add(() => trigger);
-    }
-    if (visual && layers.length && !visual.dataset['motionAssembly']) {
-      visual.dataset['motionAssembly'] = 'true';
-      const timeline = gsap.timeline({
-        scrollTrigger: { trigger: visual, start: 'top 82%', end: 'bottom 38%', scrub: desktop ? .7 : false },
-      }).fromTo(layers, {
-        yPercent: (index) => 45 + index * 18,
-        autoAlpha: .25,
-        rotationX: 68,
-      }, {
-        yPercent: 0,
-        autoAlpha: 1,
-        rotationX: 62,
-        stagger: .12,
+    if (!visual || this.assembled.has(visual)) return;
+    this.assembled.add(visual);
+    const layers = visual.querySelectorAll<HTMLElement>('.assembly-layer');
+    const trigger = ScrollTrigger.create({
+      trigger: visual, start: 'top 82%', once: true,
+      onEnter: () => this.context?.add(() => gsap.from(layers, {
+        y: (index) => -14 - index * 8,
+        opacity: .85,
+        stagger: .085,
+        duration: .65,
         ease: MOTION.ease.out,
-        clearProps: 'transform,opacity,visibility',
-      });
-      this.triggers.add(timeline.scrollTrigger as ScrollTrigger);
-    }
-  }
-
-  private selectable(): HTMLElement[] {
-    return this.root
-      ? Array.from(this.root.querySelectorAll<HTMLElement>('[data-reveal], [data-motion-reveal], .family-card, .product-card, .app-photo-panel img'))
-      : [];
+        clearProps: 'transform,opacity',
+      })),
+    });
+    this.triggers.add(trigger);
   }
 
   private killTriggers(): void {
