@@ -60,8 +60,10 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import javax.sql.DataSource;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -131,6 +133,9 @@ class FlujoComercialIT {
     @Autowired StockRepository stockRepository;
     @Autowired KardexRepository kardexRepository;
     @Autowired SerieComprobanteRepository serieComprobanteRepository;
+    @Autowired com.policalum.erp.infrastructure.repository.ClienteRepository clienteRepository;
+    @Autowired com.policalum.erp.infrastructure.repository.VentaRepository ventaRepository;
+    @Autowired com.policalum.erp.infrastructure.repository.OrdenDespachoRepository ordenDespachoRepository;
     @Autowired CmsService cmsService;
 
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
@@ -198,8 +203,10 @@ class FlujoComercialIT {
         assertThat(stockJson.toString()).doesNotContain("hibernateLazyInitializer", "hibernateProxy");
 
         var turno = turnoCajaService.abrir(new AperturaCajaRequestDTO(sede.getId(), new BigDecimal("100.00"), "Apertura IT"));
+        var cliente = clienteRepository.save(com.policalum.erp.domain.model.Cliente.builder()
+                .nombre("Cliente IT").tipoDocumento("DNI").numeroDocumento("12345678").direccion("Destino IT").build());
         var venta = ventaService.registrar(new RegistrarVentaRequestDTO(
-                sede.getId(), almacen.getId(), null, turno.id(), TipoComprobante.BOLETA, null, null, null, null,
+                sede.getId(), almacen.getId(), cliente.getId(), turno.id(), TipoComprobante.BOLETA, null, null, null, null,
                 List.of(new LineaVentaCommandDTO(producto.getId(), null, null, new BigDecimal("2"))),
                 List.of(new PagoVentaCommandDTO(MetodoPago.EFECTIVO, new BigDecimal("20.00"), null))));
 
@@ -208,15 +215,21 @@ class FlujoComercialIT {
         assertThat(kardexRepository.findByReferenciaIdAndTipoReferencia(venta.id(), TipoReferencia.VENTA)).hasSize(1);
         assertThat(turnoCajaService.resumen(turno.id()).ventasEfectivo()).isEqualByComparingTo("20.00");
         assertThat(turnoCajaService.resumen(turno.id()).esperado()).isEqualByComparingTo("120.00");
-
         new ResourceDatabasePopulator(new FileSystemResource("sql/20261218_documentos_fiscales.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261219_lucode.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261220_adelantos_preforma.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261221_anticipos_fiscales.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261222_correcciones_anticipos.sql")).execute(dataSource);
         when(configuracionFiscal.habilitada()).thenReturn(true);
         when(configuracionFiscal.emisores()).thenReturn(Map.of(sede.getId(),
                 new Emisor("10000000006", "Emisor IT", "Dirección IT", "150101")));
         when(proveedorFiscal.disponible()).thenReturn(true);
         when(proveedorFiscal.codigo()).thenReturn("proveedor-it");
+        when(proveedorFiscal.ambiente()).thenReturn("SANDBOX");
+        when(proveedorFiscal.planificar(any(), any(), any())).thenReturn(
+                new SunatFacturacionClient.PlanEmision("B001", 0, "0000", LocalDate.now()));
         when(proveedorFiscal.emitir(any())).thenReturn(new Resultado(Estado.INCIERTO, "Respuesta perdida",
-                null, "externo-it", null, null, null, List.of()));
+                null, "externo-it", "B001", "1", LocalDate.now(), List.of()));
         byte[] xml = "<comprobante/>".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         byte[] pdf = "%PDF-test".getBytes(java.nio.charset.StandardCharsets.UTF_8);
         when(proveedorFiscal.consultar(any())).thenReturn(new Resultado(Estado.ACEPTADO, "Aceptación recuperada",
@@ -240,6 +253,125 @@ class FlujoComercialIT {
         assertThat(kardexRepository.findByReferenciaIdAndTipoReferencia(venta.id(), TipoReferencia.VENTA)).hasSize(1);
         assertThat(turnoCajaService.resumen(turno.id()).ventasEfectivo()).isEqualByComparingTo("20.00");
         assertThat(turnoCajaService.resumen(turno.id()).esperado()).isEqualByComparingTo("120.00");
+        var despacho = ordenDespachoRepository.save(com.policalum.erp.domain.model.OrdenDespacho.builder()
+                .venta(ventaRepository.findById(venta.id()).orElseThrow()).sede(sede)
+                .direccionEntrega("Destino IT").estado(com.policalum.erp.domain.enums.EstadoDespacho.PENDIENTE).build());
+        assertThat(facturacion.panel(email, sede.getId()).guias()).extracting(
+                com.policalum.erp.application.dto.response.FacturacionElectronicaPanelDTO.OperacionFiscalCandidata::id)
+                .contains(despacho.getId());
+        when(proveedorFiscal.planificar(any(), eq("GUIA_REMISION"), any())).thenReturn(
+                new SunatFacturacionClient.PlanEmision("T001", 0, "0000", LocalDate.now()));
+        when(proveedorFiscal.emitir(any())).thenAnswer(invocation -> {
+            SunatFacturacionClient.Solicitud solicitud = invocation.getArgument(0);
+            return new Resultado(Estado.ACEPTADO, "Aceptado IT", "0", "GUIA_REMISION".equals(solicitud.tipo()) ? "guia-it" : null, solicitud.serie(),
+                    solicitud.correlativo(), solicitud.fechaEmision(), List.of());
+        });
+        var solicitudGuia = new FacturacionElectronicaService.GuiaSolicitud(despacho.getId(), "02", LocalDate.now(),
+                "150101", "150102", BigDecimal.TEN, 1, null,
+                new SunatFacturacionClient.Conductor("12345678", "Conductor", "IT", "LIC-IT"), "ABC123");
+        var guia = facturacion.emitirGuia(email, solicitudGuia);
+        assertThat(guia.tipo()).isEqualTo("GUIA_REMISION");
+        assertThat(facturacion.emitirGuia(email, solicitudGuia).id()).isEqualTo(guia.id());
+        assertThat(cantidad()).isEqualByComparingTo("8");
+        assertThat(facturacion.panel(email, sede.getId()).guias()).isEmpty();
+
+        // Una segunda venta permite verificar la corrección fiscal sin modificar la guía anterior.
+        var ventaAnulada = ventaService.registrar(new RegistrarVentaRequestDTO(
+                sede.getId(), almacen.getId(), cliente.getId(), turno.id(), TipoComprobante.BOLETA, null, null, null, null,
+                List.of(new LineaVentaCommandDTO(producto.getId(), null, null, BigDecimal.ONE)),
+                List.of(new PagoVentaCommandDTO(MetodoPago.EFECTIVO, new BigDecimal("10.00"), null))));
+        var segundo = facturacion.emitir(email, ventaAnulada.id());
+        assertThat(segundo.correlativo()).isEqualTo("2");
+        ventaService.anular(ventaAnulada.id(), new com.policalum.erp.application.dto.request.AnularVentaRequestDTO("IT"));
+        assertThat(cantidad()).isEqualByComparingTo("8");
+        when(proveedorFiscal.planificar(any(), eq("NOTA_CREDITO"), any())).thenReturn(
+                new SunatFacturacionClient.PlanEmision("BC01", 0, "0000", LocalDate.now()));
+        var nota = facturacion.emitirNota(email, ventaAnulada.id(), null);
+        assertThat(nota.tipo()).isEqualTo("NOTA_CREDITO");
+        assertThat(nota.monto()).isEqualByComparingTo("10.00");
+        assertThat(facturacion.emitirNota(email, ventaAnulada.id(), null).id()).isEqualTo(nota.id());
+        assertThat(cantidad()).isEqualByComparingTo("8");
+    }
+
+    @Autowired com.policalum.erp.application.service.PreformaService preformaService;
+    @Autowired com.policalum.erp.infrastructure.repository.PagoVentaRepository pagos;
+
+    @Test
+    void adelantoYCobroContraEntregaEnTurnosDistintos() {
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261218_documentos_fiscales.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261219_lucode.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261220_adelantos_preforma.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261221_anticipos_fiscales.sql")).execute(dataSource);
+        new ResourceDatabasePopulator(new FileSystemResource("sql/20261222_correcciones_anticipos.sql")).execute(dataSource);
+        compraService.crear(new CompraRequestDTO(proveedorId, sede.getId(), "F001-3", LocalDate.now(),
+                Moneda.PEN, "IT", List.of(new DetalleCompraCommandDTO(producto.getId(), null, almacen.getId(),
+                        new BigDecimal("10"), new BigDecimal("11.80")))));
+        var cliente = clienteRepository.save(com.policalum.erp.domain.model.Cliente.builder()
+                .nombre("Cliente adelanto IT").tipoDocumento("DNI").numeroDocumento("87654321").build());
+        var preforma = preformaService.crear(new com.policalum.erp.application.dto.request.PreformaVentaRequestDTO(
+                sede.getId(), cliente.getId(), 60, null, List.of(new com.policalum.erp.application.dto.request.DetallePreformaRequestDTO(
+                        producto.getId(), null, null, new BigDecimal("2")))));
+        var turno1 = turnoCajaService.abrir(new AperturaCajaRequestDTO(sede.getId(), new BigDecimal("100.00"), "IT"));
+        var adelanto = new com.policalum.erp.application.dto.request.AdelantoPreformaRequestDTO(
+                UUID.randomUUID(), TipoComprobante.BOLETA, MetodoPago.EFECTIVO, new BigDecimal("8.00"), null);
+        var pagada = preformaService.registrarAdelanto(preforma.id(), adelanto);
+        preformaService.registrarAdelanto(preforma.id(), adelanto);
+        assertThat(pagada.totalAdelantado()).isEqualByComparingTo("8.00");
+        assertThat(pagada.saldoPendiente()).isEqualByComparingTo("12.00");
+        assertThat(pagada.fechaExpiracion()).isNull();
+        assertThat(pagada.ventaId()).isNull();
+        when(configuracionFiscal.habilitada()).thenReturn(true);
+        when(configuracionFiscal.emisores()).thenReturn(Map.of(sede.getId(),
+                new Emisor("20000000001", "Emisor IT", "Dirección IT", "150101")));
+        when(proveedorFiscal.disponible()).thenReturn(true);
+        when(proveedorFiscal.codigo()).thenReturn("proveedor-it");
+        when(proveedorFiscal.planificar(any(), eq("BOLETA"), any())).thenReturn(
+                new SunatFacturacionClient.PlanEmision("B001", 0, "0000", LocalDate.now()));
+        when(proveedorFiscal.emitir(any())).thenAnswer(invocacion -> {
+            SunatFacturacionClient.Solicitud solicitud = invocacion.getArgument(0);
+            return new Resultado(solicitud.datos().anticipo() ? Estado.INCIERTO : Estado.ACEPTADO,
+                    "IT", null, null, solicitud.serie(), solicitud.correlativo(), solicitud.fechaEmision(), List.of());
+        });
+        when(proveedorFiscal.consultar(any())).thenAnswer(invocacion -> {
+            SunatFacturacionClient.Solicitud solicitud = invocacion.getArgument(0);
+            return new Resultado(Estado.ACEPTADO, "IT", null, null, solicitud.serie(), solicitud.correlativo(),
+                    solicitud.fechaEmision(), List.of());
+        });
+        UUID pagoAnticipo = pagada.adelantos().get(0).id();
+        assertThat(facturacion.panel(email, sede.getId()).anticipos()).extracting(
+                com.policalum.erp.application.dto.response.FacturacionElectronicaPanelDTO.AnticipoCandidato::id).contains(pagoAnticipo);
+        var anticipoFiscal = facturacion.emitirAnticipo(email, pagoAnticipo);
+        assertThat(anticipoFiscal.ventaId()).isNull();
+        assertThat(anticipoFiscal.pagoAnticipoId()).isEqualTo(pagoAnticipo);
+        assertThat(anticipoFiscal.monto()).isEqualByComparingTo("8.00");
+        assertThat(anticipoFiscal.estado()).isEqualTo(Estado.INCIERTO);
+        assertThat(facturacion.emitirAnticipo(email, pagoAnticipo).id()).isEqualTo(anticipoFiscal.id());
+        assertThat(cantidad()).isEqualByComparingTo("10");
+        assertThat(turnoCajaService.resumen(turno1.id()).ventasEfectivo()).isEqualByComparingTo("8.00");
+        turnoCajaService.cerrar(turno1.id(), new com.policalum.erp.application.dto.request.CierreCajaRequestDTO(
+                new BigDecimal("108.00"), "IT"));
+        var turno2 = turnoCajaService.abrir(new AperturaCajaRequestDTO(sede.getId(), new BigDecimal("100.00"), "IT"));
+        var venta = preformaService.confirmar(preforma.id(), new com.policalum.erp.application.dto.request.ConfirmarPreformaRequestDTO(
+                almacen.getId(), TipoComprobante.BOLETA, null, List.of(
+                        new PagoVentaCommandDTO(MetodoPago.EFECTIVO, new BigDecimal("12.00"), null))));
+        assertThat(venta.venta().total()).isEqualByComparingTo("20.00");
+        assertThat(venta.preforma().saldoPendiente()).isEqualByComparingTo("0");
+        assertThat(cantidad()).isEqualByComparingTo("8");
+        assertThat(kardexRepository.findByReferenciaIdAndTipoReferencia(venta.venta().id(), TipoReferencia.VENTA)).hasSize(1);
+        assertThat(pagos.findByVenta_Id(venta.venta().id())).hasSize(2);
+        assertThat(pagos.sumMontoByTurnoAndMetodo(turno1.id(), MetodoPago.EFECTIVO)).isEqualByComparingTo("8.00");
+        assertThat(turnoCajaService.resumen(turno2.id()).ventasEfectivo()).isEqualByComparingTo("12.00");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> facturacion.emitir(email, venta.venta().id()))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        assertThat(facturacion.consultar(email, anticipoFiscal.id()).estado()).isEqualTo(Estado.ACEPTADO);
+        var cierre = facturacion.emitir(email, venta.venta().id());
+        assertThat(cierre.monto()).isEqualByComparingTo("12.00");
+        assertThat(cierre.correlativo()).isEqualTo("2");
+        assertThat(cierre.estado()).isEqualTo(Estado.ACEPTADO);
+        assertThat(facturacion.emitir(email, venta.venta().id()).id()).isEqualTo(cierre.id());
+        verify(proveedorFiscal, times(2)).emitir(any());
+        assertThat(cantidad()).isEqualByComparingTo("8");
+        assertThat(turnoCajaService.resumen(turno2.id()).ventasEfectivo()).isEqualByComparingTo("12.00");
     }
 
     @Test

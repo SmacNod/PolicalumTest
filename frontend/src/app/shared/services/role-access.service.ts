@@ -27,7 +27,8 @@ const RUTAS: Array<{ pattern: RegExp; modulo: string; accion: string }> = [
   { pattern: /^\/modules\/movilidades/, modulo: 'movilidades', accion: 'leer' },
   { pattern: /^\/modules\/compras/, modulo: 'compras', accion: 'leer' },
   { pattern: /^\/modules\/proveedores/, modulo: 'proveedores', accion: 'leer' },
-  { pattern: /^\/modules\/(finanzas|cuentas-por-pagar|facturacion-electronica)/, modulo: 'finanzas', accion: 'ver_reportes' },
+  { pattern: /^\/modules\/(finanzas|cuentas-por-pagar)/, modulo: 'finanzas', accion: 'ver_reportes' },
+  { pattern: /^\/modules\/facturacion-electronica/, modulo: 'facturacion-electronica', accion: 'leer' },
   { pattern: /^\/modules\/reportes/, modulo: 'reportes', accion: 'leer' },
   { pattern: /^\/modules\/rrhh/, modulo: 'rrhh', accion: 'ver_legajos' },
   { pattern: /^\/asistencias/, modulo: 'asistencia', accion: 'ver_mis_marcaciones' },
@@ -63,6 +64,8 @@ export class RoleAccessService {
     const regla = RUTAS.find(({ pattern }) => pattern.test(ruta));
     if (!regla) return true;
     if (regla.modulo === 'reportes') return this.tieneAlgunaVistaDeReportes();
+    if (regla.modulo === 'facturacion-electronica') return this.permite('facturacion-electronica', 'leer')
+      || this.permite('ventas', 'leer');
     return this.permite(regla.modulo, regla.accion);
   }
 

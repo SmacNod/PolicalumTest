@@ -88,21 +88,88 @@
       </p>
 
       <section class="sunat-section" *ngIf="operable && datos.habilitada && sedeActiva">
-        <h3>Emitir comprobante</h3>
+        <h3>Comprobantes de adelanto</h3>
+        <p class="sunat-note" *ngIf="!datos.anticipos?.length">No hay adelantos pendientes de emitir.</p>
+        <div class="fiscal-controls" *ngIf="datos.anticipos?.length">
+          <label>Adelanto recibido
+            <select [(ngModel)]="anticipoId" [disabled]="ocupado || cargando">
+              <option value="">Selecciona el pago</option>
+              <option *ngFor="let anticipo of datos.anticipos" [value]="anticipo.id">
+                {{ anticipo.referencia }} · {{ anticipo.tipo }} · {{ anticipo.monto | pen }}
+              </option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-primary" (click)="emitirAnticipo()" [disabled]="!anticipoId || ocupado || cargando">
+            Emitir adelanto
+          </button>
+        </div>
+      </section>
+
+      <section class="sunat-section" *ngIf="operable && datos.habilitada && sedeActiva">
+        <h3>Emitir comprobante de venta</h3>
         <p class="sunat-note" *ngIf="!datos.ventas.length && !cargando">No hay ventas recientes disponibles para emitir.</p>
         <div class="fiscal-controls" *ngIf="datos.ventas.length">
           <label>
             Venta
             <select #venta [value]="ventaId" [disabled]="ocupado || cargando" (change)="ventaId = venta.value">
               <option value="">Selecciona una venta</option>
-              <option *ngFor="let opcion of datos.ventas" [value]="opcion.id">
+              <option *ngFor="let opcion of datos.ventas" [value]="opcion.id" [disabled]="opcion.requiereAnticipos">
                 {{ opcion.referencia }} · {{ opcion.tipo }} · {{ opcion.monto | pen }}
+                {{ opcion.requiereAnticipos ? " · Requiere adelantos fiscales aceptados" : "" }}
               </option>
             </select>
           </label>
           <button type="button" class="btn btn-primary" (click)="emitir()" [disabled]="!ventaId || ocupado || cargando">
             Emitir comprobante
           </button>
+        </div>
+      </section>
+
+      <section class="sunat-section" *ngIf="operable && datos.habilitada && datos.notas?.length">
+        <h3>Nota de crédito</h3>
+        <div class="fiscal-controls">
+          <label>Operación autorizada
+            <select [(ngModel)]="notaId" [disabled]="ocupado">
+              <option value="">Selecciona una operación</option>
+              <option *ngFor="let nota of datos.notas" [value]="nota.id">{{ nota.referencia }} · {{ nota.tipo === "ANULACION_ANTICIPOS" ? "Anulación con anticipos" : nota.tipo === "DEVOLUCION_ANTICIPOS" ? "Devolución con anticipos" : nota.tipo }}</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-primary" (click)="emitirNota()" [disabled]="!notaId || ocupado">Emitir nota</button>
+        </div>
+      </section>
+
+      <section class="sunat-section" *ngIf="operable && datos.habilitada && datos.guias?.length">
+        <h3>Guía de remisión remitente</h3>
+        <div class="fiscal-controls">
+          <label>Despacho
+            <select [(ngModel)]="guiaId" [disabled]="ocupado">
+              <option value="">Selecciona un despacho</option>
+              <option *ngFor="let guia of datos.guias" [value]="guia.id">{{ guia.referencia }}</option>
+            </select>
+          </label>
+          <label>Transporte
+            <select [(ngModel)]="modalidadGuia"><option value="02">Propio</option><option value="01">Agencia</option></select>
+          </label>
+          <label>Fecha de traslado<input class="input" type="date" [(ngModel)]="fechaGuia"></label>
+          <label>Ubigeo partida<input class="input" maxlength="6" [(ngModel)]="ubigeoPartida"></label>
+          <label>Ubigeo llegada<input class="input" maxlength="6" [(ngModel)]="ubigeoLlegada"></label>
+          <label>Peso bruto (kg)<input class="input" type="number" min="0.001" step="0.001" [(ngModel)]="pesoGuia"></label>
+          <label>Bultos<input class="input" type="number" min="1" step="1" [(ngModel)]="bultosGuia"></label>
+          <ng-container *ngIf="modalidadGuia === '02'; else agencia">
+            <label>DNI conductor<input class="input" maxlength="8" [(ngModel)]="conductor.dni"></label>
+            <label>Nombres<input class="input" [(ngModel)]="conductor.nombres"></label>
+            <label>Apellidos<input class="input" [(ngModel)]="conductor.apellidos"></label>
+            <label>Licencia<input class="input" [(ngModel)]="conductor.licencia"></label>
+            <label>Placa<input class="input" [(ngModel)]="placa"></label>
+          </ng-container>
+          <ng-template #agencia>
+            <label>RUC agencia<input class="input" maxlength="11" [(ngModel)]="transportista.ruc"></label>
+            <label>Razón social<input class="input" [(ngModel)]="transportista.denominacion"></label>
+            <label>Registro MTC<input class="input" [(ngModel)]="transportista.registroMtc"></label>
+            <label>Autorización<input class="input" [(ngModel)]="transportista.autorizacion"></label>
+            <label>Entidad autorizadora<input class="input" [(ngModel)]="transportista.entidadAutorizadora"></label>
+          </ng-template>
+          <button type="button" class="btn btn-primary" (click)="emitirGuia()" [disabled]="!guiaValida || ocupado">Emitir guía</button>
         </div>
       </section>
 
@@ -124,10 +191,11 @@
           <p *ngIf="!datos.historial.length" class="sunat-note">Todavía no hay documentos fiscales.</p>
           <ul *ngIf="datos.historial.length" class="fiscal-history">
             <li *ngFor="let row of datos.historial">
-              <strong>{{ row.referencia }} · {{ row.tipo }} · {{ row.monto | pen }}</strong>
+              <strong>{{ row.referencia }} · {{ row.tipo }}{{ row.pagoAnticipoId ? " de adelanto" : "" }} · {{ row.monto | pen }}</strong>
+              <p *ngIf="row.ambiente === 'SANDBOX'">Pruebas Lucode · Sin validez tributaria</p>
               <p><strong>{{ estados[row.estado] }}</strong> · {{ row.mensaje }}</p>
               <div class="fiscal-controls" *ngIf="operable">
-                <button *ngIf="row.estado === 'INCIERTO'" type="button" class="btn btn-ghost btn-sm"
+                <button *ngIf="row.estado === 'INCIERTO' || row.evidencias.length < 3" type="button" class="btn btn-ghost btn-sm"
                   [disabled]="!datos.habilitada || ocupado || cargando" (click)="consultar(row)">Consultar resultado</button>
                 <button *ngFor="let formato of row.evidencias" type="button" class="btn btn-ghost btn-sm"
                   [disabled]="ocupado" (click)="descargar(row, formato)">Descargar {{ formato | uppercase }}</button>

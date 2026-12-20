@@ -11,10 +11,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConfiguracionFiscal {
     private final boolean habilitada;
+    private final boolean correccionesAnticiposProduccionValidada;
     private final Map<UUID, Emisor> emisores;
 
     public ConfiguracionFiscal(Environment environment) {
         habilitada = environment.getProperty("app.facturacion.habilitada", Boolean.class, false);
+        correccionesAnticiposProduccionValidada = environment.getProperty(
+                "app.facturacion.correcciones-anticipos-produccion-validada", Boolean.class, false);
         emisores = Map.copyOf(Binder.get(environment)
                 .bind("app.facturacion.emisores", Bindable.mapOf(UUID.class, Emisor.class))
                 .orElse(Map.of()));
@@ -32,5 +35,6 @@ public class ConfiguracionFiscal {
     }
 
     public boolean habilitada() { return habilitada; }
+    public boolean correccionesAnticiposProduccionValidada() { return correccionesAnticiposProduccionValidada; }
     public Map<UUID, Emisor> emisores() { return emisores; }
 }

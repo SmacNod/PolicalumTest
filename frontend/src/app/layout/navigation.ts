@@ -56,7 +56,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { id: 'finanzas', label: 'Flujo Financiero', path: '/modules/finanzas', icon: 'trendingUp', roles: ADMIN },
       { id: 'cuentas-por-pagar', label: 'Cuentas por pagar', path: '/modules/cuentas-por-pagar', icon: 'wallet', roles: ADMIN },
-      { id: 'facturacion-electronica', label: 'Facturación SUNAT', path: '/modules/facturacion-electronica', icon: 'receipt', roles: ADMIN },
+      { id: 'facturacion-electronica', label: 'Facturación SUNAT', path: '/modules/facturacion-electronica', icon: 'receipt', roles: AMBOS },
       { id: 'reportes', label: 'Reportes', path: '/modules/reportes', icon: 'report', roles: AMBOS },
     ],
   },

@@ -8,7 +8,8 @@ export type EvidenciaFiscal = 'pdf' | 'xml' | 'cdr';
 
 export interface ComprobanteSunat {
   id: string;
-  ventaId: string;
+  ventaId: string | null;
+  pagoAnticipoId?: string | null;
   sedeId: string;
   ruc: string;
   tipo: string;
@@ -23,6 +24,8 @@ export interface ComprobanteSunat {
   correlativo: string | null;
   fechaEmision: string | null;
   codigoResultado: string | null;
+  ambiente: 'SANDBOX' | 'PRODUCCION' | 'LEGADO';
+  hashFiscal: string | null;
 }
 
 export interface EmisorSede {
@@ -60,7 +63,37 @@ export interface FacturacionElectronicaPanel {
     inciertos: number;
   };
   historial: ComprobanteSunat[];
-  ventas: Array<{ id: string; referencia: string; tipo: string; monto: number }>;
+  ventas: Array<{ id: string; referencia: string; tipo: string; monto: number; requiereAnticipos?: boolean }>;
+  anticipos?: Array<{ id: string; referencia: string; tipo: string; monto: number }>;
+  notas: OperacionFiscalCandidata[];
+  guias: OperacionFiscalCandidata[];
+}
+
+export interface OperacionFiscalCandidata {
+  id: string;
+  ventaId: string | null;
+  referencia: string;
+  tipo: 'ANULACION' | 'DEVOLUCION' | 'DESPACHO' | 'DEVOLUCION_ANTICIPO' | 'ANULACION_ANTICIPOS' | 'DEVOLUCION_ANTICIPOS';
+}
+
+export interface CorreccionFiscal {
+  monto: number;
+  montoAceptado: number;
+  completada: boolean;
+  documentos: ComprobanteSunat[];
+}
+
+export interface GuiaFiscalSolicitud {
+  despachoId: string;
+  modalidad: '01' | '02';
+  fecha: string;
+  ubigeoPartida: string;
+  ubigeoLlegada: string;
+  peso: number;
+  bultos: number;
+  transportista: { ruc: string; denominacion: string; registroMtc: string; autorizacion: string; entidadAutorizadora: string } | null;
+  conductor: { dni: string; nombres: string; apellidos: string; licencia: string } | null;
+  placa: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -77,6 +110,26 @@ export class FacturacionElectronicaApiService {
 
   emitir(ventaId: string) {
     return this.http.post<ComprobanteSunat>(this.base + '/emitir', { ventaId });
+  }
+
+  emitirAnticipo(pagoId: string) {
+    return this.http.post<ComprobanteSunat>(this.base + '/anticipos/emitir', { pagoId });
+  }
+
+  emitirNotaAnticipo(pagoId: string) {
+    return this.http.post<ComprobanteSunat>(this.base + '/anticipos/notas-credito/emitir', { pagoId });
+  }
+
+  emitirCorreccionAnticipos(ventaId: string, devolucionId: string | null) {
+    return this.http.post<CorreccionFiscal>(this.base + '/correcciones-anticipos/emitir', { ventaId, devolucionId });
+  }
+
+  emitirNota(ventaId: string, devolucionId: string | null) {
+    return this.http.post<ComprobanteSunat>(this.base + '/notas-credito/emitir', { ventaId, devolucionId });
+  }
+
+  emitirGuia(solicitud: GuiaFiscalSolicitud) {
+    return this.http.post<ComprobanteSunat>(this.base + '/guias-remision/emitir', solicitud);
   }
 
   consultar(id: string) {

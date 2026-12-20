@@ -177,7 +177,7 @@ export const MODULE_ROUTES: Routes = [
     path: 'modules/facturacion-electronica',
     loadChildren: () => import('./features/facturacion-electronica/pages/facturacion-electronica-page.component').then((m) => m.FACTURACION_ELECTRONICA_ROUTES),
     canActivate: [RoleGuard],
-    data: { expectedRoles: ADMIN },
+    data: { expectedRoles: OPERACION },
   },
 
   // ─────────────── RRHH (SOLO ADMIN) ───────────────

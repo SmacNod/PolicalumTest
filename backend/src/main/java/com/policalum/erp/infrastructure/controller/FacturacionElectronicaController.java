@@ -22,7 +22,13 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class FacturacionElectronicaController {
     private static final String LEER = "hasRole('ADMIN') or (hasRole('MULTIFUNCIONAL') and "
-            + "@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'leer'))";
+            + "(@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'leer') or "
+            + "@rolePermissionGuard.permite(authentication, 'ventas', 'leer')))";
+    private static final String EMITIR = "hasRole('ADMIN') or (hasRole('MULTIFUNCIONAL') and ("
+            + "(@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'leer') and "
+            + "@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'emitir')) or "
+            + "(@rolePermissionGuard.permite(authentication, 'ventas', 'leer') and "
+            + "@rolePermissionGuard.permite(authentication, 'ventas', 'crear'))))";
     private final FacturacionElectronicaService service;
 
     @GetMapping("/panel")
@@ -32,11 +38,40 @@ public class FacturacionElectronicaController {
     }
 
     @PostMapping("/emitir")
-    @PreAuthorize("hasRole('ADMIN') or (hasRole('MULTIFUNCIONAL') and "
-            + "@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'leer') and "
-            + "@rolePermissionGuard.permite(authentication, 'facturacion-electronica', 'emitir'))")
+    @PreAuthorize(EMITIR)
     public Comprobante emitir(Authentication auth, @Valid @RequestBody Emision solicitud) {
         return service.emitir(auth.getName(), solicitud.ventaId());
+    }
+
+    @PostMapping("/anticipos/emitir")
+    @PreAuthorize(EMITIR)
+    public Comprobante emitirAnticipo(Authentication auth, @Valid @RequestBody EmisionAnticipo solicitud) {
+        return service.emitirAnticipo(auth.getName(), solicitud.pagoId());
+    }
+
+    @PostMapping("/anticipos/notas-credito/emitir")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante emitirNotaAnticipo(Authentication auth, @Valid @RequestBody EmisionAnticipo solicitud) {
+        return service.emitirNotaAnticipo(auth.getName(), solicitud.pagoId());
+    }
+
+    @PostMapping("/notas-credito/emitir")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante emitirNota(Authentication auth, @Valid @RequestBody EmisionNota solicitud) {
+        return service.emitirNota(auth.getName(), solicitud.ventaId(), solicitud.devolucionId());
+    }
+
+    @PostMapping("/correcciones-anticipos/emitir")
+    @PreAuthorize("hasRole('ADMIN')")
+    public FacturacionElectronicaService.CorreccionFiscal emitirCorreccionAnticipos(Authentication auth,
+            @Valid @RequestBody EmisionNota solicitud) {
+        return service.emitirCorreccionAnticipos(auth.getName(), solicitud.ventaId(), solicitud.devolucionId());
+    }
+
+    @PostMapping("/guias-remision/emitir")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante emitirGuia(Authentication auth, @Valid @RequestBody FacturacionElectronicaService.GuiaSolicitud solicitud) {
+        return service.emitirGuia(auth.getName(), solicitud);
     }
 
     @PostMapping("/{id}/consultar")
@@ -57,4 +92,6 @@ public class FacturacionElectronicaController {
     }
 
     public record Emision(@NotNull UUID ventaId) {}
+    public record EmisionAnticipo(@NotNull UUID pagoId) {}
+    public record EmisionNota(@NotNull UUID ventaId, UUID devolucionId) {}
 }

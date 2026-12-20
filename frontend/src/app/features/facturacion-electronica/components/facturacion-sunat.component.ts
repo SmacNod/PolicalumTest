@@ -1,19 +1,20 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { problemText } from '../../../shared/utils/feedback';
 import {
   ComprobanteSunat, ComprobanteLocal, EmisorSede, EstadoFiscal, EvidenciaFiscal,
-  FacturacionElectronicaApiService, FacturacionElectronicaPanel,
+  FacturacionElectronicaApiService, FacturacionElectronicaPanel, GuiaFiscalSolicitud,
 } from '../data-access/facturacion-electronica.api';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-facturacion-sunat',
   standalone: true,
-  imports: [CommonModule, RouterLink, PenPipe],
+  imports: [CommonModule, RouterLink, PenPipe, FormsModule],
   templateUrl: './facturacion-sunat.component.html',
   styleUrls: ['./facturacion-sunat.component.css'],
 })
@@ -25,6 +26,18 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   sedes: EmisorSede[] = [];
   sedeActiva = '';
   ventaId = '';
+  anticipoId = '';
+  notaId = '';
+  guiaId = '';
+  modalidadGuia: '01' | '02' = '02';
+  fechaGuia = '';
+  ubigeoPartida = '';
+  ubigeoLlegada = '';
+  pesoGuia: number | null = null;
+  bultosGuia: number | null = null;
+  transportista = { ruc: '', denominacion: '', registroMtc: '', autorizacion: '', entidadAutorizadora: '' };
+  conductor = { dni: '', nombres: '', apellidos: '', licencia: '' };
+  placa = '';
   readonly estados: Record<EstadoFiscal, string> = {
     ACEPTADO: 'Aceptado',
     CON_OBSERVACION: 'Con observaciones',
@@ -78,6 +91,9 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   seleccionarSede(sedeId: string): void {
     this.sedeActiva = sedeId;
     this.ventaId = '';
+    this.anticipoId = '';
+    this.notaId = '';
+    this.guiaId = '';
     this.resultado = null;
     this.cargar();
   }
@@ -93,7 +109,10 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
       next: panel => {
         this.panel = panel;
         if (!sede) this.sedes = panel.emisores ?? [];
-        if (!panel.ventas?.some(venta => venta.id === this.ventaId)) this.ventaId = '';
+        if (!panel.ventas?.some(venta => venta.id === this.ventaId && !venta.requiereAnticipos)) this.ventaId = '';
+        if (!panel.anticipos?.some(anticipo => anticipo.id === this.anticipoId)) this.anticipoId = '';
+        if (!panel.notas?.some(nota => nota.id === this.notaId)) this.notaId = '';
+        if (!panel.guias?.some(guia => guia.id === this.guiaId)) this.guiaId = '';
       },
       error: error => {
         this.panel = null;
@@ -106,6 +125,59 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     if (this.operable && this.panel?.habilitada && this.ventaId && !this.ocupado) {
       this.operacion(this.api.emitir(this.ventaId));
     }
+  }
+
+  emitirAnticipo(): void {
+    if (this.operable && this.panel?.habilitada && this.anticipoId && !this.ocupado) {
+      this.operacion(this.api.emitirAnticipo(this.anticipoId));
+    }
+  }
+
+  emitirNota(): void {
+    const nota = this.panel?.notas?.find(opcion => opcion.id === this.notaId);
+    if (this.operable && this.panel?.habilitada && nota && !this.ocupado) {
+      if (nota.tipo === 'DEVOLUCION_ANTICIPO') {
+        this.operacion(this.api.emitirNotaAnticipo(nota.id));
+      } else if (nota.ventaId && (nota.tipo === 'ANULACION_ANTICIPOS' || nota.tipo === 'DEVOLUCION_ANTICIPOS')) {
+        this.ocupado = true;
+        this.error = null;
+        this.resultado = null;
+        this.api.emitirCorreccionAnticipos(nota.ventaId, nota.tipo === 'DEVOLUCION_ANTICIPOS' ? nota.id : null)
+          .pipe(takeUntil(this.destroy$), finalize(() => this.ocupado = false)).subscribe({
+            next: correccion => {
+              const estado = correccion.completada ? 'Corrección completa' : 'Corrección pendiente de verificación';
+              this.resultado = `${estado} · S/ ${correccion.montoAceptado.toFixed(2)} de S/ ${correccion.monto.toFixed(2)} · ${correccion.documentos.map(d => d.referencia).join(', ')}`;
+              this.cargar();
+            },
+            error: (error: unknown) => this.error = problemText(error),
+          });
+      } else if (nota.ventaId) {
+        this.operacion(this.api.emitirNota(nota.ventaId, nota.tipo === 'DEVOLUCION' ? nota.id : null));
+      }
+    }
+  }
+
+  get guiaValida(): boolean {
+    if (!this.guiaId || !this.fechaGuia || !/^\d{6}$/.test(this.ubigeoPartida)
+        || !/^\d{6}$/.test(this.ubigeoLlegada) || !this.pesoGuia || this.pesoGuia <= 0
+        || !this.bultosGuia || !Number.isInteger(this.bultosGuia) || this.bultosGuia <= 0) return false;
+    return this.modalidadGuia === '01'
+      ? /^\d{11}$/.test(this.transportista.ruc) && !!this.transportista.denominacion.trim()
+      : /^\d{8}$/.test(this.conductor.dni) && !!this.conductor.nombres.trim()
+        && !!this.conductor.apellidos.trim() && !!this.conductor.licencia.trim() && !!this.placa.trim();
+  }
+
+  emitirGuia(): void {
+    if (!this.operable || !this.panel?.habilitada || this.ocupado || !this.guiaValida
+        || this.pesoGuia === null || this.bultosGuia === null) return;
+    const solicitud: GuiaFiscalSolicitud = {
+      despachoId: this.guiaId, modalidad: this.modalidadGuia, fecha: this.fechaGuia,
+      ubigeoPartida: this.ubigeoPartida, ubigeoLlegada: this.ubigeoLlegada,
+      peso: this.pesoGuia, bultos: this.bultosGuia,
+      transportista: this.modalidadGuia === '01' ? this.transportista : null,
+      conductor: this.modalidadGuia === '02' ? this.conductor : null, placa: this.modalidadGuia === '02' ? this.placa : null,
+    };
+    this.operacion(this.api.emitirGuia(solicitud));
   }
 
   consultar(row: ComprobanteSunat): void {
