@@ -36,6 +36,12 @@ public interface PreformaVentaRepository extends JpaRepository<PreformaVenta, UU
 
     @EntityGraph(attributePaths = {"user", "cliente"})
     @Query("SELECT p FROM PreformaVenta p WHERE p.estado = :estado AND " +
+            "(p.user.id = :userId OR (p.totalAdelantado > 0 AND (:admin = true OR p.sede.id = :sedeId))) ORDER BY p.fechaExpiracion ASC")
+    List<PreformaVenta> abiertasConAdelantos(@Param("userId") UUID userId, @Param("sedeId") UUID sedeId,
+                                              @Param("estado") EstadoPreforma estado, @Param("admin") boolean admin);
+
+    @EntityGraph(attributePaths = {"user", "cliente"})
+    @Query("SELECT p FROM PreformaVenta p WHERE p.estado = :estado AND " +
             "(CAST(:sedeId AS string) IS NULL OR p.sede.id = :sedeId) AND (CAST(:userId AS string) IS NULL OR p.user.id = :userId)")
     Page<PreformaVenta> buscarPorEstado(@Param("estado") EstadoPreforma estado,
                                         @Param("sedeId") UUID sedeId,
@@ -60,11 +66,11 @@ public interface PreformaVentaRepository extends JpaRepository<PreformaVenta, UU
                                                         @Param("hasta") LocalDateTime hasta);
 
     @Query("SELECT COUNT(p) FROM PreformaVenta p WHERE p.estado = com.policalum.erp.domain.enums.EstadoPreforma.ABIERTA " +
-            "AND p.fechaExpiracion >= CAST(:ahora AS timestamp) AND (CAST(:sedeId AS string) IS NULL OR p.sede.id = :sedeId)")
+            "AND (p.fechaExpiracion IS NULL OR p.fechaExpiracion >= CAST(:ahora AS timestamp)) AND (CAST(:sedeId AS string) IS NULL OR p.sede.id = :sedeId)")
     long contarAbiertasVigentes(@Param("sedeId") UUID sedeId, @Param("ahora") LocalDateTime ahora);
 
     @Query("SELECT COALESCE(SUM(p.totalEstimado), 0) FROM PreformaVenta p WHERE " +
-            "p.estado = com.policalum.erp.domain.enums.EstadoPreforma.ABIERTA AND p.fechaExpiracion >= CAST(:ahora AS timestamp) " +
+            "p.estado = com.policalum.erp.domain.enums.EstadoPreforma.ABIERTA AND (p.fechaExpiracion IS NULL OR p.fechaExpiracion >= CAST(:ahora AS timestamp)) " +
             "AND (CAST(:sedeId AS string) IS NULL OR p.sede.id = :sedeId)")
     BigDecimal sumarAbiertasVigentes(@Param("sedeId") UUID sedeId, @Param("ahora") LocalDateTime ahora);
 }

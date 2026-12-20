@@ -65,7 +65,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     monto: [0, [Validators.required, Validators.min(0.01)]],
     referencia: [''],
   });
-  readonly cancelacion = this.fb.nonNullable.group({ motivo: ['', Validators.maxLength(255)] });
+  readonly cancelacion = this.fb.nonNullable.group({ motivo: ['', Validators.maxLength(255)], devolucionRealizada: [false] });
   sedes: SelectOption[] = [];
   clientes: SelectOption[] = [];
   productos: SelectOption[] = [];
@@ -80,6 +80,8 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   detalle: Api.PreformaVentaResponseDTO | null = null;
   detalleAbierto = false;
   confirmarAbierto = false;
+  modoAdelanto = false;
+  private operacionAdelanto = "";
   cancelarAbierto = false;
   confirmarEliminar = false;
   eliminando = false;
@@ -250,15 +252,54 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     return `${this.formatoCantidad(cantidad)} ítem${cantidad === 1 ? '' : 's'} · Sede ${sede}`;
   }
 
+  get saldoPendiente(): number {
+    return this.seleccionado?.saldoPendiente ?? this.seleccionado?.totalEstimado ?? 0;
+  }
+
+  tieneAdelanto(row: Api.PreformaListadoDTO): boolean {
+    return (row.totalAdelantado ?? 0) > 0;
+  }
+
+  abrirAdelanto(row: Api.PreformaListadoDTO): void {
+    this.abrirConfirmar(row);
+    this.modoAdelanto = true;
+    this.operacionAdelanto = crypto.randomUUID();
+    this.confirmarForm.controls.monto.setValue(0);
+  }
+
+  registrarAdelanto(): void {
+    if (this.guardando || !this.turnoLocal || !this.seleccionado?.id) return;
+    const value = this.confirmarForm.getRawValue();
+    if (this.confirmarForm.controls.monto.invalid || value.monto >= this.saldoPendiente) {
+      this.toast.error('El adelanto debe ser mayor a cero y menor al saldo pendiente.');
+      return;
+    }
+    this.guardando = true;
+    this.api.registrarAdelanto({ id: this.seleccionado.id }, {
+      operacionId: this.operacionAdelanto, tipoComprobante: value.tipoComprobante, metodoPago: value.metodoPago,
+      monto: Number(value.monto), referencia: value.referencia.trim() || undefined,
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.confirmarAbierto = false;
+        this.caja.tocar();
+        this.toast.success('Adelanto registrado. El saldo se cobrará antes de entregar.');
+        this.cargar();
+      },
+      error: (error: unknown) => { this.guardando = false; this.toast.error(problemText(error)); },
+    });
+  }
+
   abrirConfirmar(row: unknown): void {
     const item = row as Api.PreformaListadoDTO;
     this.seleccionado = item;
+    this.modoAdelanto = false;
     this.confirmarForm.reset({
       almacenId: '',
-      tipoComprobante: 'BOLETA',
+      tipoComprobante: item.tipoComprobanteAdelanto ?? 'BOLETA',
       canalVenta: 'LOCAL',
       metodoPago: 'EFECTIVO',
-      monto: item.totalEstimado ?? 0,
+      monto: this.saldoPendiente,
       referencia: '',
     });
     this.confirmarAbierto = true;
@@ -295,7 +336,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
 
   abrirCancelar(row: unknown): void {
     this.seleccionado = row as Api.PreformaListadoDTO;
-    this.cancelacion.reset({ motivo: '' });
+    this.cancelacion.reset({ motivo: '', devolucionRealizada: false });
     this.cancelarAbierto = true;
   }
 
@@ -304,8 +345,9 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     this.guardando = true;
     this.api.PostApiV1PreformasIdCancelar({ id: this.seleccionado.id }, {
       motivo: this.cancelacion.controls.motivo.value.trim() || undefined,
+      devolucionRealizada: this.cancelacion.controls.devolucionRealizada.value,
     }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => { this.guardando = false; this.cancelarAbierto = false; this.toast.success('Borrador POS cancelado.'); this.cargar(); },
+      next: () => { this.guardando = false; this.cancelarAbierto = false; this.toast.success('Borrador POS cancelado.'); this.caja.tocar(); this.cargar(); },
       error: (error: unknown) => { this.guardando = false; this.toast.error(problemText(error)); },
     });
   }

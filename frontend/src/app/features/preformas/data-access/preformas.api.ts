@@ -36,6 +36,10 @@ export class PreformasApiService {
     return this.api.execute<Api.PreformaVentaResponseDTO>(ENDPOINT_BY_ID['PUT_api_v1_preformas_id'], params, params, body);
   }
 
+  registrarAdelanto(params: QueryMap, body: Api.AdelantoPreformaRequestDTO): Observable<Api.PreformaVentaResponseDTO> {
+    return this.api.execute<Api.PreformaVentaResponseDTO>(ENDPOINT_BY_ID['POST_api_v1_preformas_id_adelantos'], params, params, body);
+  }
+
   PostApiV1PreformasIdCancelar(params: QueryMap = {}, body: Api.CancelarPreformaRequestDTO): Observable<Api.PreformaVentaResponseDTO> {
     return this.api.execute<Api.PreformaVentaResponseDTO>(ENDPOINT_BY_ID['POST_api_v1_preformas_id_cancelar'], params, params, body);
   }

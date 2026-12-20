@@ -48,6 +48,7 @@ class PreformaServiceImplTest {
     @Mock UserRepository userRepository;
     @Mock VentaService ventaService;
     @Mock CorrelativoService correlativoService;
+    @Mock com.policalum.erp.infrastructure.repository.PagoVentaRepository pagoRepository;
     @Mock PreformaVentaMapper mapper;
     @Mock DetallePreformaMapper detalleMapper;
     @Mock AuditService auditService;
@@ -169,7 +170,7 @@ class PreformaServiceImplTest {
     @Test
     void obtener_abiertaVencida_seDevuelveExpirada() {
         PreformaVenta p = preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().minusMinutes(1));
-        when(preformaRepository.findDetalleById(preformaId)).thenReturn(Optional.of(p));
+        when(preformaRepository.findByIdParaActualizar(preformaId)).thenReturn(Optional.of(p));
         when(detalleRepository.findByPreforma_Id(preformaId)).thenReturn(List.of());
 
         service.obtener(preformaId);
@@ -181,7 +182,7 @@ class PreformaServiceImplTest {
     @Test
     void obtener_vigente_noCambiaEstado() {
         PreformaVenta p = preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().plusMinutes(30));
-        when(preformaRepository.findDetalleById(preformaId)).thenReturn(Optional.of(p));
+        when(preformaRepository.findByIdParaActualizar(preformaId)).thenReturn(Optional.of(p));
         when(detalleRepository.findByPreforma_Id(preformaId)).thenReturn(List.of());
 
         service.obtener(preformaId);
@@ -194,11 +195,11 @@ class PreformaServiceImplTest {
     void abiertas_excluyeYMarcaLasVencidas() {
         PreformaVenta vigente = preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().plusMinutes(10));
         PreformaVenta vencida = preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().minusMinutes(10));
-        when(preformaRepository.findByUser_IdAndEstadoOrderByFechaExpiracionAsc(vendedor.getId(), EstadoPreforma.ABIERTA))
+        when(preformaRepository.abiertasConAdelantos(vendedor.getId(), sede.getId(), EstadoPreforma.ABIERTA, false))
                 .thenReturn(List.of(vencida, vigente));
 
         assertEquals(1, service.abiertasDelUsuario().size());
-        assertEquals(EstadoPreforma.EXPIRADA, vencida.getEstado());
+        verify(preformaRepository).expirarVencidas(any());
         assertEquals(EstadoPreforma.ABIERTA, vigente.getEstado());
     }
 
@@ -281,7 +282,7 @@ class PreformaServiceImplTest {
         TurnoCaja turno = TurnoCaja.builder().id(UUID.randomUUID()).user(cajera).sede(sede).build();
         UUID ventaId = UUID.randomUUID();
         prepararConfirmacion(p, turno, cajera, List.of(detalle(p, plancha, "2")));
-        when(ventaService.registrar(any())).thenReturn(new VentaProcesadaResponseDTO(ventaId, "B001-9",
+        when(ventaService.registrarDesdePreforma(any(), anyList(), anyList())).thenReturn(new VentaProcesadaResponseDTO(ventaId, "B001-9",
                 new BigDecimal("169.49"), new BigDecimal("30.51"), new BigDecimal("200.00"), "COMPLETADA", "T001-9", "Pendiente SUNAT"));
         Venta venta = Venta.builder().id(ventaId).build();
         when(ventaRepository.findById(ventaId)).thenReturn(Optional.of(venta));
@@ -291,7 +292,7 @@ class PreformaServiceImplTest {
         service.confirmar(preformaId, confirmar("200.00"));
 
         // then
-        verify(ventaService).registrar(captor.capture());
+        verify(ventaService).registrarDesdePreforma(captor.capture(), eq(List.of()), eq(List.of()));
         RegistrarVentaRequestDTO r = captor.getValue();
         assertEquals(turno.getId(), r.turnoCajaId());
         assertEquals(preformaId, r.preformaId());
@@ -309,7 +310,7 @@ class PreformaServiceImplTest {
     void confirmar_sinTurnoAbierto_lanzaIllegalStateSinCrearVenta() {
         PreformaVenta p = preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().plusMinutes(30));
         when(preformaRepository.findByIdParaActualizar(preformaId)).thenReturn(Optional.of(p));
-        when(turnoRepository.findByUser_IdAndSede_IdAndEstado(vendedor.getId(), sede.getId(), EstadoTurno.ABIERTO)).thenReturn(Optional.empty());
+        when(turnoRepository.findParaActualizar(vendedor.getId(), sede.getId(), EstadoTurno.ABIERTO)).thenReturn(Optional.empty());
 
         IllegalStateException ex = assertThrows(IllegalStateException.class, () -> service.confirmar(preformaId, confirmar("200.00")));
         assertTrue(ex.getMessage().contains("turno de caja ABIERTO"));
@@ -353,6 +354,53 @@ class PreformaServiceImplTest {
                 .thenReturn(Optional.of(preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().minusSeconds(5))));
         assertThrows(IllegalStateException.class, () -> service.confirmar(preformaId, confirmar("200.00")));
         verifyNoInteractions(ventaService);
+    }
+
+    @Test
+    void adelantoNoCreaVentaYRepetirOperacionNoDuplicaCobro() {
+        var p = preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().plusMinutes(30));
+        p.setCliente(Cliente.builder().tipoDocumento("DNI").numeroDocumento("12345678").build());
+        var turno = TurnoCaja.builder().id(UUID.randomUUID()).user(vendedor).sede(sede).build();
+        prepararConfirmacion(p, turno, vendedor, List.of(detalle(p, plancha, "2")));
+        var solicitud = new com.policalum.erp.application.dto.request.AdelantoPreformaRequestDTO(
+                UUID.randomUUID(), TipoComprobante.BOLETA, MetodoPago.EFECTIVO, new BigDecimal("50.00"), null);
+        var captor = ArgumentCaptor.forClass(com.policalum.erp.domain.model.PagoVenta.class);
+        service.registrarAdelanto(preformaId, solicitud);
+        verify(pagoRepository).save(captor.capture());
+        assertEquals(new BigDecimal("50.00"), p.getTotalAdelantado());
+        assertNull(p.getFechaExpiracion());
+        assertNull(captor.getValue().getVenta());
+        assertSame(turno, captor.getValue().getTurnoCobro());
+        when(pagoRepository.findByOperacionId(solicitud.operacionId())).thenReturn(Optional.of(captor.getValue()));
+        service.registrarAdelanto(preformaId, solicitud);
+        verify(pagoRepository, times(1)).save(any());
+        assertEquals(new BigDecimal("150.00"), p.getSaldoPendiente());
+        verifyNoInteractions(ventaService);
+        assertThrows(IllegalStateException.class, () -> service.eliminar(preformaId));
+    }
+
+    @Test
+    void confirmarConAdelantoExigeSaldoYConservaPrecios() {
+        var p = preforma(EstadoPreforma.ABIERTA, vendedor, null);
+        p.setTotalAdelantado(new BigDecimal("50.00"));
+        p.setTipoComprobanteAdelanto(TipoComprobante.BOLETA);
+        var turno = TurnoCaja.builder().id(UUID.randomUUID()).user(vendedor).sede(sede).build();
+        var detalles = List.of(detalle(p, plancha, "2"));
+        prepararConfirmacion(p, turno, vendedor, detalles);
+        assertThrows(IllegalArgumentException.class, () -> service.confirmar(preformaId, confirmar("100.00")));
+        var pago = com.policalum.erp.domain.model.PagoVenta.builder().preforma(p).turnoCobro(turno)
+                .monto(new BigDecimal("50.00")).metodoPago(MetodoPago.EFECTIVO).build();
+        when(pagoRepository.findByPreforma_Id(preformaId)).thenReturn(List.of(pago));
+        var ventaId = UUID.randomUUID();
+        when(ventaService.registrarDesdePreforma(any(), eq(detalles), eq(List.of(pago))))
+                .thenReturn(new VentaProcesadaResponseDTO(ventaId, "B001-1", new BigDecimal("169.49"),
+                        new BigDecimal("30.51"), new BigDecimal("200.00"), "COMPLETADA", "T001-1", null));
+        when(ventaRepository.findById(ventaId)).thenReturn(Optional.of(Venta.builder().id(ventaId).build()));
+        plancha.setPrecioVentaBase(new BigDecimal("120.00"));
+        service.confirmar(preformaId, confirmar("150.00"));
+        assertEquals(EstadoPreforma.CONFIRMADA, p.getEstado());
+        assertEquals(0, p.getSaldoPendiente().signum());
+        verify(ventaService).registrarDesdePreforma(any(), eq(detalles), eq(List.of(pago)));
     }
 
     // ===================== CANCELAR =====================
@@ -431,7 +479,7 @@ class PreformaServiceImplTest {
 
     private void prepararConfirmacion(PreformaVenta p, TurnoCaja turno, User quienConfirma, List<DetallePreforma> detalles) {
         when(preformaRepository.findByIdParaActualizar(preformaId)).thenReturn(Optional.of(p));
-        when(turnoRepository.findByUser_IdAndSede_IdAndEstado(quienConfirma.getId(), sede.getId(), EstadoTurno.ABIERTO))
+        when(turnoRepository.findParaActualizar(quienConfirma.getId(), sede.getId(), EstadoTurno.ABIERTO))
                 .thenReturn(Optional.of(turno));
         when(detalleRepository.findByPreforma_Id(preformaId)).thenReturn(detalles);
     }

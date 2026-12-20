@@ -231,6 +231,7 @@ export interface CambiarEstadoDespachoRequestDTO {
 }
 
 export interface CancelarPreformaRequestDTO {
+  devolucionRealizada?: boolean;
   motivo?: string;
 }
 
@@ -1959,7 +1960,18 @@ export interface PreformaDashboardDTO {
   tasaConversionPorcentaje?: number;
 }
 
+export interface AdelantoPreformaRequestDTO {
+  operacionId: string;
+  tipoComprobante: ConfirmarPreformaRequestDTO['tipoComprobante'];
+  metodoPago: PagoVentaCommandDTO['metodoPago'];
+  monto: number;
+  referencia?: string;
+}
+
 export interface PreformaListadoDTO {
+  tipoComprobanteAdelanto?: ConfirmarPreformaRequestDTO['tipoComprobante'];
+  totalAdelantado?: number;
+  saldoPendiente?: number;
   clienteNombre?: string;
   codigo?: string;
   createdAt?: string;
@@ -1978,7 +1990,20 @@ export interface PreformaVentaRequestDTO {
   sedeId: string;
 }
 
+export interface AdelantoPreformaDTO {
+  id?: string;
+  turnoCajaId?: string;
+  metodoPago?: PagoVentaCommandDTO['metodoPago'];
+  monto?: number;
+  referencia?: string;
+  fecha?: string;
+}
+
 export interface PreformaVentaResponseDTO {
+  tipoComprobanteAdelanto?: ConfirmarPreformaRequestDTO['tipoComprobante'];
+  adelantos?: AdelantoPreformaDTO[];
+  totalAdelantado?: number;
+  saldoPendiente?: number;
   canceladoPorNombre?: string;
   clienteId?: string;
   clienteNombre?: string;

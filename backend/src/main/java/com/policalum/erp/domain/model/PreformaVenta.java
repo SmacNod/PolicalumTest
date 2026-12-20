@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
 import com.policalum.erp.domain.enums.EstadoPreforma;
+import com.policalum.erp.domain.enums.TipoComprobante;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -71,6 +72,19 @@ public class PreformaVenta {
 
     @Column(name = "total_estimado", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalEstimado;
+
+    @Column(name = "total_adelantado", nullable = false, precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal totalAdelantado = BigDecimal.ZERO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_comprobante_adelanto", length = 20)
+    private TipoComprobante tipoComprobanteAdelanto;
+
+    public BigDecimal getSaldoPendiente() {
+        return estado == EstadoPreforma.CONFIRMADA || estado == EstadoPreforma.CANCELADA
+                ? BigDecimal.ZERO : totalEstimado.subtract(totalAdelantado);
+    }
 
     @Column(nullable = false, length = 20)
     @Enumerated(EnumType.STRING)

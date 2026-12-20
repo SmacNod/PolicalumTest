@@ -44,6 +44,18 @@ public class VentaServiceImpl implements VentaService {
 
     @Override @Transactional(rollbackFor = Exception.class)
     public VentaProcesadaResponseDTO registrar(RegistrarVentaRequestDTO r) {
+        if (r.preformaId() != null) throw new IllegalArgumentException("Confirme la preforma desde su operación de cobro");
+        return registrarInterno(r, List.of(), List.of());
+    }
+
+    @Override @Transactional(rollbackFor = Exception.class)
+    public VentaProcesadaResponseDTO registrarDesdePreforma(RegistrarVentaRequestDTO r,
+            List<DetallePreforma> detalles, List<PagoVenta> adelantos) {
+        return registrarInterno(r, detalles, adelantos);
+    }
+
+    private VentaProcesadaResponseDTO registrarInterno(RegistrarVentaRequestDTO r,
+            List<DetallePreforma> detalles, List<PagoVenta> adelantos) {
         User user = usuarioActual();
         Sede sede = sedeRepository.findById(r.sedeId()).orElseThrow(() -> new ResourceNotFoundException("Sede no encontrada"));
         Almacen almacen = almacenRepository.findById(r.almacenId()).orElseThrow(() -> new ResourceNotFoundException("Almacén no encontrado"));
@@ -71,8 +83,16 @@ public class VentaServiceImpl implements VentaService {
         venta = ventaRepository.save(venta);
 
         BigDecimal subtotal = BigDecimal.ZERO, igv = BigDecimal.ZERO, total = BigDecimal.ZERO;
-        for (LineaVentaCommandDTO linea : r.lineas()) {
-            LineaCalculada c = calcularLinea(linea);
+        for (int i = 0; i < r.lineas().size(); i++) {
+            LineaVentaCommandDTO linea = r.lineas().get(i);
+            LineaCalculada c;
+            if (detalles.isEmpty()) {
+                c = calcularLinea(linea);
+            } else {
+                DetallePreforma d = detalles.get(i);
+                c = new LineaCalculada(d.getProducto(), d.getServicio(), d.getFraccion(),
+                        d.getPrecioUnitarioConIgv(), d.getValorUnitarioNeto(), d.getIgvLinea(), d.getSubtotal());
+            }
             DetalleVenta detalle = DetalleVenta.builder().venta(venta).producto(c.producto).fraccion(c.fraccion).servicio(c.servicio)
                     .cantidad(linea.cantidad()).precioUnitarioConIgv(c.precio).valorUnitarioNeto(c.neto)
                     .igvLinea(c.igv).porcentajeIgv(new BigDecimal("18.00")).subtotal(c.total).build();
@@ -97,6 +117,15 @@ public class VentaServiceImpl implements VentaService {
             }
         }
         BigDecimal pagos = r.pagos().stream().map(PagoVentaCommandDTO::monto).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
+        for (PagoVenta adelanto : adelantos) {
+            if (adelanto.getVenta() != null || adelanto.getMonto().signum() <= 0
+                    || !Objects.equals(adelanto.getPreforma().getId(), r.preformaId())) {
+                throw new IllegalStateException("Adelanto no disponible para esta venta");
+            }
+            pagos = pagos.add(adelanto.getMonto());
+            adelanto.setVenta(venta);
+            pagoRepository.save(adelanto);
+        }
         if (pagos.compareTo(total.setScale(2, RoundingMode.HALF_UP)) != 0) throw new IllegalArgumentException("La suma de pagos debe coincidir con el total de la venta");
         for (PagoVentaCommandDTO pago : r.pagos()) pagoRepository.save(PagoVenta.builder().venta(venta).metodoPago(pago.metodoPago()).monto(pago.monto()).referencia(pago.referencia()).build());
         venta.setSubtotalNeto(subtotal.setScale(2, RoundingMode.HALF_UP)); venta.setTotalIgv(igv.setScale(2, RoundingMode.HALF_UP)); venta.setTotal(total.setScale(2, RoundingMode.HALF_UP));

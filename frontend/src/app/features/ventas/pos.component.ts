@@ -2,7 +2,7 @@ import { ConversacionService } from '../../shared/components/asistente/conversac
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, effect, untracked, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, forkJoin, Observable, of, Subject } from 'rxjs';
 import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
 import { expand, reduce } from 'rxjs/operators';
@@ -161,6 +161,7 @@ export class PosComponent implements OnInit, OnDestroy {
     private readonly sedeFiltro: SedeFiltroService,
     private readonly toast: ToastService,
     private readonly route: ActivatedRoute,
+    private readonly router: Router,
   ) {
     effect(() => {
       const seleccion = this.conversacion.actual().chat.seleccion();
@@ -213,6 +214,11 @@ export class PosComponent implements OnInit, OnDestroy {
       if (!id) return;
       this.preformas.GetApiV1PreformasId({ id }).pipe(takeUntil(this.destroy$)).subscribe({
         next: (preforma) => {
+          if ((preforma.totalAdelantado ?? 0) > 0) {
+            this.toast.error('Cobra el saldo de este pedido en Preformas.');
+            void this.router.navigate(['/modules/preformas']);
+            return;
+          }
           this.preformaId = id;
           this.preformaPendiente = preforma;
           this.aplicarPreformaSiLista();

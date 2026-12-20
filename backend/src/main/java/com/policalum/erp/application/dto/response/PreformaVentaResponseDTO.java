@@ -1,6 +1,7 @@
 package com.policalum.erp.application.dto.response;
 
 import com.policalum.erp.domain.enums.EstadoPreforma;
+import com.policalum.erp.domain.enums.TipoComprobante;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,6 +21,9 @@ public record PreformaVentaResponseDTO(
         BigDecimal subtotalNetoEstimado,
         BigDecimal totalIgvEstimado,
         BigDecimal totalEstimado,
+        BigDecimal totalAdelantado,
+        TipoComprobante tipoComprobanteAdelanto,
+        BigDecimal saldoPendiente,
         LocalDateTime fechaExpiracion,
         long minutosRestantes,
         String observaciones,
@@ -31,5 +35,6 @@ public record PreformaVentaResponseDTO(
         LocalDateTime fechaCancelacion,
         String motivoCancelacion,
         LocalDateTime createdAt,
-        List<DetallePreformaResponseDTO> lineas
+        List<DetallePreformaResponseDTO> lineas,
+        List<AdelantoPreformaDTO> adelantos
 ) { }

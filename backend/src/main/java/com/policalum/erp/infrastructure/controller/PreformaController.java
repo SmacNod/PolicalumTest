@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import com.policalum.erp.application.dto.request.CancelarPreformaRequestDTO;
+import com.policalum.erp.application.dto.request.AdelantoPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.ConfirmarPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.PreformaVentaRequestDTO;
 import com.policalum.erp.application.dto.response.ConfirmacionPreformaDTO;
@@ -65,7 +66,7 @@ public class PreformaController {
     }
 
     /** Preformas ABIERTAS vigentes del usuario actual. */
-    @Operation(summary = "Mis preformas abiertas", description = "Preformas ABIERTAS y vigentes del usuario actual.")
+    @Operation(summary = "Preformas abiertas", description = "Borradores propios y preformas con adelanto de la sede accesible.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK")
     })
@@ -156,8 +157,16 @@ public class PreformaController {
         return ResponseEntity.created(location).body(resultado);
     }
 
-    /** Cancela (motivo opcional). No toca stock ni caja. */
-    @Operation(summary = "Cancelar preforma", description = "ABIERTA → CANCELADA con motivo opcional. No toca stock ni caja.")
+    @Operation(summary = "Registrar adelanto", description = "Registra un pago parcial en el turno abierto y conserva la preforma pendiente de entrega.")
+    @PostMapping("/{id}/adelantos")
+    @PreAuthorize("hasAnyRole('ADMIN','MULTIFUNCIONAL') and @rolePermissionGuard.permite(authentication, 'preformas', 'confirmar') and @rolePermissionGuard.permite(authentication, 'ventas', 'crear')")
+    public ResponseEntity<PreformaVentaResponseDTO> adelanto(@PathVariable UUID id,
+            @Valid @RequestBody AdelantoPreformaRequestDTO request) {
+        return ResponseEntity.ok(preformaService.registrarAdelanto(id, request));
+    }
+
+    /** Cancela; los adelantos exigen una devolución registrada por administrador. */
+    @Operation(summary = "Cancelar preforma", description = "Cancela la preforma; con adelantos requiere administrador, motivo y devolución registrada.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "OK"),
             @ApiResponse(responseCode = "404", description = "Preforma no encontrada"),

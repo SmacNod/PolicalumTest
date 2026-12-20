@@ -119,20 +119,23 @@
         <h2>{{ titulo(row) }}</h2>
         <p class="borrador-resumen">{{ resumen(row) }}</p>
         <strong class="borrador-total">{{ row.totalEstimado ?? 0 | pen }}</strong>
+        <p *ngIf="tieneAdelanto(row)">Adelantado {{ row.totalAdelantado ?? 0 | pen }} · Saldo {{ row.saldoPendiente ?? 0 | pen }}</p>
 
         <div class="borrador-quick-actions">
           <button type="button" class="icon-btn" (click)="ver(row)" aria-label="Ver detalle" title="Ver detalle"><app-icon name="eye"></app-icon></button>
-          <button *ngIf="esAbierta(row)" type="button" class="icon-btn" (click)="abrirEditar(row)" aria-label="Editar borrador" title="Editar borrador"><app-icon name="edit"></app-icon></button>
+          <button *ngIf="esAbierta(row) && !tieneAdelanto(row)" type="button" class="icon-btn" (click)="abrirEditar(row)" aria-label="Editar borrador" title="Editar borrador"><app-icon name="edit"></app-icon></button>
           <button *ngIf="esAbierta(row)" type="button" class="icon-btn success" (click)="abrirConfirmar(row)" aria-label="Confirmar venta" title="Confirmar venta"><app-icon name="check"></app-icon></button>
-          <button *ngIf="esAbierta(row) && admin" type="button" class="icon-btn danger" (click)="pedirEliminar(row)" aria-label="Eliminar borrador" title="Eliminar borrador"><app-icon name="trash"></app-icon></button>
+          <button *ngIf="esAbierta(row) && admin && !tieneAdelanto(row)" type="button" class="icon-btn danger" (click)="pedirEliminar(row)" aria-label="Eliminar borrador" title="Eliminar borrador"><app-icon name="trash"></app-icon></button>
         </div>
 
         <div class="borrador-actions">
-          <button *ngIf="esAbierta(row)" type="button" class="btn btn-primary" (click)="reanudarEnPos(row)">
+          <button *ngIf="esAbierta(row) && !tieneAdelanto(row)" type="button" class="btn btn-primary" (click)="reanudarEnPos(row)">
             Reanudar en POS
           </button>
-          <button *ngIf="esAbierta(row)" type="button" class="btn btn-danger-soft" (click)="abrirCancelar(row)">
-            Descartar
+          <button *ngIf="esAbierta(row)" type="button" class="btn btn-primary" (click)="abrirAdelanto(row)">Registrar adelanto</button>
+          <button *ngIf="esAbierta(row) && tieneAdelanto(row)" type="button" class="btn btn-primary" (click)="abrirConfirmar(row)">Cobrar saldo y entregar</button>
+          <button *ngIf="esAbierta(row) && (!tieneAdelanto(row) || admin)" type="button" class="btn btn-danger-soft" (click)="abrirCancelar(row)">
+            {{ tieneAdelanto(row) ? 'Devolver y cancelar' : 'Descartar' }}
           </button>
           <span *ngIf="!esAbierta(row)" class="estado-borrador">{{ row.estado }}</span>
         </div>
@@ -360,7 +363,14 @@
         {{ detalle.totalEstimado | pen }}
       </p>
 
-      <p *ngIf="detalle.minutosRestantes != null">
+      <p *ngIf="(detalle.totalAdelantado ?? 0) > 0">
+        Adelantado {{ detalle.totalAdelantado ?? 0 | pen }} · Saldo {{ detalle.saldoPendiente ?? 0 | pen }}
+      </p>
+      <p *ngFor="let pago of detalle.adelantos">
+        {{ (pago.monto ?? 0) < 0 ? 'Devolución' : 'Adelanto' }} · {{ pago.metodoPago }} · {{ pago.monto ?? 0 | pen }}
+        · {{ pago.fecha | date:'dd/MM/yyyy HH:mm' }} {{ pago.referencia }}
+      </p>
+      <p *ngIf="detalle.fechaExpiracion && detalle.minutosRestantes != null">
         <strong>Minutos restantes:</strong>
         {{ detalle.minutosRestantes }}
       </p>
@@ -417,11 +427,11 @@
 <app-modal
   [closable]="!guardando"
   [open]="confirmarAbierto"
-  title="Confirmar borrador POS"
+  [title]="modoAdelanto ? 'Registrar adelanto' : 'Cobrar y confirmar venta'"
   (closed)="confirmarAbierto = false">
 
   <p class="text-sm" *ngIf="turnoLocal">
-    La confirmación registra la venta con el turno abierto de la sede del borrador.
+    {{ modoAdelanto ? 'Registra el pago recibido para el cliente identificado en la preforma.' : 'Cobra el saldo completo antes de la entrega.' }} Saldo pendiente: {{ saldoPendiente | pen }}
   </p>
 
   <div *ngIf="!turnoLocal" class="alert" role="alert">
@@ -432,6 +442,7 @@
   <form class="form-grid" [formGroup]="confirmarForm">
 
     <app-form-field
+      *ngIf="!modoAdelanto"
       label="Almacén"
       inputId="pre-c-alm"
       [required]="true">
@@ -452,13 +463,13 @@
         class="select"
         formControlName="tipoComprobante">
 
-        <option value="BOLETA">Boleta</option>
-        <option value="FACTURA">Factura</option>
+        <option value="BOLETA" [disabled]="seleccionado?.tipoComprobanteAdelanto === 'FACTURA'">Boleta</option>
+        <option value="FACTURA" [disabled]="seleccionado?.tipoComprobanteAdelanto === 'BOLETA'">Factura</option>
 
       </select>
     </app-form-field>
 
-    <app-form-field label="Canal" inputId="pre-c-canal">
+    <app-form-field *ngIf="!modoAdelanto" label="Canal" inputId="pre-c-canal">
       <select
         id="pre-c-canal"
         class="select"
@@ -523,9 +534,9 @@
     <button
       type="button"
       class="btn btn-primary"
-      (click)="confirmarVenta()"
+      (click)="modoAdelanto ? registrarAdelanto() : confirmarVenta()"
       [disabled]="guardando || !turnoLocal">
-      {{ guardando ? 'Confirmando…' : 'Confirmar venta' }}
+      {{ guardando ? 'Registrando…' : modoAdelanto ? 'Registrar adelanto' : 'Confirmar venta' }}
     </button>
   </div>
 
@@ -552,6 +563,11 @@
     </textarea>
   </app-form-field>
 
+  <label *ngIf="seleccionado && tieneAdelanto(seleccionado)">
+    <input type="checkbox" [formControl]="cancelacion.controls.devolucionRealizada">
+    Confirmo que devolví S/ {{ seleccionado.totalAdelantado }} por los métodos originales de pago.
+  </label>
+
   <div modalFooter>
     <button
       type="button"
@@ -565,7 +581,7 @@
       type="button"
       class="btn btn-danger"
       (click)="cancelar()"
-      [disabled]="guardando">
+      [disabled]="guardando || (!!seleccionado && tieneAdelanto(seleccionado) && (!cancelacion.controls.devolucionRealizada.value || !cancelacion.controls.motivo.value.trim()))">
       Cancelar preforma
     </button>
   </div>

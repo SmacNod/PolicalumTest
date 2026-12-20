@@ -36,9 +36,21 @@ public class PagoVenta {
     @Column(updatable = false, nullable = false)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "venta_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "venta_id")
     private Venta venta;
+
+    // Un adelanto conserva su preforma y el turno en el que se recibió, incluso al cerrar la venta.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "preforma_id")
+    private PreformaVenta preforma;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "turno_cobro_id")
+    private TurnoCaja turnoCobro;
+
+    @Column(name = "operacion_id", unique = true, updatable = false)
+    private UUID operacionId;
 
     @Column(name = "metodo_pago", nullable = false, length = 30)
     @Enumerated(EnumType.STRING)

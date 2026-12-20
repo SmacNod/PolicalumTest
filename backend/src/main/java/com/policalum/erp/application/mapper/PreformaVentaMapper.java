@@ -1,6 +1,7 @@
 package com.policalum.erp.application.mapper;
 
 import com.policalum.erp.application.dto.response.DetallePreformaResponseDTO;
+import com.policalum.erp.application.dto.response.AdelantoPreformaDTO;
 import com.policalum.erp.application.dto.response.PreformaListadoDTO;
 import com.policalum.erp.application.dto.response.PreformaVentaResponseDTO;
 import com.policalum.erp.domain.enums.EstadoPreforma;
@@ -31,6 +32,9 @@ public interface PreformaVentaMapper {
     @Mapping(target = "subtotalNetoEstimado", source = "entity.subtotalNetoEstimado")
     @Mapping(target = "totalIgvEstimado", source = "entity.totalIgvEstimado")
     @Mapping(target = "totalEstimado", source = "entity.totalEstimado")
+    @Mapping(target = "totalAdelantado", source = "entity.totalAdelantado")
+    @Mapping(target = "tipoComprobanteAdelanto", source = "entity.tipoComprobanteAdelanto")
+    @Mapping(target = "saldoPendiente", source = "entity.saldoPendiente")
     @Mapping(target = "fechaExpiracion", source = "entity.fechaExpiracion")
     @Mapping(target = "minutosRestantes", expression = "java(minutosRestantes(entity))")
     @Mapping(target = "observaciones", source = "entity.observaciones")
@@ -43,7 +47,9 @@ public interface PreformaVentaMapper {
     @Mapping(target = "motivoCancelacion", source = "entity.motivoCancelacion")
     @Mapping(target = "createdAt", source = "entity.createdAt")
     @Mapping(target = "lineas", source = "lineas")
-    PreformaVentaResponseDTO toResponseDto(PreformaVenta entity, List<DetallePreformaResponseDTO> lineas);
+    @Mapping(target = "adelantos", source = "adelantos")
+    PreformaVentaResponseDTO toResponseDto(PreformaVenta entity, List<DetallePreformaResponseDTO> lineas,
+            List<AdelantoPreformaDTO> adelantos);
 
     @Mapping(target = "clienteNombre", source = "cliente.nombre")
     @Mapping(target = "vendedorNombre", expression = "java(nombreCompleto(entity.getUser()))")

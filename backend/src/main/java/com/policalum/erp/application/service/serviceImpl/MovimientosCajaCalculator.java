@@ -42,11 +42,11 @@ import org.springframework.transaction.annotation.Transactional;
  * Lee de la BD los movimientos de dinero real (Módulo 6) y estima el saldo de las cuentas.
  *
  * Fuentes:
- *   cobros de ventas COMPLETADAS (fecha de la venta)
+ *   cobros de ventas COMPLETADAS (fecha de la venta) y adelantos (fecha real de cobro)
  *   abonos a cuentas por pagar (COMPRA = proveedores; PLANILLA/SERVICIO/OTRO = otros pagos);
  *     las CxP pagadas antes del detalle de abonos se toman en la fecha del pago final
  *   nóminas PAGADAS (fecha de pago)
- *   reembolsos PROCESADOS (fecha de proceso)
+ *   reembolsos PROCESADOS y devoluciones de adelantos (fecha de proceso)
  *   retiros de socios REGISTRADOS: CAJA_FISICA se trata como EFECTIVO y CUENTA_BANCARIA como
  *     TRANSFERENCIA (el retiro no guarda la cuenta exacta)
  */
@@ -71,6 +71,12 @@ public class MovimientosCajaCalculator {
         List<Movimiento> items = new ArrayList<>();
         for (MontoPorSedeMetodoProjection p : pagoVentaRepository.cobrosPorSedeYMetodo(EstadoVenta.COMPLETADA, desde, hasta, sedeId)) {
             agregar(items, p.getSedeId(), Concepto.COBRO_VENTA, p.getMetodo(), p.getTotal());
+        }
+        for (MontoPorSedeMetodoProjection p : pagoVentaRepository.adelantosPorSedeYMetodo(desde, hasta, sedeId)) {
+            agregar(items, p.getSedeId(), Concepto.COBRO_VENTA, p.getMetodo(), p.getTotal());
+        }
+        for (MontoPorSedeMetodoProjection p : pagoVentaRepository.devolucionesAdelantosPorSedeYMetodo(desde, hasta, sedeId)) {
+            agregar(items, p.getSedeId(), Concepto.REEMBOLSO, p.getMetodo(), p.getTotal());
         }
         for (PagoCxpPorSedeProjection p : pagoCxpRepository.pagosPorSede(desde, hasta, sedeId)) {
             agregar(items, p.getSedeId(), conceptoCxp(p.getTipo()), p.getMetodo(), p.getTotal());

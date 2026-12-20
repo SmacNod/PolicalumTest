@@ -1,6 +1,7 @@
 package com.policalum.erp.application.service;
 
 import com.policalum.erp.application.dto.request.CancelarPreformaRequestDTO;
+import com.policalum.erp.application.dto.request.AdelantoPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.ConfirmarPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.PreformaVentaRequestDTO;
 import com.policalum.erp.application.dto.response.ConfirmacionPreformaDTO;
@@ -15,7 +16,7 @@ import org.springframework.data.domain.Pageable;
 
 /**
  * Preformas de venta: ABIERTA → CONFIRMADA (crea la Venta) | CANCELADA | EXPIRADA.
- * Una ABIERTA vencida se marca EXPIRADA al consultarla y, además, cada 5 minutos.
+ * Una ABIERTA sin adelantos puede expirar; una preforma con pago recibido permanece abierta.
  */
 public interface PreformaService {
 
@@ -32,17 +33,20 @@ public interface PreformaService {
     void eliminar(UUID id);
 
     /**
-     * Convierte en venta con ventaService.registrar(), usando el turno ABIERTO de quien confirma
+     * Convierte en venta al cobrar el saldo completo, usando el turno ABIERTO de quien confirma
      * en la sede de la preforma (puede ser el cajero, no solo el creador).
      *
      * @throws IllegalStateException si expiró, no hay turno o los precios del catálogo cambiaron (409)
      */
     ConfirmacionPreformaDTO confirmar(UUID id, ConfirmarPreformaRequestDTO request);
 
-    /** Cancela (motivo opcional). No toca stock ni caja. Creador o ADMIN. */
+    /** Registra un cobro parcial en el turno actual sin crear todavía la venta. */
+    PreformaVentaResponseDTO registrarAdelanto(UUID id, AdelantoPreformaRequestDTO request);
+
+    /** Cancela sin afectar stock. Si se recibió dinero, requiere devolución registrada por ADMIN. */
     PreformaVentaResponseDTO cancelar(UUID id, CancelarPreformaRequestDTO request);
 
-    /** Preformas ABIERTAS vigentes del usuario actual, de la que vence antes a la que vence después. */
+    /** Borradores propios y pedidos con adelantos accesibles en la sede. */
     List<PreformaListadoDTO> abiertasDelUsuario();
 
     /** Bandeja de EXPIRADAS: el ADMIN ve todas (filtro por sede); el resto, solo las suyas. */

@@ -1,5 +1,6 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.dto.request.AdelantoPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.CancelarPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.ConfirmarPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.DetallePreformaRequestDTO;
@@ -8,6 +9,7 @@ import com.policalum.erp.application.dto.request.PagoVentaCommandDTO;
 import com.policalum.erp.application.dto.request.PreformaVentaRequestDTO;
 import com.policalum.erp.application.dto.request.RegistrarVentaRequestDTO;
 import com.policalum.erp.application.dto.response.ConfirmacionPreformaDTO;
+import com.policalum.erp.application.dto.response.AdelantoPreformaDTO;
 import com.policalum.erp.application.dto.response.ParametrosVentasDTO;
 import com.policalum.erp.application.dto.response.PreformaDashboardDTO;
 import com.policalum.erp.application.dto.response.PreformaListadoDTO;
@@ -25,9 +27,11 @@ import com.policalum.erp.domain.enums.CanalVenta;
 import com.policalum.erp.domain.enums.EstadoPreforma;
 import com.policalum.erp.domain.enums.EstadoTurno;
 import com.policalum.erp.domain.enums.RolNombre;
+import com.policalum.erp.domain.enums.TipoComprobante;
 import com.policalum.erp.domain.model.CatalogoFraccion;
 import com.policalum.erp.domain.model.Cliente;
 import com.policalum.erp.domain.model.DetallePreforma;
+import com.policalum.erp.domain.model.PagoVenta;
 import com.policalum.erp.domain.model.PreformaVenta;
 import com.policalum.erp.domain.model.Producto;
 import com.policalum.erp.domain.model.Sede;
@@ -39,6 +43,7 @@ import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.CatalogoFraccionRepository;
 import com.policalum.erp.infrastructure.repository.ClienteRepository;
 import com.policalum.erp.infrastructure.repository.DetallePreformaRepository;
+import com.policalum.erp.infrastructure.repository.PagoVentaRepository;
 import com.policalum.erp.infrastructure.repository.PreformaVentaRepository;
 import com.policalum.erp.infrastructure.repository.ProductoRepository;
 import com.policalum.erp.infrastructure.repository.SedeRepository;
@@ -78,6 +83,7 @@ public class PreformaServiceImpl implements PreformaService {
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private final PreformaVentaRepository preformaRepository;
+    private final PagoVentaRepository pagoRepository;
     private final DetallePreformaRepository detalleRepository;
     private final SedeRepository sedeRepository;
     private final ClienteRepository clienteRepository;
@@ -123,8 +129,8 @@ public class PreformaServiceImpl implements PreformaService {
 
     @Override
     public PreformaVentaResponseDTO obtener(UUID id) {
-        PreformaVenta p = preformaRepository.findDetalleById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Preforma no encontrada: " + id));
+        PreformaVenta p = bloquear(id);
+        if (p.getTotalAdelantado().signum() > 0) exigirAccesoSede(usuarioActual(), p);
         expirarSiVencida(p);
         return respuesta(p, detalleRepository.findByPreforma_Id(id));
     }
@@ -135,6 +141,7 @@ public class PreformaServiceImpl implements PreformaService {
         PreformaVenta p = bloquear(id);
         exigirCreadorOAdmin(actual, p, "editar");
         exigirAbiertaVigente(p, "editar");
+        exigirSinAdelanto(p);
 
         Sede sede = sedeActiva(r.sedeId());
         List<Calculada> lineas = calcularTodas(r.lineas());
@@ -162,6 +169,7 @@ public class PreformaServiceImpl implements PreformaService {
         User actual = usuarioActual();
         PreformaVenta p = bloquear(id);
         exigirCreadorOAdmin(actual, p, "eliminar");
+        exigirSinAdelanto(p);
         if (p.getEstado() != EstadoPreforma.ABIERTA) {
             throw new IllegalStateException("Solo se puede eliminar una preforma ABIERTA (estado: " + p.getEstado() + ")");
         }
@@ -179,28 +187,25 @@ public class PreformaServiceImpl implements PreformaService {
         User actual = usuarioActual();
         PreformaVenta p = bloquear(id); // evita doble confirmación (dos cajeros a la vez)
         exigirAbiertaVigente(p, "confirmar");
+        if (p.getTotalAdelantado().signum() > 0) exigirAccesoSede(actual, p);
 
-        TurnoCaja turno = turnoRepository.findByUser_IdAndSede_IdAndEstado(actual.getId(), p.getSede().getId(), EstadoTurno.ABIERTO)
+        TurnoCaja turno = turnoRepository.findParaActualizar(actual.getId(), p.getSede().getId(), EstadoTurno.ABIERTO)
                 .orElseThrow(() -> new IllegalStateException("Para confirmar debe tener un turno de caja ABIERTO en la sede "
                         + p.getSede().getNombre()));
 
         List<DetallePreforma> detalles = detalleRepository.findByPreforma_Id(p.getId());
         if (detalles.isEmpty()) throw new IllegalStateException("La preforma no tiene líneas");
 
-        // Los precios pueden haber cambiado en el catálogo: si el total ya no coincide, no se cobra
-        BigDecimal totalActual = BigDecimal.ZERO;
-        for (DetallePreforma d : detalles) {
-            totalActual = totalActual.add(calcular(comando(d)).total());
-        }
-        if (totalActual.compareTo(p.getTotalEstimado()) != 0) {
-            throw new IllegalStateException("Los precios cambiaron: la preforma dice S/ " + p.getTotalEstimado().toPlainString()
-                    + " pero hoy el total es S/ " + totalActual.toPlainString() + ". Edite la preforma para actualizarla.");
+        boolean conAdelanto = p.getTotalAdelantado().signum() > 0;
+        if (!conAdelanto) verificarPrecios(p, detalles);
+        else if (p.getTipoComprobanteAdelanto() != request.tipoComprobante()) {
+            throw new IllegalArgumentException("El comprobante debe coincidir con el registrado al recibir el adelanto");
         }
         BigDecimal pagos = request.pagos().stream().map(PagoVentaCommandDTO::monto)
                 .reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
-        if (pagos.compareTo(p.getTotalEstimado()) != 0) {
-            throw new IllegalArgumentException("Los pagos (S/ " + pagos.toPlainString() + ") deben sumar el total de la preforma (S/ "
-                    + p.getTotalEstimado().toPlainString() + ")");
+        if (pagos.compareTo(p.getSaldoPendiente()) != 0) {
+            throw new IllegalArgumentException("Los pagos (S/ " + pagos.toPlainString() + ") deben sumar el saldo pendiente (S/ "
+                    + p.getSaldoPendiente().toPlainString() + ")");
         }
 
         RegistrarVentaRequestDTO ventaRequest = new RegistrarVentaRequestDTO(
@@ -216,7 +221,9 @@ public class PreformaServiceImpl implements PreformaService {
                         d.getServicio() != null ? d.getServicio().getId() : null,
                         d.getCantidad())).toList(),
                 request.pagos());
-        VentaProcesadaResponseDTO venta = ventaService.registrar(ventaRequest);
+        List<PagoVenta> adelantos = conAdelanto ? pagoRepository.findByPreforma_Id(p.getId()) : List.of();
+        VentaProcesadaResponseDTO venta = ventaService.registrarDesdePreforma(ventaRequest,
+                conAdelanto ? detalles : List.of(), adelantos);
         Venta ventaEntity = ventaRepository.findById(venta.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Venta recién creada no encontrada: " + venta.id()));
 
@@ -236,11 +243,67 @@ public class PreformaServiceImpl implements PreformaService {
     }
 
     @Override
+    public PreformaVentaResponseDTO registrarAdelanto(UUID id, AdelantoPreformaRequestDTO request) {
+        User actual = usuarioActual();
+        PreformaVenta p = bloquear(id);
+        exigirAccesoSede(actual, p);
+        var existente = pagoRepository.findByOperacionId(request.operacionId());
+        if (existente.isPresent()) {
+            PagoVenta anterior = existente.get();
+            if (!p.getId().equals(anterior.getPreforma().getId())
+                    || anterior.getMonto().compareTo(request.monto()) != 0
+                    || anterior.getMetodoPago() != request.metodoPago()
+                    || p.getTipoComprobanteAdelanto() != request.tipoComprobante()
+                    || !java.util.Objects.equals(anterior.getReferencia(), blankANull(request.referencia()))) {
+                throw new IllegalArgumentException("La operación ya fue utilizada con otros datos");
+            }
+            return respuesta(p, detalleRepository.findByPreforma_Id(id));
+        }
+        exigirAbiertaVigente(p, "registrar un adelanto");
+        BigDecimal monto = request.monto().setScale(2, RoundingMode.UNNECESSARY);
+        if (monto.signum() <= 0 || monto.compareTo(p.getSaldoPendiente()) >= 0) {
+            throw new IllegalArgumentException("El adelanto debe ser mayor a cero y menor al saldo. Para cobrar el total confirme la venta.");
+        }
+        List<DetallePreforma> detalles = detalleRepository.findByPreforma_Id(id);
+        if (detalles.isEmpty()) throw new IllegalStateException("La preforma no tiene líneas");
+        if (p.getTotalAdelantado().signum() == 0) {
+            verificarPrecios(p, detalles);
+            validarReceptorAdelanto(p, request.tipoComprobante());
+            p.setTipoComprobanteAdelanto(request.tipoComprobante());
+        } else if (p.getTipoComprobanteAdelanto() != request.tipoComprobante()) {
+            throw new IllegalArgumentException("El adelanto debe conservar el tipo de comprobante acordado");
+        }
+        TurnoCaja turno = turnoAbierto(actual, p);
+        pagoRepository.save(PagoVenta.builder().preforma(p).turnoCobro(turno)
+                .operacionId(request.operacionId()).metodoPago(request.metodoPago()).monto(monto)
+                .referencia(blankANull(request.referencia())).build());
+        p.setTotalAdelantado(p.getTotalAdelantado().add(monto));
+        p.setFechaExpiracion(null);
+        Map<String, Object> auditoria = datos(p, "ADELANTO");
+        auditoria.put("monto", monto);
+        auditoria.put("operacionId", request.operacionId());
+        auditService.registrar(TABLA, id, AccionAudit.UPDATE, auditoria);
+        return respuesta(preformaRepository.save(p), detalles);
+    }
+
+    @Override
     public PreformaVentaResponseDTO cancelar(UUID id, CancelarPreformaRequestDTO request) {
         User actual = usuarioActual();
         PreformaVenta p = bloquear(id);
         exigirCreadorOAdmin(actual, p, "cancelar");
         exigirAbiertaVigente(p, "cancelar");
+        if (p.getTotalAdelantado().signum() > 0) {
+            if (!esAdmin(actual)) throw new AccessDeniedException("Solo un administrador puede devolver adelantos");
+            if (request == null || !Boolean.TRUE.equals(request.devolucionRealizada()) || blankANull(request.motivo()) == null) {
+                throw new IllegalStateException("Registre el motivo y confirme que devolvió todos los adelantos en sus métodos originales");
+            }
+            TurnoCaja turno = turnoAbierto(actual, p);
+            for (PagoVenta pago : pagoRepository.findByPreforma_Id(p.getId())) {
+                pagoRepository.save(PagoVenta.builder().preforma(p).turnoCobro(turno)
+                        .metodoPago(pago.getMetodoPago()).monto(pago.getMonto().negate())
+                        .referencia("Devolución de adelanto " + pago.getId()).build());
+            }
+        }
 
         p.setEstado(EstadoPreforma.CANCELADA);
         p.setCanceladoPor(actual);
@@ -260,8 +323,11 @@ public class PreformaServiceImpl implements PreformaService {
     public List<PreformaListadoDTO> abiertasDelUsuario() {
         User actual = usuarioActual();
         List<PreformaListadoDTO> vigentes = new ArrayList<>();
-        for (PreformaVenta p : preformaRepository.findByUser_IdAndEstadoOrderByFechaExpiracionAsc(actual.getId(), EstadoPreforma.ABIERTA)) {
-            if (!expirarSiVencida(p)) vigentes.add(mapper.toListadoDto(p));
+        preformaRepository.expirarVencidas(LocalDateTime.now());
+        List<PreformaVenta> abiertas = preformaRepository.abiertasConAdelantos(actual.getId(),
+                actual.getSede() == null ? null : actual.getSede().getId(), EstadoPreforma.ABIERTA, esAdmin(actual));
+        for (PreformaVenta p : abiertas) {
+            if (!p.estaVencida(LocalDateTime.now())) vigentes.add(mapper.toListadoDto(p));
         }
         return vigentes;
     }
@@ -428,7 +494,13 @@ public class PreformaServiceImpl implements PreformaService {
     }
 
     private PreformaVentaResponseDTO respuesta(PreformaVenta p, List<DetallePreforma> detalles) {
-        return mapper.toResponseDto(p, detalles.stream().map(detalleMapper::toResponseDto).toList());
+        var adelantos = p.getTotalAdelantado().signum() > 0
+                ? pagoRepository.findByPreforma_Id(p.getId()).stream()
+                    .map(a -> new AdelantoPreformaDTO(
+                            a.getId(), a.getTurnoCobro().getId(), a.getMetodoPago(), a.getMonto(),
+                            a.getReferencia(), a.getCreatedAt())).toList()
+                : List.<AdelantoPreformaDTO>of();
+        return mapper.toResponseDto(p, detalles.stream().map(detalleMapper::toResponseDto).toList(), adelantos);
     }
 
     private Map<String, Object> datos(PreformaVenta p, String operacion) {
@@ -446,6 +518,48 @@ public class PreformaServiceImpl implements PreformaService {
 
     private boolean esAdmin(User u) {
         return u.getRol() != null && u.getRol().getNombre() == RolNombre.ROLE_ADMIN;
+    }
+
+    private void validarReceptorAdelanto(PreformaVenta p, TipoComprobante tipo) {
+        if (tipo == TipoComprobante.TICKET || tipo == null) {
+            throw new IllegalArgumentException("El adelanto requiere seleccionar boleta o factura");
+        }
+        Cliente receptor = p.getCliente();
+        if (receptor == null) throw new IllegalArgumentException("Identifique al cliente de la preforma antes de recibir un adelanto");
+        String documento = receptor.getNumeroDocumento();
+        if (tipo == TipoComprobante.FACTURA) {
+            if (!"RUC".equals(receptor.getTipoDocumento()) || documento == null || !documento.matches("\\d{11}")) {
+                throw new IllegalArgumentException("La factura requiere un RUC de 11 dígitos");
+            }
+        } else if (!"DNI".equals(receptor.getTipoDocumento()) || documento == null || !documento.matches("\\d{8}")) {
+            throw new IllegalArgumentException("La boleta de adelanto requiere identificar al cliente con DNI");
+        }
+    }
+
+    private void verificarPrecios(PreformaVenta p, List<DetallePreforma> detalles) {
+        BigDecimal totalActual = detalles.stream().map(d -> calcular(comando(d)).total())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (totalActual.compareTo(p.getTotalEstimado()) != 0) {
+            throw new IllegalStateException("Los precios cambiaron: la preforma dice S/ " + p.getTotalEstimado().toPlainString()
+                    + " pero hoy el total es S/ " + totalActual.toPlainString() + ". Edite la preforma antes de cobrar.");
+        }
+    }
+
+    private TurnoCaja turnoAbierto(User usuario, PreformaVenta p) {
+        return turnoRepository.findParaActualizar(usuario.getId(), p.getSede().getId(), EstadoTurno.ABIERTO)
+                .orElseThrow(() -> new IllegalStateException("Se requiere un turno abierto en la sede de la preforma"));
+    }
+
+    private void exigirAccesoSede(User usuario, PreformaVenta p) {
+        if (!esAdmin(usuario) && (usuario.getSede() == null || !usuario.getSede().getId().equals(p.getSede().getId()))) {
+            throw new AccessDeniedException("No tiene acceso a los adelantos de otra sede");
+        }
+    }
+
+    private void exigirSinAdelanto(PreformaVenta p) {
+        if (p.getTotalAdelantado().signum() > 0) {
+            throw new IllegalStateException("La preforma tiene adelantos: debe cobrar el saldo o tramitar su devolución");
+        }
     }
 
     private void exigirAdmin(User u) {

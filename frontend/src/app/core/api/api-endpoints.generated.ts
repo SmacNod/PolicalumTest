@@ -1589,6 +1589,16 @@ export const ENDPOINTS: EndpointDefinition[] = [
     responseType: 'PreformaVentaResponseDTO',
   },
   {
+    id: 'POST_api_v1_preformas_id_adelantos',
+    method: 'POST',
+    path: '/api/v1/preformas/{id}/adelantos',
+    title: 'Registrar adelanto',
+    module: 'preformas',
+    parameters: ['id'],
+    bodyType: 'AdelantoPreformaRequestDTO',
+    responseType: 'PreformaVentaResponseDTO',
+  },
+  {
     id: 'POST_api_v1_preformas_id_cancelar',
     method: 'POST',
     path: '/api/v1/preformas/{id}/cancelar',
