@@ -5,53 +5,45 @@ import { CmsStore } from '../core/cms.store';
 import { EmpresaStore } from '../core/empresa.store';
 import { ProyectoPublico } from '../core/models';
 import { PortalApi, mensajeError } from '../core/portal.api';
+import { LegalDocumentComponent } from '../components/legal-document.component';
 
 @Component({
   selector: 'app-privacidad',
-  template: `
-    <article class="legal section">
-      <h1>Política de privacidad</h1>
-      @if (partes().length) {
-        @for (parrafo of partes(); track $index) { <p>{{ parrafo }}</p> }
-      } @else {
-        <p>{{ marca.empresa().nombreComercial }} trata los datos que dejas en el catálogo, la cotización y el contacto para responder tu pedido y llevar el seguimiento comercial.</p>
-        <p>Pedimos nombre, RUC, razón social, correo, teléfono, distrito de entrega y el detalle de productos. Esos datos se guardan en el ERP, en cotizaciones o en Mensajes web. El teléfono, el correo y el RUC de la empresa que ves en el sitio son los mismos que figuran en la configuración del ERP.</p>
-        <p>Usamos esa información para armar la cotización, avisar a ventas, coordinar la entrega y atender un reclamo. No la vendemos ni la publicamos. El acceso lo tiene el equipo de ventas y administración.</p>
-        <p>Los precios de costo, los proveedores y el margen interno no se muestran en este sitio. El carrito queda guardado en tu navegador para que puedas retomarlo; no se envía hasta que cotizas o escribes por el chat.</p>
-        <p>Puedes pedir la actualización o el retiro de tus datos de contacto escribiendo al correo publicado en Contacto. Conservamos la cotización el tiempo que la operación comercial y la contabilidad lo exijan.</p>
-        <p>Este sitio no procesa pagos. Si más adelante se habilita un cobro en línea, esta política se ampliará antes de usarlo.</p>
-      }
-    </article>
-  `,
+  imports: [LegalDocumentComponent],
+  template: `<app-legal-document tipo="privacidad" titulo="Privacidad explicada con claridad." introduccion="Conoce qué información se usa para atender tu solicitud y cómo puedes ejercer control sobre ella." [texto]="cms.paquete()?.textoPrivacidad || ''" [fallback]="fallback()" />`,
 })
 export class PrivacidadComponent {
   readonly cms = inject(CmsStore);
   readonly marca = inject(EmpresaStore);
-  partes(): string[] { return lineasDe(this.cms.paquete()?.textoPrivacidad); }
+  fallback(): string[] {
+    const nombre = this.marca.empresa().nombreComercial || 'POLICALUM';
+    return [
+      `${nombre} trata los datos que ingresas en catálogo, cotización y contacto para responder tu solicitud y llevar su seguimiento comercial.`,
+      'Podemos solicitar nombre, documento, razón social, correo, teléfono, distrito de entrega y detalle de productos. El procesamiento debe limitarse a estos fines operativos.',
+      'La información se utiliza para preparar cotizaciones, comunicar disponibilidad, coordinar entregas y atender reclamos. No se publica ni se vende.',
+      'El carrito se conserva en tu navegador. Las operaciones que requieren confirmación del servidor no se presentan como completadas sin respuesta del ERP.',
+      'Puedes pedir acceso, actualización o retiro de tus datos mediante el correo y los canales publicados en Contacto, sujeto a obligaciones contables o legales aplicables.',
+    ];
+  }
 }
 
 @Component({
   selector: 'app-terminos',
-  template: `
-    <article class="legal section">
-      <h1>Términos y condiciones</h1>
-      @if (partes().length) {
-        @for (parrafo of partes(); track $index) { <p>{{ parrafo }}</p> }
-      } @else {
-        <p>El catálogo muestra precios de venta y disponibilidad tomados del inventario de {{ marca.empresa().nombreComercial }}. Una ficha en línea no reserva stock ni cierra una venta.</p>
-        <p>Agregar un producto al carrito lo guarda en este navegador. La cotización formal recalcula materiales, utilidad, movilidad y otros cargos con el formato publicado en el ERP. Esa propuesta tiene la vigencia que devuelve el sistema.</p>
-        <p>Ventas puede corregir utilidad, pasaje u otros cargos. Si lo hace, el documento indica qué cambió. El acuerdo, el comprobante y la entrega se confirman por WhatsApp, por el chat o en sede.</p>
-        <p>La movilidad depende del distrito de Trujillo y de la cantidad de piezas, según la tarifa vigente en el ERP. Un distrito sin tarifa no se puede cotizar.</p>
-        <p>Las imágenes y descripciones orientan la compra. La medida, el corte y la disponibilidad se confirman en la cotización atendida por ventas. Este sitio no cobra en línea.</p>
-        <p>Usar el sitio implica aceptar estas condiciones y la política de privacidad.</p>
-      }
-    </article>
-  `,
+  imports: [LegalDocumentComponent],
+  template: `<app-legal-document tipo="terminos" titulo="Condiciones sin letra pequeña." introduccion="Consulta cómo funcionan catálogo, stock, cotización, medidas, entrega y confirmación de pedidos." [texto]="cms.paquete()?.textoTerminos || ''" [fallback]="fallback()" />`,
 })
 export class TerminosComponent {
   readonly cms = inject(CmsStore);
   readonly marca = inject(EmpresaStore);
-  partes(): string[] { return lineasDe(this.cms.paquete()?.textoTerminos); }
+  fallback(): string[] {
+    return [
+      `El catálogo muestra precios y disponibilidad publicados por ${this.marca.empresa().nombreComercial || 'POLICALUM'}. Una ficha o un carrito no reserva stock ni cierra una venta.`,
+      'La cotización confirma cantidades, fracciones, precios, movilidad, impuestos y demás cargos vigentes. Su aceptación requiere respuesta válida del sistema.',
+      'El stock puede variar. La disponibilidad final se valida antes de confirmar la operación y no debe interpretarse como reserva anticipada.',
+      'Las imágenes orientan la selección. Medida, corte, espesor, color, fijaciones, tolerancias y entrega se confirman en la atención técnica o comercial.',
+      'El despacho o recojo se coordina según destino, disponibilidad y condiciones aprobadas. Las modificaciones o reclamos se tramitan por los canales publicados.',
+    ];
+  }
 }
 
 function lineasDe(texto?: string): string[] {

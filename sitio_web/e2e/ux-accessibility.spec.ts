@@ -1,7 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const rutas = ['/cuenta', '/calculadora', '/proceso'];
+const rutas = [
+  '/', '/materiales', '/servicios', '/aplicaciones', '/aplicaciones/cubiertas',
+  '/nosotros', '/portafolio', '/faq', '/contacto', '/reclamaciones',
+  '/cuenta', '/calculadora', '/proceso',
+];
 
 for (const viewport of [
   { name: 'mobile', width: 320, height: 760 },
@@ -25,10 +29,44 @@ for (const viewport of [
           const bloqueantes = resultados.violations.filter(
             (violacion) => violacion.impact === 'critical' || violacion.impact === 'serious',
           );
-          expect(bloqueantes, `${ruta} ${tema} ${viewport.name}`).toEqual([]);
+          expect.soft(bloqueantes, `${ruta} ${tema} ${viewport.name}`).toEqual([]);
         }
       });
     }
+
+    test('header controls keep visible icon and text contrast', async ({ page }) => {
+      await page.goto('/');
+      const contraste = await page.locator('.head-actions .icon-btn, .head-actions .account-link').evaluateAll((elementos) => {
+        const luminance = (color: string) => {
+          const values = color.match(/\d+(\.\d+)?/g)?.slice(0, 3).map(Number) ?? [0, 0, 0];
+          const channels = values.map((value) => {
+            const channel = value / 255;
+            return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+          });
+          return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+        };
+        return elementos.map((elemento) => {
+          const style = getComputedStyle(elemento);
+          const foreground = luminance(style.color);
+          const background = luminance(style.backgroundColor);
+          return (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+        });
+      });
+      expect(Math.min(...contraste)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test('catalog uses square cards with readable light and dark contrast', async ({ page }) => {
+      for (const tema of ['dia', 'noche']) {
+        await page.addInitScript((modo) => localStorage.setItem('policalum-tema', modo), tema);
+        await page.goto('/materiales');
+        const tile = page.locator('.tile').first();
+        await expect(tile).toBeVisible();
+        await expect(tile).toHaveCSS('border-radius', '0px');
+        const photo = tile.locator('.tile-photo');
+        await expect(photo).toHaveCSS('border-radius', '0px');
+        await expect(page.locator('.filtros')).toHaveCSS('border-radius', '0px');
+      }
+    });
 
     for (const ancho of [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560]) {
       test(`responsive matrix ${ancho}px has no horizontal overflow`, async ({ page }) => {
@@ -84,6 +122,19 @@ for (const viewport of [
       await expect(marquee.locator('.capability-marquee-group').nth(1)).toHaveAttribute('aria-hidden', 'true');
     });
 
+    test('material library is centered within its section', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto('/');
+      const section = page.locator('.home-materials > .wrap');
+      const grid = page.locator('.premium-family-grid');
+      const [sectionBox, gridBox] = await Promise.all([section.boundingBox(), grid.boundingBox()]);
+      expect(sectionBox).not.toBeNull();
+      expect(gridBox).not.toBeNull();
+      const left = gridBox!.x - sectionBox!.x;
+      const right = sectionBox!.x + sectionBox!.width - (gridBox!.x + gridBox!.width);
+      expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+    });
+
     test('application numbers change the home stage without navigating', async ({ page }) => {
       await page.goto('/');
       const url = page.url();
@@ -93,6 +144,22 @@ for (const viewport of [
       await expect(page.locator('.application-controls')).toContainText('03 / 04');
       await expect(page.locator('.application-caption h3')).toContainText('Perfiles de unión');
       await expect(page).toHaveURL(url);
+      await page.waitForTimeout(850);
+      await expect(page.locator('.application-photo-wrap img')).toHaveCSS('opacity', '1');
+      await expect(page.locator('.application-stage-content')).toHaveCSS('opacity', '1');
+      expect(await page.locator('.application-stage-content').evaluate((element) =>
+        getComputedStyle(element).filter
+      )).toBe('none');
+    });
+
+    test('process exposes exploded assembly and material lighting controls', async ({ page }) => {
+      await page.goto('/proceso');
+      const story = page.locator('.build-story');
+      await page.getByRole('button', { name: 'Separar capas' }).click();
+      await expect(story).toHaveAttribute('data-explode', 'true');
+      await page.getByRole('button', { name: 'Cálida' }).click();
+      await expect(story).toHaveAttribute('data-light', 'calida');
+      await expect(page.getByRole('button', { name: 'Siguiente capa' })).toBeVisible();
     });
 
     test('repeated SPA navigation cleans motion and preserves route content', async ({ page }) => {
@@ -184,6 +251,34 @@ for (const viewport of [
       const menuMas = page.locator('#mas-secciones');
       await expect(menuMas.getByRole('link', { name: 'Cómo se construye' })).toBeVisible();
       await expect(menuMas.getByRole('link', { name: 'Aplicaciones' })).toBeVisible();
+    });
+
+    test('sales chat opens Pali panel above a dimmed but visible backdrop', async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Abrir asistente de ventas POLICALUM' }).click();
+      const panel = page.locator('.chat-panel');
+      const backdrop = page.locator('.chat-backdrop');
+      await expect(panel).toBeVisible();
+      if (viewport.name === 'desktop') await expect(backdrop).toBeVisible();
+      else await expect(backdrop).not.toBeVisible();
+      await expect(panel.locator('.chat-mascota')).toBeVisible();
+      await expect(panel.locator('.chat-welcome img')).toBeVisible();
+      await expect(panel.locator('.chat-opciones button').first()).toBeVisible();
+      const styles = await panel.evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return {
+          opacity: computed.opacity,
+          background: computed.backgroundColor,
+          width: element.getBoundingClientRect().width,
+          height: element.getBoundingClientRect().height,
+        };
+      });
+      expect(styles.opacity).toBe('1');
+      expect(styles.background).not.toBe('rgba(0, 0, 0, 0)');
+      expect(styles.width).toBeGreaterThan(300);
+      expect(styles.height).toBeGreaterThan(450);
+      const axe = await new AxeBuilder({ page }).analyze();
+      expect(axe.violations.filter((item) => item.impact === 'critical' || item.impact === 'serious')).toEqual([]);
     });
   });
 }

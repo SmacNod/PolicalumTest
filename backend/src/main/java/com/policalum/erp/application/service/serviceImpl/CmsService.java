@@ -327,38 +327,38 @@ public class CmsService {
         if (ajuste == null || ajuste.getMaterialesJson() == null || ajuste.getMaterialesJson().isBlank()) {
             return MATERIALES_BASE;
         }
-
-        private List<CmsEnlaceDTO> leerNavegacion(CmsAjuste ajuste) {
-            if (ajuste == null || ajuste.getNavegacionJson() == null || ajuste.getNavegacionJson().isBlank()) return List.of();
-            try {
-                List<CmsEnlaceDTO> lista = json.readValue(ajuste.getNavegacionJson(), NAVEGACION);
-                return CmsContenido.enlaces(lista);
-            } catch (JsonProcessingException e) {
-                return List.of();
-            }
-        }
-
-        private List<CmsFooterGrupoDTO> leerFooter(CmsAjuste ajuste) {
-            if (ajuste == null || ajuste.getFooterJson() == null || ajuste.getFooterJson().isBlank()) return List.of();
-            try {
-                List<CmsFooterGrupoDTO> lista = json.readValue(ajuste.getFooterJson(), FOOTER);
-                return CmsContenido.grupos(lista);
-            } catch (JsonProcessingException e) {
-                return List.of();
-            }
-        }
-
-        private String rutaCms(String valor) {
-            if (valor == null || valor.isBlank()) return null;
-            return CmsContenido.enlaces(List.of(new CmsEnlaceDTO("CTA", valor.trim(), 0, true)))
-                    .stream().findFirst().map(CmsEnlaceDTO::ruta).orElse(null);
-        }
         try {
             List<MaterialPublicoDTO> lista = json.readValue(ajuste.getMaterialesJson(), MATERIALES);
             return lista == null ? List.of() : lista;
         } catch (JsonProcessingException e) {
             return MATERIALES_BASE;
         }
+    }
+
+    private List<CmsEnlaceDTO> leerNavegacion(CmsAjuste ajuste) {
+        if (ajuste == null || ajuste.getNavegacionJson() == null || ajuste.getNavegacionJson().isBlank()) return List.of();
+        try {
+            List<CmsEnlaceDTO> lista = json.readValue(ajuste.getNavegacionJson(), NAVEGACION);
+            return CmsContenido.enlaces(lista);
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    private List<CmsFooterGrupoDTO> leerFooter(CmsAjuste ajuste) {
+        if (ajuste == null || ajuste.getFooterJson() == null || ajuste.getFooterJson().isBlank()) return List.of();
+        try {
+            List<CmsFooterGrupoDTO> lista = json.readValue(ajuste.getFooterJson(), FOOTER);
+            return CmsContenido.grupos(lista);
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    private String rutaCms(String valor) {
+        if (valor == null || valor.isBlank()) return null;
+        return CmsContenido.enlaces(List.of(new CmsEnlaceDTO("CTA", valor.trim(), 0, true)))
+                .stream().findFirst().map(CmsEnlaceDTO::ruta).orElse(null);
     }
 
     private List<MaterialPublicoDTO> normalizarMateriales(List<MaterialPublicoDTO> entrada) {

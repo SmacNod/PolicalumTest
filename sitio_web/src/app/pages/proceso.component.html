@@ -1,15 +1,23 @@
-<section class="build-story" [attr.data-step]="paso()" data-tone="dark" data-motion-skip aria-label="Construcción por capas de una cubierta">
+<section class="build-story" [attr.data-step]="paso()" [attr.data-explode]="despiece()" [attr.data-light]="iluminacion()" data-tone="dark" data-motion-skip aria-label="Construcción por capas de una cubierta">
   <div class="build-pin">
     <div class="build-visual">
       <div class="build-topline"><span>POLICALUM / SISTEMA DE CUBIERTA</span><span>EXPLORA LAS CAPAS</span></div>
-      <div class="roof-model" aria-hidden="true">
-        <div class="model-plane frame"></div>
-        <div class="model-plane panel"></div>
-        <div class="model-plane joint"></div>
-        <div class="model-beam beam-a"></div>
-        <div class="model-beam beam-b"></div>
-        <div class="model-beam beam-c"></div>
-        <div class="fixings"><i class="fixing"></i><i class="fixing"></i><i class="fixing"></i><i class="fixing"></i></div>
+      <div class="process-static-model" aria-hidden="true">
+        <span class="static-layer static-frame"></span>
+        <span class="static-layer static-sheet"></span>
+        <span class="static-layer static-profile"></span>
+        <span class="static-fasteners"><i></i><i></i><i></i></span>
+      </div>
+      <canvas id="proceso-canvas" aria-hidden="true"></canvas>
+      <div class="assembly-tools">
+        <button type="button" class="assembly-toggle" [attr.aria-pressed]="despiece()" (click)="despiece.update(v => !v)">
+          {{ despiece() ? 'Agrupar capas' : 'Separar capas' }}
+        </button>
+        <div class="light-options" role="group" aria-label="Iluminación de materiales">
+          <button type="button" [class.active]="iluminacion() === 'dia'" (click)="iluminacion.set('dia')">Día</button>
+          <button type="button" [class.active]="iluminacion() === 'calida'" (click)="iluminacion.set('calida')">Cálida</button>
+          <button type="button" [class.active]="iluminacion() === 'noche'" (click)="iluminacion.set('noche')">Noche</button>
+        </div>
       </div>
       <div class="build-photo-tag">VISUALIZACIÓN CONCEPTUAL · ELEMENTOS DE UN SISTEMA</div>
       <div class="build-number">CAPA 0{{ paso() + 1 }} / 04</div>

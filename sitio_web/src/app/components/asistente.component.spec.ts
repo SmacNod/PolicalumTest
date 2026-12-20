@@ -60,6 +60,19 @@ describe('Asistente flotante del sitio', () => {
     fixture.destroy();
   });
 
+  it('keeps WhatsApp aligned and allows hiding only that launcher', () => {
+    const fixture = crearAsistente();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.whatsapp-wrap')).not.toBeNull();
+
+    (root.querySelector('.whatsapp-dismiss') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelector('.whatsapp-wrap')).toBeNull();
+    expect(root.querySelector('.launcher-wrap')).not.toBeNull();
+    expect(root.querySelector('.whatsapp-restore')).not.toBeNull();
+    fixture.destroy();
+  });
+
   it('shows three typing dots while the sales team is composing a reply', () => {
     const fixture = crearAsistente();
     fixture.componentInstance.equipoEscribiendo.set(true);
@@ -69,6 +82,20 @@ describe('Asistente flotante del sitio', () => {
 
     expect(root.querySelectorAll('.typing-indicator i').length).toBe(3);
 
+    fixture.destroy();
+  });
+
+  it('opens a visible Pali chat dialog with welcome and controls', () => {
+    const fixture = crearAsistente();
+    fixture.componentInstance.abierto.set(true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const panel = root.querySelector('.chat-panel') as HTMLElement | null;
+    expect(panel).not.toBeNull();
+    expect(root.querySelector('.chat-mascota')?.getAttribute('src')).toBe('/mascota-policalum.svg');
+    expect(root.querySelector('.chat-welcome img')?.getAttribute('src')).toBe('/mascota-policalum.svg');
+    expect(panel?.hasAttribute('hidden')).toBe(false);
+    expect(root.querySelector('.chat-opciones')).not.toBeNull();
     fixture.destroy();
   });
 });

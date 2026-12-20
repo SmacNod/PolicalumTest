@@ -108,6 +108,15 @@ interface CmsPublico {
   heroTitulo?: string;
   heroTexto?: string;
   heroImagen?: string;
+  heroCtaPrincipal?: string;
+  heroRutaPrincipal?: string;
+  heroCtaSecundaria?: string;
+  heroRutaSecundaria?: string;
+  navegacion?: CmsEnlace[];
+  footerGrupos?: CmsFooterGrupo[];
+  seoTitulo?: string;
+  seoDescripcion?: string;
+  seoImagen?: string;
   materialesKicker?: string;
   materialesTitulo?: string;
   materialesTexto?: string;
@@ -124,6 +133,19 @@ interface CmsPublicacion {
   createdAt?: string;
   publishedAt?: string;
   revierteA?: string;
+}
+
+interface CmsEnlace {
+  etiqueta: string;
+  ruta: string;
+  orden: number;
+  visible: boolean;
+}
+
+interface CmsFooterGrupo {
+  titulo: string;
+  orden: number;
+  enlaces: CmsEnlace[];
 }
 
 interface MaterialCms {
@@ -352,6 +374,60 @@ const SEMANA = [
               </div>
               <button type="button" class="btn btn-outline" (click)="agregarMaterial()">Agregar pieza</button>
             </div>
+        }
+
+        @if (seccion === 'estructura') {
+          <div class="panel">
+            <div class="form-grid">
+              <label class="field">Etiqueta CTA principal <input class="input" maxlength="40" formControlName="heroCtaPrincipal" /></label>
+              <label class="field">Ruta CTA principal <input class="input" maxlength="100" formControlName="heroRutaPrincipal" /></label>
+              <label class="field">Etiqueta CTA secundaria <input class="input" maxlength="40" formControlName="heroCtaSecundaria" /></label>
+              <label class="field">Ruta CTA secundaria <input class="input" maxlength="100" formControlName="heroRutaSecundaria" /></label>
+              <label class="field span-2">Título SEO <input class="input" maxlength="160" formControlName="seoTitulo" /></label>
+              <label class="field span-2">Descripción SEO <textarea class="textarea" rows="3" maxlength="320" formControlName="seoDescripcion"></textarea></label>
+              <label class="field span-2">Imagen para compartir
+                <input class="input" type="file" accept="image/jpeg,image/png,image/webp" (change)="subirSeo($event)" />
+                <input class="input" maxlength="500" formControlName="seoImagen" />
+              </label>
+            </div>
+            <h3>Navegación principal</h3>
+            <p class="nota">Solo se publican rutas permitidas del sitio. El orden menor aparece primero.</p>
+            <div class="reels" formArrayName="navegacion">
+              @for (enlace of navegacion.controls; track $index) {
+                <div class="material-fila" [formGroupName]="$index">
+                  <label class="field">Etiqueta <input class="input" maxlength="40" formControlName="etiqueta" /></label>
+                  <label class="field">Ruta <input class="input" maxlength="100" formControlName="ruta" /></label>
+                  <label class="field">Orden <input class="input" type="number" formControlName="orden" /></label>
+                  <label class="check-row"><input class="checkbox" type="checkbox" formControlName="visible" /> Visible</label>
+                  <button type="button" class="btn btn-outline" (click)="navegacion.removeAt($index)">Quitar</button>
+                </div>
+              }
+            </div>
+            <button type="button" class="btn btn-outline" (click)="navegacion.push(filaEnlace())">Agregar enlace</button>
+            <h3>Grupos del footer</h3>
+            <div class="reels" formArrayName="footerGrupos">
+              @for (grupo of footerGrupos.controls; track $index) {
+                <div class="material-fila" [formGroupName]="$index">
+                  <label class="field">Grupo <input class="input" maxlength="40" formControlName="titulo" /></label>
+                  <label class="field">Orden <input class="input" type="number" formControlName="orden" /></label>
+                  <div class="span-2" formArrayName="enlaces">
+                    @for (enlace of grupo.controls.enlaces.controls; track $index; let j = $index) {
+                      <div class="form-grid" [formGroupName]="j">
+                        <label class="field">Etiqueta <input class="input" maxlength="40" formControlName="etiqueta" /></label>
+                        <label class="field">Ruta <input class="input" maxlength="100" formControlName="ruta" /></label>
+                        <label class="field">Orden <input class="input" type="number" formControlName="orden" /></label>
+                        <label class="check-row"><input class="checkbox" type="checkbox" formControlName="visible" /> Visible</label>
+                        <button type="button" class="btn btn-outline" (click)="grupo.controls.enlaces.removeAt(j)">Quitar enlace</button>
+                      </div>
+                    }
+                    <button type="button" class="btn btn-outline" (click)="grupo.controls.enlaces.push(filaEnlace())">Agregar enlace</button>
+                  </div>
+                  <button type="button" class="btn btn-outline" (click)="footerGrupos.removeAt($index)">Quitar grupo</button>
+                </div>
+              }
+            </div>
+            <button type="button" class="btn btn-outline" (click)="footerGrupos.push(filaGrupoFooter())">Agregar grupo</button>
+          </div>
         }
 
         @if (seccion === 'horario') {
@@ -697,6 +773,7 @@ export class GestorWebPageComponent implements OnInit {
   readonly secciones = [
     { id: 'datos', label: 'Datos principales' },
     { id: 'portada', label: 'Portada y pie' },
+    { id: 'estructura', label: 'Navegación, footer y SEO' },
     { id: 'reels', label: 'Reels' },
     { id: 'horario', label: 'Horario de atención' },
     { id: 'redes', label: 'Redes y contacto' },
@@ -727,6 +804,8 @@ export class GestorWebPageComponent implements OnInit {
   private readonly alcances: Record<string, AlcanceFraccion> = {};
   private readonly fraccionesMarcadas = new Set<string>();
   readonly materiales = this.fb.array([this.filaMaterial()]);
+  readonly navegacion = this.fb.array(this.navegacionBase().map((item) => this.filaEnlace(item)));
+  readonly footerGrupos = this.fb.array(this.footerBase().map((item) => this.filaGrupoFooter(item)));
   readonly dias = this.fb.array(SEMANA.map((dia) => this.fb.nonNullable.group({
     dia: [dia.dia],
     etiqueta: [dia.etiqueta],
@@ -757,6 +836,15 @@ export class GestorWebPageComponent implements OnInit {
     heroTitulo: ['', Validators.maxLength(180)],
     heroTexto: ['', Validators.maxLength(400)],
     heroImagen: ['', Validators.maxLength(500)],
+    heroCtaPrincipal: ['', Validators.maxLength(40)],
+    heroRutaPrincipal: ['/materiales'],
+    heroCtaSecundaria: ['', Validators.maxLength(40)],
+    heroRutaSecundaria: ['/cotizar'],
+    navegacion: this.navegacion,
+    footerGrupos: this.footerGrupos,
+    seoTitulo: ['', Validators.maxLength(160)],
+    seoDescripcion: ['', Validators.maxLength(320)],
+    seoImagen: ['', Validators.maxLength(500)],
     materialesKicker: ['', Validators.maxLength(80)],
     materialesTitulo: ['', Validators.maxLength(180)],
     materialesTexto: ['', Validators.maxLength(400)],
@@ -792,6 +880,10 @@ export class GestorWebPageComponent implements OnInit {
         this.materiales.clear();
         for (const item of lista ?? []) this.materiales.push(this.filaMaterial(item));
         if (!this.materiales.length) this.materiales.push(this.filaMaterial());
+        this.navegacion.clear();
+        for (const item of paquete.navegacion ?? this.navegacionBase()) this.navegacion.push(this.filaEnlace(item));
+        this.footerGrupos.clear();
+        for (const item of paquete.footerGrupos ?? this.footerBase()) this.footerGrupos.push(this.filaGrupoFooter(item));
         for (const dia of paquete.dias ?? []) {
           const fila = this.dias.controls.find((control) => control.controls.dia.value === dia.dia);
           fila?.patchValue({
@@ -897,6 +989,15 @@ export class GestorWebPageComponent implements OnInit {
       heroTitulo: valor.heroTitulo,
       heroTexto: valor.heroTexto,
       heroImagen: valor.heroImagen,
+      heroCtaPrincipal: valor.heroCtaPrincipal,
+      heroRutaPrincipal: valor.heroRutaPrincipal,
+      heroCtaSecundaria: valor.heroCtaSecundaria,
+      heroRutaSecundaria: valor.heroRutaSecundaria,
+      navegacion: valor.navegacion,
+      footerGrupos: valor.footerGrupos,
+      seoTitulo: valor.seoTitulo,
+      seoDescripcion: valor.seoDescripcion,
+      seoImagen: valor.seoImagen,
       materialesKicker: valor.materialesKicker,
       materialesTitulo: valor.materialesTitulo,
       materialesTexto: valor.materialesTexto,
@@ -1389,6 +1490,22 @@ export class GestorWebPageComponent implements OnInit {
     });
   }
 
+  subirSeo(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!archivo) return;
+    const datos = new FormData();
+    datos.append('archivo', archivo);
+    this.http.post<{ ruta: string }>(`${environment.apiUrl}/api/v1/cms/medios`, datos).subscribe({
+      next: (respuesta) => {
+        this.forma.controls.seoImagen.setValue(respuesta.ruta);
+        this.toast.success('Imagen SEO lista. Guarda y publica el sitio.');
+      },
+      error: (error: unknown) => this.toast.error(problemText(error)),
+    });
+  }
+
   agregarMaterial(): void {
     if (this.materiales.length >= 24) {
       this.toast.error('Puedes publicar hasta 24 piezas.');
@@ -1411,6 +1528,48 @@ export class GestorWebPageComponent implements OnInit {
       videoUrl: [item?.videoUrl ?? '', Validators.maxLength(300)],
       activo: [item?.activo !== false],
     });
+  }
+
+  filaEnlace(item?: Partial<CmsEnlace>) {
+    return this.fb.nonNullable.group({
+      etiqueta: [item?.etiqueta ?? '', [Validators.required, Validators.maxLength(40)]],
+      ruta: [item?.ruta ?? '/', [Validators.required, Validators.maxLength(100)]],
+      orden: [item?.orden ?? 0, Validators.required],
+      visible: [item?.visible !== false],
+    });
+  }
+
+  filaGrupoFooter(item?: CmsFooterGrupo) {
+    return this.fb.nonNullable.group({
+      titulo: [item?.titulo ?? '', [Validators.required, Validators.maxLength(40)]],
+      orden: [item?.orden ?? 0, Validators.required],
+      enlaces: this.fb.array((item?.enlaces ?? []).map((enlace) => this.filaEnlace(enlace))),
+    });
+  }
+
+  private navegacionBase(): CmsEnlace[] {
+    return [
+      { etiqueta: 'Inicio', ruta: '/', orden: 0, visible: true },
+      { etiqueta: 'Materiales', ruta: '/materiales', orden: 1, visible: true },
+      { etiqueta: 'Servicios', ruta: '/servicios', orden: 2, visible: true },
+      { etiqueta: 'Aplicaciones', ruta: '/aplicaciones', orden: 3, visible: true },
+      { etiqueta: 'Contacto', ruta: '/contacto', orden: 4, visible: true },
+    ];
+  }
+
+  private footerBase(): CmsFooterGrupo[] {
+    return [
+      { titulo: 'Materiales', orden: 0, enlaces: [
+        { etiqueta: 'Alveolar', ruta: '/materiales', orden: 0, visible: true },
+        { etiqueta: 'Sólido', ruta: '/materiales', orden: 1, visible: true },
+        { etiqueta: 'Perfiles', ruta: '/materiales', orden: 2, visible: true },
+      ]},
+      { titulo: 'Empresa', orden: 1, enlaces: [
+        { etiqueta: 'Sedes', ruta: '/contacto', orden: 0, visible: true },
+        { etiqueta: 'Preguntas frecuentes', ruta: '/faq', orden: 1, visible: true },
+        { etiqueta: 'Términos', ruta: '/terminos', orden: 2, visible: true },
+      ]},
+    ];
   }
 
   private prepararFracciones(producto: ProductoOferta): void {

@@ -16,7 +16,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.css", "src/mvp.css"],
+            "styles": ["src/styles.css", "src/mvp.css", "src/universal-responsive.css"],
             "security": { "autoCsp": true }
           },
           "configurations": {

@@ -9,6 +9,7 @@ import { FieldFeedbackComponent } from '../shared/field-feedback.component';
   selector: 'app-contacto',
   imports: [ReactiveFormsModule, FieldFeedbackComponent],
   templateUrl: './contacto.component.html',
+  styleUrl: './contacto.component.css',
 })
 export class ContactoComponent {
   private readonly api = inject(PortalApi);

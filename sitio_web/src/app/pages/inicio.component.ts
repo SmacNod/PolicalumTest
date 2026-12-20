@@ -153,23 +153,40 @@ export class InicioComponent implements OnInit, OnDestroy {
   elegirAplicacion(indice: number): void {
     const siguiente = Math.max(0, Math.min(this.aplicaciones.length - 1, indice));
     if (siguiente === this.aplicacion()) return;
-    const panel = (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>('.application-stage-content');
+    const root = this.host.nativeElement as HTMLElement;
+    const photo = root.querySelector<HTMLElement>('.application-photo-wrap img');
+    const caption = root.querySelector<HTMLElement>('.application-caption');
+    const detail = root.querySelector<HTMLElement>('.application-detail');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const cambiar = () => {
+    const aplicar = () => {
       this.aplicacion.set(siguiente);
-      if (!reduce && panel) {
-        panel.animate([
-          { opacity: .12, transform: 'translateY(12px)' },
+      requestAnimationFrame(() => {
+        if (reduce) return;
+        photo?.animate([
+          { opacity: .18, transform: 'scale(1.08) translateX(28px)', clipPath: 'inset(0 100% 0 0)' },
+          { opacity: 1, transform: 'scale(1.01) translateX(0)', clipPath: 'inset(0 0 0 0)' },
+        ], { duration: 680, easing: 'cubic-bezier(.2,.75,.2,1)' });
+        caption?.animate([
+          { opacity: 0, transform: 'translateY(24px)' },
           { opacity: 1, transform: 'translateY(0)' },
-        ], { duration: 520, easing: 'cubic-bezier(.2,.75,.2,1)' });
-      }
+        ], { duration: 480, delay: 130, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'both' });
+        detail?.animate([
+          { opacity: 0, transform: 'translateX(18px)' },
+          { opacity: 1, transform: 'translateX(0)' },
+        ], { duration: 420, delay: 90, easing: 'cubic-bezier(.2,.75,.2,1)', fill: 'both' });
+      });
     };
-    if (reduce || !panel || typeof panel.animate !== 'function') return cambiar();
-    const salida = panel.animate([
-      { opacity: 1, transform: 'translateY(0)' },
-      { opacity: .08, transform: 'translateY(-8px)' },
-    ], { duration: 190, easing: 'ease-in', fill: 'forwards' });
-    salida.finished.then(cambiar).catch(cambiar);
+    if (reduce || !photo || typeof photo.animate !== 'function') return aplicar();
+    const salida = photo.animate([
+      { opacity: 1, transform: 'scale(1.01) translateX(0)', clipPath: 'inset(0 0 0 0)' },
+      { opacity: .08, transform: 'scale(1.04) translateX(-24px)', clipPath: 'inset(0 0 0 100%)' },
+    ], { duration: 240, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' });
+    caption?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in' });
+    detail?.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-12px)' }], { duration: 160, easing: 'ease-in' });
+    salida.finished.then(() => {
+      salida.cancel();
+      aplicar();
+    }).catch(aplicar);
   }
 
   moverAplicacion(delta: number): void {

@@ -57,6 +57,7 @@ describe('sitio', () => {
     localStorage.removeItem('policalum-cookies');
     localStorage.removeItem('policalum-chat');
     const cambiosPublicos = signal(0);
+    const paquete = signal<any>(null);
     const api = {
       categorias: vi.fn(() => of([])),
       sedes: vi.fn(() => of([])),
@@ -82,13 +83,13 @@ describe('sitio', () => {
       providers: [
         provideRouter([]),
         { provide: PortalApi, useValue: api },
-        { provide: CmsStore, useValue: { paquete: signal(null), cambiosPublicos } },
+        { provide: CmsStore, useValue: { paquete, cambiosPublicos } },
         { provide: EmpresaStore, useValue: { empresa: signal({ nombreComercial: 'POLICALUM' }), logo: () => null } },
         { provide: CarritoService, useValue: carrito },
         { provide: AvisoService, useValue: { texto: signal(''), cerrar: vi.fn() } },
         { provide: AvisoCompraService, useValue: { enlace: () => null, comprar: vi.fn() } },
         { provide: TemaService, useValue: { modo: signal('noche'), alternar: vi.fn() } },
-        { provide: SeoService, useValue: { route: vi.fn() } },
+        { provide: SeoService, useValue: { route: vi.fn(), site: vi.fn() } },
         { provide: NotificacionesService, useValue: {
           compatible: signal(false), estado: signal('denied'), ocupada: signal(false), activar: vi.fn(),
         } },
@@ -97,12 +98,30 @@ describe('sitio', () => {
     });
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    return { fixture, dom: fixture.nativeElement as HTMLElement, api, carrito, cambiosPublicos };
+    return { fixture, dom: fixture.nativeElement as HTMLElement, api, carrito, cambiosPublicos, paquete };
   }
+
+  it('renderiza navegación y footer publicados por el CMS', () => {
+    const { fixture, paquete, dom } = aplicacion();
+    paquete.set({
+      navegacion: [{ etiqueta: 'Contacto CMS', ruta: '/contacto', orden: 0, visible: true }],
+      footerGrupos: [{ titulo: 'Grupo CMS', orden: 0, enlaces: [
+        { etiqueta: 'FAQ CMS', ruta: '/faq', orden: 0, visible: true },
+      ] }],
+      heroCtaPrincipal: 'Ver catálogo CMS',
+      heroRutaPrincipal: '/materiales',
+    });
+    fixture.detectChanges();
+    expect(dom.querySelector('header nav')?.textContent).toContain('Contacto CMS');
+    expect(dom.querySelector('footer')?.textContent).toContain('Grupo CMS');
+  });
 
   it('recupera CMS en el hero y conserva una sola jerarquía principal', () => {
     const { fixture, paquete, dom } = inicio();
-    paquete.set({ heroKicker: 'CMS kicker', heroTitulo: 'CMS titulo', heroTexto: 'CMS texto', heroImagen: '/uploads/hero.webp' });
+    paquete.set({
+      heroKicker: 'CMS kicker', heroTitulo: 'CMS titulo', heroTexto: 'CMS texto',
+      heroImagen: '/uploads/hero.webp', heroCtaPrincipal: 'Ver catálogo CMS', heroRutaPrincipal: '/catalogo',
+    });
     fixture.componentInstance.categorias.set([{ id: 'cat', nombre: 'Categoria publicada' }] as any);
     fixture.componentInstance.destacados.set([{ id: 'dest', nombre: 'Destacado publicado', precio: 20 }] as any);
     fixture.detectChanges();
@@ -111,7 +130,7 @@ describe('sitio', () => {
     expect(dom.querySelector('.hero')?.textContent).toContain('CMS kicker');
     expect(dom.querySelector('.hero')?.textContent).toContain('CMS texto');
     expect(dom.querySelector('.hero-bg img')?.getAttribute('src')).toContain('/uploads/hero.webp');
-    expect(dom.querySelector('.hero a[href="/materiales"]')).toBeTruthy();
+    expect(dom.querySelector('.hero a[href="/catalogo"]')?.textContent).toContain('Ver catálogo CMS');
     expect(dom.querySelector('.hero a[href="/cotizar"]')).toBeTruthy();
   });
 

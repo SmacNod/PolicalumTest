@@ -5,14 +5,20 @@
   {{ bannerVisible() || 'ATENCIÓN COMERCIAL DESDE TRUJILLO, PERÚ' }}
 </div>
 
+<nav class="wearable-actions" aria-label="Acciones rápidas">
+  <a routerLink="/contacto">Contacto</a>
+  <a routerLink="/cotizar">Cotizar</a>
+  @if (whatsappUrl(); as whatsapp) { <a [href]="whatsapp" target="_blank" rel="noopener">WhatsApp</a> }
+</nav>
+
 <header class="header">
   <div class="wrap header-inner">
     <a class="brand" routerLink="/">
       @if (marca.logo(); as logo) {
         @if (logoVisible()) { <img class="mvp-logo" [src]="logo" [alt]="marca.empresa().nombreComercial" (error)="logoError($event)" /> }
-        @if (!logoVisible()) { <span class="brand-mark"><span>P</span></span> }
+        @if (!logoVisible()) { <img class="mvp-wordmark" [src]="tema.modo() === 'noche' ? '/marca/policalum-logo-dark.svg' : '/marca/policalum-logo-light.svg'" alt="POLICALUM" /> }
       } @else {
-        <span class="brand-mark"><span>P</span></span>
+        <img class="mvp-wordmark" [src]="tema.modo() === 'noche' ? '/marca/policalum-logo-dark.svg' : '/marca/policalum-logo-light.svg'" alt="POLICALUM" />
       }
       <span class="brand-text">
         <strong>{{ marca.empresa().nombreComercial || 'POLICALUM' }}</strong>
@@ -21,6 +27,11 @@
     </a>
 
     <nav class="nav" aria-label="Navegación principal">
+      @if (navegacionCms().length) {
+        @for (item of navegacionCms(); track item.ruta) {
+          <a [routerLink]="item.ruta" routerLinkActive="active">{{ item.etiqueta }}</a>
+        }
+      } @else {
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
       <a routerLink="/materiales" routerLinkActive="active">Materiales</a>
       <a routerLink="/calculadora" routerLinkActive="active">Calculadora</a>
@@ -32,12 +43,13 @@
           Más <span aria-hidden="true">⌄</span>
         </button>
         <div id="mas-secciones" class="nav-more-menu" [hidden]="!masSecciones()">
-          <a routerLink="/proceso" (click)="cerrarMas()">Cómo se construye</a>
-          <a routerLink="/aplicaciones" (click)="cerrarMas()">Aplicaciones</a>
-          <a routerLink="/portafolio" (click)="cerrarMas()">Proyectos</a>
-          <a routerLink="/nosotros" (click)="cerrarMas()">Nosotros</a>
+          <a routerLink="/proceso" routerLinkActive="active" (click)="cerrarMas()"><span>Cómo se construye</span><small>Explora el sistema y sus capas</small></a>
+          <a routerLink="/aplicaciones" routerLinkActive="active" (click)="cerrarMas()"><span>Aplicaciones</span><small>Tipos de solución por uso</small></a>
+          <a routerLink="/portafolio" routerLinkActive="active" (click)="cerrarMas()"><span>Proyectos</span><small>Obras y casos publicados</small></a>
+          <a routerLink="/nosotros" routerLinkActive="active" (click)="cerrarMas()"><span>Nosotros</span><small>Conoce la empresa</small></a>
         </div>
       </div>
+      }
     </nav>
 
     <div class="head-actions">
@@ -74,14 +86,21 @@
 
 <nav id="mobileMenu" [hidden]="!menu()" aria-label="Menú móvil">
   <div class="wrap">
+    @if (navegacionCms().length) {
+      @for (item of navegacionCms(); track item.ruta) {
+        <a [routerLink]="item.ruta" (click)="alternarMenu()">{{ item.etiqueta }}</a>
+      }
+    } @else {
     <a routerLink="/" (click)="alternarMenu()">Inicio</a>
     <a routerLink="/proceso" (click)="alternarMenu()">Cómo se construye</a>
     <a routerLink="/materiales" (click)="alternarMenu()">Materiales</a>
     <a routerLink="/calculadora" (click)="alternarMenu()">Calculadora</a>
     <a routerLink="/aplicaciones" (click)="alternarMenu()">Aplicaciones</a>
+    <a routerLink="/portafolio" (click)="alternarMenu()">Proyectos</a>
     <a routerLink="/servicios" (click)="alternarMenu()">Servicios</a>
     <a routerLink="/cotizar" (click)="alternarMenu()">Cotizar proyecto</a>
     <a routerLink="/contacto" (click)="alternarMenu()">Contacto</a>
+    }
     <a routerLink="/cuenta" (click)="alternarMenu()">{{ cuenta.sesion() ? 'Mi cuenta' : 'Iniciar sesión' }}</a>
   </div>
 </nav>
@@ -106,6 +125,12 @@
     <button type="button" class="btn btn-primary btn-sm" (click)="instalacion.instalar()" [disabled]="instalacion.instalando()">
       {{ instalacion.instalando() ? 'Abriendo…' : 'Instalar aplicación' }}
     </button>
+  </div>
+}
+@if (instalacion.manual() && !instalacion.disponible() && !instalacion.instalado()) {
+  <div class="pwa-install-banner pwa-install-manual" role="status">
+    <span>En iPhone o iPad: abre Compartir y selecciona “Añadir a pantalla de inicio”.</span>
+    <button type="button" class="btn btn-line btn-sm" (click)="instalacion.ocultarManual()">Entendido</button>
   </div>
 }
 @if (notificaciones.compatible() && notificaciones.estado() === 'default') {
@@ -142,9 +167,9 @@
         <a class="brand" routerLink="/">
           @if (marca.logo(); as logo) {
             @if (logoVisible()) { <img class="mvp-logo" [src]="logo" [alt]="marca.empresa().nombreComercial" (error)="logoError($event)" /> }
-            @if (!logoVisible()) { <span class="brand-mark"><span>P</span></span> }
+            @if (!logoVisible()) { <img class="mvp-wordmark footer-logo" src="/marca/policalum-logo-dark.svg" alt="POLICALUM" /> }
           } @else {
-            <span class="brand-mark"><span>P</span></span>
+            <img class="mvp-wordmark footer-logo" src="/marca/policalum-logo-dark.svg" alt="POLICALUM" />
           }
           <span class="brand-text">
             <strong>{{ marca.empresa().nombreComercial || 'POLICALUM' }}</strong>
@@ -154,6 +179,7 @@
         <p>{{ cms.paquete()?.resumen || 'Soluciones modernas en policarbonato y aluminio para transformar espacios y proyectos. Atención comercial desde Trujillo, Perú.' }}</p>
         <a class="btn btn-ghost" routerLink="/cotizar">Conversemos tu proyecto ↗</a>
       </div>
+      @if (!footerCms().length) {
       <div class="footer-col">
         <strong>Materiales</strong>
         <a routerLink="/materiales" [queryParams]="{ q: 'alveolar' }">Policarbonato alveolar</a>
@@ -170,6 +196,16 @@
         <a routerLink="/servicios">Despacho y distribución</a>
         <a routerLink="/cotizar">Calculadora y cotización</a>
       </div>
+      } @else {
+        @for (grupo of footerCms(); track grupo.titulo) {
+          <div class="footer-col">
+            <strong>{{ grupo.titulo }}</strong>
+            @for (item of grupo.enlaces; track item.ruta) {
+              @if (item.visible) { <a [routerLink]="item.ruta">{{ item.etiqueta }}</a> }
+            }
+          </div>
+        }
+      }
       <div class="footer-col">
         <strong>Empresa</strong>
         <a routerLink="/contacto">Sedes y atención</a>
@@ -183,10 +219,40 @@
       </div>
       <div class="footer-col footer-social">
         <strong>Comunidad</strong>
-        @if (cms.paquete()?.facebook; as url) { <a [href]="url" target="_blank" rel="noopener">Facebook ↗</a> }
-        @if (cms.paquete()?.instagram; as url) { <a [href]="url" target="_blank" rel="noopener">Instagram ↗</a> }
-        @if (cms.paquete()?.linkedin; as url) { <a [href]="url" target="_blank" rel="noopener">LinkedIn ↗</a> }
-        @if (cms.paquete()?.youtube; as url) { <a [href]="url" target="_blank" rel="noopener">YouTube ↗</a> }
+        <p>Información y canales publicados desde el ERP.</p>
+        <div class="footer-social-grid">
+          @for (red of redesPublicadas(); track red.nombre) {
+            <a [class]="red.clase" [href]="red.url" target="_blank" rel="noopener">
+              <span class="social-mark" aria-hidden="true">{{ red.nombre.charAt(0) }}</span>
+              <span>{{ red.nombre }}<small>Visitar perfil ↗</small></span>
+            </a>
+          }
+          @if (whatsappUrl(); as whatsapp) {
+            <a class="whatsapp" [href]="whatsapp" target="_blank" rel="noopener">
+              <span class="social-mark" aria-hidden="true">W</span>
+              <span>WhatsApp<small>{{ marca.empresa().telefono || marca.empresa().whatsapp }}</small></span>
+            </a>
+          }
+          @if (marca.empresa().telefono) {
+            <a class="telefono" [href]="'tel:' + marca.empresa().telefono">
+              <span class="social-mark" aria-hidden="true">T</span>
+              <span>Teléfono<small>{{ marca.empresa().telefono }}</small></span>
+            </a>
+          }
+          @if (cms.paquete()?.correoSoporte || marca.empresa().email; as correo) {
+            <a class="correo" [href]="'mailto:' + correo">
+              <span class="social-mark" aria-hidden="true">@</span>
+              <span>Correo<small>{{ correo }}</small></span>
+            </a>
+          }
+        </div>
+        @if (cms.paquete()?.horarioSemana || cms.paquete()?.horarioSabado) {
+          <div class="footer-hours">
+            <span>Horario publicado</span>
+            @if (cms.paquete()?.horarioSemana) { <b>{{ cms.paquete()?.horarioSemana }}</b> }
+            @if (cms.paquete()?.horarioSabado) { <small>{{ cms.paquete()?.horarioSabado }}</small> }
+          </div>
+        }
       </div>
     </div>
     <div class="footer-bottom">

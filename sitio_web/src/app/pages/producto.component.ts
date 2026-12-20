@@ -128,6 +128,23 @@ export class ProductoComponent implements OnInit {
     return pen(lista);
   }
 
+  descuento(producto: ProductoPublico): number {
+    const lista = Number(producto.precioLista);
+    const actual = Number(producto.precioPublico);
+    if (!producto.oferta || !(lista > actual)) return 0;
+    return Math.round(((lista - actual) / lista) * 100);
+  }
+
+  subtotal(producto: ProductoPublico): string {
+    const fraccion = producto.fracciones.find((item) => item.id === this.form.controls.fraccionId.value);
+    const cantidad = Number(this.form.controls.cantidad.value);
+    return pen(Number(fraccion ? fraccion.precio : producto.precioPublico) * (Number.isFinite(cantidad) ? cantidad : 0));
+  }
+
+  cortes(producto: ProductoPublico): string {
+    return producto.fracciones.map((fraccion) => fraccion.nombre).join(' · ');
+  }
+
   agregar(producto: ProductoPublico): void {
     if (this.form.invalid) return;
     const fraccion = producto.fracciones.find((item) => item.id === this.form.controls.fraccionId.value);

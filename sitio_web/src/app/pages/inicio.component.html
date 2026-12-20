@@ -16,8 +16,8 @@
         {{ cms.paquete()?.heroTexto || 'Policarbonato, perfiles y accesorios seleccionados para cubiertas y cerramientos. Consulta precio, stock, medidas y fraccionamiento publicados directamente desde nuestro ERP.' }}
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" routerLink="/materiales">Explorar materiales <span aria-hidden="true">↗</span></a>
-        <a class="btn btn-outline" routerLink="/cotizar">Cotizar mi proyecto <span aria-hidden="true">→</span></a>
+        <a class="btn btn-primary" [routerLink]="cms.paquete()?.heroRutaPrincipal || '/materiales'">{{ cms.paquete()?.heroCtaPrincipal || 'Explorar materiales' }} <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" [routerLink]="cms.paquete()?.heroRutaSecundaria || '/cotizar'">{{ cms.paquete()?.heroCtaSecundaria || 'Cotizar mi proyecto' }} <span aria-hidden="true">→</span></a>
       </div>
     </div>
     <aside class="hero-live-card">
@@ -217,7 +217,7 @@
     <span class="eyebrow">{{ obras().length ? 'Proyectos publicados' : 'Inspiración para proyectos' }}</span>
     <p>{{ obras().length ? 'Referencias visuales conectadas al ERP.' : 'Ideas arquitectónicas para explorar, no proyectos ejecutados por POLICALUM.' }}</p>
   </div>
-  <div class="panorama-track" data-reveal>
+  <div class="panorama-track" data-reveal tabindex="0" aria-label="Panorama de referencias de proyectos">
     @for (item of [
       { titulo: 'Luz que transforma', tipo: 'Arquitectura', imagen: '/images/premium-2027/applications-large.webp' },
       { titulo: 'Conectar con el exterior', tipo: 'Servicios', imagen: '/images/premium-2027/service-precision-large.webp' },

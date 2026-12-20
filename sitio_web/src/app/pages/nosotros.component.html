@@ -1,0 +1,103 @@
+<section class="about-hero">
+  <div class="about-hero-image" aria-hidden="true"></div>
+  <div class="wrap about-hero-inner">
+    <p class="eyebrow">Nuestra empresa</p>
+    <h1 data-motion-text>Construir mejor empieza por una mejor decisión.</h1>
+    <p>POLICALUM nace de una visión: acercar soluciones de policarbonato, aluminio y accesorios que ayuden a resolver problemas reales de luz, protección, montaje y vida útil en la construcción peruana.</p>
+    <a class="btn btn-primary" routerLink="/portafolio">Conoce nuestros proyectos ↗</a>
+  </div>
+  <span class="about-coordinate" aria-hidden="true">TRUJILLO · PERÚ · 08°06′ S</span>
+</section>
+
+<section class="about-statement section">
+  <div class="wrap">
+    <span class="eyebrow">Por qué existimos</span>
+    <p data-reveal>Hacer que un material técnico sea fácil de entender, correcto para su uso y más accesible para quien está construyendo.</p>
+  </div>
+</section>
+
+<section class="about-story">
+  <div class="wrap">
+    @for (historia of historias; track historia.numero) {
+      <article class="about-chapter" [class.reverse]="$index % 2 === 1" [attr.data-contact-clip]="$index % 2 ? 'right' : 'left'">
+        <span>{{ historia.numero }}</span>
+        <figure><img [src]="historia.imagen" [alt]="historia.alt" [attr.loading]="$index === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="$index === 0 ? 'high' : 'auto'" decoding="async" /></figure>
+        <div>
+          <small>{{ historia.numero === '01' ? 'Visión' : historia.numero === '02' ? 'Propósito' : 'Próximo horizonte' }}</small>
+          <h2>{{ historia.titulo }}</h2>
+          <p>{{ historia.texto }}</p>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="about-values section">
+  <div class="wrap">
+    <div class="about-section-heading">
+      <span class="eyebrow">Cómo trabajamos</span>
+      <h2>Diseño, claridad<br>y precisión.</h2>
+    </div>
+    <div class="value-grid">
+      <article><span>01</span><h3>Orientación útil</h3><p>Traducimos especificaciones técnicas a decisiones que el cliente puede entender y comparar.</p></article>
+      <article><span>02</span><h3>Material correcto</h3><p>Priorizamos uso, espesor, color, soporte y accesorios antes de recomendar una solución.</p></article>
+      <article><span>03</span><h3>Operación trazable</h3><p>Catálogo, stock, cortes y cotización se conectan con la información publicada por el ERP.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="about-reels section">
+  <div class="wrap">
+    <div class="about-section-heading">
+      <div><span class="eyebrow">En formato corto</span><h2>POLICALUM, de cerca.</h2></div>
+      <p>Reels para conocer materiales, detalles y conexiones sin salir de la página.</p>
+    </div>
+    <div class="reel-rail" data-reveal>
+      @for (video of videosLoop; track $index; let i = $index) {
+        <article class="story-reel" [attr.aria-hidden]="i >= videos.length ? 'true' : null">
+          <video #reel muted loop playsinline preload="metadata" [poster]="video.poster" (click)="abrirReel(i % videos.length)" (mouseenter)="silenciarPreview(reel)" (focus)="silenciarPreview(reel)" aria-label="Abrir video sin sonido en pantalla completa" (timeupdate)="barra.style.width = progreso($event)" (loadedmetadata)="silenciarPreview(reel); barra.style.width = '0%'">
+            <source [src]="video.src" type="video/mp4" />
+          </video>
+          <div class="reel-progress"><span #barra></span></div>
+          <div class="reel-overlay">
+            <span>0{{ (i % videos.length) + 1 }} / {{ videos.length }}</span>
+            <button type="button" [tabindex]="i >= videos.length ? -1 : 0" (click)="abrirReel(i % videos.length); $event.stopPropagation()">Ver reel</button>
+            <div><h3>{{ video.titulo }}</h3><p>{{ video.texto }}</p></div>
+            <button class="reel-play" type="button" [tabindex]="i >= videos.length ? -1 : 0" (click)="abrirReel(i % videos.length); $event.stopPropagation()" aria-label="Abrir reel sin sonido">▶</button>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<dialog class="reel-dialog" #reelDialog aria-label="Reel de POLICALUM" (click)="cerrarReel()" (close)="reelActivo.set(null)">
+  @let activo = reelActivo();
+  @if (activo !== null) {
+    @let video = videos[activo];
+    <div class="reel-dialog-shell" (click)="$event.stopPropagation()">
+      <button type="button" class="reel-close" (click)="cerrarReel()" aria-label="Cerrar video">×</button>
+      <button type="button" class="reel-next" (click)="siguienteReel()" aria-label="Siguiente video">↓</button>
+      <video #modalVideo playsinline autoplay muted controls preload="auto" [poster]="video.poster" (ended)="siguienteReel()" (click)="alternarModal()">
+        <source [src]="video.src" type="video/mp4" />
+      </video>
+      <div class="reel-dialog-copy">
+        <span>0{{ activo + 1 }} / {{ videos.length }}</span>
+        <div><h2>{{ video.titulo }}</h2><p>{{ video.texto }}</p></div>
+        <button type="button" (click)="silenciarModal()" aria-label="Activar o silenciar sonido">{{ modalVideo?.muted ? 'Activar sonido' : 'Silenciar' }}</button>
+      </div>
+    </div>
+  }
+</dialog>
+
+<section class="about-contact section">
+  <div class="wrap">
+    <span class="eyebrow">Siguiente etapa</span>
+    <h2>Una operación en Trujillo.<br>Una visión de alcance nacional.</h2>
+    <p>Trabajamos para crecer con nuevas capacidades, puntos de atención y cobertura, manteniendo el enfoque que inició el proyecto: ayudar a tomar mejores decisiones de construcción.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" routerLink="/cotizar">Hablar del proyecto ↗</a>
+      <a class="btn btn-line" routerLink="/contacto">Ver sedes y contacto</a>
+    </div>
+  </div>
+</section>

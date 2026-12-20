@@ -172,3 +172,12 @@ CREATE TABLE IF NOT EXISTS recuperaciones_cliente (
 );
 
 ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS hero_imagen VARCHAR(500);
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS hero_cta_principal VARCHAR(40);
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS hero_ruta_principal VARCHAR(100);
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS hero_cta_secundaria VARCHAR(40);
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS hero_ruta_secundaria VARCHAR(100);
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS navegacion_json TEXT;
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS footer_json TEXT;
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS seo_titulo VARCHAR(160);
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS seo_descripcion VARCHAR(320);
+ALTER TABLE cms_ajustes ADD COLUMN IF NOT EXISTS seo_imagen VARCHAR(500);

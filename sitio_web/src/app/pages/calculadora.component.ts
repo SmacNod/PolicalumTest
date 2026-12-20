@@ -5,6 +5,8 @@ import { CarritoService } from '../core/carrito.service';
 import { CoberturaResponse, ProductoPublico } from '../core/models';
 import { PortalApi, mensajeError, pen } from '../core/portal.api';
 import { FieldFeedbackComponent } from '../shared/field-feedback.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef } from '@angular/core';
 
 @Component({
   selector: 'app-calculadora',
@@ -15,18 +17,30 @@ export class CalculadoraComponent implements OnInit {
   private readonly api = inject(PortalApi);
   private readonly carrito = inject(CarritoService);
   private readonly fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
   readonly pen = pen;
   readonly productos = signal<ProductoPublico[]>([]);
   readonly resultado = signal<CoberturaResponse | null>(null);
   readonly calculando = signal(false);
   readonly error = signal('');
   readonly intentado = signal(false);
+  readonly color = signal<'cristal' | 'bronce' | 'opal' | 'azul'>('cristal');
+  readonly dimensiones = signal({ largo: 6, ancho: 8 });
   readonly form = this.fb.nonNullable.group({
     productoId: ['', Validators.required],
     largo: [6, [Validators.required, Validators.min(.1)]],
     ancho: [8, [Validators.required, Validators.min(.1)]],
     areas: [1, [Validators.required, Validators.min(1), Validators.max(100)]],
   });
+
+  constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((valor) => {
+      this.dimensiones.set({
+        largo: Number(valor.largo) || .1,
+        ancho: Number(valor.ancho) || .1,
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.api.productos({ size: 100, page: 0 }).subscribe({
@@ -38,6 +52,20 @@ export class CalculadoraComponent implements OnInit {
       error: (error: unknown) => this.error.set(mensajeError(error)),
     });
   }
+
+  productoSeleccionado = () => this.productos().find((item) => item.id === this.form.controls.productoId.value);
+  largoVista = () => Math.max(.1, this.dimensiones().largo);
+  anchoVista = () => Math.max(.1, this.dimensiones().ancho);
+  colorPlancha = () => ({
+    cristal: '#82d9ef', bronce: '#b88750', opal: '#e8edf0', azul: '#4b8fc4',
+  })[this.color()];
+  proporcionFraccion = () => {
+    const resultado = this.resultado();
+    if (!resultado?.columnas || !resultado?.filas) return 1;
+    return Math.max(.18, Math.min(1, 1 / Math.max(resultado.columnas, 1)));
+  };
+  anchoVisual = () => `${Math.max(35, Math.min(100, this.anchoVista() / 10 * 100))}%`;
+  largoVisual = () => `${Math.max(22, Math.min(100, this.largoVista() / 8 * 100))}%`;
 
   calcular(): void {
     this.intentado.set(true);

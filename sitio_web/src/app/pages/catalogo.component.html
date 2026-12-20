@@ -1,8 +1,8 @@
-<section class="shop-head page-intro">
-  <p class="crumb">Tienda / <b>{{ titulo() }}</b></p>
-  <h1>{{ titulo() }}</h1>
+<section class="shop-head page-intro catalog-hero" data-motion-text>
+  <p class="crumb">Muestrario técnico / <b>{{ titulo() }}</b></p>
+  <h1>Materiales que<br>definen el espacio.</h1>
   <div class="shop-sub">
-    <p class="deck">Policarbonatos, aluminios y accesorios. Encuentra los materiales que tu proyecto necesita.</p>
+    <p class="deck">{{ titulo() }} · Policarbonatos, aluminio y accesorios publicados desde el ERP.</p>
     <div class="catalogo-acciones">
       <button type="button" class="btn btn-primary btn-sm" (click)="descargarCatalogo()" [disabled]="descargandoCatalogo()">
         {{ descargandoCatalogo() ? 'Preparando catálogo…' : 'Descargar catálogo PDF' }}
@@ -24,75 +24,79 @@
   @if (errorCatalogo()) { <p class="alert" role="alert">{{ errorCatalogo() }}</p> }
 </section>
 
+<div class="mobile-filter-actions">
+  <button type="button" class="btn btn-line" (click)="filtrosAbiertos.set(true)" [attr.aria-expanded]="filtrosAbiertos()" aria-controls="catalogo-filtros">
+    <span>Filtrar materiales</span><b>{{ filtrosActivos() || visibles().length }}</b>
+  </button>
+</div>
+<button type="button" class="catalog-filter-backdrop" [hidden]="!filtrosAbiertos()" (click)="filtrosAbiertos.set(false)" aria-label="Cerrar panel de filtros"></button>
 <div class="catalogo">
-  <aside class="filtros">
-    <p class="kicker">Categorías</p>
-    <a [class.on]="!categoriaId()" routerLink="/catalogo">Todas</a>
-    @for (categoria of categorias(); track categoria.id) {
-      <a [class.on]="categoriaId() === categoria.id" routerLink="/catalogo" [queryParams]="{ categoria: categoria.id }">{{ categoria.nombre }}</a>
-    }
-    <p class="kicker">Mostrar</p>
-    <label class="check"><input type="checkbox" [checked]="vista() === 'ofertas'" (change)="verOfertas($any($event.target).checked)" /> Ofertas</label>
-    @if (hayDestacados()) {
-      <label class="check"><input type="checkbox" [checked]="soloDestacado()" (change)="soloDestacado.set($any($event.target).checked)" /> Destacados</label>
-    }
-    @if (hayCortes()) {
-      <label class="check"><input type="checkbox" [checked]="soloCorte()" (change)="soloCorte.set($any($event.target).checked)" /> Se vende por corte</label>
-    }
-    <label class="check"><input type="checkbox" [checked]="soloStock()" (change)="soloStock.set($any($event.target).checked)" /> Solo con stock</label>
-    @if (hayUltimas()) {
-      <label class="check"><input type="checkbox" [checked]="soloUltimas()" (change)="soloUltimas.set($any($event.target).checked)" /> Últimas unidades</label>
-    }
-    @if (tipos().length > 1) {
-      <p class="kicker">Tipo</p>
-      <div class="chips">
-        <button type="button" class="chip-btn" [class.on]="!tipo()" (click)="tipo.set('')">Todos</button>
-        @for (opcion of tipos(); track opcion) {
-          <button type="button" class="chip-btn" [class.on]="tipo() === opcion" (click)="tipo.set(opcion)">{{ opcion }}</button>
+  <aside id="catalogo-filtros" class="filtros" [class.open]="filtrosAbiertos()">
+    <div class="mobile-filter-head">
+      <div><small>Selección en tiempo real</small><strong>Filtrar materiales</strong></div>
+      <button type="button" (click)="filtrosAbiertos.set(false)" aria-label="Cerrar filtros">×</button>
+    </div>
+    <details class="filter-group" open>
+      <summary><span>Categorías</span><b>{{ categorias().length + 1 }}</b></summary>
+      <div class="filter-options">
+        <a [class.on]="!categoriaId()" routerLink="/catalogo">Todas</a>
+        @for (categoria of categorias(); track categoria.id) {
+          <a [class.on]="categoriaId() === categoria.id" routerLink="/catalogo" [queryParams]="{ categoria: categoria.id }">{{ categoria.nombre }}</a>
         }
       </div>
+    </details>
+    <details class="filter-group" open>
+      <summary><span>Mostrar</span></summary>
+      <div class="filter-options check-options">
+        <label class="check"><input type="checkbox" [checked]="vista() === 'ofertas'" (change)="verOfertas($any($event.target).checked)" /> <span>Ofertas</span></label>
+        @if (hayDestacados()) { <label class="check"><input type="checkbox" [checked]="soloDestacado()" (change)="soloDestacado.set($any($event.target).checked)" /> <span>Destacados</span></label> }
+        @if (hayCortes()) { <label class="check"><input type="checkbox" [checked]="soloCorte()" (change)="soloCorte.set($any($event.target).checked)" /> <span>Se vende por corte</span></label> }
+        <label class="check"><input type="checkbox" [checked]="soloStock()" (change)="soloStock.set($any($event.target).checked)" /> <span>Solo con stock</span></label>
+        @if (hayUltimas()) { <label class="check"><input type="checkbox" [checked]="soloUltimas()" (change)="soloUltimas.set($any($event.target).checked)" /> <span>Últimas unidades</span></label> }
+      </div>
+    </details>
+    @if (tipos().length > 1) {
+      <details class="filter-group" open><summary><span>Tipo</span><b>{{ tipos().length }}</b></summary><div class="chips"><button type="button" class="chip-btn" [class.on]="!tipo()" (click)="tipo.set('')">Todos</button>@for (opcion of tipos(); track opcion) { <button type="button" class="chip-btn" [class.on]="tipo() === opcion" (click)="tipo.set(opcion)">{{ opcion }}</button> }</div></details>
     }
     @if (materiales().length > 1) {
-      <p class="kicker">Material</p>
-      <div class="chips">
+      <details class="filter-group"><summary><span>Material</span></summary><div class="chips">
         <button type="button" class="chip-btn" [class.on]="!material()" (click)="material.set('')">Todos</button>
         @for (opcion of materiales(); track opcion) {
           <button type="button" class="chip-btn" [class.on]="material() === opcion" (click)="material.set(opcion)">{{ opcion }}</button>
         }
-      </div>
+      </div></details>
     }
     @if (presentaciones().length > 1) {
-      <p class="kicker">Presentación</p>
-      <div class="chips">
+      <details class="filter-group"><summary><span>Presentación</span></summary><div class="chips">
         <button type="button" class="chip-btn" [class.on]="!presentacion()" (click)="presentacion.set('')">Todas</button>
         @for (opcion of presentaciones(); track opcion) {
           <button type="button" class="chip-btn" [class.on]="presentacion() === opcion" (click)="presentacion.set(opcion)">{{ opcion }}</button>
         }
-      </div>
+      </div></details>
     }
     @if (colores().length) {
-      <p class="kicker">Color</p>
-      <div class="chips">
+      <details class="filter-group"><summary><span>Color</span></summary><div class="chips">
         <button type="button" class="chip-btn" [class.on]="!color()" (click)="color.set('')">Todos</button>
         @for (opcion of colores(); track opcion) {
           <button type="button" class="chip-btn" [class.on]="color() === opcion" (click)="color.set(opcion)">{{ opcion }}</button>
         }
-      </div>
+      </div></details>
     }
     @if (espesores().length) {
-      <p class="kicker">Espesor</p>
-      <div class="chips">
+      <details class="filter-group"><summary><span>Espesor</span></summary><div class="chips">
         <button type="button" class="chip-btn" [class.on]="!espesor()" (click)="espesor.set('')">Todos</button>
         @for (mm of espesores(); track mm) {
           <button type="button" class="chip-btn" [class.on]="espesor() === mm" (click)="espesor.set(mm)">{{ mm }} mm</button>
         }
-      </div>
+      </div></details>
     }
     @if (hayFiltro()) {
       <button type="button" class="filtro-limpiar" (click)="limpiar()">Limpiar filtros</button>
     }
+    <button type="button" class="btn btn-primary mobile-filter-apply" (click)="filtrosAbiertos.set(false)">{{ visibles().length }} resultados · Cerrar filtros</button>
   </aside>
-  <div>
+  <div class="catalog-results">
+    <div class="catalog-results-head"><span>{{ visibles().length }} materiales</span><span>{{ filtrosActivos() }} filtros activos</span></div>
 @if (error()) { <p class="alert" role="alert">{{ error() }} <button type="button" class="btn btn-line btn-sm" (click)="reintentar()">Reintentar</button></p> }
 @if (cargando()) { <p class="muted">Cargando catálogo...</p> }
 @if (!cargando() && !error() && !visibles().length) { <div class="empty-state"><p class="kicker">Explora otras opciones</p><h2>No encontramos materiales con esos filtros.</h2><p>Prueba otro nombre o consulta todas las categorías.</p><button type="button" class="btn btn-line" (click)="limpiar()">Ver todos los productos</button></div> }

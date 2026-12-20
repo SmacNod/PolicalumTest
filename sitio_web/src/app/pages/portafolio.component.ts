@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnInit, effect, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CmsStore } from '../core/cms.store';
 import { ProyectoPublico } from '../core/models';
 import { PortalApi, cortePalabras, media, mensajeError, ritmoObra } from '../core/portal.api';
@@ -7,6 +8,7 @@ import { PortalApi, cortePalabras, media, mensajeError, ritmoObra } from '../cor
 @Component({
   selector: 'app-portafolio',
   standalone: true,
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './portafolio.component.html',
   styleUrls: ['./portafolio.component.css'],
 })
@@ -23,6 +25,14 @@ export class PortafolioComponent implements OnInit {
   readonly fotoIndice = signal(0);
   readonly breve = cortePalabras;
   readonly ritmo = ritmoObra;
+  readonly aplicaciones = [
+    { slug: 'cubiertas', numero: '01', titulo: 'Cubiertas y terrazas', texto: 'Protección solar, paso de luz y configuración de perfiles para áreas exteriores.', etiqueta: 'Cubiertas', imagen: '/images/premium-2027/hero-architectural-4k.webp' },
+    { slug: 'cierres', numero: '02', titulo: 'Fachadas y cierres', texto: 'Soluciones livianas que ordenan espacios, controlan vistas y mantienen luminosidad.', etiqueta: 'Cierres', imagen: '/images/premium-2027/applications-large.webp' },
+    { slug: 'iluminacion', numero: '03', titulo: 'Iluminación natural', texto: 'Selección de policarbonato por espesor, color y nivel de transparencia requerido.', etiqueta: 'Iluminación', imagen: '/images/premium-2027/material-solid-large.webp' },
+    { slug: 'industrial', numero: '04', titulo: 'Protección industrial', texto: 'Separaciones, estructuras, accesorios y materiales adaptados al uso del proyecto.', etiqueta: 'Industrial', imagen: '/images/premium-2027/service-precision-large.webp' },
+  ] as const;
+  readonly aplicacionActiva = signal(0);
+  readonly esAplicaciones = this.route?.snapshot.routeConfig?.path === 'aplicaciones';
 
   constructor() {
     effect(() => {
@@ -74,6 +84,16 @@ export class PortafolioComponent implements OnInit {
   amplia(indice: number): boolean {
     const ritmo = this.ritmo(indice);
     return ritmo === 'hero' || ritmo === 'ancha';
+  }
+
+  tituloColeccion(): string {
+    return this.esAplicaciones ? 'Aplicaciones posibles' : 'Proyectos realizados';
+  }
+
+  descripcionColeccion(): string {
+    return this.esAplicaciones
+      ? 'Elige el tipo de solución y explora referencias publicadas por POLICALUM.'
+      : 'Casos y obras publicadas desde el ERP. Revisa imágenes, contexto, materiales y detalles.';
   }
 
   abrir(obra: ProyectoPublico): void {

@@ -9,11 +9,17 @@ import { PortalApi, pen, mensajeError } from '../core/portal.api';
   selector: 'app-servicios',
   imports: [RouterLink],
   template: `
-    <section class="mvp-page-hero">
+    <section class="services-hero" data-tone="dark">
+      <div class="services-hero-image" aria-hidden="true"></div>
+      <div class="services-hero-shade" aria-hidden="true"></div>
       <div class="wrap">
         <span class="eyebrow">Servicios</span>
         <h1>Cada detalle,<br><em>a tu medida.</em></h1>
         <p>Corte, preparación, asesoría y coordinación de entrega para transformar ideas en espacios.</p>
+        <div class="services-hero-actions">
+          <a class="btn btn-primary" routerLink="/cotizar">Cotizar mi proyecto ↗</a>
+          <a class="btn btn-outline" routerLink="/materiales">Explorar materiales</a>
+        </div>
       </div>
     </section>
     <section class="service-numbers-section">
@@ -53,14 +59,22 @@ import { PortalApi, pen, mensajeError } from '../core/portal.api';
             <a class="btn btn-primary" routerLink="/contacto">Consultar disponibilidad →</a>
           </div>
         } @else if (servicios().length) {
-          <div class="services-grid">
+          <div class="services-premium-grid">
             @for (servicio of servicios(); track servicio.id; let i = $index) {
-              <article class="service-card">
+              <article class="service-premium-card" [class.active]="i === servicioActivo()" (click)="servicioActivo.set(i)">
                 <small class="service-index">0{{ i + 1 }}</small>
+                <div class="service-motion-art" [attr.data-service-art]="i % 4" aria-hidden="true">
+                  @switch (i % 4) {
+                    @case (0) { <span class="art-cut-a"></span><span class="art-cut-b"></span> }
+                    @case (1) { <span class="art-fraction f1"></span><span class="art-fraction f2"></span><span class="art-fraction f3"></span> }
+                    @case (2) { <span class="art-box"></span><span class="art-box side"></span> }
+                    @default { <span class="art-truck"></span><span class="art-road"></span> }
+                  }
+                </div>
                 <h3>{{ servicio.nombre }}</h3>
                 <p>{{ servicio.descripcion || 'Servicio publicado desde el ERP.' }}</p>
                 <p class="product-price">{{ pen(servicio.precio) }}</p>
-                <a routerLink="/cotizar">Solicitar servicio →</a>
+                <a routerLink="/cotizar">Consultar servicio ↗</a>
               </article>
             }
           </div>
@@ -80,6 +94,7 @@ export class ServiciosComponent implements OnInit {
   readonly categorias = signal<unknown[]>([]);
   readonly sedes = signal<unknown[]>([]);
   readonly productos = signal(0);
+  readonly servicioActivo = signal(0);
 
   constructor() {
     effect(() => {

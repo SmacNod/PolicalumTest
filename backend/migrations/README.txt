@@ -1,6 +1,8 @@
 DESPLIEGUE CMS 2027
 
-1. Aplicar 20261219_cms_publicaciones.sql contra PostgreSQL antes de desplegar el backend nuevo.
+1. Aplicar, en este orden, contra PostgreSQL antes de desplegar:
+   a. 20261219_cms_publicaciones.sql
+   b. 20261219_portafolio_persistente.sql
 2. Montar un disco/volumen persistente para el backend.
 3. Configurar POLICALUM_UPLOADS_BASE_PATH con la ruta absoluta del volumen.
 4. Configurar POLICALUM_UPLOADS_PERSISTENT=true.
@@ -48,3 +50,9 @@ versiones CMS y referencias públicas.
 Las plantillas WhatsApp deben estar creadas y aprobadas en Meta antes de habilitar
 WHATSAPP_ENABLED. Sin credenciales, ninguna integración se considera operativa:
 el backend rechaza inicio de pago o deja la comunicación pendiente sin inventar éxito.
+
+14. Verificación post-despliegue:
+    GET https://policalumtest.onrender.com/api/v1/public/integracion
+    Debe devolver contratoCms=2, portafolioMediosDedicados=true y uploadsPersistentes=true.
+    GET /api/v1/public/cms debe incluir ETag, revision, heroImagen, navegacion, footerGrupos y seoTitulo.
+    GET /api/v1/public/cms/eventos debe devolver text/event-stream.

@@ -35,4 +35,20 @@ describe('SEO publico', () => {
     seo.route('/catalogo', 'Catalogo | POLICALUM');
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow');
   });
+  it('publica un canonical estable para la ruta actual', () => {
+    seo.route('/materiales?categoria=alveolar', 'Materiales | POLICALUM');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${document.location.origin}/materiales`);
+  });
+  it('aplica titulo, descripción e imagen SEO publicados en el CMS', () => {
+    seo.site({
+      primaryColor: '#0D47A1', secondaryColor: '#fff', baseFontSize: 16, themeMode: 'aether',
+      aviso: '', avisoActivo: false,
+      seoTitulo: 'POLICALUM | Portada CMS',
+      seoDescripcion: 'Descripción publicada desde el ERP.',
+      seoImagen: '/uploads/compartir.webp',
+    }, '/');
+    expect(document.title).toBe('POLICALUM | Portada CMS');
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('Descripción publicada desde el ERP.');
+    expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toContain('compartir.webp');
+  });
 });

@@ -51,4 +51,12 @@ describe('ProductoComponent', () => {
 
     expect(api.producto).toHaveBeenCalledTimes(2);
   });
+
+  it('calculates a clear percentage for an offer badge', () => {
+    const component = Object.create(ProductoComponent.prototype) as ProductoComponent;
+    expect(component.descuento({
+      id:'p', nombre:'Oferta', precioPublico:75, precioLista:100,
+      disponible:true, destacado:false, esFraccionable:false, oferta:true, fracciones:[],
+    })).toBe(25);
+  });
 });

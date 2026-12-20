@@ -1,0 +1,52 @@
+<div class="legal-progress" aria-hidden="true"><span [style.width.%]="progreso()"></span></div>
+<header class="legal-immersive-hero">
+  <div class="wrap">
+    <span class="eyebrow">Documento POLICALUM</span>
+    <h1 data-motion-text>{{ titulo }}</h1>
+    <p>{{ introduccion }}</p>
+    <div class="legal-hero-actions">
+      <button type="button" class="btn btn-line" (click)="compacto.set(!compacto())">
+        {{ compacto() ? 'Lectura amplia' : 'Lectura compacta' }}
+      </button>
+      <a class="btn btn-primary" routerLink="/contacto">Hacer una consulta ↗</a>
+    </div>
+  </div>
+</header>
+
+<section class="legal-document section" [class.compact]="compacto()">
+  <div class="wrap legal-document-grid">
+    <aside class="legal-index">
+      <span class="eyebrow">En este documento</span>
+      <nav aria-label="Secciones del documento">
+        @for (bloque of bloques; track bloque.titulo; let i = $index) {
+          <button type="button" (click)="ir('legal-section-' + i)"><span>0{{ i + 1 }}</span>{{ bloque.titulo }}</button>
+        }
+      </nav>
+      <p>Este contenido se publica desde el CMS del ERP. Si está vacío, se muestra un borrador orientativo.</p>
+    </aside>
+
+    <article class="legal-copy">
+      <div class="legal-status">
+        <span>{{ texto.trim() ? 'Contenido publicado' : 'Borrador provisional' }}</span>
+        <strong>{{ tipo === 'privacidad' ? 'Datos y privacidad' : 'Condiciones comerciales' }}</strong>
+      </div>
+      @for (bloque of bloques; track bloque.titulo; let i = $index) {
+        <section class="legal-clause" [id]="'legal-section-' + i" data-clip="bottom">
+          <span>0{{ i + 1 }}</span>
+          <div>
+            <h2>{{ bloque.titulo }}</h2>
+            <p>{{ bloque.contenido }}</p>
+          </div>
+        </section>
+      }
+      <footer class="legal-note">
+        <h2>¿Necesitas aclarar algo?</h2>
+        <p>Escríbenos antes de completar una cotización o registrar un pedido. El equipo puede explicar cómo se aplica este documento a tu caso.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" routerLink="/contacto">Contactar a ventas</a>
+          <a class="btn btn-line" routerLink="/reclamaciones">Libro de reclamaciones</a>
+        </div>
+      </footer>
+    </article>
+  </div>
+</section>

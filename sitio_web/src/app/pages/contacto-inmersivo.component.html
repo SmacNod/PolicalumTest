@@ -1,8 +1,15 @@
-<section class="mvp-page-hero">
+<section class="contact-hero">
+  <div class="contact-hero-map" aria-hidden="true"></div>
+  <div class="contact-pulse p1" aria-hidden="true"></div>
+  <div class="contact-pulse p2" aria-hidden="true"></div>
   <div class="wrap">
     <span class="eyebrow">Cerca de tu proyecto</span>
     <h1>Atención desde<br><em>Trujillo.</em></h1>
     <p>Confirma sedes, contacto y disponibilidad antes de coordinar tu recojo, corte o despacho.</p>
+    <div class="contact-hero-stats">
+      <span><b>{{ sedes().length || '—' }}</b> sedes publicadas</span>
+      <span><b>{{ marca.empresa().telefono || '—' }}</b> atención comercial</span>
+    </div>
   </div>
 </section>
 
@@ -13,18 +20,40 @@
       <p>{{ marca.empresa().direccion || 'Coordinamos atención, recojo y despacho desde Trujillo.' }}</p>
     </div>
     @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
-    <div class="branch-grid">
+    <div class="branch-editorial">
       @for (sede of sedes(); track sede.id; let i = $index) {
-        <article class="branch-card">
-          <small>0{{ i + 1 }} / {{ sede.nombre }}</small>
-          <h3>{{ sede.nombre }}</h3>
-          <p class="branch-address">{{ sede.direccion || sede.ciudad || 'Consulta la dirección con ventas.' }}</p>
-          <p>{{ sede.telefono || 'Verifica disponibilidad, materiales y condiciones antes de acercarte.' }}</p>
-          <a [href]="mapa(sede)" target="_blank" rel="noopener">Ver ubicación ↗</a>
+        <article class="branch-feature" [class.reverse]="i % 2 === 1" [attr.data-contact-clip]="i % 2 ? 'right' : 'left'">
+          <div class="branch-info">
+            <span class="branch-index">0{{ i + 1 }} / {{ i === 0 ? 'Sede principal' : 'Punto de atención' }}</span>
+            <h3>{{ sede.nombre }}</h3>
+            <p class="branch-address">{{ sede.direccion || sede.ciudad || 'Consulta la dirección con ventas.' }}</p>
+            <div class="branch-facts">
+              @if (sede.ciudad) { <p><small>Ciudad</small><strong>{{ sede.ciudad }}</strong></p> }
+              @if (sede.telefono) { <p><small>Teléfono</small><a [href]="'tel:' + sede.telefono">{{ sede.telefono }}</a></p> }
+              <p><small>Atención</small><strong>{{ horarioSede(i) }}</strong></p>
+            </div>
+            <a class="btn btn-primary branch-route" [href]="mapa(sede)" target="_blank" rel="noopener">Cómo llegar ↗</a>
+          </div>
+          <div class="branch-map">
+            <iframe
+              [src]="mapaEmbebido(sede)"
+              [title]="'Mapa de ' + sede.nombre"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+            <span class="branch-map-label">{{ sede.nombre }} · Mapa interactivo</span>
+          </div>
         </article>
       }
       @if (!sedes().length && !error()) {
-        <article class="branch-card"><small>01 / SEDE PRINCIPAL</small><h3>POLICALUM · Trujillo</h3><p class="branch-address">{{ marca.empresa().direccion || 'Consulta nuestra sede comercial.' }}</p></article>
+        <article class="branch-feature">
+          <div class="branch-info">
+            <span class="branch-index">01 / Sede principal</span>
+            <h3>POLICALUM · Trujillo</h3>
+            <p class="branch-address">{{ marca.empresa().direccion || 'Consulta nuestra sede comercial.' }}</p>
+          </div>
+        </article>
       }
     </div>
   </div>
@@ -45,11 +74,11 @@
         ['¿Realizan envíos fuera de Trujillo?', 'Sí. Destino, costo y agencia se coordinan desde ventas con los datos de tu solicitud.'],
         ['¿Los precios y el stock son reales?', 'El catálogo público muestra la información publicada por el ERP; una cotización confirma condiciones vigentes.']
       ]; track item[0]; let i = $index) {
-        <div class="faq-item" [class.open]="abiertas().has(i)">
-          <button class="faq-question" type="button" [attr.aria-expanded]="abiertas().has(i)" (click)="alternarFaq(i)">
+        <div class="faq-item" [class.open]="abiertas().has(i)" data-motion-ignore>
+          <button class="faq-question" type="button" [attr.aria-expanded]="abiertas().has(i)" [attr.aria-controls]="'faq-answer-' + i" [id]="'faq-question-' + i" (click)="alternarFaq(i)">
             <span>{{ item[0] }}</span><span>+</span>
           </button>
-          <div class="faq-answer"><div><p>{{ item[1] }}</p></div></div>
+          <div class="faq-answer" [id]="'faq-answer-' + i" [attr.aria-labelledby]="'faq-question-' + i"><div><p>{{ item[1] }}</p></div></div>
         </div>
       }
     </div>

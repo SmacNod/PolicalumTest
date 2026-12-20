@@ -1,0 +1,45 @@
+:host{display:block;min-width:0;max-width:100%;overflow-x:clip}
+.legal-progress{position:fixed;z-index:500;left:0;right:0;top:0;height:3px;pointer-events:none;background:transparent}
+.legal-progress span{display:block;height:100%;background:#8eddeb;transition:width .08s linear}
+.legal-immersive-hero{position:relative;min-height:610px;display:flex;align-items:center;overflow:hidden;isolation:isolate;background:#0a2739;color:#fff}
+.legal-immersive-hero::before{content:"";position:absolute;z-index:-2;inset:-5%;background:linear-gradient(105deg,rgb(5 27 41 / 97%) 0 58%,rgb(5 27 41 / 65%)),url('/images/premium-2027/material-alveolar-large.webp') center/cover;transform:scale(1.03)}
+.legal-immersive-hero::after{content:"";position:absolute;z-index:-1;right:-100px;bottom:-160px;width:430px;height:430px;border:100px solid rgb(143 221 235 / 13%);transform:rotate(45deg)}
+.legal-immersive-hero .wrap{padding-block:90px}
+.legal-immersive-hero .eyebrow{color:#9be3f0}
+.legal-immersive-hero h1{max-width:1050px;margin:20px 0;color:#fff;font-size:clamp(4rem,7.5vw,8rem);line-height:.88;letter-spacing:-.075em}
+.legal-immersive-hero p{max-width:680px;color:#cadde5;font-size:16px;line-height:1.8}
+.legal-hero-actions{display:flex;gap:12px;margin-top:30px}
+.legal-hero-actions .btn-line{border-color:#6c98aa;color:#eaf7fa}
+.legal-hero-actions .btn-primary{background:#8eddeb;border-color:#8eddeb;color:#082638}
+.legal-document{background:#f4f8fa}
+.legal-document-grid{display:grid;grid-template-columns:.72fr 1.28fr;gap:clamp(35px,6vw,90px)}
+.legal-index{position:sticky;top:120px;align-self:start;padding-top:24px}
+.legal-index,.legal-index nav,.legal-copy{width:100%;min-width:0;max-width:100%}
+.legal-index nav{display:grid;margin-top:20px;border-top:1px solid #bdced7}
+.legal-index button{display:grid;grid-template-columns:32px 1fr;gap:12px;min-height:48px;padding:12px 0;border:0;border-bottom:1px solid #bdced7;background:none;color:#284d5f;text-align:left;font-size:12px;cursor:pointer;transition:color .2s,transform .2s}
+.legal-index button span{color:#087d9c;font-size:9px;font-weight:850}
+.legal-index button:hover{color:#075f78;transform:translateX(4px)}
+.legal-index p{margin-top:24px;color:#607885;font-size:11px;line-height:1.75}
+.legal-copy{min-width:0}
+.legal-status{display:flex;justify-content:space-between;gap:20px;margin-bottom:28px;padding:14px 0;border-block:1px solid #bdced7;color:#5f7785;font-size:9px;letter-spacing:.09em;text-transform:uppercase}
+.legal-status strong{color:#0b7795}
+.legal-clause{display:grid;grid-template-columns:45px 1fr;gap:24px;padding:42px 0;border-bottom:1px solid #c9d7de;scroll-margin-top:110px}
+.legal-clause>span{color:#087d9c;font-size:10px;font-weight:850}
+.legal-clause h2{margin:0 0 18px;color:#102f42;font-size:clamp(2rem,4vw,3.8rem);line-height:1;letter-spacing:-.055em}
+.legal-clause p{max-width:76ch;margin:0;color:#476472;white-space:pre-line;font-size:14px;line-height:1.9}
+.legal-document.compact .legal-clause{padding:28px 0}
+.legal-document.compact .legal-clause p{font-size:13px;line-height:1.75}
+.legal-note{margin-top:40px;padding:clamp(28px,4vw,48px);border:1px solid #aac2cf;background:#e7f3f6}
+.legal-note h2{margin:0 0 15px;color:#102f42;font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.055em}
+.legal-note p{max-width:650px;color:#4d6876;line-height:1.75}
+[data-tema="noche"] .legal-document{background:#0b2637}
+[data-tema="noche"] .legal-index button,[data-tema="noche"] .legal-status,[data-tema="noche"] .legal-clause p,[data-tema="noche"] .legal-index p{color:#bdd1da}
+[data-tema="noche"] .legal-clause h2,[data-tema="noche"] .legal-index button:hover{color:#f4f9fb}
+[data-tema="noche"] .legal-index nav,[data-tema="noche"] .legal-index button,[data-tema="noche"] .legal-status,[data-tema="noche"] .legal-clause{border-color:#3c5c6e}
+[data-tema="noche"] .legal-index button span,[data-tema="noche"] .legal-clause>span,[data-tema="noche"] .legal-status strong{color:#9be3f0}
+[data-tema="noche"] .legal-note{border-color:#47687a;background:#132f40}
+[data-tema="noche"] .legal-note h2{color:#fff}
+[data-tema="noche"] .legal-note p{color:#c7dbe3}
+@media(max-width:900px){.legal-document-grid{grid-template-columns:minmax(0,1fr)}.legal-index{position:relative;top:auto;width:100%}.legal-index nav{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.legal-index p{display:none}}
+@media(max-width:620px){.legal-immersive-hero{min-height:520px}.legal-immersive-hero h1{font-size:clamp(3.2rem,16vw,5rem)}.legal-hero-actions{display:grid}.legal-index nav{display:flex;width:100%;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory}.legal-index button{flex:0 0 min(170px,72vw);padding:12px;scroll-snap-align:start}.legal-clause{grid-template-columns:minmax(0,1fr);gap:10px;padding:32px 0}.legal-clause p{font-size:13px}.legal-note .hero-actions{display:grid}}
+@media(prefers-reduced-motion:reduce){.legal-progress span,.legal-index button{transition:none}}

@@ -11,11 +11,11 @@ import { VisorProductoComponent } from './visor-producto.component';
   template: `
     <article class="tile" [class.elegida]="enCarrito" [class.lista]="lista">
       <div class="tile-photo" [class.gira]="girando()">
-        <a [routerLink]="['/catalogo', producto.id]" [attr.aria-label]="producto.nombre" (click)="prepararTransicion($event)">
+        <a [routerLink]="['/catalogo', producto.id]" (click)="prepararTransicion($event)">
           <app-visor [src]="foto" [alt]="producto.nombre" [nombre]="producto.nombre" />
         </a>
         @if (producto.oferta) {
-          <span class="tile-badge oferta">Oferta</span>
+          <span class="tile-badge oferta">{{ descuento }}% OFF</span>
         } @else if (ultimas) {
           <span class="tile-badge bajo">Últimas unidades</span>
         } @else if (producto.destacado) {
@@ -123,6 +123,13 @@ export class FichaProductoComponent {
     const lista = Number(this.fraccionElegida ? this.fraccionElegida.precioLista : this.producto.precioLista);
     if (!this.producto.oferta || !(lista > Number(this.fraccionElegida?.precio ?? this.producto.precioPublico))) return '';
     return pen(lista);
+  }
+
+  get descuento(): number {
+    const lista = Number(this.producto.precioLista);
+    const actual = Number(this.fraccionElegida?.precio ?? this.producto.precioPublico);
+    if (!this.producto.oferta || !(lista > actual)) return 0;
+    return Math.round(((lista - actual) / lista) * 100);
   }
 
   get existencia(): string {

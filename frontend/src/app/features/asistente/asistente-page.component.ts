@@ -39,7 +39,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
               <span class="topbar-icon"><app-icon name="star" aria-hidden="true"></app-icon></span>
               <div><strong>PoliCalum Agente</strong><small>Asistente comercial</small></div>
             </div>
-            <button type="button" class="topbar-action" (click)="nuevaConversacion()"><app-icon name="plus" aria-hidden="true"></app-icon><span>Nuevo</span></button>
+            <button type="button" class="topbar-action" (click)="nuevaConversacion()" aria-label="Iniciar un nuevo chat"><app-icon name="plus" aria-hidden="true"></app-icon><span>Nuevo</span></button>
           </header>
           <app-asistente [pagina]="true"></app-asistente>
         </div>
@@ -55,7 +55,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
     .gemini-mark{display:grid;width:38px;height:38px;place-items:center;color:#fff;background:var(--color-primary);border-radius:11px;font-weight:700}
     .gemini-brand div{display:grid;gap:1px}.gemini-brand strong{font-size:.875rem}.gemini-brand small{color:var(--color-primary);font-size:.6875rem}
     .new-chat,.recent-chat,.topbar-action{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:8px;border-radius:10px;font-size:.8125rem;font-weight:600;cursor:pointer}
-    .new-chat{padding:0 13px;color:#fff;background:var(--color-primary);border:1px solid var(--color-primary)}
+    .new-chat{padding:0 13px;color:#fff;background:#075985;border:1px solid #075985}
     .sidebar-section{display:grid;gap:6px}.sidebar-section>p{margin:12px 8px 2px;color:var(--color-text-muted);font-size:.6875rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
     .recent{margin-top:4px}.recent-chat{width:100%;padding:0 10px;color:var(--color-text);background:var(--color-surface-solid);border:1px solid var(--color-border);text-align:left}
     .recent-chat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recent-chat app-icon{width:16px;height:16px;flex:none;color:var(--color-primary)}

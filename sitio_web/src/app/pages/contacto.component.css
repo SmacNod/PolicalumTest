@@ -1,0 +1,75 @@
+:host{display:block}
+.claim-hero{position:relative;min-height:610px;display:flex;align-items:center;overflow:hidden;isolation:isolate;background:#0a2638;color:#fff}
+.claim-grid{position:absolute;z-index:-2;inset:0;background:linear-gradient(90deg,rgb(8 28 42 / 96%) 0 62%,rgb(8 28 42 / 62%)),url('/images/premium-2027/service-precision-large.webp') center/cover}
+.claim-grid::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgb(139 220 240 / 9%) 1px,transparent 1px),linear-gradient(90deg,rgb(139 220 240 / 9%) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,#000,transparent)}
+.claim-hero .wrap{padding-block:95px}
+.claim-hero .eyebrow{color:#94dfec}
+.claim-hero h1{max-width:900px;margin:20px 0;color:#fff;font-size:clamp(3.7rem,7.5vw,8rem);line-height:.88;letter-spacing:-.075em}
+.claim-hero .wrap>p{max-width:640px;color:#cadde5;font-size:16px;line-height:1.8}
+.claim-trust{display:flex;gap:30px;margin-top:35px}
+.claim-trust span{color:#c7dde5;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.claim-trust b{margin-right:7px;color:#8eddeb}
+.claim-mascot{position:absolute;z-index:-1;right:4%;bottom:-28px;width:min(34vw,430px);filter:drop-shadow(0 35px 30px rgb(0 0 0 / 35%));animation:claim-mascot 4.5s ease-in-out infinite}
+@keyframes claim-mascot{50%{transform:translateY(-9px) rotate(1deg)}}
+.claim-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:clamp(35px,6vw,90px);background:#f4f8fa}
+.claim-guide{position:sticky;top:125px;align-self:start;padding:clamp(25px,3vw,42px);border:1px solid #bfd0d9;background:#eaf3f6}
+.claim-guide h2{margin:12px 0 28px;color:#102f42;font-size:clamp(2.5rem,4vw,4.2rem);line-height:.98;letter-spacing:-.06em}
+.claim-guide ol{margin:0;padding:0;list-style:none;border-top:1px solid #bfd0d9}
+.claim-guide li{display:grid;grid-template-columns:32px 1fr;gap:15px;padding:19px 0;border-bottom:1px solid #bfd0d9}
+.claim-guide li>span{color:#087d9c;font-size:10px;font-weight:850}
+.claim-guide b{color:#153a4d;font-size:13px}
+.claim-guide li p{margin:5px 0 0;color:#5a7380;font-size:11px;line-height:1.7}
+.claim-direct{display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:center;margin-top:25px;padding:15px;border:1px solid #a9c1cd;background:#fff}
+.claim-direct img{width:68px;height:68px}
+.claim-direct b{color:#0b7d9a}
+.claim-direct p{margin:4px 0 0;color:#526d7a;font-size:10px;line-height:1.6}
+.claim-contact-facts{display:grid;gap:9px;margin-top:20px}
+.claim-contact-facts a,.claim-contact-facts span{padding:8px 0;border-bottom:1px solid #c1d2da;color:#274d5f;font-size:11px;overflow-wrap:anywhere}
+.claim-form-column{min-width:0}
+.claim-form{padding:clamp(20px,4vw,46px);border:1px solid #b9cbd5;background:#fff;box-shadow:0 28px 70px rgb(11 45 64 / 8%)}
+.claim-form-head{display:flex;justify-content:space-between;gap:20px;padding-bottom:25px;border-bottom:1px solid #cbd9df;color:#163b4e;font-size:14px;font-weight:800}
+.claim-form-head small{color:#637d89;font-size:9px;font-weight:500;letter-spacing:.05em;text-align:right;text-transform:uppercase}
+.claim-type{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0 42px;padding:0;border:0}
+.claim-type label{display:block;min-height:110px;padding:17px;border:1px solid #b7cad4;background:#f8fbfc;color:#315466;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.claim-type label:hover{transform:translateY(-2px);border-color:#6da4b9}
+.claim-type label.selected{border-color:#0c7f9c;background:#edf9fb;box-shadow:inset 0 -4px #0c7f9c}
+.claim-type input{position:absolute;opacity:0;pointer-events:none}
+.claim-type strong,.claim-type span{display:block}
+.claim-type strong{color:#12374a;font-size:14px}
+.claim-type span{margin-top:7px;color:#657d89;font-size:10px;line-height:1.55}
+.claim-section-title{display:grid;grid-template-columns:34px 1fr;gap:12px;margin:35px 0 18px;padding-bottom:14px;border-bottom:1px solid #d2dde3}
+.claim-section-title>span{color:#0a7e9b;font-size:10px;font-weight:850}
+.claim-section-title h3{margin:0;color:#163b4d;font-size:1.1rem}
+.claim-section-title p{margin:4px 0 0;color:#687f8b;font-size:11px}
+.claim-form .field{margin-bottom:18px}
+.claim-form .input,.claim-form .textarea{border-radius:0;border-color:#9eb4c1;background:#fbfdfe;color:#153b4d}
+.claim-form .input:focus,.claim-form .textarea:focus{border-color:#0b7f9d;box-shadow:0 0 0 3px rgb(11 127 157 / 13%)}
+.claim-form .textarea{resize:vertical}
+.claim-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.claim-submit{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-top:25px;padding-top:24px;border-top:1px solid #cbd9e0}
+.claim-submit p{max-width:440px;margin:0;color:#647b87;font-size:10px;line-height:1.7}
+.claim-submit .btn{min-width:190px;min-height:50px;border-radius:0}
+.claim-success{min-height:620px;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding:clamp(35px,6vw,80px);border:1px solid #a9c3cf;background:#eaf6f9}
+.claim-success img{width:150px;height:150px;margin-bottom:25px}
+.claim-success h2{margin:12px 0;color:#102f42;font-size:clamp(3rem,5vw,5.5rem);line-height:.92;letter-spacing:-.07em}
+.claim-success p{max-width:560px;color:#4f6a78;line-height:1.8}
+.claim-success .btn{margin-top:20px;border-radius:0}
+:host-context([data-tema="noche"]) .claim-layout{background:#0b2637}
+:host-context([data-tema="noche"]) .claim-guide{border-color:#3e6072;background:#123346}
+:host-context([data-tema="noche"]) .claim-guide h2,:host-context([data-tema="noche"]) .claim-guide b,:host-context([data-tema="noche"]) .claim-section-title h3{color:#f1f8fa}
+:host-context([data-tema="noche"]) .claim-guide li p,:host-context([data-tema="noche"]) .claim-direct p{color:#c2d4dc}
+:host-context([data-tema="noche"]) .claim-guide ol,:host-context([data-tema="noche"]) .claim-guide li,:host-context([data-tema="noche"]) .claim-contact-facts a,:host-context([data-tema="noche"]) .claim-contact-facts span{border-color:#3e6072;color:#d4e5eb}
+:host-context([data-tema="noche"]) .claim-direct{border-color:#4a6b7d;background:#0c2636}
+:host-context([data-tema="noche"]) .claim-form{border-color:#416174;background:#132f40}
+:host-context([data-tema="noche"]) .claim-form-head,:host-context([data-tema="noche"]) .claim-type strong{color:#f1f8fa}
+:host-context([data-tema="noche"]) .claim-type label{border-color:#527083;background:#17394c}
+:host-context([data-tema="noche"]) .claim-type label.selected{background:#0f4054}
+:host-context([data-tema="noche"]) .claim-type span,:host-context([data-tema="noche"]) .claim-section-title p,:host-context([data-tema="noche"]) .claim-submit p,:host-context([data-tema="noche"]) .claim-form-head small{color:#bdd1da}
+:host-context([data-tema="noche"]) .claim-form .input,:host-context([data-tema="noche"]) .claim-form .textarea{border-color:#638496;background:#0b2536;color:#fff}
+:host-context([data-tema="noche"]) .claim-form label,:host-context([data-tema="noche"]) .claim-form .field>span{color:#dceaf0}
+:host-context([data-tema="noche"]) .claim-success{border-color:#496a7c;background:#153749}
+:host-context([data-tema="noche"]) .claim-success h2{color:#fff}
+:host-context([data-tema="noche"]) .claim-success p{color:#c6dae2}
+@media(max-width:900px){.claim-layout{grid-template-columns:1fr}.claim-guide{position:relative;top:auto}.claim-mascot{right:-8%;width:45vw;opacity:.48}.claim-type{grid-template-columns:1fr}.claim-submit{align-items:flex-start;flex-direction:column}}
+@media(max-width:620px){.claim-hero{min-height:560px}.claim-hero h1{font-size:clamp(3.2rem,15vw,5rem)}.claim-trust{display:grid;gap:10px}.claim-mascot{display:none}.claim-guide{padding:22px 18px}.claim-form{padding:20px 16px}.claim-pair{grid-template-columns:1fr}.claim-form-head{flex-direction:column}.claim-form-head small{text-align:left}.claim-submit .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.claim-mascot{animation:none}}

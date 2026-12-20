@@ -16,6 +16,7 @@ import { PwaInstallService } from './core/pwa-install.service';
 import { NotificacionesService } from './core/notificaciones.service';
 import { ClienteCuentaService } from './core/cliente-cuenta.service';
 import { MotionService } from './core/motion.service';
+import { ResponsiveExperienceService } from './core/responsive-experience.service';
 
 interface FraseVoz { transcript: string; }
 interface ResultadoVoz extends ArrayLike<FraseVoz> { isFinal: boolean; }
@@ -40,6 +41,10 @@ export class App implements OnDestroy {
   readonly carrito = inject(CarritoService);
   readonly marca = inject(EmpresaStore);
   readonly cms = inject(CmsStore);
+  readonly navegacionCms = computed(() =>
+    (this.cms.paquete()?.navegacion ?? []).filter((item) => item.visible).sort((a, b) => a.orden - b.orden));
+  readonly footerCms = computed(() =>
+    (this.cms.paquete()?.footerGrupos ?? []).sort((a, b) => a.orden - b.orden));
   readonly bannerVisible = computed(() => (this.cms.paquete()?.banner ?? '').split('·').map(texto => texto.trim()).filter(texto => !['Stock publicado desde el almacén', 'Cotización formal con RUC', 'Atención B2B desde Trujillo'].includes(texto)).join(' · '));
   readonly avisos = inject(AvisoService);
   readonly tema = inject(TemaService);
@@ -52,6 +57,7 @@ export class App implements OnDestroy {
   private readonly seo = inject(SeoService);
   private readonly zona = inject(NgZone);
   private readonly motion = inject(MotionService);
+  private readonly responsive = inject(ResponsiveExperienceService);
   private readonly navegacion: Subscription;
 
   readonly media = media;
@@ -69,6 +75,19 @@ export class App implements OnDestroy {
   private readonly alCambiarAncho = () => this.aplicarAncho();
   readonly preguntarCarrito = signal(false);
   readonly anio = new Date().getFullYear();
+  readonly redesPublicadas = computed(() => [
+    { nombre: 'Facebook', url: this.cms.paquete()?.facebook, clase: 'facebook' },
+    { nombre: 'Instagram', url: this.cms.paquete()?.instagram, clase: 'instagram' },
+    { nombre: 'LinkedIn', url: this.cms.paquete()?.linkedin, clase: 'linkedin' },
+    { nombre: 'YouTube', url: this.cms.paquete()?.youtube, clase: 'youtube' },
+  ].filter((item): item is typeof item & { url: string } => !!item.url?.trim()));
+
+  whatsappUrl(numero = this.marca.empresa().whatsapp || this.marca.empresa().telefono || ''): string {
+    const limpio = numero.replace(/\D/g, '');
+    if (!limpio) return '';
+    const peru = limpio.length === 9 ? `51${limpio}` : limpio;
+    return `https://wa.me/${peru}`;
+  }
   readonly ruta = signal(this.router.url);
   readonly cookiesPendientes = signal(localStorage.getItem('policalum-cookies') === null);
   readonly categorias = signal<CategoriaPublica[]>([]);
@@ -138,6 +157,7 @@ export class App implements OnDestroy {
   @ViewChild('caja') caja?: ElementRef<HTMLInputElement>;
 
   constructor() {
+    this.responsive.start();
     this.cuenta.restaurar().subscribe();
     this.zona.runOutsideAngular(() => {
       document.addEventListener('pointermove', this.alMoverPuntero, { passive: true });
@@ -180,6 +200,7 @@ export class App implements OnDestroy {
     this.preguntarCarrito.set(this.carrito.deOtroDia());
     effect(() => {
       const paquete = this.cms.paquete();
+      this.seo.site(paquete, this.ruta());
       const imagen = paquete?.avisoImagen;
       if (!paquete?.avisoActivo || !imagen) {
         this.modalAviso.set(false);

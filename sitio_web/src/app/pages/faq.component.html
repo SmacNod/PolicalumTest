@@ -1,0 +1,67 @@
+<section class="faq-hero">
+  <div class="wrap">
+    <span class="eyebrow">Centro de ayuda POLICALUM</span>
+    <h1 data-motion-text>Respuestas claras.<br>Decisiones mejor hechas.</h1>
+    <p>Materiales, stock, cortes, cotizaciones, instalación y envíos. Encuentra una respuesta antes de iniciar tu proyecto.</p>
+    <label class="faq-search">
+      <span>Buscar una respuesta</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" placeholder="Ej.: fracciones, stock, envío..." />
+    </label>
+  </div>
+  <div class="faq-hero-index" aria-hidden="true">{{ preguntas().length }} RESPUESTAS / ACTUALIZADAS</div>
+</section>
+
+<section class="faq-directory section">
+  <div class="wrap">
+    <div class="faq-filter-row" aria-label="Categorías de preguntas">
+      @for (item of categorias; track item) {
+        <button type="button" [class.active]="categoria() === item" (click)="elegirCategoria(item)">{{ item }}</button>
+      }
+    </div>
+    <div class="faq-summary" aria-live="polite">
+      <span>{{ filtradas().length }} {{ filtradas().length === 1 ? 'respuesta' : 'respuestas' }}</span>
+      @if (busqueda() || categoria() !== 'Todas') { <button type="button" (click)="limpiar()">Limpiar filtros</button> }
+    </div>
+
+    @if (filtradas().length) {
+      <div class="faq-collection">
+        <aside>
+          <span class="eyebrow">{{ categoria() === 'Todas' ? 'Guía completa' : categoria() }}</span>
+          <h2>Antes de<br>preguntar.</h2>
+          <p>Revisa material, medida, unidad, disponibilidad y lugar de entrega. Esos datos permiten una respuesta más precisa.</p>
+        </aside>
+        <div class="faq-answers">
+          @for (item of filtradas(); track item.pregunta; let i = $index) {
+            <article class="faq-answer-card" [class.open]="abierta() === i">
+              <button type="button" [attr.aria-expanded]="abierta() === i" [attr.aria-controls]="'faq-panel-' + i" (click)="abierta.set(abierta() === i ? null : i)">
+                <span class="faq-number">{{ (i + 1).toString().padStart(2, '0') }}</span>
+                <span class="faq-question-copy"><small>{{ item.categoria }}</small><strong>{{ item.pregunta }}</strong></span>
+                <span class="faq-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel" [id]="'faq-panel-' + i"><div><p>{{ item.respuesta }}</p></div></div>
+            </article>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="faq-empty" role="status">
+        <span>Sin coincidencias</span>
+        <h2>No encontramos esa respuesta.</h2>
+        <p>Prueba con palabras como “stock”, “corte”, “envío” o “cobertura”.</p>
+        <button class="btn btn-primary" type="button" (click)="limpiar()">Ver todas las preguntas</button>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="faq-contact section">
+  <div class="wrap">
+    <div><span class="eyebrow">Todavía falta algo</span><h2>Conversemos sobre<br>tu caso específico.</h2></div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" routerLink="/cotizar">Iniciar cotización ↗</a>
+      <a class="btn btn-line" routerLink="/materiales">Explorar materiales</a>
+      <a class="btn btn-line" routerLink="/contacto">Ver sedes y contacto</a>
+    </div>
+  </div>
+</section>

@@ -13,6 +13,8 @@ export class PwaInstallService {
   readonly instalando = signal(false);
   readonly instalado = signal(typeof window.matchMedia === 'function'
     && window.matchMedia('(display-mode: standalone)').matches);
+  readonly manual = signal(!this.instalado() && /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    && !navigator.userAgent.toLowerCase().includes('crios'));
 
   private readonly capturar = (evento: Event): void => {
     const instalacion = evento as InstallPrompt;
@@ -48,5 +50,9 @@ export class PwaInstallService {
     } finally {
       this.instalando.set(false);
     }
+  }
+
+  ocultarManual(): void {
+    this.manual.set(false);
   }
 }

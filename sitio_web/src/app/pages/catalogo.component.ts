@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -103,6 +103,7 @@ export class CatalogoComponent implements OnInit {
   readonly color = signal('');
   readonly espesor = signal('');
   readonly vistaLista = signal(localStorage.getItem('policalum-vista') === 'lista');
+  readonly filtrosAbiertos = signal(false);
   readonly cargando = signal(true);
   readonly descargandoCatalogo = signal(false);
   readonly errorCatalogo = signal('');
@@ -134,6 +135,15 @@ export class CatalogoComponent implements OnInit {
   readonly hayFiltro = computed(() =>
     this.vista() === 'ofertas' || this.soloStock() || this.soloDestacado() || this.soloCorte() || this.soloUltimas()
     || Boolean(this.tipo() || this.material() || this.presentacion() || this.color() || this.espesor()));
+  readonly filtrosActivos = computed(() => [
+    this.vista() === 'ofertas', this.soloStock(), this.soloDestacado(), this.soloCorte(),
+    this.soloUltimas(), !!this.tipo(), !!this.material(), !!this.presentacion(), !!this.color(), !!this.espesor(),
+  ].filter(Boolean).length);
+
+  @HostListener('document:keydown.escape')
+  cerrarFiltros(): void {
+    this.filtrosAbiertos.set(false);
+  }
 
   constructor() {
     effect(() => {

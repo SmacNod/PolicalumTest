@@ -135,6 +135,138 @@ button:focus-visible,summary:focus-visible,.file-picker:focus-within,input:focus
   }
 }
 
+/* Final chat layer: one stable geometry for full page and popup in every theme. */
+:host {
+  isolation:isolate;
+  color:var(--color-text);
+}
+.assistant-mascot {
+  overflow:hidden;
+  padding:4px;
+  background:linear-gradient(145deg,#dff9fc,#83d5e5)!important;
+  border:1px solid rgb(255 255 255 / 25%)!important;
+}
+.assistant-mascot img,
+.launcher-mascota,
+.welcome-mascot,
+.message-row .avatar img {
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain;
+}
+.launcher-mascota { width:46px; height:46px; }
+.welcome-mascot {
+  width:128px;
+  height:128px;
+  margin:0 auto 18px;
+  filter:drop-shadow(0 14px 18px rgb(7 43 57 / 20%));
+}
+.welcome { text-align:center; }
+.welcome .suggestions { text-align:left; }
+.message-row .avatar {
+  width:38px!important;
+  height:38px!important;
+  padding:3px;
+  background:#d9f5f9!important;
+}
+.message-row.assistant-row .avatar { box-shadow:0 5px 14px rgb(7 43 57 / 16%); }
+.message-row.user-row .avatar { width:32px!important; height:32px!important; padding:0; }
+.panel {
+  color:var(--color-text);
+  background:var(--color-surface-solid)!important;
+}
+.messages { background:var(--color-surface-solid); }
+.message-row .bubble { color:var(--color-text); }
+.message-row.assistant-row .bubble { background:transparent!important; color:var(--color-text)!important; }
+.message-row.assistant-row .bubble > strong { display:none; }
+.message-row.assistant-row app-respuesta-ia { color:var(--color-text)!important; }
+.thinking {
+  width:min(100%,820px);
+  margin-inline:auto;
+  color:var(--color-text-muted);
+}
+.composer {
+  background:color-mix(in srgb,var(--color-surface-solid) 96%,var(--color-primary) 4%);
+  color:var(--color-text);
+  box-shadow:0 -10px 30px rgb(7 27 41 / 8%);
+}
+.composer textarea {
+  color:var(--color-text)!important;
+  background:var(--color-input)!important;
+}
+.composer textarea::placeholder { color:var(--color-text-muted); opacity:1; }
+.preparacion,details { background:var(--color-surface-solid); color:var(--color-text); }
+
+:host(:not(.pagina)) .panel.panel-popup {
+  position:fixed!important;
+  inset:auto 20px 20px auto!important;
+  display:flex!important;
+  width:min(460px,calc(100vw - 32px))!important;
+  height:min(720px,calc(100dvh - 40px))!important;
+  min-height:0!important;
+  max-height:none!important;
+  border:1px solid var(--color-border)!important;
+  border-radius:18px!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background:var(--color-surface-solid)!important;
+  box-shadow:0 30px 90px rgb(4 18 29 / 42%)!important;
+}
+:host(:not(.pagina)) .panel.panel-popup.panel-expanded {
+  inset:18px!important;
+  width:auto!important;
+  height:auto!important;
+}
+
+:host(.pagina) {
+  min-height:0!important;
+  flex:1 1 auto!important;
+}
+:host(.pagina) .panel {
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  display:flex!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+:host(.pagina) .panel > header {
+  min-height:64px;
+  padding:12px 20px;
+  background:var(--color-surface-solid);
+}
+:host(.pagina) .messages {
+  display:block;
+  width:100%;
+  min-height:0;
+  max-height:none;
+  flex:1 1 auto;
+  padding:28px clamp(18px,5vw,52px) 20px;
+  background:var(--color-surface-solid);
+}
+:host(.pagina) .composer,
+:host(.pagina) .preparacion { flex:0 0 auto; }
+:host(.pagina) .composer { width:100%; max-width:100%; }
+
+@media (max-width:767px) {
+  :host(:not(.pagina)) .panel.panel-popup {
+    inset:0!important;
+    width:100vw!important;
+    height:100dvh!important;
+    border:0!important;
+    border-radius:0!important;
+  }
+  .welcome-mascot { width:104px; height:104px; }
+  :host(.pagina) .panel > header { padding:10px 12px; }
+  :host(.pagina) .messages { padding:18px 12px; }
+}
+
 
 /* Asistente IA · layout Gemini, página completa y popup. */
 :host(.pagina) {
