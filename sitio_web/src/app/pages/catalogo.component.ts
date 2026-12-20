@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -77,13 +77,14 @@ function esUltima(producto: ProductoPublico): boolean {
   imports: [FichaProductoComponent, RouterLink],
   templateUrl: './catalogo.component.html',
 })
-export class CatalogoComponent implements OnInit {
+export class CatalogoComponent implements OnInit, OnDestroy {
   private readonly api = inject(PortalApi);
   private readonly cms = inject(CmsStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private solicitud?: Subscription;
+  private overflowPrevio: string | null = null;
   readonly categorias = signal<CategoriaPublica[]>([]);
   readonly productos = signal<ProductoPublico[]>([]);
   readonly pagina = signal(0);
@@ -147,6 +148,15 @@ export class CatalogoComponent implements OnInit {
 
   constructor() {
     effect(() => {
+      const abierto = this.filtrosAbiertos();
+      if (abierto) {
+        if (this.overflowPrevio === null) this.overflowPrevio = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+      } else {
+        this.restaurarOverflow();
+      }
+    });
+    effect(() => {
       const secuencia = this.cms.cambiosPublicos();
       const invalidacion = this.cms.invalidacion?.();
       if (secuencia > 0 && (!invalidacion || this.cms.afecta('catalogo'))) {
@@ -158,6 +168,17 @@ export class CatalogoComponent implements OnInit {
       }
     });
   }
+  ngOnDestroy(): void {
+    this.restaurarOverflow();
+    this.solicitud?.unsubscribe();
+  }
+
+  private restaurarOverflow(): void {
+    if (this.overflowPrevio === null) return;
+    document.body.style.overflow = this.overflowPrevio;
+    this.overflowPrevio = null;
+  }
+
   readonly visibles = computed(() => {
     let lista = [...this.productos()];
     if (this.vista() === 'ofertas') lista = lista.filter((producto) => producto.oferta);

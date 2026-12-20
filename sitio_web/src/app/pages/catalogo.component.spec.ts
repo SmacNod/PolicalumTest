@@ -9,6 +9,7 @@ import { CatalogoComponent } from './catalogo.component';
 
 describe('CatalogoComponent', () => {
   afterEach(() => {
+    document.body.style.overflow = '';
     TestBed.resetTestingModule();
     localStorage.removeItem('policalum-vista');
   });
@@ -77,5 +78,30 @@ describe('CatalogoComponent', () => {
     c.tipo.set('Perfil');
     expect(c.visibles().map((item) => item.id)).toEqual(['2']);
     expect(c.filtrosAbiertos()).toBe(false);
+  });
+
+  it('bloquea el scroll del documento mientras el sidebar de filtros está abierto', () => {
+    const api = {
+      categorias: vi.fn(() => of([])),
+      productos: vi.fn(() => of({ content: [], totalPages: 0, totalElements: 0 })),
+      destacados: vi.fn(() => of([])),
+    };
+    document.body.style.overflow = 'auto';
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PortalApi, useValue: api },
+        { provide: CmsStore, useValue: { cambiosPublicos: signal(0) } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+      ],
+    });
+    const c = TestBed.runInInjectionContext(() => new CatalogoComponent());
+    c.filtrosAbiertos.set(true);
+    TestBed.flushEffects();
+    expect(document.body.style.overflow).toBe('hidden');
+
+    c.filtrosAbiertos.set(false);
+    TestBed.flushEffects();
+    expect(document.body.style.overflow).toBe('auto');
+    document.body.style.overflow = '';
   });
 });

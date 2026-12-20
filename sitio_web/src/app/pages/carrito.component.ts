@@ -1,4 +1,4 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AvisoCompraService } from '../core/aviso-compra.service';
@@ -8,7 +8,7 @@ import { LineaCarrito } from '../core/models';
 
 @Component({
   selector: 'app-carrito',
-  imports: [AsyncPipe, RouterLink],
+  imports: [AsyncPipe, DecimalPipe, RouterLink],
   templateUrl: './carrito.component.html',
 })
 export class CarritoComponent {

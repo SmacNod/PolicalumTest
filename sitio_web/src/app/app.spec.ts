@@ -263,10 +263,18 @@ describe('sitio', () => {
 
   it('expone las rutas legales y de seguimiento requeridas por el sitio', () => {
     const paths = routes.map((route) => route.path);
+    expect(paths).toContain('privacidad');
+    expect(paths).toContain('terminos');
     expect(paths).toContain('cookies');
     expect(paths).toContain('seguridad');
     expect(paths).toContain('cambios');
     expect(paths).toContain('seguimiento');
+  });
+
+  it('enlaza privacidad y términos desde el footer público', () => {
+    const { dom } = aplicacion();
+    expect(dom.querySelector('footer a[href="/privacidad"]')?.textContent).toContain('privacidad');
+    expect(dom.querySelector('footer a[href="/terminos"]')?.textContent).toContain('Términos');
   });
 
   it('solo marca el desplazamiento sin atenuar el chat abierto ni los lanzadores', () => {

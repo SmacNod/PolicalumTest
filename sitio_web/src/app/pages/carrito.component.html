@@ -1,58 +1,88 @@
-<section class="section page-intro">
-  <p class="kicker">Carrito</p>
-  <h1>Tu proyecto empieza aquí.</h1>
-  <p class="lead">Reúne tus materiales, revisa las cantidades y continúa a una cotización o al checkout validado por el ERP.</p>
-</section>
+<main class="cart-experience">
+  <section class="cart-hero" aria-labelledby="cart-title">
+    <div class="cart-hero-copy">
+      <div class="cart-eyebrow"><span class="cart-eyebrow-dot"></span> Espacio de selección · 01</div>
+      <h1 id="cart-title">Tu proyecto<br /><em>empieza aquí.</em></h1>
+      <p class="cart-hero-lead">Reúne tus materiales, revisa las cantidades y continúa a una cotización o al checkout validado por el ERP.</p>
+      <div class="cart-hero-meta" aria-label="Beneficios del carrito">
+        <span><b>01</b> Materiales trazables</span>
+        <span><b>02</b> Cantidades claras</span>
+        <span><b>03</b> Compra acompañada</span>
+      </div>
+    </div>
+    <div class="cart-hero-art" aria-hidden="true">
+      <div class="material-orbit orbit-one"></div>
+      <div class="material-orbit orbit-two"></div>
+      <div class="material-orbit orbit-three"></div>
+      <div class="material-slab slab-back"><span>POLICARBONATO</span></div>
+      <div class="material-slab slab-front"><span>POLICALUM</span></div>
+      <div class="cart-art-caption"><span>SELECCIÓN</span><strong>Tu obra, en capas.</strong></div>
+    </div>
+  </section>
 
-@if (carrito.lineas | async; as lineas) {
-  @if (!lineas.length) {
-    <div class="empty-state"><p class="kicker">El siguiente paso</p><h2>Hagamos espacio para tus ideas.</h2><p>Tu carrito está vacío. Encuentra planchas, perfiles y accesorios para comenzar.</p><a class="btn btn-primary" routerLink="/catalogo">Explorar materiales ↗</a></div>
-  } @else {
-    <div class="lines">
-      @for (linea of lineas; track $index) {
-        <article class="panel line" [attr.data-line-index]="$index">
-          @if (media(linea.imagenUrl); as imagen) {
-            <img class="thumb" [src]="imagen" [alt]="linea.nombre" />
-          } @else {
-            <div class="thumb"></div>
-          }
-          <div>
-            <strong>{{ linea.nombre }}</strong>
-            <p class="muted">{{ linea.fraccionNombre || linea.unidad }} · {{ pen(linea.precio) }}</p>
-            @if (linea.disponible === false) { <p class="stock-estado" role="status">Este producto ya no está disponible. Quítalo para continuar.</p> }
-            <input class="input qty" [attr.aria-label]="'Cantidad de ' + linea.nombre" type="number" min="0.0001" step="0.0001" [value]="linea.cantidad" (change)="carrito.cambiarCantidad($index, +$any($event.target).value)" />
-          </div>
-          <div>
-            <strong>{{ pen(linea.precio * linea.cantidad) }}</strong>
-            @if (porEliminar() === $index) {
-              <div class="remove-confirm" role="alert">
-                <p>¿Quitar {{ linea.nombre }} de la selección?</p>
-                <button type="button" class="btn btn-line btn-sm" (click)="cancelarEliminar()">Mantener producto</button>
-                <button type="button" class="btn btn-danger btn-sm" (click)="confirmarEliminar($index)">Eliminar producto</button>
-              </div>
-            } @else {
-              <button type="button" class="btn btn-line btn-sm btn-delete" (click)="pedirEliminar($index)">Quitar producto</button>
+  @if (carrito.lineas | async; as lineas) {
+    @if (!lineas.length) {
+      <section class="cart-empty-stage" aria-labelledby="empty-cart-title">
+        <div class="empty-index">02 <span>/ 02</span></div>
+        <div class="empty-visual" aria-hidden="true">
+          <div class="empty-visual-glow"></div>
+          <div class="empty-visual-frame frame-back"></div>
+          <div class="empty-visual-frame frame-mid"></div>
+          <div class="empty-visual-frame frame-front"><span>+</span></div>
+          <div class="empty-visual-line line-a"></div><div class="empty-visual-line line-b"></div>
+        </div>
+        <div class="empty-copy">
+          <p class="cart-eyebrow">El siguiente paso</p>
+          <h2 id="empty-cart-title">Hagamos espacio<br /><em>para tus ideas.</em></h2>
+          <p>Tu carrito está vacío. Encuentra planchas, perfiles y accesorios para comenzar una selección hecha para tu proyecto.</p>
+          <a class="btn btn-primary cart-primary-cta" routerLink="/catalogo"><span>Explorar materiales</span><b>↗</b></a>
+        </div>
+        <div class="empty-note"><span>POLICALUM / 2026</span><span>LISTO PARA CONSTRUIR</span></div>
+      </section>
+    } @else {
+      <section class="cart-filled-layout" aria-label="Materiales seleccionados">
+        <div class="cart-lines-column">
+          <div class="cart-section-heading"><div><p class="cart-eyebrow">Tu selección</p><h2>Materiales en espera.</h2></div><span>{{ lineas.length | number:'2.0-0' }} ítems</span></div>
+          <div class="lines">
+            @for (linea of lineas; track $index) {
+              <article class="panel line" [attr.data-line-index]="$index">
+                <div class="line-index">0{{ $index + 1 }}</div>
+                @if (media(linea.imagenUrl); as imagen) {
+                  <img class="thumb" [src]="imagen" [alt]="linea.nombre" />
+                } @else {
+                  <div class="thumb"><span>POLI</span></div>
+                }
+                <div class="line-copy">
+                  <strong>{{ linea.nombre }}</strong>
+                  <p class="muted">{{ linea.fraccionNombre || linea.unidad }} <i>·</i> {{ pen(linea.precio) }}</p>
+                  @if (linea.disponible === false) { <p class="stock-estado" role="status">Este producto ya no está disponible. Quítalo para continuar.</p> }
+                  <label class="qty-label">Cantidad <input class="input qty" [attr.aria-label]="'Cantidad de ' + linea.nombre" type="number" min="0.0001" step="0.0001" [value]="linea.cantidad" (change)="carrito.cambiarCantidad($index, +$any($event.target).value)" /></label>
+                </div>
+                <div class="line-price"><strong>{{ pen(linea.precio * linea.cantidad) }}</strong>
+                  @if (porEliminar() === $index) {
+                    <div class="remove-confirm" role="alert"><p>¿Quitar {{ linea.nombre }} de la selección?</p><button type="button" class="btn btn-line btn-sm" (click)="cancelarEliminar()">Mantener producto</button><button type="button" class="btn btn-danger btn-sm" (click)="confirmarEliminar($index)">Eliminar producto</button></div>
+                  } @else { <button type="button" class="btn btn-line btn-sm btn-delete" (click)="pedirEliminar($index)">Quitar producto</button> }
+                </div>
+              </article>
             }
           </div>
-        </article>
-      }
-    </div>
-    @if (carrito.total | async; as total) {
-      <div class="section-head cart-total-block" style="margin-top:1rem">
-        <h2>Total aproximado {{ pen(total) }}</h2>
-        <div class="hero-actions no-print">
-          <button type="button" class="btn btn-wa" (click)="compra.comprar(total)" [disabled]="compra.enviando() || hayNoDisponibles(lineas)">
-            {{ compra.enviando() ? 'Avisando a ventas…' : 'Comprar por WhatsApp' }}
-          </button>
-          @if (hayNoDisponibles(lineas)) {
-            <span class="btn btn-primary" aria-disabled="true">Solicitar cotización</span>
-          } @else {
-            <a class="btn btn-primary" routerLink="/cotizar">Solicitar cotización</a>
-            <a class="btn btn-dark" routerLink="/checkout">Comprar con Izipay</a>
-          }
         </div>
-        @if (compra.aviso()) { <p class="okbox">{{ compra.aviso() }}</p> }
-      </div>
+        @if (carrito.total | async; as total) {
+          <aside class="cart-summary" aria-label="Resumen del pedido">
+            <div class="summary-top"><span>RESUMEN / 03</span><span class="summary-pulse"></span></div>
+            <h2>Tu selección<br /><em>toma forma.</em></h2>
+            <div class="summary-rule"></div>
+            <div class="summary-total"><span>Total aproximado</span><strong>{{ pen(total) }}</strong></div>
+            <p class="summary-note">El total final puede variar según medidas, acabados y disponibilidad. Nuestro equipo validará cada detalle.</p>
+            <div class="hero-actions no-print cart-actions">
+              <button type="button" class="btn btn-wa" (click)="compra.comprar(total)" [disabled]="compra.enviando() || hayNoDisponibles(lineas)">{{ compra.enviando() ? 'Avisando a ventas…' : 'Comprar por WhatsApp' }}</button>
+              @if (hayNoDisponibles(lineas)) { <span class="btn btn-primary" aria-disabled="true">Solicitar cotización</span> } @else { <a class="btn btn-primary" routerLink="/cotizar">Solicitar cotización <b>↗</b></a><a class="btn btn-dark" routerLink="/checkout">Comprar con Izipay <b>↗</b></a> }
+            </div>
+            @if (compra.aviso()) { <p class="okbox">{{ compra.aviso() }}</p> }
+            <div class="summary-foot"><span>ERP VALIDADO</span><span>● SEGURO</span></div>
+          </aside>
+        }
+      </section>
     }
   }
-}
+</main>

@@ -94,10 +94,6 @@
     <a routerLink="/" (click)="alternarMenu()">Inicio</a>
     <a routerLink="/proceso" (click)="alternarMenu()">Cómo se construye</a>
     <a routerLink="/materiales" (click)="alternarMenu()">Materiales</a>
-    <a routerLink="/calculadora" (click)="alternarMenu()">Calculadora</a>
-    <a routerLink="/aplicaciones" (click)="alternarMenu()">Aplicaciones</a>
-    <a routerLink="/portafolio" (click)="alternarMenu()">Proyectos</a>
-    <a routerLink="/servicios" (click)="alternarMenu()">Servicios</a>
     <a routerLink="/cotizar" (click)="alternarMenu()">Cotizar proyecto</a>
     <a routerLink="/contacto" (click)="alternarMenu()">Contacto</a>
     }
@@ -212,6 +208,8 @@
         <a routerLink="/cotizar">Cotizaciones</a>
         <a routerLink="/faq">Preguntas frecuentes</a>
         <a routerLink="/reclamaciones">Contacto y reclamos</a>
+        <a routerLink="/privacidad">Política de privacidad</a>
+        <a routerLink="/terminos">Términos y condiciones</a>
         @if (cms.paquete()?.horarioSemana) { <span class="footer-contact">{{ cms.paquete()?.horarioSemana }}</span> }
         @if (cms.paquete()?.horarioSabado) { <span class="footer-contact">{{ cms.paquete()?.horarioSabado }}</span> }
         @if (marca.empresa().telefono) { <a [href]="'tel:' + marca.empresa().telefono">{{ marca.empresa().telefono }}</a> }

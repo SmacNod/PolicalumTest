@@ -67,7 +67,9 @@ button, a, .btn, .input, .select, .textarea { max-inline-size: 100%; }
   .branch-feature,
   .checkout-grid,
   .account-auth-grid { grid-template-columns:minmax(0,1fr); }
-  .catalogo > aside { position:relative; inset:auto; }
+  @media (min-width:768px) {
+    .catalogo > aside { position:relative; inset:auto; }
+  }
   .product-detail-media { position:relative; inset:auto; }
 }
 
@@ -270,10 +272,10 @@ html[data-experience="wide"] .section { padding-block:clamp(6rem,7vw,9rem); }
   dialog { max-width:calc(100vw - 1rem); }
   .modal,.dialogo,.visor-obra { max-height:calc(100dvh - 1rem); }
   .chat-panel { max-height:100dvh; }
-  .build-story { height:auto!important; min-height:0; }
-  .build-pin { position:relative!important; top:auto!important; height:auto!important; min-height:0!important; max-height:none!important; display:flex!important; flex-direction:column; }
-  .build-visual { flex:none; min-height:22rem; }
-  .build-copy { padding:2rem 1.25rem; }
+  .build-story { position:relative; height:auto!important; min-height:100svh; }
+  .build-pin { position:relative!important; top:auto!important; height:auto!important; min-height:100svh!important; max-height:none!important; display:block!important; }
+  .build-visual { position:absolute!important; inset:0; z-index:1; width:100%; height:100%; min-height:100svh; overflow:hidden; }
+  .build-copy { position:relative; z-index:4; display:flex; min-height:100svh; flex-direction:column; justify-content:flex-end; padding:clamp(10rem,38vh,18rem) 1.25rem 2.5rem; background:linear-gradient(180deg,transparent 12%,rgb(6 27 41 / 12%) 33%,rgb(6 27 41 / 84%) 61%,rgb(6 27 41 / 98%) 100%); }
   .build-story[data-render-mode="css"] #proceso-canvas { display:none!important; }
   .build-story[data-render-mode="css"] .process-static-model { display:block; position:absolute; z-index:3; inset:14% 8% 17%; perspective:600px; }
   .process-static-model .static-layer { position:absolute; left:5%; right:5%; height:42%; border:1px solid rgb(214 247 252 / 58%); transform:rotateX(58deg) rotateZ(-12deg); transition:transform .3s,opacity .3s; }
