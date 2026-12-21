@@ -1180,3 +1180,59 @@ El sitio ya no es una landing de una sola página ni una maqueta desconectada:
 - PWA permite instalación y uso web app.
 - El diseño conserva la estética inmersiva del HTML recibido.
 - El backend, PostgreSQL, inventario, precios y cotizaciones siguen como autoridad.
+
+13. INVENTARIO VERIFICADO Y CONTINUIDAD — 20/12/2026
+====================================================
+
+Rutas verificadas en sitio_web/src/app/app.routes.ts:
+Inicio (/), proceso, materiales, calculadora, aplicaciones y aplicaciones/:slug,
+catalogo y catalogo/:id, carrito, checkout, cotizar, servicios, portafolio,
+contacto, privacidad, terminos, envios, reclamaciones, nosotros, blog, garantia,
+faq, cookies, seguridad, cambios, seguimiento, cuenta, 500 y ruta comodín.
+Las rutas de carrito, checkout, cotizar, reclamaciones y seguimiento usan
+clienteGuard. Confirmar la ruta en el archivo fuente si se hacen cambios.
+
+Mapa por capas:
+- src/app/layout/: shell compartido, header, navegación, footer y componentes
+  persistentes según composición actual.
+- src/app/pages/: vistas de ruta y piezas visuales específicas.
+- src/app/shared/: componentes reutilizables.
+- src/app/core/: estado transversal, tema, motion, guardas y acceso a servicios.
+- src/mvp.css + src/styles.css + src/universal-responsive.css: capa global;
+  cada componente también puede tener hoja local.
+- service worker/PWA: configuración en angular.json, ngsw-config.json y providers.
+
+Átomos y patrones globales observados/documentados en este inventario:
+- botones y botones-icono, campos, selects, áreas de texto, enlaces, breadcrumb,
+  etiquetas, chips, estados, tarjetas, imágenes, paneles, drawers, diálogos,
+  avisos/toast, filtros, navegación, barra móvil, listados y estados vacíos.
+- El bronce/cobre es un acento secundario además del azul corporativo. Mantener
+  la orientación 60/30/10 como guía de composición y verificar contraste real.
+- Modo día/noche está basado en tokens y data-tema. Evitar reglas locales que
+  fuercen superficies claras u oscuras sin considerar el tema.
+- WhatsApp/contacto flotante conserva posición segura, tamaño táctil y no cubre
+  el CTA principal en móvil.
+
+Actualizaciones visuales registradas:
+- Checkout y seguimiento: hoja de estilo local, superficies por tema, pasos,
+  información y acciones con acento cobre moderado.
+- Blog y páginas de políticas/servicio: hero y bloques editoriales consistentes,
+  navegación contextual y estados con contraste por tema.
+- FAQ y aplicaciones: separadores cobre discretos.
+- Pruebas visuales secundarias: e2e/secondary-visual.spec.ts cubre rutas del grupo
+  informativo en día/noche y escritorio/móvil. Reporte detallado y límites en
+  AUDITORIA-INTEGRAL.md.
+
+Prototipo visual autónomo:
+- prototipos/mvp-sitio.html recorre 21 vistas representativas, ofrece navegación,
+  catálogo, detalle, acciones de lista, tema, menú móvil y footer de rutas.
+- Usa contenido conceptual y datos ilustrativos. No conecta CMS, ERP, stock,
+  cálculo de obra, pagos o servicios comerciales. No copiar datos de maqueta al
+  catálogo publicado.
+
+Control de mantenimiento:
+- Mantener este inventario y resumenPolicalum.txt sincronizados con cambios de ruta,
+  estilos transversales, tokens, PWA, navegación y componentes compartidos.
+- No retirar información comercial ni funcionalidad al documentar o pulir UI.
+- Antes de declarar contraste/responsive completo, ejecutar pruebas sobre las
+  vistas afectadas y registrar el alcance real, incluyendo lo que no se probó.

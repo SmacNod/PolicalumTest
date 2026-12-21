@@ -11,6 +11,7 @@
   --material-copper: #8a4b2a;
   --material-copper-soft: #f4e8df;
   --material-copper-ink: #ffffff;
+  --material-copper-on-dark: #f0b083;
   --bg: #f3f6fb;
   --paper: #ffffff;
   --paper-2: #eaf1f7;
@@ -35,6 +36,7 @@
   --brand-dark: #087eae;
   --brand-soft: rgb(31 162 214 / 12%);
   --interactive-hover: #086780;
+  --link-color: #075f78;
   --interactive: #087eae;
   --interactive-ink: #ffffff;
   --promo: #c62828;
@@ -66,6 +68,8 @@
   --payment-plin: #147c75;
   --payment-transfer: #243f76;
   --payment-agora: #16789d;
+  --scroll-thumb: #8a4b2a;
+  --scroll-track: #e7eef3;
 }
 [data-tema="noche"] {
   color-scheme: dark;
@@ -76,6 +80,7 @@
   --material-copper: #f0b083;
   --material-copper-soft: #422c22;
   --material-copper-ink: #071b29;
+  --material-copper-on-dark: #f0b083;
   --bg: #102538;
   --paper: #18384d;
   --paper-2: #1c4057;
@@ -100,6 +105,7 @@
   --brand-dark: #9ee8f6;
   --brand-soft: rgb(31 162 214 / 16%);
   --interactive-hover: #c5f4fa;
+  --link-color: #9be3f0;
   --interactive: #8eddeb;
   --interactive-ink: #082638;
   --promo: #ff8a80;
@@ -131,10 +137,17 @@
   --payment-plin: #69d3c7;
   --payment-transfer: #a4baff;
   --payment-agora: #72cbed;
+  --scroll-thumb: #f0b083;
+  --scroll-track: #102538;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+html { scrollbar-color: var(--scroll-thumb) var(--scroll-track); scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--scroll-track); }
+::-webkit-scrollbar-thumb { border: 2px solid var(--scroll-track); border-radius: 999px; background: var(--scroll-thumb); }
+::-webkit-scrollbar-thumb:hover { background: var(--interactive-hover); }
 html, body { min-height: 100%; }
 body {
   margin: 0;
@@ -148,6 +161,8 @@ body {
   transition: background-color .35s ease, color .35s ease;
 }
 a { color: inherit; text-decoration: none; }
+app-blog .journal > p > a { color: #075f78; text-decoration: underline; text-underline-offset: 3px; }
+[data-tema="noche"] app-blog .journal > p > a { color: #9be3f0; }
 img, video { max-width: 100%; display: block; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--accent);
@@ -815,7 +830,7 @@ dialog.visor-reel::backdrop { background: transparent; }
 .step-index { display: block; margin-bottom: 28px; color: var(--accent); font-size: .78rem; font-weight: 800; letter-spacing: .12em; }
 .mvp-steps h3 { margin-bottom: 8px; font-size: 1.08rem; }
 .mvp-steps p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
-.text-link { color: var(--accent); font-weight: 750; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.text-link { color: var(--link-color); font-weight: 750; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .text-link:hover { text-decoration-thickness: 2px; }
 .mapa-local { display: grid; gap: 10px; }
 .mapa-marco { overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--photo); min-height: 280px; }

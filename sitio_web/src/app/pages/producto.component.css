@@ -87,6 +87,7 @@
 .product-sku-select { display: grid; gap: .4rem; }
 .product-sku-select select { width: min(100%, 25rem); }
 .product-spec-list dd { overflow-wrap: anywhere; }
+.product-spec-list dt { color: var(--text-muted, var(--muted)); }
 .product-loading { padding-block: 2rem; }
 
 @media (max-width: 767px) {

@@ -37,6 +37,7 @@
       <a routerLink="/calculadora" routerLinkActive="active">Calculadora</a>
       <a routerLink="/servicios" routerLinkActive="active">Servicios</a>
       <a routerLink="/contacto" routerLinkActive="active">Contacto</a>
+      }
       <div class="nav-more">
         <button type="button" class="nav-more-button" (click)="alternarMas()"
           [attr.aria-expanded]="masSecciones()" aria-controls="mas-secciones" aria-label="Más secciones">
@@ -47,9 +48,11 @@
           <a routerLink="/aplicaciones" routerLinkActive="active" (click)="cerrarMas()"><span>Aplicaciones</span><small>Tipos de solución por uso</small></a>
           <a routerLink="/portafolio" routerLinkActive="active" (click)="cerrarMas()"><span>Proyectos</span><small>Obras y casos publicados</small></a>
           <a routerLink="/nosotros" routerLinkActive="active" (click)="cerrarMas()"><span>Nosotros</span><small>Conoce la empresa</small></a>
+          <a routerLink="/catalogo" routerLinkActive="active" (click)="cerrarMas()"><span>Catálogo</span><small>Explora productos y variantes</small></a>
+          <a routerLink="/blog" routerLinkActive="active" (click)="cerrarMas()"><span>Blog y obras</span><small>Ideas y proyectos publicados</small></a>
+          <a routerLink="/faq" routerLinkActive="active" (click)="cerrarMas()"><span>Preguntas frecuentes</span><small>Respuestas y orientación</small></a>
         </div>
       </div>
-      }
     </nav>
 
     <div class="head-actions">
@@ -212,6 +215,24 @@
           </div>
         }
       }
+      <div class="footer-col footer-pages">
+        <strong>Explorar el sitio</strong>
+        <a routerLink="/catalogo">Catálogo de productos</a>
+        <a routerLink="/carrito">Lista de cotización</a>
+        <a routerLink="/checkout">Finalizar pedido</a>
+        <a routerLink="/blog">Blog y obras</a>
+        <a routerLink="/seguimiento">Seguimiento</a>
+        <a routerLink="/envios">Envíos</a>
+        <a routerLink="/garantia">Garantía</a>
+        <a routerLink="/faq">Preguntas frecuentes</a>
+        <a routerLink="/cookies">Cookies</a>
+        <a routerLink="/seguridad">Seguridad</a>
+        <a routerLink="/cambios">Cambios y devoluciones</a>
+        <a routerLink="/aplicaciones/cubiertas">Cubiertas</a>
+        <a routerLink="/aplicaciones/cierres">Cierres</a>
+        <a routerLink="/aplicaciones/iluminacion">Iluminación</a>
+        <a routerLink="/aplicaciones/industrial">Aplicación industrial</a>
+      </div>
       <div class="footer-col">
         <strong>Empresa</strong>
         <a routerLink="/contacto">Sedes y atención</a>
@@ -223,7 +244,6 @@
         @if (cms.paquete()?.horarioSemana) { <span class="footer-contact">{{ cms.paquete()?.horarioSemana }}</span> }
         @if (cms.paquete()?.horarioSabado) { <span class="footer-contact">{{ cms.paquete()?.horarioSabado }}</span> }
         @if (marca.empresa().telefono) { <a [href]="'tel:' + marca.empresa().telefono">{{ marca.empresa().telefono }}</a> }
-        @if (cms.paquete()?.correoSoporte || marca.empresa().email; as correo) { <a [href]="'mailto:' + correo">{{ correo }}</a> }
       </div>
       <div class="footer-col footer-social">
         <strong>Comunidad</strong>

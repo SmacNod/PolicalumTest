@@ -230,6 +230,7 @@ export class Error500Component {}
 @Component({
   selector: 'app-blog',
   imports: [RouterLink],
+  styles: [':host .journal > p > .text-link { color: #075f78; } :host-context([data-tema="noche"]) .journal > p > .text-link { color: #9be3f0; }'],
   template: `
     <article class="section journal">
       <header class="page-intro">
@@ -248,7 +249,7 @@ export class Error500Component {}
           </article>
         }
       </div>
-      <p><a routerLink="/portafolio">Ver proyectos</a></p>
+      <p><a class="text-link" routerLink="/portafolio">Ver proyectos</a></p>
     </article>
   `,
 })

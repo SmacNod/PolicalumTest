@@ -36,8 +36,6 @@ button, a, .btn, .input, .select, .textarea { max-inline-size: 100%; }
 html:has(.catalog-filter-dialog:modal) { overflow:hidden; overscroll-behavior:none; }
 @media (min-width: 768px) {
   body:has(app-producto) .flotantes:not(:has(.chat-panel)) { bottom:6rem; }
-  body:has(app-producto) .whatsapp-wrap,
-  body:has(app-producto) .whatsapp-restore { display:none; }
 }
 .filtros.catalog-filter-dialog {
   position:fixed;

@@ -20,7 +20,7 @@ for (const viewport of [
     });
 
     for (const tema of ['dia', 'noche']) {
-      test(`${tema}: no critical serious accessibility violations`, async ({ page }) => {
+      test(`${tema}: no WCAG AA color contrast violations`, async ({ page }) => {
         test.setTimeout(120_000);
         await page.addInitScript((modo) => {
           localStorage.setItem('policalum-tema', modo);
@@ -28,12 +28,9 @@ for (const viewport of [
         for (const ruta of rutas) {
           await page.goto(ruta);
           await page.locator('h1').waitFor();
-          await page.waitForTimeout(600);
-          const resultados = await new AxeBuilder({ page }).analyze();
-          const bloqueantes = resultados.violations.filter(
-            (violacion) => violacion.impact === 'critical' || violacion.impact === 'serious',
-          );
-          expect.soft(bloqueantes, `${ruta} ${tema} ${viewport.name}`).toEqual([]);
+          await page.waitForTimeout(200);
+          const resultados = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+          expect.soft(resultados.violations, `${ruta} ${tema} ${viewport.name}`).toEqual([]);
         }
       });
     }

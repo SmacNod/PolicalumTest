@@ -1,0 +1,87 @@
+MAPA DE REFERENCIA POLICALUM
+Actualizado: 20/12/2026
+
+OBJETIVO
+Este archivo es el índice rápido para continuar el trabajo. Leerlo primero y abrir
+los inventarios detallados solo en las áreas que se vayan a cambiar.
+
+PROYECTOS
+- frontend/       ERP interno, cliente Angular. Inventario visual: frontend.txt
+- sitio_web/      Sitio público Angular PWA. Inventario visual: sitio_web.txt
+- backend/        API y servicios Spring Boot. Mantener contratos salvo necesidad
+                  demostrada. Este mapa se enfoca en las interfaces.
+- prototipos/     MVP visual autocontenido, HTML/CSS/JS sin dependencias externas.
+
+ERP — ACCESO RÁPIDO
+- Rutas: frontend/src/app/app.routes.ts y frontend/src/app/module.routes.ts
+- Layout: frontend/src/app/layout/ (sidebar, header, accesos rápidos y contenido)
+- Inicio: frontend/src/app/features/dashboard/pages/
+- Módulos: frontend/src/app/features/<módulo>/ (páginas, componentes y data-access)
+- Temas/tokens: revisar styles.css, estilos del layout y estilos propios del módulo.
+- Catálogo de 38 carpetas de módulo y descripción visual: frontend.txt, sección
+  “Inventario verificado”.
+- Prototipo: prototipos/mvp-erp.html. Es una maqueta navegable con datos ilustrativos,
+  no representa lecturas ni transacciones reales del ERP.
+
+SITIO WEB — ACCESO RÁPIDO
+- Rutas: sitio_web/src/app/app.routes.ts
+- Layout/shared: sitio_web/src/app/layout/ y sitio_web/src/app/shared/
+- Vistas: sitio_web/src/app/pages/
+- Estilos globales y movimiento: sitio_web/src/mvp.css y sitio_web/src/app/core/
+- Tokens de marca y modos: buscar variables --material-* y atributos data-tema.
+- PWA: configuración del service worker en sitio_web/ngsw-config.json y angular.json.
+- Inventario completo, componentes, rutas, estados y pruebas: sitio_web.txt.
+- Prototipo: prototipos/mvp-sitio.html. Es una propuesta navegable con contenido
+  demostrativo. No consulta CMS, inventario ni ERP.
+
+IDENTIDAD VISUAL ACTUAL
+- Marca: azul corporativo, azul profundo, blanco y neutros industriales.
+- Acento cálido: bronce/cobre para estados de selección, líneas, etiquetas y CTA
+  secundarios. Mantener contraste y no recolorear el logotipo.
+- Referencia de composición: 60% superficies/fondos, 30% azul/grafito y 10% acento
+  bronce. La proporción es orientativa y se aplica por composición, no como regla
+  de accesibilidad. Estados semánticos mantienen sus propios colores.
+- Soportar los modos claro y oscuro con tokens semánticos y preferencia persistida.
+- Movimiento sutil; respetar prefers-reduced-motion.
+
+CAMBIOS VISUALES RECIENTES
+- sitio_web: filtros de materiales en drawer superpuesto móvil, héroes/parallax
+  adaptables, contenidos de proceso y aplicaciones; estados claros/oscuros en
+  checkout, seguimiento, blog y páginas informativas.
+- sitio_web: foco de bronce reforzado en etiquetas, separadores y acentos, conservando
+  superficies y texto con contraste verificable.
+- sitio_web: nuevas pruebas visuales secundarias; reporte en
+  sitio_web/AUDITORIA-INTEGRAL.md.
+- ERP: los inventarios de módulos y componentes están descritos en frontend.txt.
+  El prototipo MVP resume su shell e inventario navegable, sin cambiar funciones.
+
+PROTOTIPOS MVP
+- prototipos/mvp-sitio.html: home, catálogo, detalle, filtros, cotización, checkout,
+  servicios, proyectos, proceso, calculadora, información y contacto.
+- prototipos/mvp-erp.html: dashboard, ventas, clientes, catálogo, stock, compras,
+  finanzas, RRHH, reportes, web, configuración y otros módulos.
+- Ambos incluyen navegación interactiva, tema claro/oscuro, diseño responsive y
+  notas de oportunidad. Las cifras y filas son explícitamente ilustrativas.
+
+VALIDACIÓN RECIENTE SITIO WEB
+- Pruebas e2e completas antes de los acentos finales: 104/104.
+- Pruebas unitarias: 86/86.
+- Pruebas visuales secundarias después de acentos: 4/4.
+- Compilación Angular correcta. Permanecen avisos de presupuesto CSS en hojas de
+  páginas grandes. Revisar AUDITORIA-INTEGRAL.md para alcance y limitaciones.
+- Las pruebas automatizadas no equivalen a ensayo en dispositivos físicos ni a
+  validación de operaciones contra el ERP en producción.
+
+REGLAS PARA MANTENER ESTE MAPA
+1. Si se cambia una ruta, módulo, layout, tema, componente global o prototipo,
+   actualizar este archivo y el inventario del proyecto afectado.
+2. No documentar datos ficticios como si fueran datos comerciales reales.
+3. No declarar una ruta o funcionalidad operativa solo porque exista una maqueta.
+4. Mantener los nombres de rutas y carpetas sincronizados con el código.
+5. Registrar pruebas ejecutadas y limitaciones observadas, con fecha.
+
+ORDEN RECOMENDADO PARA UNA IA FUTURA
+1. Leer resumenPolicalum.txt.
+2. Leer solo frontend.txt o sitio_web.txt según el alcance.
+3. Revisar el archivo fuente puntual y sus pruebas, sin recorrer dependencias.
+4. Cambiar implementación y mantener los dos inventarios y este mapa actualizados.

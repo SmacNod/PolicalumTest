@@ -1969,3 +1969,40 @@ Fuentes principales revisadas:
 - frontend/src/app/components/
 - frontend/src/styles.css
 - frontend/src/styles/
+
+16. INVENTARIO VERIFICADO — 20/12/2026
+=====================================
+
+Rutas y arquitectura verificadas contra el código actual:
+- Rutas raíz y autenticación: frontend/src/app/app.routes.ts.
+- Rutas de módulos y permisos ADMIN/OPERACION: frontend/src/app/module.routes.ts.
+- Módulos lazy-loaded: 33 entradas bajo modules/, además de inicio y notificaciones.
+- Las carpetas de features incluyen almacenes, asistente, auditoria,
+  catalogo-fracciones, categorias, clientes, compras, configuracion, continuidad,
+  cotizaciones, cuentas-por-pagar, dashboard, despachos, devoluciones,
+  elegir-sede, errores, facturacion-electronica, finanzas, gestor-web,
+  kardex, mensajes-web, movilidades, notificaciones, pedidos-web, perfil,
+  portafolio-web, preformas, productos, proveedores, reembolsos, reportes,
+  roles, rrhh, sedes, servicios, stock, turnos-caja, users y ventas.
+- Hay rutas de compatibilidad que redirigen URLs históricas a modules/.
+  La ruta concreta y los permisos deben confirmarse en module.routes.ts.
+
+Dashboard, archivos observados:
+- dashboard-page.component.ts: entrada/ruteo del dashboard.
+- dashboard-admin-page.component.{ts,html,css}: vista de administración.
+- multifuncional-dashboard.component.{ts,html,css}: vista operativa.
+- dashboard-date-range.ts: rango de fechas.
+- dashboard/pages/data-access/mi-dia.api.ts: consulta de datos del resumen diario.
+- El contenido, métricas y disponibilidad dependen del rol y API. No documentar
+  valores de ejemplo de prototipos como cifras reales.
+
+MVP de referencia:
+- prototipos/mvp-erp.html resume el shell y ofrece navegación visual a grupos de
+  módulos, filtros básicos, tabla de muestra, tema y menú móvil.
+- Prototipo autónomo y demostrativo. No altera módulos, permisos ni persistencia
+  del ERP. No sustituye las vistas reales.
+
+Decisiones y próximos cambios de documentación:
+- Cada nueva vista, subruta o átomo compartido se debe registrar aquí cuando cambie.
+- Para describir interacciones específicas, complementar con el componente fuente,
+  su plantilla, hoja de estilos y pruebas. El archivo general no reemplaza el código.
