@@ -35,7 +35,7 @@ describe('Asistente flotante del sitio', () => {
     const fixture = crearAsistente();
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(root.querySelector('.launcher-mascota')?.getAttribute('src')).toBe('/mascota/pali-ayuda.png');
+    expect(root.querySelector('.launcher-mascota')?.getAttribute('src')).toBe('/mascota/pali-ayuda.webp');
     expect(root.querySelector('.launcher-dismiss')?.getAttribute('aria-label')).toBe('Ocultar el asistente');
     expect(root.querySelector('.flotantes')?.classList.contains('flotantes-horizontal')).toBe(true);
 
@@ -92,8 +92,8 @@ describe('Asistente flotante del sitio', () => {
     const root = fixture.nativeElement as HTMLElement;
     const panel = root.querySelector('.chat-panel') as HTMLElement | null;
     expect(panel).not.toBeNull();
-    expect(root.querySelector('.chat-mascota')?.getAttribute('src')).toBe('/mascota/pali-ayuda.png');
-    expect(root.querySelector('.chat-welcome img')?.getAttribute('src')).toBe('/mascota/pali-bienvenida.png');
+    expect(root.querySelector('.chat-mascota')?.getAttribute('src')).toBe('/mascota/pali-ayuda.webp');
+    expect(root.querySelector('.chat-welcome img')?.getAttribute('src')).toBe('/mascota/pali-bienvenida.webp');
     expect(panel?.hasAttribute('hidden')).toBe(false);
     expect(root.querySelector('.chat-opciones')).not.toBeNull();
     fixture.destroy();

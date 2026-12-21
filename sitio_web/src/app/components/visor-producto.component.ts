@@ -10,7 +10,8 @@ import { Component, Input, signal } from '@angular/core';
   `,
   template: `
     @if (src && fallida() !== src) {
-      <img [src]="src" [alt]="alt" loading="lazy" decoding="async" (error)="fallida.set(src)" />
+      <img [src]="src" [alt]="alt" [attr.loading]="prioridad ? 'eager' : 'lazy'"
+        [attr.fetchpriority]="prioridad ? 'high' : 'auto'" decoding="async" (error)="fallida.set(src)" />
     } @else {
       <div class="sin-foto">
       <svg class="visor" viewBox="0 0 320 240" aria-hidden="true">
@@ -43,6 +44,7 @@ export class VisorProductoComponent {
   @Input() src: string | null = null;
   @Input() alt = 'Producto';
   @Input() nombre = '';
+  @Input() prioridad = false;
   readonly fallida = signal<string | null>(null);
 
   get tipo(): 'placa' | 'perfil' | 'accesorio' {

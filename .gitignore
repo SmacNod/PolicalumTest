@@ -12,6 +12,8 @@ build/
 coverage/
 frontend/test-results/
 frontend/playwright-report/
+sitio_web/test-results/
+sitio_web/playwright-report/
 frontend/.lighthouseci/
 __pycache__/
 *.log

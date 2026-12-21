@@ -101,6 +101,12 @@
     <a routerLink="/contacto" (click)="alternarMenu()">Contacto</a>
     }
     <a routerLink="/cuenta" (click)="alternarMenu()">{{ cuenta.sesion() ? 'Mi cuenta' : 'Iniciar sesión' }}</a>
+    <button class="mobile-theme-toggle" type="button" (click)="tema.alternar()"
+      [attr.aria-label]="tema.modo() === 'noche' ? 'Usar tema claro' : 'Usar tema oscuro'"
+      [attr.aria-pressed]="tema.modo() === 'noche'">
+      <span>{{ tema.modo() === 'noche' ? 'Tema oscuro activo' : 'Activar tema oscuro' }}</span>
+      <span aria-hidden="true">{{ tema.modo() === 'noche' ? '☼' : '☾' }}</span>
+    </button>
   </div>
 </nav>
 </header>

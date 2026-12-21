@@ -6,7 +6,8 @@ import { homedir } from 'node:os';
 const windowsChrome = process.platform === 'win32'
   ? join(homedir(), 'AppData', 'Local', 'ms-playwright', 'chromium-1260', 'chrome-win64', 'chrome.exe')
   : '';
-const executablePath = windowsChrome && existsSync(windowsChrome) ? windowsChrome : undefined;
+const executablePath = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE']
+  || (windowsChrome && existsSync(windowsChrome) ? windowsChrome : undefined);
 
 export default defineConfig({
   testDir: './e2e',
@@ -14,15 +15,15 @@ export default defineConfig({
   workers: 1,
   timeout: 45_000,
   use: {
-    baseURL: 'http://127.0.0.1:4202',
+    baseURL: 'http://127.0.0.1:4301',
     launchOptions: executablePath ? { executablePath } : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'npm start -- --host 127.0.0.1 --port 4202',
-    url: 'http://127.0.0.1:4202',
-    reuseExistingServer: true,
+    command: 'npm start -- --configuration development --host 127.0.0.1 --port 4301',
+    url: 'http://127.0.0.1:4301',
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

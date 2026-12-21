@@ -16,6 +16,7 @@ export class MotionService {
   private layoutObserver?: ResizeObserver;
   private page?: Element;
   private scheduled = 0;
+  private layoutScheduled = 0;
   private revealed = new WeakSet<Element>();
   private imaged = new WeakSet<Element>();
   private counted = new WeakSet<Element>();
@@ -42,7 +43,14 @@ export class MotionService {
       if (root.style.getPropertyValue('--viewport-chrome') !== alto) root.style.setProperty('--viewport-chrome', alto);
     };
     medir();
-    this.layoutObserver = new ResizeObserver(medir);
+    const programarMedicion = (): void => {
+      if (this.layoutScheduled) return;
+      this.layoutScheduled = requestAnimationFrame(() => {
+        this.layoutScheduled = 0;
+        medir();
+      });
+    };
+    this.layoutObserver = new ResizeObserver(programarMedicion);
     this.layoutObserver.observe(document.body);
     acciones.forEach((barra) => this.layoutObserver?.observe(barra));
 
@@ -97,6 +105,8 @@ export class MotionService {
   }
 
   dispose(): void {
+    if (this.layoutScheduled) cancelAnimationFrame(this.layoutScheduled);
+    this.layoutScheduled = 0;
     this.layoutObserver?.disconnect();
     this.media?.revert();
     this.media = undefined;

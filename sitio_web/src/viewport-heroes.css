@@ -147,9 +147,22 @@
 }
 
 @media (max-width: 767px) {
+  .pwa-install-banner { gap:8px; padding:6px 10px; font-size:10px; }
+  .pwa-install-banner > span { min-width:0; }
+  .pwa-install-banner .btn { min-height:36px; padding-inline:10px; white-space:normal; }
+  .flotantes { gap:0; }
+  .whatsapp-wrap,.whatsapp-restore { display:none; }
+  .launcher-wrap,.flotante.chat.launcher { width:48px; height:48px; }
+  .launcher-mascota { width:42px; height:42px; }
+  .mvp-stage .home-premium-hero[data-viewport-hero] .hero-live-card { margin-inline-end:3.75rem; }
   .mvp-stage [data-viewport-hero] h1 { font-size: clamp(2.05rem, 10vw, 4.3rem); }
   .mvp-stage [data-viewport-hero] > :is(.wrap, .proceso-intro) { padding-block: clamp(1.75rem, 7vw, 3.5rem); }
-  .mvp-stage .home-premium-hero[data-viewport-hero] > .hero-layout { padding-block: 2rem 1.5rem; }
+  .mvp-stage .home-premium-hero[data-viewport-hero] > .hero-layout { padding-block: 1.25rem .75rem; }
+  .home-premium-hero[data-viewport-hero] .hero-actions { gap:.5rem; margin-top:1rem; }
+  .home-premium-hero[data-viewport-hero] .hero-lead { font-size:13px; line-height:1.5; }
+  .home-premium-hero[data-viewport-hero] .hero-live-card { padding:14px; }
+  .home-premium-hero[data-viewport-hero] .hero-live-card > strong { margin-block:12px 7px; }
+  .home-premium-hero[data-viewport-hero] .hero-live-grid { margin-block:8px; padding-block:8px; }
   .home-premium-hero[data-viewport-hero] .hero-bottom-inner { min-height: 0; padding-block: .75rem; }
   .calculator-intro .calculator-intro-note { display: none; }
   .services-hero { --hero-image: url('/images/premium-2027/service-precision-small.webp'); }
@@ -190,7 +203,7 @@
 }
 
 @keyframes filtro-entrada {
-  from { opacity: .74; }
+  from { opacity: 1; transform: translateX(-.5rem); }
 }
 
 @keyframes filtro-fondo {

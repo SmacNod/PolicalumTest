@@ -119,7 +119,7 @@ app-hero-cinematic { display:block; }
 .contact .panel,.quote-grid .panel { padding:clamp(22px,3vw,36px); }.field { gap:8px; }.field > span { font-size:13px; font-weight:650; }
 .legal { border-radius:24px; background:var(--paper); }.legal h1 { padding-bottom:28px; margin-bottom:32px; border-bottom:1px solid var(--line); font-size:clamp(2rem,4vw,3.5rem); }.legal p { margin-block:20px; }.legal a { text-decoration:underline; text-underline-offset:4px; }.legal p > strong { display:block; margin-bottom:8px; }
 .faq-item { border-bottom:1px solid var(--line); padding:20px 0; }.faq-item summary { cursor:pointer; font-weight:650; padding:8px 28px 8px 0; }.faq-item summary:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }.faq-item[open] summary { color:var(--accent); }
-.journal .tile { padding:26px; }.journal > p:last-child a { display:inline-flex; padding:12px 0; color:var(--accent); }
+.journal .tile { padding:26px; }.journal > p:last-child a { display:inline-flex; padding:12px 0; color:var(--text-strong); text-decoration:underline; text-underline-offset:3px; }
 .materiales .reel { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; padding:4px; overflow:visible; }
 .materiales .reel-item { min-width:0; height:auto; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:18px; background:var(--paper); color:var(--ink); box-shadow:none; transition:border-color .2s ease; text-align:left; }
 .materiales .reel-item > img,.materiales .reel-item > video { width:100%; height:300px; object-fit:cover; object-position:center; background:var(--soft); }
