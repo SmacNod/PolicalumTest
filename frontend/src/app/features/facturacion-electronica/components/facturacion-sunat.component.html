@@ -94,8 +94,9 @@
           <label>Adelanto recibido
             <select [(ngModel)]="anticipoId" [disabled]="ocupado || cargando">
               <option value="">Selecciona el pago</option>
-              <option *ngFor="let anticipo of datos.anticipos" [value]="anticipo.id">
+              <option *ngFor="let anticipo of datos.anticipos" [value]="anticipo.id" [disabled]="plazoBloqueado(anticipo.plazo)">
                 {{ anticipo.referencia }} · {{ anticipo.tipo }} · {{ anticipo.monto | pen }}
+                {{ etiquetaPlazo(anticipo.plazo) }}
               </option>
             </select>
           </label>
@@ -106,15 +107,17 @@
       </section>
 
       <section class="sunat-section" *ngIf="operable && datos.habilitada && sedeActiva">
-        <h3>Emitir comprobante de venta</h3>
-        <p class="sunat-note" *ngIf="!datos.ventas.length && !cargando">No hay ventas recientes disponibles para emitir.</p>
+        <h3>Ventas pendientes de emisión</h3>
+        <p class="sunat-note" *ngIf="!datos.ventas.length && !cargando">No hay ventas pendientes de emitir.</p>
+        <p class="sunat-note" *ngIf="datos.ventas.length">Emite por el flujo ordinario durante la fecha de venta en Perú. Las operaciones vencidas requieren regularización contable.</p>
         <div class="fiscal-controls" *ngIf="datos.ventas.length">
           <label>
             Venta
             <select #venta [value]="ventaId" [disabled]="ocupado || cargando" (change)="ventaId = venta.value">
               <option value="">Selecciona una venta</option>
-              <option *ngFor="let opcion of datos.ventas" [value]="opcion.id" [disabled]="opcion.requiereAnticipos">
+              <option *ngFor="let opcion of datos.ventas" [value]="opcion.id" [disabled]="opcion.requiereAnticipos || plazoBloqueado(opcion.plazo)">
                 {{ opcion.referencia }} · {{ opcion.tipo }} · {{ opcion.monto | pen }}
+                {{ etiquetaPlazo(opcion.plazo) }}
                 {{ opcion.requiereAnticipos ? " · Requiere adelantos fiscales aceptados" : "" }}
               </option>
             </select>
@@ -123,6 +126,44 @@
             Emitir comprobante
           </button>
         </div>
+      </section>
+
+      <section class="sunat-section" *ngIf="operable && datos.habilitada && datos.puedeRegularizar && sedeActiva">
+        <h3>Emisión extemporánea</h3>
+        <p class="sunat-note">Se emite con la fecha actual y se conserva la fecha original de la operación. La revisión del período tributario queda pendiente para el contador.</p>
+        <p *ngIf="!ventasVencidas.length && !anticiposVencidos.length" class="sunat-note">No hay operaciones vencidas disponibles para regularizar.</p>
+        <div class="fiscal-controls" *ngIf="ventasVencidas.length || anticiposVencidos.length">
+          <label>Operación vencida
+            <select [(ngModel)]="regularizacionId" [disabled]="ocupado || cargando">
+              <option value="">Selecciona una operación</option>
+              <optgroup label="Ventas" *ngIf="ventasVencidas.length">
+                <option *ngFor="let venta of ventasVencidas" [value]="'VENTA:' + venta.id">{{ venta.referencia }} · {{ venta.tipo }} · {{ venta.monto | pen }} · {{ venta.plazo?.fechaOperacion }}</option>
+              </optgroup>
+              <optgroup label="Adelantos" *ngIf="anticiposVencidos.length">
+                <option *ngFor="let anticipo of anticiposVencidos" [value]="'ANTICIPO:' + anticipo.id">{{ anticipo.referencia }} · {{ anticipo.tipo }} · {{ anticipo.monto | pen }} · {{ anticipo.plazo?.fechaOperacion }}</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Motivo de la emisión tardía
+            <input type="text" maxlength="500" [(ngModel)]="motivoRegularizacion" [disabled]="ocupado || cargando" required>
+          </label>
+          <button type="button" class="btn btn-primary" (click)="regularizar()" [disabled]="!regularizacionId || !motivoRegularizacion.trim() || ocupado || cargando">Emitir y registrar para revisión</button>
+        </div>
+      </section>
+
+      <section class="sunat-section" *ngIf="operable && datos.puedeRegularizar && datos.regularizacionesPendientes?.length">
+        <h3>Regularizaciones pendientes de revisión contable</h3>
+        <ul class="fiscal-history">
+          <li *ngFor="let row of datos.regularizacionesPendientes">
+            <strong>{{ row.referencia }} · {{ row.tipo }} · {{ row.monto | pen }}</strong>
+            <p>Operación: {{ row.regularizacion?.fechaOperacion }} · Emisión: {{ row.fechaEmision }} · Período: {{ row.regularizacion?.periodoTributario }}</p>
+            <p>{{ row.regularizacion?.motivo }} · {{ estados[row.estado] }} · Revisión contable pendiente</p>
+            <div class="fiscal-controls">
+              <button *ngIf="row.estado === 'INCIERTO' || row.evidencias.length < 3" type="button" class="btn btn-ghost btn-sm" [disabled]="!datos.habilitada || ocupado || cargando" (click)="consultar(row)">Consultar resultado</button>
+              <button *ngFor="let formato of row.evidencias" type="button" class="btn btn-ghost btn-sm" [disabled]="ocupado" (click)="descargar(row, formato)">Descargar {{ formato | uppercase }}</button>
+            </div>
+          </li>
+        </ul>
       </section>
 
       <section class="sunat-section" *ngIf="operable && datos.habilitada && datos.notas?.length">
@@ -192,7 +233,8 @@
           <ul *ngIf="datos.historial.length" class="fiscal-history">
             <li *ngFor="let row of datos.historial">
               <strong>{{ row.referencia }} · {{ row.tipo }}{{ row.pagoAnticipoId ? " de adelanto" : "" }} · {{ row.monto | pen }}</strong>
-              <p *ngIf="row.ambiente === 'SANDBOX'">Pruebas Lucode · Sin validez tributaria</p>
+              <p *ngIf="row.ambiente === 'SANDBOX'">Pruebas Lucode · Las evidencias pueden ser archivos de ejemplo, sin validez tributaria.</p>
+              <p *ngIf="row.fechaLimiteRemision && row.estado === 'INCIERTO'">Límite de remisión individual según fecha fiscal reservada: {{ row.fechaLimiteRemision }}. Consulta el resultado.</p>
               <p><strong>{{ estados[row.estado] }}</strong> · {{ row.mensaje }}</p>
               <div class="fiscal-controls" *ngIf="operable">
                 <button *ngIf="row.estado === 'INCIERTO' || row.evidencias.length < 3" type="button" class="btn btn-ghost btn-sm"

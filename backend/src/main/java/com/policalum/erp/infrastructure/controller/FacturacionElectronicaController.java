@@ -6,6 +6,8 @@ import com.policalum.erp.application.service.FacturacionElectronicaService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
@@ -37,6 +39,12 @@ public class FacturacionElectronicaController {
         return service.panel(auth.getName(), sedeId);
     }
 
+    @GetMapping("/estado-pos")
+    @PreAuthorize(LEER)
+    public FacturacionElectronicaService.EstadoPos estadoPos(Authentication auth, @RequestParam UUID sedeId) {
+        return service.estadoPos(auth.getName(), sedeId);
+    }
+
     @PostMapping("/emitir")
     @PreAuthorize(EMITIR)
     public Comprobante emitir(Authentication auth, @Valid @RequestBody Emision solicitud) {
@@ -47,6 +55,18 @@ public class FacturacionElectronicaController {
     @PreAuthorize(EMITIR)
     public Comprobante emitirAnticipo(Authentication auth, @Valid @RequestBody EmisionAnticipo solicitud) {
         return service.emitirAnticipo(auth.getName(), solicitud.pagoId());
+    }
+
+    @PostMapping("/regularizar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante regularizarVenta(Authentication auth, @Valid @RequestBody RegularizacionVenta solicitud) {
+        return service.regularizarVenta(auth.getName(), solicitud.ventaId(), solicitud.motivo());
+    }
+
+    @PostMapping("/anticipos/regularizar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante regularizarAnticipo(Authentication auth, @Valid @RequestBody RegularizacionAnticipo solicitud) {
+        return service.regularizarAnticipo(auth.getName(), solicitud.pagoId(), solicitud.motivo());
     }
 
     @PostMapping("/anticipos/notas-credito/emitir")
@@ -93,5 +113,7 @@ public class FacturacionElectronicaController {
 
     public record Emision(@NotNull UUID ventaId) {}
     public record EmisionAnticipo(@NotNull UUID pagoId) {}
+    public record RegularizacionVenta(@NotNull UUID ventaId, @NotBlank @Size(max = 500) String motivo) {}
+    public record RegularizacionAnticipo(@NotNull UUID pagoId, @NotBlank @Size(max = 500) String motivo) {}
     public record EmisionNota(@NotNull UUID ventaId, UUID devolucionId) {}
 }

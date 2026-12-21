@@ -130,10 +130,10 @@ Respuestas de error comunes: **401** usuario inactivo · **403** sin token, toke
 | Despachos | GET | `/api/v1/despachos/repartidor/{userId}` | ✅ | ✅ |  |
 | Despachos | GET | `/api/v1/despachos/seguimiento/{codigo}` | ✅ | ✅ |  |
 | Despachos | GET | `/api/v1/despachos/{id}` | ✅ | ✅ |  |
-| Despachos | POST | `/api/v1/despachos/{id}/asignar-repartidor` | ✅ | ✅ |  |
-| Despachos | PATCH | `/api/v1/despachos/{id}/estado` | ✅ | ✅ |  |
+| Despachos | POST | `/api/v1/despachos/{id}/asignar-repartidor` | ✅ | ❌ | Solo administrador |
+| Despachos | PATCH | `/api/v1/despachos/{id}/estado` | ✅ | ❌ | Solo administrador |
 | Despachos | GET | `/api/v1/despachos/{id}/evidencia` | ✅ | ✅ |  |
-| Despachos | POST | `/api/v1/despachos/{id}/evidencia` | ✅ | ✅ |  |
+| Despachos | POST | `/api/v1/despachos/{id}/evidencia` | ✅ | ❌ | Solo administrador, registra la entrega |
 
 ### Movilidad
 

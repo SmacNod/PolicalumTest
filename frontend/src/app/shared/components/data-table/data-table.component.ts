@@ -17,7 +17,6 @@ import { ColumnDef } from '../../models/ui.models';
 import { FechaPipe, NumeroPipe, PenPipe } from '../../pipes/format.pipes';
 import { displayText, readPath } from '../../utils/feedback';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
-import { LoaderComponent } from '../loader/loader.component';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { PaymentMethodComponent } from '../payment-method/payment-method.component';
 
@@ -31,7 +30,6 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
     FechaPipe,
     NumeroPipe,
     EmptyStateComponent,
-    LoaderComponent,
     PaginationComponent,
     PaymentMethodComponent
   ],
@@ -473,9 +471,21 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
       </ng-template>
 
       <!-- CARGANDO -->
-      <app-loader
-        *ngIf="loading && !rows.length && !error"
-      ></app-loader>
+      <div *ngIf="loading && !rows.length && !error" aria-busy="true" aria-label="Cargando registros">
+        <div class="table-scroll desktop-table">
+          <table class="table">
+            <thead><tr><th *ngFor="let column of columns" [style.width]="column.width">{{ column.label }}</th><th *ngIf="actions">Acciones</th></tr></thead>
+            <tbody aria-hidden="true">
+              <tr *ngFor="let row of skeletonRows"><td *ngFor="let column of columns"><span class="operational-skeleton cell-skeleton"></span></td><td *ngIf="actions"><span class="operational-skeleton cell-skeleton"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="mobileMode !== 'matrix'" class="mobile-table mobile-card-table" aria-hidden="true">
+          <article *ngFor="let row of skeletonRows" class="mobile-record">
+            <div class="mobile-record-summary"><span class="operational-skeleton cell-skeleton"></span><span class="operational-skeleton cell-skeleton"></span><span class="operational-skeleton cell-skeleton"></span></div>
+          </article>
+        </div>
+      </div>
 
       <!-- SIN REGISTROS -->
       <app-empty-state
@@ -502,6 +512,7 @@ import { PaymentMethodComponent } from '../payment-method/payment-method.compone
   `
 })
 export class DataTableComponent {
+  get skeletonRows(): number[] { return Array.from({ length: Math.max(1, Math.min(this.size, 20)) }, (_, i) => i); }
 
   @Input() columns: ColumnDef[] = [];
   @Input() rows: unknown[] = [];

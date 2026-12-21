@@ -258,12 +258,13 @@
         </app-form-field>
 
         <app-form-field
+          *ngIf="linea.controls.productoId.value"
           label="Fracción"
           [inputId]="'pre-fra-' + i">
 
           <app-select
             [inputId]="'pre-fra-' + i"
-            [options]="fracciones"
+            [options]="fraccionesPara(linea.controls.productoId.value)"
             placeholder="Seleccionar fracción"
             formControlName="fraccionId">
           </app-select>
@@ -441,6 +442,12 @@
 
   <form class="form-grid" [formGroup]="confirmarForm">
 
+    <p *ngIf="cargandoConfirmacion" class="span-2" role="status">Consultando cliente y sede…</p>
+    <p *ngIf="!cargandoConfirmacion && receptorConfirmacion" class="span-2 text-sm">
+      Receptor: {{ receptorConfirmacion.nombre }} · {{ receptorConfirmacion.tipoDocumento }} {{ receptorConfirmacion.numeroDocumento }}
+    </p>
+    <p *ngIf="!cargandoConfirmacion && errorReceptor" class="span-2 alert" role="alert">{{ errorReceptor }}</p>
+
     <app-form-field
       *ngIf="!modoAdelanto"
       label="Almacén"
@@ -535,7 +542,7 @@
       type="button"
       class="btn btn-primary"
       (click)="modoAdelanto ? registrarAdelanto() : confirmarVenta()"
-      [disabled]="guardando || !turnoLocal">
+      [disabled]="guardando || cargandoConfirmacion || !!errorReceptor || !turnoLocal">
       {{ guardando ? 'Registrando…' : modoAdelanto ? 'Registrar adelanto' : 'Confirmar venta' }}
     </button>
   </div>

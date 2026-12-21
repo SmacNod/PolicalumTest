@@ -23,15 +23,7 @@ interface Reconocimiento {
     <div *ngIf="!pagina && !abierto" class="launcher-dock" [class.launcher-collapsed]="lanzadorOculto">
       <ng-container *ngIf="!lanzadorOculto; else restaurarLanzador">
         <button class="launcher" type="button" (click)="cambiarAbierto(true)" [attr.aria-expanded]="abierto" aria-controls="asistente-panel" aria-label="Abrir Asistente IA">
-          <svg class="launcher-mascota" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-            <path d="M10 19 13 9h22l3 10" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
-            <path d="M7 19h34v4H7z" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
-            <rect x="10" y="20" width="28" height="23" rx="8" fill="#f4f8fc" stroke="#173b5b" stroke-width="2"/>
-            <rect x="14" y="25" width="20" height="12" rx="5" fill="#25c8d1"/>
-            <circle cx="20" cy="31" r="1.8" fill="#123d59"/><circle cx="28" cy="31" r="1.8" fill="#123d59"/>
-            <path d="M21 35h6" fill="none" stroke="#123d59" stroke-linecap="round" stroke-width="1.7"/>
-            <path d="M24 20v-3m-7 25h14" fill="none" stroke="#173b5b" stroke-linecap="round" stroke-width="2"/>
-          </svg>
+          <img class="launcher-mascota" src="/mascota-policalum.svg" alt="" />
         </button>
         <button class="launcher-dismiss" type="button" (click)="ocultarLanzador()" aria-label="Ocultar el botón flotante de IA"><span aria-hidden="true">×</span></button>
       </ng-container>
@@ -41,7 +33,7 @@ interface Reconocimiento {
     </div>
     <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" [class.panel-popup]="!pagina" [class.panel-expanded]="ampliado && !pagina" role="dialog" aria-label="Asistente del ERP">
       <header>
-        <div class="brand-icon" aria-hidden="true">✦</div>
+        <div class="brand-icon assistant-mascot" aria-hidden="true"><img src="/mascota-policalum.svg" alt="" /></div>
         <div><span class="eyebrow">POLICALUM · ASISTENTE IA</span><strong>¿En qué puedo ayudarte?</strong><small>Tu apoyo para inventario y gestión comercial</small></div>
         <div *ngIf="!pagina" class="panel-controls">
           <button class="panel-expand" type="button" (click)="alternarAmpliado()" [attr.aria-pressed]="ampliado" [attr.aria-label]="ampliado ? 'Reducir el asistente' : 'Ampliar el asistente'" [title]="ampliado ? 'Reducir' : 'Abrir en grande'">
@@ -52,8 +44,8 @@ interface Reconocimiento {
         </div>
       </header>
       <div #mensajesViewport class="messages" [scrollTop]="desfasado ? mensajesViewport.scrollTop : mensajesViewport.scrollHeight" (scroll)="actualizarSeguimiento(mensajesViewport)" role="log" aria-label="Historial de conversación" aria-live="polite" aria-relevant="additions">
-        <div *ngIf="!mensajes.length" class="welcome"><span class="welcome-icon">✦</span><h2>Hola, estoy aquí para ayudarte</h2><p>Consulta tu información comercial o prepara una cotización con datos del ERP.</p><div class="suggestions"><button type="button" (click)="texto = 'Muéstrame las cotizaciones pendientes'">Cotizaciones pendientes <span>↗</span></button><button type="button" (click)="texto = 'Consulta el stock del producto ' ">Consultar stock <span>↗</span></button><button type="button" (click)="texto = 'Ayúdame a preparar una cotización'">Preparar cotización <span>↗</span></button><button type="button" (click)="texto='Biblioteca '">Buscar en documentos internos <span>↗</span></button></div></div>
-        <div *ngFor="let item of mensajes" class="message-row" [class.user-row]="item.usuario" [class.assistant-row]="!item.usuario"><span class="avatar">{{ item.usuario ? 'TÚ' : '✦' }}</span><div class="bubble"><strong>{{ item.usuario ? 'Tú' : 'Asistente' }}</strong><app-respuesta-ia [texto]="item.texto"></app-respuesta-ia></div></div>
+        <div *ngIf="!mensajes.length" class="welcome"><img class="welcome-mascot" src="/mascota-policalum.svg" alt="" /><h2>Hola, soy Pali</h2><p>Consulta tu información comercial, productos o documentos y prepara una cotización con datos del ERP.</p><div class="suggestions"><button type="button" (click)="texto = 'Muéstrame las cotizaciones pendientes'">Cotizaciones pendientes <span>↗</span></button><button type="button" (click)="texto = 'Consulta el stock del producto ' ">Consultar stock <span>↗</span></button><button type="button" (click)="texto = 'Ayúdame a preparar una cotización'">Preparar cotización <span>↗</span></button><button type="button" (click)="texto='Biblioteca '">Buscar en documentos internos <span>↗</span></button></div></div>
+        <div *ngFor="let item of mensajes" class="message-row" [class.user-row]="item.usuario" [class.assistant-row]="!item.usuario"><span class="avatar"><ng-container *ngIf="item.usuario; else paliAvatar">TÚ</ng-container><ng-template #paliAvatar><img src="/mascota-policalum.svg" alt="" /></ng-template></span><div class="bubble"><strong>{{ item.usuario ? 'Tú' : 'Pali' }}</strong><app-respuesta-ia [texto]="item.texto"></app-respuesta-ia></div></div>
         <div *ngIf="cargando" class="thinking" role="status" aria-label="El asistente está escribiendo">
           <span>El asistente está escribiendo</span>
           <span class="typing-indicator" aria-hidden="true"><i></i><i></i><i></i></span>

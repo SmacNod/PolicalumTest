@@ -6,7 +6,15 @@ export interface FraccionPublica {
   precioLista?: number;
 }
 
-export interface ProductoPublico {
+export interface FamiliaCatalogoPublica {
+  id: string;
+  nombre: string;
+  referencia?: string;
+  descripcion?: string;
+  imagenUrl?: string;
+}
+
+export interface VarianteCatalogoPublica {
   id: string;
   nombre: string;
   descripcion?: string;
@@ -23,6 +31,17 @@ export interface ProductoPublico {
   oferta?: boolean;
   stock?: number;
   fracciones: FraccionPublica[];
+  familia?: FamiliaCatalogoPublica;
+  modelo?: string;
+  atributos?: Record<string, string>;
+  imagenes?: string[];
+  fichaTecnicaUrl?: string;
+  precioVisible?: boolean;
+}
+
+export interface ProductoPublico extends VarianteCatalogoPublica {
+  // Cada variante es un SKU público completo y conserva su identificador comercial.
+  variantes?: VarianteCatalogoPublica[];
 }
 
 export interface ServicioPublico {
@@ -36,6 +55,7 @@ export interface CategoriaPublica {
   id: string;
   nombre: string;
   slug: string;
+  imagenUrl?: string;
 }
 
 export interface SedePublica {
@@ -144,4 +164,31 @@ export interface CotizacionCreada {
 export interface ContactoCreado {
   id: string;
   estado: string;
+}
+
+export interface PedidoWeb {
+  id: string;
+  numero: string;
+  sedeId: string;
+  estadoPedido: string;
+  estadoPago: string;
+  estadoInventario: string;
+  estadoDespacho: string;
+  estadoComprobante: string;
+  subtotal: number;
+  igv: number;
+  despacho: number;
+  total: number;
+  reservaExpira: string;
+  createdAt: string;
+  lineas: Array<{
+    productoId: string; fraccionId?: string; productoNombre: string; fraccionNombre?: string;
+    unidad: string; cantidad: number; precioUnitario: number; subtotal: number;
+  }>;
+}
+
+export interface CoberturaResponse {
+  productoId: string; productoNombre: string; planchas: number; filas: number; columnas: number;
+  orientacion: string; areaSolicitadaMetros: number; areaCubiertaMetros: number;
+  mermaEstimadaPorcentaje: number; subtotalReferencial: number; estimacion: boolean;
 }

@@ -1,6 +1,7 @@
 package com.policalum.erp.infrastructure.facturacion.lucode;
 
 import com.policalum.erp.application.service.SunatFacturacionClient.Datos;
+import com.policalum.erp.application.service.IdentificacionFiscal;
 import com.policalum.erp.application.service.SunatFacturacionClient.Linea;
 import com.policalum.erp.application.service.SunatFacturacionClient.Solicitud;
 import java.math.BigDecimal;
@@ -41,14 +42,7 @@ final class LucodeComprobanteJson {
         }
         boolean nota = "NOTA_CREDITO".equals(solicitud.tipo());
         boolean factura = "FACTURA".equals(solicitud.tipo()) || nota && "FACTURA".equals(datos.nota().tipoOriginal());
-        String tipoDocumento = factura ? "6" : "1";
-        String documento = datos.documento();
-        if (!((factura ? "RUC" : "DNI").equals(datos.tipoDocumento()))
-                || documento == null || !documento.matches(factura ? "[0-9]{11}" : "[0-9]{8}")
-                || datos.receptor() == null || datos.receptor().isBlank()) {
-            throw new IllegalArgumentException(factura ? "La factura requiere identificación RUC y nombre del receptor."
-                    : "La boleta requiere identificación DNI y nombre del receptor.");
-        }
+        boolean identificado = IdentificacionFiscal.validar(factura, datos.receptor(), datos.tipoDocumento(), datos.documento(), datos.total());
         BigDecimal sumaTotal = BigDecimal.ZERO;
         BigDecimal sumaIgv = BigDecimal.ZERO;
         BigDecimal sumaNeto = BigDecimal.ZERO;
@@ -97,10 +91,18 @@ final class LucodeComprobanteJson {
             cuerpo.put("emisor_codigo_de_anexo", solicitud.anexo());
             cuerpo.put("emisor_direccion", datos.direccionSede());
         }
-        cuerpo.put("cliente_tipo_de_documento", tipoDocumento);
-        cuerpo.put("cliente_numero_de_documento", documento);
-        cuerpo.put("cliente_denominacion", datos.receptor());
-        if (datos.direccionReceptor() != null && !datos.direccionReceptor().isBlank()) {
+        // Valores exigidos por el contrato de Lucode para una boleta sin identificación.
+        cuerpo.put("cliente_tipo_de_documento", identificado ? switch (datos.tipoDocumento()) {
+            case "RUC" -> "6";
+            case "CE" -> "4";
+            case "PASAPORTE" -> "7";
+            default -> "1";
+        } : "1");
+        cuerpo.put("cliente_numero_de_documento", identificado ? datos.documento() : "99999999");
+        cuerpo.put("cliente_denominacion", identificado ? datos.receptor() : "CLIENTE VARIOS");
+        if (!identificado) {
+            cuerpo.put("cliente_direccion", "-");
+        } else if (datos.direccionReceptor() != null && !datos.direccionReceptor().isBlank()) {
             cuerpo.put("cliente_direccion", datos.direccionReceptor());
         }
         if (nota) {
@@ -237,7 +239,7 @@ final class LucodeComprobanteJson {
     private static String unidad(String comercial) {
         if (comercial == null) throw new IllegalArgumentException("La línea carece de unidad fiscal.");
         return switch (comercial.toUpperCase(java.util.Locale.ROOT).trim()) {
-            case "UNID", "UNIDAD", "UNIDADES", "NIU", "PLANCHA", "PLANCHA ENTERA", "PIEZA" -> "NIU";
+            case "UNID", "UNIDAD", "UNIDADES", "NIU", "PLANCHA", "PLANCHA ENTERA", "PIEZA", "BARRA" -> "NIU";
             case "SERVICIO", "ZZ" -> "ZZ";
             case "KG", "KGM", "KILO" -> "KGM";
             case "M", "METRO", "MTR" -> "MTR";

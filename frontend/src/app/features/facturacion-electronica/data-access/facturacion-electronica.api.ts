@@ -6,6 +6,19 @@ import { OMITIR_FILTRO_SEDE } from '../../../core/interceptors/sede.interceptor'
 export type EstadoFiscal = 'INCIERTO' | 'ACEPTADO' | 'CON_OBSERVACION' | 'RECHAZADO';
 export type EvidenciaFiscal = 'pdf' | 'xml' | 'cdr';
 
+export interface PlazoEmision {
+  fechaOperacion: string | null;
+  estado: 'EN_PLAZO' | 'VENCIDO' | 'SIN_FECHA' | 'FECHA_FUTURA';
+}
+
+export interface EstadoFiscalPos {
+  sedeId: string;
+  ruc: string | null;
+  ambiente: string | null;
+  estado: 'SIN_EMISOR' | 'NO_DISPONIBLE' | 'CONFIGURADO';
+  mensaje: string;
+}
+
 export interface ComprobanteSunat {
   id: string;
   ventaId: string | null;
@@ -23,9 +36,11 @@ export interface ComprobanteSunat {
   serie: string | null;
   correlativo: string | null;
   fechaEmision: string | null;
+  fechaLimiteRemision?: string | null;
   codigoResultado: string | null;
   ambiente: 'SANDBOX' | 'PRODUCCION' | 'LEGADO';
   hashFiscal: string | null;
+  regularizacion?: { fechaOperacion: string; periodoTributario: string; motivo: string; estadoContable: 'PENDIENTE' } | null;
 }
 
 export interface EmisorSede {
@@ -63,10 +78,12 @@ export interface FacturacionElectronicaPanel {
     inciertos: number;
   };
   historial: ComprobanteSunat[];
-  ventas: Array<{ id: string; referencia: string; tipo: string; monto: number; requiereAnticipos?: boolean }>;
-  anticipos?: Array<{ id: string; referencia: string; tipo: string; monto: number }>;
+  ventas: Array<{ id: string; referencia: string; tipo: string; monto: number; requiereAnticipos?: boolean; plazo?: PlazoEmision }>;
+  anticipos?: Array<{ id: string; referencia: string; tipo: string; monto: number; plazo?: PlazoEmision }>;
   notas: OperacionFiscalCandidata[];
   guias: OperacionFiscalCandidata[];
+  puedeRegularizar?: boolean;
+  regularizacionesPendientes?: ComprobanteSunat[];
 }
 
 export interface OperacionFiscalCandidata {
@@ -101,6 +118,12 @@ export class FacturacionElectronicaApiService {
   private readonly http = inject(HttpClient);
   private readonly base = environment.apiUrl.replace(/\/+$/, '') + '/api/v1/facturacion-electronica';
 
+  estadoPos(sedeId: string) {
+    return this.http.get<EstadoFiscalPos>(this.base + '/estado-pos', {
+      params: { sedeId }, context: new HttpContext().set(OMITIR_FILTRO_SEDE, true),
+    });
+  }
+
   panel(sedeId = '') {
     return this.http.get<FacturacionElectronicaPanel>(this.base + '/panel', {
       params: sedeId ? { sedeId } : {},
@@ -114,6 +137,14 @@ export class FacturacionElectronicaApiService {
 
   emitirAnticipo(pagoId: string) {
     return this.http.post<ComprobanteSunat>(this.base + '/anticipos/emitir', { pagoId });
+  }
+
+  regularizarVenta(ventaId: string, motivo: string) {
+    return this.http.post<ComprobanteSunat>(this.base + '/regularizar', { ventaId, motivo });
+  }
+
+  regularizarAnticipo(pagoId: string, motivo: string) {
+    return this.http.post<ComprobanteSunat>(this.base + '/anticipos/regularizar', { pagoId, motivo });
   }
 
   emitirNotaAnticipo(pagoId: string) {

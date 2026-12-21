@@ -31,6 +31,7 @@ class ProductoServiceImplTest {
     @Mock CatalogoFraccionRepository catalogoFraccionRepository;
     @Mock ProductoMapper productoMapper;
     @Mock FileStorageService fileStorageService;
+    @Mock CmsPublicador cmsPublicador;
     @InjectMocks ProductoServiceImpl service;
 
     UUID id = UUID.randomUUID();
@@ -107,6 +108,7 @@ class ProductoServiceImplTest {
         assertEquals("Policarbonato 6mm", p.getNombre());
         assertEquals("UNID", p.getUnidad());
         assertTrue(p.getFracciones().isEmpty(), "no fraccionable: sin fracciones");
+        verify(cmsPublicador).publicar("catalogo");
     }
 
     @Test

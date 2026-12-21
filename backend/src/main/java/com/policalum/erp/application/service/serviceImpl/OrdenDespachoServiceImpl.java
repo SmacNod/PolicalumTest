@@ -146,7 +146,7 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
 
     @Override
     public OrdenDespachoResponseDTO asignarRepartidor(UUID id, AsignarRepartidorRequestDTO r) {
-        usuarioActual();
+        exigirAdmin(usuarioActual());
         OrdenDespacho orden = bloquear(id);
         if (orden.getEstado() != EstadoDespacho.PENDIENTE) {
             throw new IllegalStateException("Solo se asigna repartidor a una orden PENDIENTE (estado: " + orden.getEstado() + ")");
@@ -175,8 +175,8 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
     @Override
     public OrdenDespachoResponseDTO cambiarEstado(UUID id, CambiarEstadoDespachoRequestDTO r) {
         User actual = usuarioActual();
+        exigirAdmin(actual);
         OrdenDespacho orden = bloquear(id);
-        exigirAdminOResponsable(actual, orden);
 
         EstadoDespacho actualEstado = orden.getEstado();
         EstadoDespacho nuevo = r.estado();
@@ -228,9 +228,9 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
     @Override
     public OrdenDespachoResponseDTO registrarEntrega(UUID id, MultipartFile foto, EvidenciaEntregaRequestDTO e) {
         User actual = usuarioActual();
+        exigirAdmin(actual);
         validarEvidencia(foto, e);
         OrdenDespacho orden = bloquear(id);
-        exigirAdminOResponsable(actual, orden);
         if (orden.getEstado() != EstadoDespacho.EN_CAMINO) {
             throw new IllegalStateException("Solo se registra la entrega de una orden EN_CAMINO (estado: " + orden.getEstado() + ")");
         }
@@ -431,11 +431,9 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
         return user.getRol() != null && user.getRol().getNombre() == RolNombre.ROLE_ADMIN;
     }
 
-    /** Cambios de estado y entrega: el ADMIN o el repartidor asignado. */
-    private void exigirAdminOResponsable(User user, OrdenDespacho orden) {
-        boolean esResponsable = orden.getResponsable() != null && orden.getResponsable().getId().equals(user.getId());
-        if (!esAdmin(user) && !esResponsable) {
-            throw new AccessDeniedException("Solo el repartidor asignado o un administrador puede actualizar esta orden");
+    private void exigirAdmin(User user) {
+        if (!esAdmin(user)) {
+            throw new AccessDeniedException("Solo un administrador puede actualizar esta orden de despacho");
         }
     }
 

@@ -20,6 +20,8 @@ import com.policalum.erp.application.mapper.PreformaVentaMapper;
 import com.policalum.erp.application.service.AuditService;
 import com.policalum.erp.application.service.ConfiguracionService;
 import com.policalum.erp.application.service.CorrelativoService;
+import com.policalum.erp.application.service.DesgloseIgv;
+import com.policalum.erp.application.service.IdentificacionFiscal;
 import com.policalum.erp.application.service.PreformaService;
 import com.policalum.erp.application.service.VentaService;
 import com.policalum.erp.domain.enums.AccionAudit;
@@ -78,7 +80,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class PreformaServiceImpl implements PreformaService {
 
     private static final String TABLA = "preformas_venta";
-    private static final BigDecimal IGV = new BigDecimal("0.18");
     private static final BigDecimal IGV_PORCENTAJE = new BigDecimal("18.00");
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -268,7 +269,7 @@ public class PreformaServiceImpl implements PreformaService {
         if (detalles.isEmpty()) throw new IllegalStateException("La preforma no tiene líneas");
         if (p.getTotalAdelantado().signum() == 0) {
             verificarPrecios(p, detalles);
-            validarReceptorAdelanto(p, request.tipoComprobante());
+            validarReceptorAdelanto(p, request.tipoComprobante(), monto);
             p.setTipoComprobanteAdelanto(request.tipoComprobante());
         } else if (p.getTipoComprobanteAdelanto() != request.tipoComprobante()) {
             throw new IllegalArgumentException("El adelanto debe conservar el tipo de comprobante acordado");
@@ -414,8 +415,8 @@ public class PreformaServiceImpl implements PreformaService {
         }
         if (precio == null) throw new IllegalStateException("El ítem no tiene precio de venta configurado");
         BigDecimal total = precio.multiply(l.cantidad()).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal neto = total.divide(BigDecimal.ONE.add(IGV), 4, RoundingMode.HALF_UP);
-        return new Calculada(p, s, f, l.cantidad(), precio, neto, total.subtract(neto).setScale(2, RoundingMode.HALF_UP), total);
+        var desglose = DesgloseIgv.desdeTotal(total);
+        return new Calculada(p, s, f, l.cantidad(), precio, desglose.neto(), desglose.igv(), total);
     }
 
     private void aplicarTotales(PreformaVenta p, List<Calculada> lineas) {
@@ -520,19 +521,15 @@ public class PreformaServiceImpl implements PreformaService {
         return u.getRol() != null && u.getRol().getNombre() == RolNombre.ROLE_ADMIN;
     }
 
-    private void validarReceptorAdelanto(PreformaVenta p, TipoComprobante tipo) {
+    private void validarReceptorAdelanto(PreformaVenta p, TipoComprobante tipo, BigDecimal monto) {
         if (tipo == TipoComprobante.TICKET || tipo == null) {
             throw new IllegalArgumentException("El adelanto requiere seleccionar boleta o factura");
         }
         Cliente receptor = p.getCliente();
         if (receptor == null) throw new IllegalArgumentException("Identifique al cliente de la preforma antes de recibir un adelanto");
-        String documento = receptor.getNumeroDocumento();
-        if (tipo == TipoComprobante.FACTURA) {
-            if (!"RUC".equals(receptor.getTipoDocumento()) || documento == null || !documento.matches("\\d{11}")) {
-                throw new IllegalArgumentException("La factura requiere un RUC de 11 dígitos");
-            }
-        } else if (!"DNI".equals(receptor.getTipoDocumento()) || documento == null || !documento.matches("\\d{8}")) {
-            throw new IllegalArgumentException("La boleta de adelanto requiere identificar al cliente con DNI");
+        if (!IdentificacionFiscal.validar(tipo == TipoComprobante.FACTURA, receptor.getNombre(),
+                receptor.getTipoDocumento(), receptor.getNumeroDocumento(), monto)) {
+            throw new IllegalArgumentException("Identifique al cliente de la preforma antes de recibir un adelanto");
         }
     }
 

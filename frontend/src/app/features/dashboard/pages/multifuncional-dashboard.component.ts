@@ -78,6 +78,8 @@ export class MultifuncionalDashboardComponent implements OnInit, OnDestroy {
 
   /* ─── Estado general ─── */
   cargando = true;
+  datosCargados = false;
+  readonly skeletonCards = Array.from({ length: 7 });
   error: string | null = null;
 
   /* ─── Sección 1: encabezado ─── */
@@ -215,6 +217,7 @@ export class MultifuncionalDashboardComponent implements OnInit, OnDestroy {
           this.procesarLegajo(data.legajo);
           this.procesarTareas(data.preformas, data.cotizaciones, data.despachos);
           this.calcularBannerPago();
+          this.datosCargados = true;
           this.cargando = false;
           this.pintar();
         },

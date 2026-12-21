@@ -126,8 +126,8 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
     this.cargar();
     this.lookup.loadSedes().pipe(takeUntil(this.destroy$)).subscribe((rows) => (this.sedes = this.lookup.options(rows, (row) => (row as Api.SedeResponseDTO).nombre ?? 'Sede')));
     this.lookup.loadClientes().pipe(takeUntil(this.destroy$)).subscribe((rows) => (this.clientes = this.lookup.options(rows, (row) => (row as Api.ClienteResponseDTO).nombre ?? 'Cliente')));
-    this.lookup.loadProductos().pipe(takeUntil(this.destroy$)).subscribe((rows) => (this.productos = this.lookup.options(rows, (row) => (row as Api.ProductoResponseDTO).nombre ?? 'Producto')));
-    this.lookup.loadServicios().pipe(takeUntil(this.destroy$)).subscribe((rows) => (this.servicios = this.lookup.options(rows, (row) => (row as Api.ServicioResponseDTO).nombre ?? 'Servicio')));
+    this.lookup.loadProductos().pipe(takeUntil(this.destroy$)).subscribe((rows) => (this.productos = this.lookup.options(rows.filter(row => row.activo), (row) => (row as Api.ProductoResponseDTO).nombre ?? 'Producto')));
+    this.lookup.loadServicios().pipe(takeUntil(this.destroy$)).subscribe((rows) => (this.servicios = this.lookup.options(rows.filter(row => row.activo), (row) => (row as Api.ServicioResponseDTO).nombre ?? 'Servicio')));
     this.lookup.loadAlmacenes().pipe(takeUntil(this.destroy$)).subscribe((rows) => (this.almacenes = this.lookup.options(rows, (row) => (row as Api.AlmacenResponseDTO).nombre ?? 'Almacén')));
   }
 
@@ -409,7 +409,15 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
       servicioId: [servicioId ?? ''],
       cantidad: [cantidad ?? 1, [Validators.required, Validators.min(0.0001)]],
     }, { validators: lineaProductoOServicio });
-    group.controls.productoId.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.cargarFracciones(group, false));
+    group.controls.productoId.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(id => {
+      if (id) group.controls.servicioId.setValue('', { emitEvent: false });
+      this.cargarFracciones(group, false);
+    });
+    group.controls.servicioId.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(id => {
+      if (!id) return;
+      group.controls.productoId.setValue('', { emitEvent: false });
+      this.cargarFracciones(group, false);
+    });
     if (productoId) this.cargarFracciones(group, true);
     return group;
   }
@@ -430,6 +438,7 @@ export class CotizacionesPageComponent implements OnInit, OnDestroy {
     group.controls.fraccionId.addValidators(Validators.required);
     group.controls.fraccionId.updateValueAndValidity({ emitEvent: false });
     this.fraccionesApi.GetApiV1CatalogoFraccionesProductoProductoIdDisponibles({ productoId }).pipe(takeUntil(this.destroy$)).subscribe((rows) => {
+      if (group.controls.productoId.value !== productoId) return;
       for (const row of rows ?? []) if (row.id != null) this.precioFraccion.set(row.id, precioFraccionVigente(Number(row.precioVenta ?? 0), producto));
       const current = this.lineas.controls.indexOf(group);
       if (current >= 0) this.fraccionesLinea[current] = (rows ?? []).filter((row) => row.id).map((row) => ({ value: row.id as string, label: row.nombreFraccion ?? 'Fracción' }));

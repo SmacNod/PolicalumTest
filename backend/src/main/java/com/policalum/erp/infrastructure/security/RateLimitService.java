@@ -46,6 +46,10 @@ public class RateLimitService {
         return consumir("qr:ip:" + normalizar(ip), qrCapacity, qrWindow);
     }
 
+    public ConsumptionProbe consumirPublicoIp(String ip) {
+        return consumir("publico:ip:" + normalizar(ip), 60, Duration.ofMinutes(1));
+    }
+
     private ConsumptionProbe consumir(String clave, long capacidad, Duration ventana) {
         return buckets.get(clave, ignored -> Bucket.builder()
                 .addLimit(Bandwidth.builder().capacity(capacidad).refillIntervally(capacidad, ventana).build())

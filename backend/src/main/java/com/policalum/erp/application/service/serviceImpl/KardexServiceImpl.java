@@ -91,6 +91,7 @@ public class KardexServiceImpl implements KardexService {
     private final KardexMovimientoMapper kardexMapper;
     private final KardexConsultaMapper consultaMapper;
     private final AuditService auditService;
+    private final CmsPublicador cmsPublicador;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -179,6 +180,7 @@ public class KardexServiceImpl implements KardexService {
             kardexRepository.flush();
             piezas.aplicar(stock,guardado,eq);
         }
+        cmsPublicador.publicar("catalogo");
         return kardexMapper.toResponseDto(guardado);
     }
 

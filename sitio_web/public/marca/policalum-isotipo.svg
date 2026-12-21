@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Isotipo POLICALUM</title>
+  <desc id="desc">Cinco capas arquitectónicas ascendentes en azul, turquesa y azul oscuro.</desc>
+  <path fill="#078FD0" d="M52 188 256 70l204 118v64L256 134 52 252z"/>
+  <path fill="#28B9F0" d="M52 252 256 134l204 118v50L256 184 52 302z"/>
+  <path fill="#0878C1" d="M72 306 256 200l184 106-38 27-146-84-146 84z"/>
+  <path fill="#354EAB" d="M108 342 256 257l148 85-48 34-100-58-100 58z"/>
+  <path fill="#102F77" d="M160 396 256 341l96 55-38 28-58-34-58 34z"/>
+</svg>

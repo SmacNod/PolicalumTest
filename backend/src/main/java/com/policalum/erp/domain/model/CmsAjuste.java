@@ -81,6 +81,28 @@ public class CmsAjuste {
     @Column(name = "hero_texto", length = 400)
     private String heroTexto;
 
+    @Column(name = "hero_imagen", length = 500)
+    private String heroImagen;
+
+    @Column(name = "hero_cta_principal", length = 40)
+    private String heroCtaPrincipal;
+    @Column(name = "hero_ruta_principal", length = 100)
+    private String heroRutaPrincipal;
+    @Column(name = "hero_cta_secundaria", length = 40)
+    private String heroCtaSecundaria;
+    @Column(name = "hero_ruta_secundaria", length = 100)
+    private String heroRutaSecundaria;
+    @Column(name = "navegacion_json", columnDefinition = "TEXT")
+    private String navegacionJson;
+    @Column(name = "footer_json", columnDefinition = "TEXT")
+    private String footerJson;
+    @Column(name = "seo_titulo", length = 160)
+    private String seoTitulo;
+    @Column(name = "seo_descripcion", length = 320)
+    private String seoDescripcion;
+    @Column(name = "seo_imagen", length = 500)
+    private String seoImagen;
+
     @Column(name = "materiales_kicker", length = 80)
     private String materialesKicker;
 

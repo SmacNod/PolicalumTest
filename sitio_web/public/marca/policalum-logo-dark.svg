@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" role="img" aria-labelledby="title">
+  <title id="title">POLICALUM, luz, estructura y corte exacto para tu obra</title>
+  <g transform="translate(8 5) scale(.48)">
+    <path fill="#22AEE2" d="M52 188 256 70l204 118v64L256 134 52 252z"/>
+    <path fill="#63CBEF" d="M52 252 256 134l204 118v50L256 184 52 302z"/>
+    <path fill="#3C9CD3" d="M72 306 256 200l184 106-38 27-146-84-146 84z"/>
+    <path fill="#6176C7" d="M108 342 256 257l148 85-48 34-100-58-100 58z"/>
+    <path fill="#304E9C" d="M160 396 256 341l96 55-38 28-58-34-58 34z"/>
+  </g>
+  <text x="290" y="150" font-family="Inter, Arial, sans-serif" font-size="104" font-weight="800" letter-spacing="-4" fill="#FFFFFF">POLI</text>
+  <text x="522" y="150" font-family="Inter, Arial, sans-serif" font-size="104" font-weight="500" letter-spacing="-4" fill="#BBCAD6">CALUM</text>
+  <text x="294" y="205" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="600" letter-spacing="1.4" fill="#AEC0CD">LUZ, ESTRUCTURA Y CORTE EXACTO PARA TU OBRA</text>
+</svg>

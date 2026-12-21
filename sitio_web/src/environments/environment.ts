@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  apiMode: 'mock' as const,
+  apiMode: 'mock' as 'mock' | 'real',
   apiUrl: '',
 };

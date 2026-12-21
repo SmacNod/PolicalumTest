@@ -1,0 +1,48 @@
+<section class="mvp-page-hero"><div class="wrap">
+  <span class="eyebrow">Mobile Orders</span>
+  <h1>Tu pedido,<br><em>paso a paso.</em></h1>
+  <p>El estado comercial, el pago, la reserva, el despacho y el comprobante se muestran por separado.</p>
+</div></section>
+<section class="section">
+  <div class="wrap account-grid">
+    @if (cargando()) { <p role="status" class="muted">Consultando operaciones del ERP…</p> }
+    @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+    @for (pedido of pedidos(); track pedido.id) {
+      <article class="quote-form order-card">
+        <div class="section-head compact">
+          <div><span class="eyebrow">{{ pedido.numero }}</span><h2>{{ pen(pedido.total) }}</h2></div>
+          <strong>{{ pedido.estadoPedido }}</strong>
+        </div>
+        <div class="order-states">
+          <span>Pago: {{ pedido.estadoPago }}</span>
+          <span>Inventario: {{ pedido.estadoInventario }}</span>
+          <span>Despacho: {{ pedido.estadoDespacho }}</span>
+          <span>Comprobante: {{ pedido.estadoComprobante }}</span>
+        </div>
+        <ol class="build-step-list">
+          <li [class.active]="true">Pedido recibido</li>
+          <li [class.active]="pedido.estadoPago === 'APROBADO'">Pago confirmado por pasarela</li>
+          <li [class.active]="pedido.estadoPedido === 'EN_PREPARACION' || pedido.estadoPedido === 'LISTO' || pedido.estadoPedido === 'EN_ENTREGA' || pedido.estadoPedido === 'ENTREGADO'">En preparación</li>
+          <li [class.active]="pedido.estadoPedido === 'LISTO' || pedido.estadoPedido === 'EN_ENTREGA' || pedido.estadoPedido === 'ENTREGADO'">Listo para entrega</li>
+          <li [class.active]="pedido.estadoPedido === 'ENTREGADO'">Entregado</li>
+        </ol>
+        @for (linea of pedido.lineas; track linea.productoId) {
+          <p>{{ linea.cantidad }} {{ linea.unidad }} · {{ linea.productoNombre }} {{ linea.fraccionNombre ? '(' + linea.fraccionNombre + ')' : '' }}</p>
+        }
+        @if (pedido.reservaExpira && pedido.estadoPago !== 'APROBADO') {
+          <p class="muted">Reserva temporal hasta {{ pedido.reservaExpira }}.</p>
+        }
+      </article>
+    }
+    @if (cotizaciones().length) {
+      <article class="quote-form">
+        <h2>Cotizaciones</h2>
+        @for (cotizacion of cotizaciones(); track cotizacion.id) {
+          <p><strong>{{ cotizacion.estado }}</strong> · {{ pen(cotizacion.total) }} · {{ cotizacion.createdAt }}</p>
+          @if (cotizacion.estado === 'EMITIDA') { <button type="button" class="btn btn-primary btn-sm" (click)="aceptar(cotizacion.id)">Aceptar propuesta</button> }
+          @if (cotizacion.estado === 'ACEPTADA') { <a class="btn btn-primary btn-sm" routerLink="/checkout" [queryParams]="{ cotizacion: cotizacion.id }">Pagar cotización</a> }
+        }
+      </article>
+    }
+  </div>
+</section>

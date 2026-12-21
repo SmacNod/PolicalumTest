@@ -38,6 +38,23 @@ class LucodeFacturacionClientTest {
     }
 
     @Test
+    void boletaConPerfilesPorBarraUsaUnidadFiscalYConservaTotal() {
+        Solicitud base = solicitud("BOLETA", "B001", "6", "DNI", "12345678");
+        var d = base.datos();
+        var lineas = List.of(
+                new Linea("Tornillo", null, BigDecimal.ONE, new BigDecimal("0.40"), new BigDecimal("0.34"), new BigDecimal("18"), new BigDecimal("0.06"), new BigDecimal("0.40"), "UNID", null, "10"),
+                new Linea("Perfil de remate", null, BigDecimal.ONE, new BigDecimal("13.00"), new BigDecimal("11.02"), new BigDecimal("18"), new BigDecimal("1.98"), new BigDecimal("13.00"), "BARRA", null, "10"),
+                new Linea("Perfil U de cierre", null, BigDecimal.ONE, new BigDecimal("14.00"), new BigDecimal("11.86"), new BigDecimal("18"), new BigDecimal("2.14"), new BigDecimal("14.00"), "BARRA", null, "10"));
+        Datos datos = new Datos(d.emisor(), d.sede(), d.direccionSede(), d.receptor(), d.tipoDocumento(), d.documento(), d.direccionReceptor(), d.fechaVenta(), d.ticket(), d.moneda(),
+                new BigDecimal("23.22"), new BigDecimal("4.18"), new BigDecimal("27.40"), lineas);
+        var cuerpo = LucodeComprobanteJson.emision(new Solicitud(base.id(), sede, "BOLETA", datos, null, "B001", "6", fecha, "0001"));
+        assertThat(cuerpo).containsEntry("total", "27.40");
+        @SuppressWarnings("unchecked")
+        var items = (List<Map<String, Object>>) cuerpo.get("items");
+        assertThat(items).allSatisfy(item -> assertThat(item).containsEntry("unidad_de_medida", "NIU"));
+    }
+
+    @Test
     void facturaYBoletaDeAnticipoYRegularizacionAlContado() {
         for (String tipo : List.of("FACTURA", "BOLETA")) {
             String serie = tipo.equals("FACTURA") ? "F001" : "B001";
@@ -80,6 +97,20 @@ class LucodeFacturacionClientTest {
     @Test
     void rechazaIdentificacionIncorrectaAntesDeEnviar() {
         assertThatThrownBy(() -> LucodeComprobanteJson.emision(solicitud("BOLETA", "B001", "1", "DNI", "123")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void adaptaBoletaSinDniAlContratoDeLucode() {
+        var cuerpo = LucodeComprobanteJson.emision(solicitud("BOLETA", "B001", "1", null, null));
+        assertThat(cuerpo).containsEntry("cliente_tipo_de_documento", "1")
+                .containsEntry("cliente_numero_de_documento", "99999999")
+                .containsEntry("cliente_denominacion", "CLIENTE VARIOS");
+        assertThat(com.policalum.erp.application.service.IdentificacionFiscal.validar(false, null, null, null,
+                new BigDecimal("700.00"))).isFalse();
+        assertThatThrownBy(() -> com.policalum.erp.application.service.IdentificacionFiscal.validar(false, null, null, null,
+                new BigDecimal("700.01"))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> LucodeComprobanteJson.emision(solicitud("FACTURA", "F001", "1", null, null)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -151,11 +182,40 @@ class LucodeFacturacionClientTest {
         assertThat(resultado.estado()).isEqualTo(Estado.ACEPTADO);
         assertThat(resultado.hash()).isEqualTo("hash-prueba");
         assertThat(resultado.evidencias()).extracting(Evidencia::formato).containsExactly("xml", "cdr", "pdf");
+        assertThat(resultado.mensaje()).contains("XML del sandbox");
         ArgumentCaptor<HttpRequest> peticion = ArgumentCaptor.forClass(HttpRequest.class);
         verify(http, times(4)).send(peticion.capture(), ArgumentMatchers.<HttpResponse.BodyHandler<InputStream>>any());
         assertThat(peticion.getAllValues().get(0).uri().toString()).endsWith("/api/v3/status");
         assertThat(peticion.getAllValues().get(0).headers().firstValue("Authorization")).contains("Bearer token-prueba");
         assertThat(peticion.getAllValues().subList(1, 4)).allMatch(r -> r.headers().firstValue("Authorization").isEmpty());
+    }
+
+    @Test
+    void produccionExigeXmlCorrespondienteAntesDeConfirmarAceptacion() throws Exception {
+        HttpClient http = mock(HttpClient.class);
+        MockEnvironment prod = entorno().withProperty("app.facturacion.lucode.ambiente", "PRODUCCION");
+        prod.setActiveProfiles("prod");
+        String payload = "{\"success\":true,\"payload\":{\"estado\":\"ACEPTADO\",\"xml\":\"https://app.apisunat.pe/documento.xml\"}}";
+        String xml = """
+                <?xml version="1.0"?><Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">
+                <ID>F001-00000001</ID><IssueDate>2026-12-19</IssueDate><InvoiceTypeCode>01</InvoiceTypeCode>
+                <AccountingSupplierParty><Party><PartyIdentification><ID>20000000001</ID></PartyIdentification></Party></AccountingSupplierParty>
+                </Invoice>
+                """;
+        var estadoIncorrecto = respuesta(200, payload);
+        var xmlIncorrecto = respuesta(200, xml.replace("F001-00000001", "FF01-2742"));
+        var estadoCorrecto = respuesta(200, payload);
+        var xmlCorrecto = respuesta(200, xml);
+        when(http.send(any(HttpRequest.class), ArgumentMatchers.<HttpResponse.BodyHandler<InputStream>>any()))
+                .thenReturn(estadoIncorrecto, xmlIncorrecto, estadoCorrecto, xmlCorrecto);
+        var cliente = new LucodeFacturacionClient(prod, http);
+        var solicitud = solicitud("FACTURA", "F001", "1", "RUC", "20000000001");
+        var incorrecto = cliente.consultar(solicitud);
+        assertThat(incorrecto.estado()).isEqualTo(Estado.INCIERTO);
+        assertThat(incorrecto.evidencias()).isEmpty();
+        var correcto = cliente.consultar(solicitud);
+        assertThat(correcto.estado()).isEqualTo(Estado.ACEPTADO);
+        assertThat(correcto.evidencias()).extracting(Evidencia::formato).containsExactly("xml");
     }
 
     @Test

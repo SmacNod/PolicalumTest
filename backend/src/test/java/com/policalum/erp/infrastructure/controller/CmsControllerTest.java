@@ -4,11 +4,13 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.policalum.erp.application.dto.response.CmsPublicoDTO;
 import com.policalum.erp.application.service.serviceImpl.CmsMedioService;
 import com.policalum.erp.application.service.serviceImpl.CmsPublicador;
+import com.policalum.erp.application.service.serviceImpl.CmsPublicacionService;
 import com.policalum.erp.application.service.serviceImpl.CmsService;
 import com.policalum.erp.application.service.serviceImpl.PortafolioService;
 import com.policalum.erp.infrastructure.security.JwtAuthenticationEntryPoint;
@@ -34,6 +36,7 @@ class CmsControllerTest {
     @MockitoBean CmsService cms;
     @MockitoBean CmsMedioService medios;
     @MockitoBean CmsPublicador publicador;
+    @MockitoBean CmsPublicacionService publicaciones;
     @MockitoBean PortafolioService portafolio;
     @MockitoBean JwtUtil jwtUtil;
     @MockitoBean SesionUsuarioCache sesionUsuarioCache;
@@ -43,12 +46,31 @@ class CmsControllerTest {
     @Test
     void cmsPublico_responde200() throws Exception {
         when(cms.publico()).thenReturn(new CmsPublicoDTO("#111111", "#FFFFFF", 16, "claro", "", false,
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
 
         mvc.perform(get("/api/v1/public/cms"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.primaryColor").value("#111111"))
                 .andExpect(jsonPath("$.themeMode").value("claro"));
+    }
+
+    @Test
+    void cmsPublico_exponeVersionYEtagsParaRevalidacion() throws Exception {
+        var dto = new CmsPublicoDTO("#111111", "#FFFFFF", 16, "claro", "", false,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null);
+        when(cms.publico()).thenReturn(dto);
+
+        String etag = mvc.perform(get("/api/v1/public/cms"))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("ETag"))
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-cache")))
+                .andExpect(jsonPath("$.revision").isNotEmpty())
+                .andReturn().getResponse().getHeader("ETag");
+
+        mvc.perform(get("/api/v1/public/cms")
+                        .header("If-None-Match", etag))
+                .andExpect(status().isNotModified());
     }
 
     @Test

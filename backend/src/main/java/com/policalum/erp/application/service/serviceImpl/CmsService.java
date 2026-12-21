@@ -8,6 +8,8 @@ import com.policalum.erp.application.dto.request.ColoresSitioDTO;
 import com.policalum.erp.application.dto.request.DiaAtencionDTO;
 import com.policalum.erp.application.dto.request.HorarioOperativoRequestDTO;
 import com.policalum.erp.application.dto.request.OfertaManualRequestDTO;
+import com.policalum.erp.application.dto.request.CmsEnlaceDTO;
+import com.policalum.erp.application.dto.request.CmsFooterGrupoDTO;
 import com.policalum.erp.application.dto.response.AtencionPublicaDTO;
 import com.policalum.erp.application.dto.response.CmsPublicoDTO;
 import com.policalum.erp.application.dto.response.DatoEmpresaSitioDTO;
@@ -51,6 +53,8 @@ public class CmsService {
     private static final List<String> SEMANA = List.of("LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO", "DOMINGO");
     private static final TypeReference<List<DiaAtencionDTO>> DIAS = new TypeReference<>() {};
     private static final TypeReference<List<MaterialPublicoDTO>> MATERIALES = new TypeReference<>() {};
+    private static final TypeReference<List<CmsEnlaceDTO>> NAVEGACION = new TypeReference<>() {};
+    private static final TypeReference<List<CmsFooterGrupoDTO>> FOOTER = new TypeReference<>() {};
     private static final List<MaterialPublicoDTO> MATERIALES_BASE = List.of(
             new MaterialPublicoDTO("espesor", "Espesor", "Compara el cuerpo de la plancha y elige el milimetraje según la luz del vano y la cubierta.", "/videos/espesor-poster.jpg", "/videos/espesor.mp4", true),
             new MaterialPublicoDTO("colores", "Colores", "Transparente, humo, bronce y tonos de color para dosificar la luz y el carácter del ambiente.", "/videos/colores-poster.jpg", "/videos/colores.mp4", true),
@@ -91,6 +95,20 @@ public class CmsService {
         fila.setHeroKicker(limpio(request.heroKicker(), 80));
         fila.setHeroTitulo(limpio(request.heroTitulo(), 180));
         fila.setHeroTexto(limpio(request.heroTexto(), 400));
+        fila.setHeroImagen(urlMaterial(request.heroImagen()));
+        fila.setHeroCtaPrincipal(limpio(request.heroCtaPrincipal(), 40));
+        fila.setHeroRutaPrincipal(rutaCms(request.heroRutaPrincipal()));
+        fila.setHeroCtaSecundaria(limpio(request.heroCtaSecundaria(), 40));
+        fila.setHeroRutaSecundaria(rutaCms(request.heroRutaSecundaria()));
+        fila.setSeoTitulo(limpio(request.seoTitulo(), 160));
+        fila.setSeoDescripcion(limpio(request.seoDescripcion(), 320));
+        fila.setSeoImagen(urlMaterial(request.seoImagen()));
+        try {
+            fila.setNavegacionJson(json.writeValueAsString(CmsContenido.enlaces(request.navegacion())));
+            fila.setFooterJson(json.writeValueAsString(CmsContenido.grupos(request.footerGrupos())));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("No se pudo guardar la navegación del sitio", e);
+        }
         fila.setMaterialesKicker(limpio(request.materialesKicker(), 80));
         fila.setMaterialesTitulo(limpio(request.materialesTitulo(), 180));
         fila.setMaterialesTexto(limpio(request.materialesTexto(), 400));
@@ -258,6 +276,16 @@ public class CmsService {
                 ajuste == null ? null : ajuste.getHeroKicker(),
                 ajuste == null ? null : ajuste.getHeroTitulo(),
                 ajuste == null ? null : ajuste.getHeroTexto(),
+                ajuste == null ? null : ajuste.getHeroImagen(),
+                ajuste == null ? null : ajuste.getHeroCtaPrincipal(),
+                ajuste == null ? null : ajuste.getHeroRutaPrincipal(),
+                ajuste == null ? null : ajuste.getHeroCtaSecundaria(),
+                ajuste == null ? null : ajuste.getHeroRutaSecundaria(),
+                leerNavegacion(ajuste),
+                leerFooter(ajuste),
+                ajuste == null ? null : ajuste.getSeoTitulo(),
+                ajuste == null ? null : ajuste.getSeoDescripcion(),
+                ajuste == null ? null : ajuste.getSeoImagen(),
                 ajuste == null ? null : ajuste.getMaterialesKicker(),
                 ajuste == null ? null : ajuste.getMaterialesTitulo(),
                 ajuste == null ? null : ajuste.getMaterialesTexto(),
@@ -265,10 +293,13 @@ public class CmsService {
                 atencion,
                 dias,
                 hayImagen ? avisoImagen : null,
-                leerColores(ajuste));
+                leerColores(ajuste),
+                null);
     }
 
     private ColoresSitioDTO sanearColores(ColoresSitioDTO colores) {
+        ContrasteCms.validar(colores.dia());
+        ContrasteCms.validar(colores.noche());
         return new ColoresSitioDTO(sanearPaleta(colores.dia()), sanearPaleta(colores.noche()));
     }
 
@@ -302,6 +333,32 @@ public class CmsService {
         } catch (JsonProcessingException e) {
             return MATERIALES_BASE;
         }
+    }
+
+    private List<CmsEnlaceDTO> leerNavegacion(CmsAjuste ajuste) {
+        if (ajuste == null || ajuste.getNavegacionJson() == null || ajuste.getNavegacionJson().isBlank()) return List.of();
+        try {
+            List<CmsEnlaceDTO> lista = json.readValue(ajuste.getNavegacionJson(), NAVEGACION);
+            return CmsContenido.enlaces(lista);
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    private List<CmsFooterGrupoDTO> leerFooter(CmsAjuste ajuste) {
+        if (ajuste == null || ajuste.getFooterJson() == null || ajuste.getFooterJson().isBlank()) return List.of();
+        try {
+            List<CmsFooterGrupoDTO> lista = json.readValue(ajuste.getFooterJson(), FOOTER);
+            return CmsContenido.grupos(lista);
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    private String rutaCms(String valor) {
+        if (valor == null || valor.isBlank()) return null;
+        return CmsContenido.enlaces(List.of(new CmsEnlaceDTO("CTA", valor.trim(), 0, true)))
+                .stream().findFirst().map(CmsEnlaceDTO::ruta).orElse(null);
     }
 
     private List<MaterialPublicoDTO> normalizarMateriales(List<MaterialPublicoDTO> entrada) {

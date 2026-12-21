@@ -4,10 +4,15 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import com.policalum.erp.infrastructure.config.SoltarConexion;
+import com.policalum.erp.domain.model.CmsEvento;
+import com.policalum.erp.infrastructure.repository.CmsEventoRepository;
+import java.time.LocalDateTime;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -20,7 +25,14 @@ public class CmsPublicador {
     private static final long TIMEOUT_MS = 15 * 60 * 1000L;
     private final CacheManager cacheManager;
     private final SoltarConexion soltarConexion;
+    private final CmsEventoRepository eventos;
     private final CopyOnWriteArrayList<SseEmitter> emisores = new CopyOnWriteArrayList<>();
+    private volatile long ultimoEventoLeido;
+
+    @PostConstruct
+    void iniciarCursorCompartido() {
+        ultimoEventoLeido = eventos.findFirstByOrderByIdDesc().map(CmsEvento::getId).orElse(0L);
+    }
 
     public SseEmitter suscribir() {
         SseEmitter emisor = new SseEmitter(TIMEOUT_MS);
@@ -53,6 +65,12 @@ public class CmsPublicador {
     private void emitir(String tipo) {
         Cache cache = cacheManager.getCache("cms-publico");
         if (cache != null) cache.clear();
+        CmsEvento guardado = eventos.save(CmsEvento.builder().tipo(tipo).createdAt(LocalDateTime.now()).build());
+        if (guardado != null && guardado.getId() != null) ultimoEventoLeido = Math.max(ultimoEventoLeido, guardado.getId());
+        emitirSse(tipo);
+    }
+
+    private void emitirSse(String tipo) {
         String carga = "{\"tipo\":\"" + tipo + "\"}";
         for (SseEmitter emisor : List.copyOf(emisores)) {
             try {
@@ -61,5 +79,19 @@ public class CmsPublicador {
                 emisores.remove(emisor);
             }
         }
+    }
+
+    @Scheduled(fixedDelay = 2000, initialDelay = 5000)
+    public void propagarEventosCompartidos() {
+        for (CmsEvento evento : eventos.findByIdGreaterThanOrderByIdAsc(ultimoEventoLeido)) {
+            emitirSse(evento.getTipo());
+            ultimoEventoLeido = evento.getId();
+        }
+    }
+
+    @Scheduled(cron = "0 30 4 * * *")
+    @org.springframework.transaction.annotation.Transactional
+    public void limpiarEventosAntiguos() {
+        eventos.deleteByCreatedAtBefore(LocalDateTime.now().minusDays(7));
     }
 }

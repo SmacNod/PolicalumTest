@@ -179,9 +179,7 @@ class OrdenDespachoServiceImplTest {
     // ===================== ESTADOS =====================
 
     @Test
-    void cambiarEstado_repartidorSaleARuta() {
-        // given: el repartidor asignado marca EN_CAMINO
-        actual = repartidor;
+    void cambiarEstado_administradorMarcaSalidaARuta() {
         OrdenDespacho o = orden(EstadoDespacho.PENDIENTE, repartidor);
         when(despachoRepository.findByIdParaActualizar(ordenId)).thenReturn(Optional.of(o));
 
@@ -266,9 +264,20 @@ class OrdenDespachoServiceImplTest {
     @Test
     void cambiarEstado_multifuncionalNoAsignado_lanzaAccessDenied() {
         actual = usuario("Otro", RolNombre.ROLE_MULTIFUNCIONAL);
-        when(despachoRepository.findByIdParaActualizar(ordenId)).thenReturn(Optional.of(orden(EstadoDespacho.PENDIENTE, repartidor)));
         assertThrows(AccessDeniedException.class,
                 () -> service.cambiarEstado(ordenId, new CambiarEstadoDespachoRequestDTO(EstadoDespacho.EN_CAMINO, null, null)));
+    }
+
+    @Test
+    void multifuncionalNoPuedeModificarNiRegistrarEntrega() {
+        actual = repartidor;
+        assertThrows(AccessDeniedException.class,
+                () -> service.asignarRepartidor(ordenId, new AsignarRepartidorRequestDTO(repartidor.getId(), null)));
+        assertThrows(AccessDeniedException.class,
+                () -> service.cambiarEstado(ordenId, new CambiarEstadoDespachoRequestDTO(EstadoDespacho.EN_CAMINO, null, null)));
+        assertThrows(AccessDeniedException.class,
+                () -> service.registrarEntrega(ordenId, foto(), new EvidenciaEntregaRequestDTO("Rosa", null, null, null, null)));
+        verifyNoInteractions(despachoRepository, fileStorageService);
     }
 
     // ===================== ENTREGA =====================
@@ -276,7 +285,6 @@ class OrdenDespachoServiceImplTest {
     @Test
     void registrarEntrega_guardaFotoQuienRecibeYGeo() {
         // given
-        actual = repartidor;
         OrdenDespacho o = orden(EstadoDespacho.EN_CAMINO, repartidor);
         when(despachoRepository.findByIdParaActualizar(ordenId)).thenReturn(Optional.of(o));
         MockMultipartFile foto = foto();

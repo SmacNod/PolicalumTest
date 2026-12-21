@@ -9,11 +9,17 @@ import { CatalogoComponent } from './catalogo.component';
 
 describe('CatalogoComponent', () => {
   afterEach(() => {
+    vi.unstubAllGlobals();
     TestBed.resetTestingModule();
     localStorage.removeItem('policalum-vista');
   });
 
   it('reloads products when public ERP data changes', () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })));
     const cambiosPublicos = signal(0);
     const api = {
       categorias: vi.fn(() => of([])),
@@ -34,5 +40,48 @@ describe('CatalogoComponent', () => {
     TestBed.flushEffects();
 
     expect(api.productos).toHaveBeenCalledTimes(2);
+  });
+
+  it('changes grid and list without depending on View Transitions', () => {
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
+    const api = {
+      categorias: vi.fn(() => of([])),
+      productos: vi.fn(() => of({ content: [], totalPages: 0, totalElements: 0 })),
+      destacados: vi.fn(() => of([])),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PortalApi, useValue: api },
+        { provide: CmsStore, useValue: { cambiosPublicos: signal(0) } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+      ],
+    });
+    const component = TestBed.runInInjectionContext(() => new CatalogoComponent());
+    component.cambiarVista(true);
+    expect(component.vistaLista()).toBe(true);
+    expect(localStorage.getItem('policalum-vista')).toBe('lista');
+  });
+
+  it('filters products immediately without navigation or reloading', () => {
+    const api = {
+      categorias: vi.fn(() => of([])),
+      productos: vi.fn(() => of({ content: [], totalPages: 0, totalElements: 0 })),
+      destacados: vi.fn(() => of([])),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: PortalApi, useValue: api },
+        { provide: CmsStore, useValue: { cambiosPublicos: signal(0) } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+      ],
+    });
+    const c = TestBed.runInInjectionContext(() => new CatalogoComponent());
+    c.productos.set([
+      { id: '1', nombre: 'Plancha alveolar 6 mm', precioPublico: 100, disponible: true, destacado: false, esFraccionable: false, fracciones: [] },
+      { id: '2', nombre: 'Perfil de aluminio', precioPublico: 20, disponible: true, destacado: false, esFraccionable: false, fracciones: [] },
+    ]);
+    c.tipo.set('Perfil');
+    expect(c.visibles().map((item) => item.id)).toEqual(['2']);
+    expect(c.filtrosAbiertos()).toBe(false);
   });
 });

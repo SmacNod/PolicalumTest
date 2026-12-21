@@ -4,6 +4,7 @@ import com.policalum.erp.domain.model.PushSuscripcion;
 import com.policalum.erp.domain.model.User;
 import com.policalum.erp.domain.model.VapidClave;
 import com.policalum.erp.infrastructure.repository.PushSuscripcionRepository;
+import com.policalum.erp.infrastructure.repository.PushSuscripcionPublicaRepository;
 import com.policalum.erp.infrastructure.repository.UserRepository;
 import com.policalum.erp.infrastructure.repository.VapidClaveRepository;
 import java.security.KeyPair;
@@ -33,6 +34,7 @@ public class EnvioPushService {
     private final VapidClaveRepository claves;
     private final PushSuscripcionRepository suscripciones;
     private final UserRepository usuarios;
+    private final PushSuscripcionPublicaRepository suscripcionesPublicas;
 
     @Transactional
     public String clavePublica() {
@@ -66,6 +68,26 @@ public class EnvioPushService {
             }
         } catch (Exception ex) {
             log.warn("No se pudieron enviar las notificaciones del navegador: {}", ex.getMessage());
+        }
+    }
+
+    public void enviarPublico(String titulo, String cuerpo, String ruta) {
+        try {
+            VapidClave par = asegurar();
+            PushService servicio = new PushService(par.getPublica(), par.getPrivada(), "mailto:soporte@policalum.local");
+            String carga = "{\"title\":" + json(titulo) + ",\"body\":" + json(cuerpo) + ",\"url\":" + json(ruta) + "}";
+            for (var fila : suscripcionesPublicas.findByActivaTrue()) {
+                try {
+                    Subscription subscription = new Subscription(fila.getEndpoint(), new Subscription.Keys(fila.getP256dh(), fila.getAuth()));
+                    var respuesta = servicio.send(new Notification(subscription, carga));
+                    int codigo = respuesta.getStatusLine().getStatusCode();
+                    if (codigo == 404 || codigo == 410) suscripcionesPublicas.delete(fila);
+                } catch (Exception ex) {
+                    log.warn("Suscripción pública descartada {}: {}", fila.getId(), ex.getMessage());
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("No se pudieron enviar las notificaciones públicas: {}", ex.getMessage());
         }
     }
 

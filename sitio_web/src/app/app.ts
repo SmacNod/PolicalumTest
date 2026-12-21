@@ -1,4 +1,4 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, ViewportScroller } from '@angular/common';
 import { Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
@@ -11,6 +11,12 @@ import { PortalApi, media, pen } from './core/portal.api';
 import { TemaService } from './core/tema.service';
 import { AsistenteComponent } from './components/asistente.component';
 import { SeoService } from './core/seo.service';
+import { PwaUpdateService } from './core/pwa-update.service';
+import { PwaInstallService } from './core/pwa-install.service';
+import { NotificacionesService } from './core/notificaciones.service';
+import { ClienteCuentaService } from './core/cliente-cuenta.service';
+import { MotionService } from './core/motion.service';
+import { ResponsiveExperienceService } from './core/responsive-experience.service';
 
 interface FraseVoz { transcript: string; }
 interface ResultadoVoz extends ArrayLike<FraseVoz> { isFinal: boolean; }
@@ -35,18 +41,30 @@ export class App implements OnDestroy {
   readonly carrito = inject(CarritoService);
   readonly marca = inject(EmpresaStore);
   readonly cms = inject(CmsStore);
+  readonly navegacionCms = computed(() =>
+    (this.cms.paquete()?.navegacion ?? []).filter((item) => item.visible).sort((a, b) => a.orden - b.orden));
+  readonly footerCms = computed(() =>
+    (this.cms.paquete()?.footerGrupos ?? []).sort((a, b) => a.orden - b.orden));
   readonly bannerVisible = computed(() => (this.cms.paquete()?.banner ?? '').split('·').map(texto => texto.trim()).filter(texto => !['Stock publicado desde el almacén', 'Cotización formal con RUC', 'Atención B2B desde Trujillo'].includes(texto)).join(' · '));
   readonly avisos = inject(AvisoService);
   readonly tema = inject(TemaService);
+  readonly pwa = inject(PwaUpdateService);
+  readonly instalacion = inject(PwaInstallService);
+  readonly notificaciones = inject(NotificacionesService);
+  readonly cuenta = inject(ClienteCuentaService);
   private readonly api = inject(PortalApi);
   private readonly router = inject(Router);
   private readonly seo = inject(SeoService);
   private readonly zona = inject(NgZone);
+  private readonly motion = inject(MotionService);
+  private readonly responsive = inject(ResponsiveExperienceService);
   private readonly navegacion: Subscription;
 
   readonly media = media;
   readonly pen = pen;
   readonly menu = signal(false);
+  readonly masSecciones = signal(false);
+  readonly logoVisible = signal(true);
   readonly desplazando = signal(false);
   readonly enLinea = signal(navigator.onLine);
   readonly modalAviso = signal(false);
@@ -57,6 +75,19 @@ export class App implements OnDestroy {
   private readonly alCambiarAncho = () => this.aplicarAncho();
   readonly preguntarCarrito = signal(false);
   readonly anio = new Date().getFullYear();
+  readonly redesPublicadas = computed(() => [
+    { nombre: 'Facebook', url: this.cms.paquete()?.facebook, clase: 'facebook' },
+    { nombre: 'Instagram', url: this.cms.paquete()?.instagram, clase: 'instagram' },
+    { nombre: 'LinkedIn', url: this.cms.paquete()?.linkedin, clase: 'linkedin' },
+    { nombre: 'YouTube', url: this.cms.paquete()?.youtube, clase: 'youtube' },
+  ].filter((item): item is typeof item & { url: string } => !!item.url?.trim()));
+
+  whatsappUrl(numero = this.marca.empresa().whatsapp || this.marca.empresa().telefono || ''): string {
+    const limpio = numero.replace(/\D/g, '');
+    if (!limpio) return '';
+    const peru = limpio.length === 9 ? `51${limpio}` : limpio;
+    return `https://wa.me/${peru}`;
+  }
   readonly ruta = signal(this.router.url);
   readonly cookiesPendientes = signal(localStorage.getItem('policalum-cookies') === null);
   readonly categorias = signal<CategoriaPublica[]>([]);
@@ -67,79 +98,31 @@ export class App implements OnDestroy {
   readonly vozAviso = signal('');
   private espera = 0;
   private timerDesplazamiento = 0;
-  private punteroBorde: { x: number; y: number } | null = null;
-  private cuadroBorde = 0;
-  private ultimoCuadroBorde = 0;
-  private readonly alMoverPuntero = (evento: PointerEvent): void => {
-    if (evento.pointerType === 'touch') {
-      this.detenerDesplazamientoPorBorde();
-      return;
-    }
-    this.punteroBorde = { x: evento.clientX, y: evento.clientY };
-    if (!this.cuadroBorde) this.cuadroBorde = window.requestAnimationFrame(this.desplazarPorBorde);
-  };
-  private readonly alSalirPuntero = (evento: PointerEvent): void => {
-    if (evento.relatedTarget === null) this.detenerDesplazamientoPorBorde();
-  };
-  private readonly alPerderFoco = (): void => this.detenerDesplazamientoPorBorde();
   private readonly alConectar = (): void => this.enLinea.set(true);
   private readonly alDesconectar = (): void => this.enLinea.set(false);
-  private readonly desplazarPorBorde = (marca: number): void => {
-    this.cuadroBorde = 0;
-    const puntero = this.punteroBorde;
-    if (!puntero) return;
-
-    const factor = this.ultimoCuadroBorde ? Math.min((marca - this.ultimoCuadroBorde) / 16.67, 2) : 1;
-    this.ultimoCuadroBorde = marca;
-    const objetivo = document.elementFromPoint(puntero.x, puntero.y) as HTMLElement | null;
-    for (let elemento = objetivo; elemento && elemento !== document.body && elemento !== document.documentElement; elemento = elemento.parentElement) {
-      const estilo = window.getComputedStyle(elemento);
-      const rect = elemento.getBoundingClientRect();
-      const horizontal = estilo.overflowX === 'auto' || estilo.overflowX === 'scroll';
-      const vertical = estilo.overflowY === 'auto' || estilo.overflowY === 'scroll';
-      const dx = horizontal
-        ? App.pasoBorde(puntero.x, rect.left, rect.right, elemento.scrollLeft, elemento.scrollWidth, elemento.clientWidth)
-        : 0;
-      const dy = vertical
-        ? App.pasoBorde(puntero.y, rect.top, rect.bottom, elemento.scrollTop, elemento.scrollHeight, elemento.clientHeight)
-        : 0;
-      if (dx || dy) {
-        elemento.scrollLeft += dx * factor;
-        elemento.scrollTop += dy * factor;
-        this.cuadroBorde = window.requestAnimationFrame(this.desplazarPorBorde);
-        return;
-      }
-    }
-
-    const raiz = document.scrollingElement;
-    if (!raiz) return;
-    const dx = App.pasoBorde(puntero.x, 0, window.innerWidth, raiz.scrollLeft, raiz.scrollWidth, raiz.clientWidth);
-    const dy = App.pasoBorde(puntero.y, 0, window.innerHeight, raiz.scrollTop, raiz.scrollHeight, raiz.clientHeight);
-    if (dx || dy) {
-      raiz.scrollLeft += dx * factor;
-      raiz.scrollTop += dy * factor;
-      this.cuadroBorde = window.requestAnimationFrame(this.desplazarPorBorde);
-    } else {
-      this.ultimoCuadroBorde = 0;
-    }
-  };
   @ViewChild('caja') caja?: ElementRef<HTMLInputElement>;
 
   constructor() {
-    this.zona.runOutsideAngular(() => {
-      document.addEventListener('pointermove', this.alMoverPuntero, { passive: true });
-      document.addEventListener('pointerout', this.alSalirPuntero);
-      window.addEventListener('blur', this.alPerderFoco);
-    });
+    this.responsive.start();
+    inject(ViewportScroller).setOffset(() => [0, (document.querySelector('.header')?.getBoundingClientRect().height ?? 0) + 12]);
+    this.cuenta.restaurar().subscribe();
     window.addEventListener('online', this.alConectar);
     window.addEventListener('offline', this.alDesconectar);
     this.navegacion = this.router.events.pipe(
       filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
     ).subscribe((evento) => {
       this.ruta.set(evento.urlAfterRedirects);
+      this.masSecciones.set(false);
       let snapshot = this.router.routerState.snapshot.root;
       while (snapshot.firstChild) snapshot = snapshot.firstChild;
       this.seo.route(evento.urlAfterRedirects, String(snapshot.title || 'POLICALUM'));
+      window.setTimeout(() => {
+        const stage = document.getElementById('contenido');
+        if (stage) {
+          this.zona.runOutsideAngular(() => this.motion.start(stage, evento.urlAfterRedirects));
+          if (!snapshot.fragment) stage.focus({ preventScroll: true });
+        }
+      }, 0);
       if (this.angosto()) {
         this.menu.set(false);
         this.bloquearFondo();
@@ -149,11 +132,17 @@ export class App implements OnDestroy {
     this.consultaAncho.addEventListener('change', this.alCambiarAncho);
     this.cargarDatosPublicos();
     effect(() => {
-      if (this.cms.cambiosPublicos() > 0) this.cargarDatosPublicos();
+      const secuencia = this.cms.cambiosPublicos();
+      const invalidacion = this.cms.invalidacion?.();
+      if (secuencia > 0 && (!invalidacion || invalidacion.tipo === 'general' ||
+        invalidacion.tipo === 'catalogo' || invalidacion.tipo === 'empresa')) {
+        this.cargarDatosPublicos();
+      }
     });
     this.preguntarCarrito.set(this.carrito.deOtroDia());
     effect(() => {
       const paquete = this.cms.paquete();
+      this.seo.site(paquete, this.ruta());
       const imagen = paquete?.avisoImagen;
       if (!paquete?.avisoActivo || !imagen) {
         this.modalAviso.set(false);
@@ -167,44 +156,16 @@ export class App implements OnDestroy {
     this.navegacion.unsubscribe();
     this.consultaAncho.removeEventListener('change', this.alCambiarAncho);
     window.clearTimeout(this.timerDesplazamiento);
-    document.removeEventListener('pointermove', this.alMoverPuntero);
-    document.removeEventListener('pointerout', this.alSalirPuntero);
-    window.removeEventListener('blur', this.alPerderFoco);
     window.removeEventListener('online', this.alConectar);
     window.removeEventListener('offline', this.alDesconectar);
-    this.detenerDesplazamientoPorBorde();
+    this.motion.dispose();
     document.body.style.overflow = '';
-  }
-
-  static pasoBorde(
-    coordenada: number,
-    inicio: number,
-    fin: number,
-    desplazamiento: number,
-    contenido: number,
-    visible: number,
-    zona = 40,
-    velocidadMaxima = 12,
-  ): number {
-    const limite = Math.max(0, contenido - visible);
-    if (coordenada < inicio + zona && desplazamiento > 0) {
-      return -velocidadMaxima * Math.min(1, (inicio + zona - coordenada) / zona);
-    }
-    if (coordenada > fin - zona && desplazamiento < limite) {
-      return velocidadMaxima * Math.min(1, (coordenada - (fin - zona)) / zona);
-    }
-    return 0;
-  }
-
-  private detenerDesplazamientoPorBorde(): void {
-    this.punteroBorde = null;
-    this.ultimoCuadroBorde = 0;
-    if (this.cuadroBorde) window.cancelAnimationFrame(this.cuadroBorde);
-    this.cuadroBorde = 0;
   }
 
   @HostListener('window:scroll')
   alDesplazar(): void {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    document.documentElement.style.setProperty('--scroll', String(window.scrollY / max));
     this.desplazando.set(true);
     window.clearTimeout(this.timerDesplazamiento);
     this.timerDesplazamiento = window.setTimeout(() => this.desplazando.set(false), 900);
@@ -214,6 +175,14 @@ export class App implements OnDestroy {
     if (!this.angosto()) return;
     this.menu.update((abierto) => !abierto);
     this.bloquearFondo();
+  }
+
+  alternarMas(): void {
+    this.masSecciones.update((abierto) => !abierto);
+  }
+
+  cerrarMas(): void {
+    this.masSecciones.set(false);
   }
 
   private aplicarAncho(): void {
@@ -421,12 +390,20 @@ export class App implements OnDestroy {
   }
 
   enfocarBusqueda(): void {
-    this.caja?.nativeElement.focus();
+    if (this.caja?.nativeElement) this.caja.nativeElement.focus();
+    else void this.router.navigate(['/materiales']);
+  }
+
+  logoError(event: Event): void {
+    const image = event.target;
+    if (image instanceof HTMLImageElement) image.hidden = true;
+    this.logoVisible.set(false);
   }
 
   sumar(producto: ProductoPublico, evento: Event): void {
     evento.preventDefault();
     evento.stopPropagation();
+    if (!producto.disponible || producto.precioVisible === false) return;
     this.carrito.agregar({
       productoId: producto.id,
       nombre: producto.nombre,

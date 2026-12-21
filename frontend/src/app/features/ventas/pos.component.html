@@ -261,9 +261,14 @@
 
 
       <!-- CARGANDO CATÁLOGO -->
-      <p class="vacio" *ngIf="catalogoCargando">
-        Cargando el catálogo…
-      </p>
+      <div class="fichas" [class.tabla]="vistaCatalogo === 'tabla'"
+        *ngIf="catalogoCargando && !(catalogo === 'servicios' ? servicios.length : productos.length)"
+        aria-busy="true" aria-label="Cargando catálogo">
+        <article class="ficha pos-skeleton" *ngFor="let item of skeletonCatalogo" aria-hidden="true">
+          <div class="ficha-top"><span class="media skeleton-shape"></span><div class="skeleton-copy"><span></span><span></span></div></div>
+          <div class="skeleton-prices"><span></span><span></span><span></span></div>
+        </article>
+      </div>
 
 
       <!-- =========================================
@@ -273,7 +278,8 @@
       <div
         class="fichas"
         [class.tabla]="vistaCatalogo === 'tabla'"
-        *ngIf="catalogo !== 'servicios' && !catalogoCargando">
+        [attr.aria-busy]="catalogoCargando"
+        *ngIf="catalogo !== 'servicios' && (!catalogoCargando || productos.length)">
 
         <article
           class="ficha"
@@ -288,6 +294,8 @@
                 *ngIf="vistaDe(producto) as src"
                 [src]="src"
                 [alt]="producto.nombre"
+                (load)="imagenCargada.add(src)"
+                [class.imagen-cargada]="imagenCargada.has(src)"
                 (error)="marcarImagenRota(producto.id)" />
 
               <span *ngIf="!vistaDe(producto)">
@@ -485,7 +493,7 @@
       <div
         class="fichas"
         [class.tabla]="vistaCatalogo === 'tabla'"
-        *ngIf="catalogo !== 'productos' && !catalogoCargando">
+        *ngIf="catalogo !== 'productos' && (!catalogoCargando || servicios.length)">
 
         <article
           class="ficha"
@@ -782,22 +790,23 @@
             </button>
           </div>
 
-          <p class="nota">
-            La cotización es una oferta comercial. Al cobrar se registra la venta y su ticket interno;
-            la emisión del comprobante queda pendiente hasta configurar el proveedor SUNAT.
-          </p>
+          <div class="opciones" aria-label="Momento de emisión fiscal">
+            <button type="button" [attr.aria-pressed]="momentoEmision === 'DIRECTA'" (click)="momentoEmision = 'DIRECTA'">Emitir al cobrar</button>
+            <button type="button" [attr.aria-pressed]="momentoEmision === 'POSTERIOR'" (click)="momentoEmision = 'POSTERIOR'">Emitir después</button>
+          </div>
+          <p class="nota">{{ momentoEmision === 'DIRECTA' ? 'Se registra la venta y se solicita la emisión electrónica.' : 'Se registra la venta. Emite el comprobante hoy desde Facturación SUNAT.' }}</p>
 
           <div class="sunat-chip pendiente">
             <span>
-              {{ rucEmpresa ? 'RUC ' + rucEmpresa : 'RUC pendiente' }}
+              {{ rucEmpresa ? 'RUC ' + rucEmpresa : (estadoFiscal === 'loading' ? 'Consultando RUC…' : 'RUC sin confirmar') }}
             </span>
-            <strong>Emisión SUNAT pendiente</strong>
+            <strong role="status">{{ mensajeFiscal }}</strong>
           </div>
 
           <p
             class="nota"
-            *ngIf="comprobante === 'FACTURA' && clienteSeleccionado?.tipoDocumento !== 'RUC'">
-            Para emitir una factura, selecciona un cliente con RUC.
+            *ngIf="errorIdentificacionFiscal">
+            {{ errorIdentificacionFiscal }}
           </p>
         </section>
 
@@ -855,10 +864,10 @@
       <button
         type="button"
         class="emitir"
-        [disabled]="guardando || !turno || !carrito.length"
+        [disabled]="guardando || !turno || !carrito.length || !!errorIdentificacionFiscal"
         [attr.title]="!turno ? 'Abre un turno de caja para registrar la venta' : null"
         (click)="cobrar()">
-        {{ guardando ? 'Registrando…' : 'Cobrar y registrar venta' }}
+        {{ guardando ? 'Registrando…' : (momentoEmision === 'DIRECTA' ? 'Cobrar y emitir' : 'Cobrar y dejar pendiente') }}
       </button>
     </div>
 
@@ -913,6 +922,9 @@
     *ngIf="ventaRegistrada"
     [venta]="ventaRegistrada">
   </app-venta-ticket>
+
+  <p class="nota" role="status" *ngIf="mensajeEmision">{{ mensajeEmision }}</p>
+  <button type="button" class="btn btn-secondary" *ngIf="comprobanteFiscal?.evidencias?.includes('pdf')" (click)="descargarComprobanteFiscal()">Descargar comprobante electrónico</button>
 
 
   <div modalFooter>

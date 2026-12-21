@@ -359,7 +359,7 @@ class PreformaServiceImplTest {
     @Test
     void adelantoNoCreaVentaYRepetirOperacionNoDuplicaCobro() {
         var p = preforma(EstadoPreforma.ABIERTA, vendedor, LocalDateTime.now().plusMinutes(30));
-        p.setCliente(Cliente.builder().tipoDocumento("DNI").numeroDocumento("12345678").build());
+        p.setCliente(Cliente.builder().nombre("Cliente de prueba").tipoDocumento("DNI").numeroDocumento("12345678").build());
         var turno = TurnoCaja.builder().id(UUID.randomUUID()).user(vendedor).sede(sede).build();
         prepararConfirmacion(p, turno, vendedor, List.of(detalle(p, plancha, "2")));
         var solicitud = new com.policalum.erp.application.dto.request.AdelantoPreformaRequestDTO(

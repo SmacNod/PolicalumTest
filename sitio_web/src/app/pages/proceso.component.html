@@ -1,0 +1,75 @@
+<section class="proceso-hero" data-viewport-hero data-tone="dark" aria-labelledby="proceso-titulo">
+  <img class="viewport-hero-media"
+    src="/images/premium/hero-cubierta-medium.webp"
+    srcset="/images/premium/hero-cubierta-small.webp 640w, /images/premium/hero-cubierta-medium.webp 1200w, /images/premium/hero-cubierta-large.webp 1672w"
+    sizes="100vw" width="1200" height="675" alt="" fetchpriority="high">
+  <div class="proceso-wrap proceso-intro">
+    <h1 id="proceso-titulo">Cómo se construye una cubierta</h1>
+    <p>Desde la estructura hasta las fijaciones, conoce las cuatro etapas del montaje de una cubierta de policarbonato.</p>
+    <a class="btn btn-primary viewport-hero-action" routerLink="." fragment="proceso-etapas" queryParamsHandling="preserve">Ver etapas</a>
+    @if (puedeVerModelo()) {
+      <button type="button" class="btn proceso-modelo-boton" [attr.aria-expanded]="modeloAbierto()"
+        aria-controls="proceso-modelo" (click)="alternarModelo()">
+        {{ modeloAbierto() ? 'Ocultar modelo 3D' : 'Explorar modelo 3D' }}
+      </button>
+    }
+    @if (modeloNoDisponible()) {
+      <p role="status">El modelo 3D no está disponible. Puedes consultar las cuatro etapas ilustradas.</p>
+    }
+  </div>
+</section>
+
+<div class="proceso-wrap">
+  <section id="proceso-modelo" class="proceso-modelo" data-tone="dark" data-motion-skip [hidden]="!modeloAbierto()"
+    aria-labelledby="proceso-modelo-titulo">
+    @if (modeloAbierto()) {
+      <div class="proceso-visor">
+        <canvas #canvas id="proceso-canvas" aria-hidden="true"></canvas>
+        @if (!modeloListo()) {
+          <p class="proceso-carga" role="status">Cargando modelo 3D…</p>
+        }
+      </div>
+      <div class="proceso-controles">
+        <h2 id="proceso-modelo-titulo">Capas de la cubierta</h2>
+        <p aria-live="polite">{{ pasos[paso()].descripcion }}</p>
+        <div class="proceso-capas" role="group" aria-label="Capas del modelo">
+          @for (etapa of pasos; track etapa.titulo; let i = $index) {
+            <button type="button" [attr.aria-pressed]="paso() === i" (click)="paso.set(i)">
+              {{ i + 1 }}. {{ etapa.titulo }}
+            </button>
+          }
+        </div>
+        <div class="proceso-herramientas">
+          <button type="button" [attr.aria-pressed]="despiece()" (click)="despiece.update(valor => !valor)">Separar capas</button>
+          <div role="group" aria-label="Iluminación del modelo">
+            @for (luz of luces; track luz.valor) {
+              <button type="button" [attr.aria-pressed]="iluminacion() === luz.valor" (click)="iluminacion.set(luz.valor)">{{ luz.nombre }}</button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section id="proceso-etapas" class="proceso-etapas" aria-labelledby="proceso-etapas-titulo" tabindex="-1">
+    <h2 id="proceso-etapas-titulo">Etapas del montaje</h2>
+    <ol class="proceso-lista" role="list">
+      @for (etapa of pasos; track etapa.titulo; let i = $index) {
+        <li class="proceso-etapa">
+          <div class="proceso-foto" data-motion-reveal>
+            <img [src]="etapa.imagen" [width]="etapa.ancho" [height]="etapa.alto" [alt]="etapa.alt" decoding="async">
+          </div>
+          <div class="proceso-detalle">
+            <h3><span>0{{ i + 1 }}</span>{{ etapa.titulo }}</h3>
+            <p>{{ etapa.descripcion }}</p>
+            <small>{{ etapa.material }}</small>
+          </div>
+        </li>
+      }
+    </ol>
+    <div class="proceso-acciones">
+      <a class="btn btn-line" routerLink="/materiales">Ver materiales</a>
+      <a class="btn btn-primary" routerLink="/cotizar">Cotizar una cubierta</a>
+    </div>
+  </section>
+</div>

@@ -1,255 +1,268 @@
-<app-hero-cinematic id="producto" />
-<section class="material-collection" aria-labelledby="material-collection-title">
-  <div class="section-head"><div><p class="kicker">Materia prima. Nuevas posibilidades.</p><h2 id="material-collection-title">Un material para cada idea.</h2></div><a routerLink="/catalogo" class="collection-link">Explorar el catálogo ↗</a></div>
-  <div class="material-families">
-    <a routerLink="/catalogo" [queryParams]="{q: 'policarbonato'}" class="family-card"><div class="family-art sheets" aria-hidden="true"><i></i><i></i><i></i></div><span class="family-number">01 / LUZ</span><h3>Policarbonato alveolar</h3><p>Transparencia, color y ligereza para tus cubiertas.</p><span class="collection-link">Explorar planchas ↗</span></a>
-    <a routerLink="/catalogo" [queryParams]="{q: 'perfil'}" class="family-card"><div class="family-art profiles" aria-hidden="true"><i></i><i></i><i></i></div><span class="family-number">02 / ESTRUCTURA</span><h3>Aluminios y perfiles</h3><p>Líneas precisas y acabados para dar forma a tu proyecto.</p><span class="collection-link">Explorar perfiles ↗</span></a>
-    <a routerLink="/catalogo" [queryParams]="{q: 'conector'}" class="family-card"><div class="family-art connectors" aria-hidden="true"><i></i><i></i><i></i></div><span class="family-number">03 / UNIÓN</span><h3>Conectores y accesorios</h3><p>Conectores H y perfiles U para completar la instalación.</p><span class="collection-link">Explorar accesorios ↗</span></a>
-    <a routerLink="/catalogo" [queryParams]="{q: 'ducha'}" class="family-card"><div class="family-art shower" aria-hidden="true"><i></i><i></i></div><span class="family-number">04 / ESPACIOS</span><h3>Puertas para ducha</h3><p>Cerramientos y tonos que acompañan tu ambiente.</p><span class="collection-link">Explorar puertas ↗</span></a>
-  </div><p class="material-disclaimer">Ilustraciones de materiales. Consulta las fotos, medidas y disponibilidad en cada producto.</p>
-</section>
-<!-- Copy CMS y carrusel recuperados como marca, no como segundo hero. -->
-<section class="hero-grid" id="marca" aria-labelledby="titulo-marca">
-  <div class="hero-copy">
-    <p class="kicker">{{ cms.paquete()?.heroKicker || 'Suministro B2B' }}</p>
-    <h2 id="titulo-marca">{{ cms.paquete()?.heroTitulo || 'Policarbonato y cubiertas para obras que necesitan certeza.' }}</h2>
-    <p class="lead">{{ cms.paquete()?.heroTexto || 'El precio y el stock salen del almacén. Coordinas por WhatsApp o dejas una cotización con RUC, sin pago en línea.' }}</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" routerLink="/catalogo">Ver catálogo</a>
-      <a class="btn btn-line" routerLink="/reclamaciones">Hablar con un asesor</a>
-    </div>
-    <ul class="hero-chips">
-      <li>Stock en almacén</li>
-      <li>Atención desde Trujillo</li>
-    </ul>
-  </div>
-  <div class="hero-visual">
-    <div class="hero-banner" aria-roledescription="carrusel" aria-label="Banner de espesor, colores y conectores" (mouseenter)="pausarBanner()" (mouseleave)="reanudarBanner()">
-      @for (clip of clips; track clip.id; let i = $index) {
-        @if (banner() === i) {
-          @if (cine()) {
-            <video autoplay muted loop playsinline disablepictureinpicture [poster]="clip.poster" [src]="clip.src" [attr.aria-label]="clip.titulo" (loadedmetadata)="silenciar($event)" (play)="silenciar($event)" (error)="cine.set(false)"></video>
-          } @else {
-            <div class="banner-material" [class.banner-colores]="clip.id === 'colores'" [class.banner-conectores]="clip.id === 'conectores'" role="img" [attr.aria-label]="'Ilustración conceptual: ' + clip.titulo"><div class="material-stack" aria-hidden="true"><span></span><span></span><span></span><i></i><i></i></div></div>
-          }
-        }
-      }
-      <span class="play-tag">{{ clips[banner()].titulo }}</span>
-      <div class="banner-nav">
-        <button type="button" (click)="avanzar(-1); reanudarBanner()" aria-label="Video anterior">‹</button>
-        @for (clip of clips; track clip.id; let i = $index) {
-          <button type="button" class="banner-dot" [class.on]="banner() === i" (click)="irBanner(i)" [attr.aria-label]="clip.titulo" [attr.aria-current]="banner() === i ? 'true' : null"></button>
-        }
-        <button type="button" (click)="avanzar(1); reanudarBanner()" aria-label="Video siguiente">›</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<app-galeria-materiales id="ensamblaje" />
-<app-material-lab />
-
-@if (categorias().length) {
-  <section class="section" id="categorias" aria-label="Categorías">
-    <div class="section-head">
-      <div>
-        <p class="kicker">Líneas</p>
-        <h2>Categorías del almacén</h2>
-      </div>
-      <a class="btn btn-line btn-sm" routerLink="/catalogo">Ver todo</a>
-    </div>
-    <div class="cat-rail">
-      @for (categoria of categorias(); track categoria.id) {
-        <a [routerLink]="['/catalogo']" [queryParams]="{ categoria: categoria.id }">{{ categoria.nombre }}</a>
-      }
-    </div>
-  </section>
-}
-
-<section id="catalogo" aria-label="Catálogo publicado">
-@if (cargaPendiente()) { <p role="status" class="muted">Cargando información publicada por el ERP…</p> }
-@for (error of erroresCarga(); track error) { <p role="alert" class="alert">{{ error }}</p> }
-@if (catalogoCache()) { <p role="status" class="alert">Catálogo guardado sin conexión. Precio y disponibilidad requieren confirmación con ventas.</p> }
-<section class="section" id="ofertas" aria-labelledby="titulo-ofertas">
-  <div class="section-head">
-    <div>
-      <p class="kicker">Promociones</p>
-      <h2 id="titulo-ofertas">Oportunidades para tu proyecto</h2>
-    </div>
-    <a class="btn btn-line btn-sm" routerLink="/catalogo" [queryParams]="{ vista: 'ofertas' }">Ver ofertas</a>
-  </div>
-  @if (ofertas().length) {
-    <div class="product-grid">
-      @for (producto of ofertas(); track producto.id) {
-        <app-ficha [producto]="producto"></app-ficha>
-      }
-    </div>
-  } @else {
-    <p class="muted">Estamos preparando nuevas ofertas. Explora nuestro catálogo y consulta con un asesor.</p>
-  }
-</section>
-
-@if (destacados().length) {
-  <section class="section" id="destacados" aria-labelledby="titulo-destacados">
-    <div class="section-head">
-      <div>
-        <p class="kicker">Vitrina</p>
-        <h2 id="titulo-destacados">Productos destacados</h2>
-      </div>
-      <a class="btn btn-line btn-sm" routerLink="/catalogo" [queryParams]="{ vista: 'destacados' }">Ver destacados</a>
-    </div>
-    <div class="product-grid">
-      @for (producto of destacados().slice(0, 4); track producto.id) {
-        <app-ficha [producto]="producto"></app-ficha>
-      }
-    </div>
-  </section>
-}
-
-<section class="section" id="novedades" aria-labelledby="titulo-novedades">
-  <div class="section-head">
-    <div>
-      <p class="kicker">Novedades</p>
-      <h2 id="titulo-novedades">Descubre nuestros materiales</h2>
-    </div>
-    <a class="btn btn-line btn-sm" routerLink="/catalogo">Abrir tienda</a>
-  </div>
-  <div class="product-grid">
-    @for (producto of catalogo(); track producto.id) {
-      <app-ficha [producto]="producto"></app-ficha>
+<section class="hero home-premium-hero" id="inicio" data-viewport-hero data-tone="dark">
+  <picture class="hero-bg viewport-hero-media">
+    @if (cms.paquete()?.heroImagen) {
+      <img [src]="heroImagen()" width="3840" height="2560" fetchpriority="high" alt="" />
+    } @else {
+      <source type="image/webp" srcset="/images/premium-2027/hero-architectural-small.webp 640w, /images/premium-2027/hero-architectural-medium.webp 1600w, /images/premium-2027/hero-architectural-large.webp 2560w, /images/premium-2027/hero-architectural-4k.webp 3840w" sizes="100vw" />
+      <img src="/images/premium-2027/hero-architectural-4k.webp" width="3840" height="2560" fetchpriority="high" alt="" />
     }
+  </picture>
+  <div class="wrap hero-layout">
+    <div class="hero-content">
+      <div class="hero-kicker"><i></i> {{ cms.paquete()?.heroKicker || 'Materiales para arquitectura luminosa' }}</div>
+      <h1>{{ cms.paquete()?.heroTitulo || 'Luz, estructura y precisión.' }}</h1>
+      <p class="hero-lead">
+        {{ cms.paquete()?.heroTexto || 'Policarbonato, perfiles y accesorios seleccionados para cubiertas y cerramientos. Consulta precio, stock, medidas y fraccionamiento publicados directamente desde nuestro ERP.' }}
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" [routerLink]="cms.paquete()?.heroRutaPrincipal || '/materiales'">{{ cms.paquete()?.heroCtaPrincipal || 'Explorar materiales' }} <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" [routerLink]="cms.paquete()?.heroRutaSecundaria || '/cotizar'">{{ cms.paquete()?.heroCtaSecundaria || 'Cotizar mi proyecto' }} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <aside class="hero-live-card">
+      <span class="live-dot"></span>
+      <p class="hero-live-label">Información publicada por ERP</p>
+      <strong>{{ cms.paquete()?.atencion?.abiertoAhora ? 'Atención disponible ahora' : 'Atención y recojo coordinados' }}</strong>
+      <p>{{ cms.paquete()?.atencion?.texto || 'Consulta los horarios y canales actualizados antes de visitarnos.' }}</p>
+      <div class="hero-live-grid">
+        <span><b data-motion-count [attr.data-count]="catalogoTotal()">{{ catalogoTotal() || '—' }}</b> productos</span>
+        <span><b data-motion-count [attr.data-count]="sedes().length">{{ sedes().length || '—' }}</b> sedes</span>
+      </div>
+      <a [routerLink]="['/contacto']">Ver contacto y sedes <span aria-hidden="true">↗</span></a>
+    </aside>
   </div>
-</section>
+  <div class="hero-bottom">
+    <div class="wrap hero-bottom-inner">
+      <div class="hero-proof">
+        <div class="proof"><span class="proof-mark">01</span> Stock visible en catálogo</div>
+        <div class="proof"><span class="proof-mark">02</span> Fraccionamiento por producto</div>
+        <div class="proof"><span class="proof-mark">03</span> Cotización registrada en ERP</div>
+      </div>
+      <a class="scroll-cue" routerLink="/proceso">Cómo se construye <span></span></a>
+    </div>
+  </div>
 </section>
 
-<section class="section" id="aplicaciones" aria-labelledby="titulo-aplicaciones">
-  <div class="section-head">
-    <div>
-      <p class="kicker">Trabajos</p>
-      <h2 id="titulo-aplicaciones">Proyectos publicados</h2>
+<section class="capability-marquee" aria-label="Lo que hacemos">
+  <p class="sr">Lo que hacemos: policarbonato, aluminio, accesorios, soluciones a medida, corte y fraccionamiento, asesoría de materiales.</p>
+  <div class="capability-marquee-track">
+    <div class="capability-marquee-group">
+      <span class="capability-marquee-label">Lo que hacemos</span><i aria-hidden="true">✳</i>
+      <span>Policarbonato</span><i aria-hidden="true">✳</i>
+      <span>Aluminio</span><i aria-hidden="true">✳</i>
+      <span>Accesorios</span><i aria-hidden="true">✳</i>
+      <span>Soluciones a medida</span><i aria-hidden="true">✳</i>
+      <span>Corte y fraccionamiento</span><i aria-hidden="true">✳</i>
+      <span>Asesoría de materiales</span><i aria-hidden="true">✳</i>
     </div>
-    <a class="btn btn-line btn-sm" routerLink="/portafolio">Ver proyectos</a>
+    <div class="capability-marquee-group" aria-hidden="true">
+      <span class="capability-marquee-label">Lo que hacemos</span><i>✳</i>
+      <span>Policarbonato</span><i>✳</i>
+      <span>Aluminio</span><i>✳</i>
+      <span>Accesorios</span><i>✳</i>
+      <span>Soluciones a medida</span><i>✳</i>
+      <span>Corte y fraccionamiento</span><i>✳</i>
+      <span>Asesoría de materiales</span><i>✳</i>
+    </div>
   </div>
-  @if (obrasCargando()) { <p class="muted" role="status">Cargando proyectos…</p> }
-  @if (obrasError()) { <p class="alert" role="alert">No se pudo cargar el portafolio: {{ obrasError() }}</p> }
-  @if (!obrasCargando() && !obrasError() && !obras().length) { <p class="muted">Próximamente compartiremos nuestros proyectos.</p> }
-  @if (!obrasCargando() && !obrasError() && obras().length) {
-    <div class="mosaico">
-    @for (obra of obras().slice(0, 4); track obra.id; let i = $index) {
-      <a class="obra {{ ritmo(i) }}" [class.sin-imagen]="!foto(obra)" [routerLink]="['/portafolio']" [queryParams]="{ obra: obra.id }">
-        @if (foto(obra); as imagen) { <img [src]="imagen" [alt]="'Proyecto: ' + obra.titulo" loading="lazy" decoding="async" (error)="imagenFallida($event)" /> }
-        <span class="obra-copy">
-          @if (obra.servicio) { <span class="kicker">{{ obra.servicio }}</span> }
-          <h3>{{ obra.titulo }}</h3>
-          @if (obra.cliente || obra.lugar) { <span class="obra-meta">{{ obra.cliente }} {{ obra.lugar }}</span> }
-          @if (ritmo(i) === 'hero' || ritmo(i) === 'ancha') { <span class="obra-texto">{{ breve(obra.descripcion, 18) }}</span> }
-        </span>
+</section>
+
+<section class="section materials-section home-materials" aria-labelledby="materiales-home">
+  <div class="wrap">
+    <div class="section-head editorial-head" data-reveal>
+      <div>
+        <span class="eyebrow">{{ cms.paquete()?.materialesKicker || 'Biblioteca de materiales' }}</span>
+        <h2 id="materiales-home" data-motion-text>{{ cms.paquete()?.materialesTitulo || 'Una solución completa, pieza por pieza.' }}</h2>
+      </div>
+      <p>{{ cms.paquete()?.materialesTexto || 'Compara familias, revisa productos publicados y continúa con las medidas exactas de tu proyecto.' }}</p>
+    </div>
+
+    <div class="material-family-grid premium-family-grid">
+      <a routerLink="/materiales" [queryParams]="{q:'alveolar'}" class="family-card family-primary" data-clip="left">
+        <picture>
+          <source type="image/webp" srcset="/images/premium-2027/material-alveolar-small.webp 640w, /images/premium-2027/material-alveolar-medium.webp 1200w, /images/premium-2027/material-alveolar-large.webp 1800w" sizes="(max-width: 760px) 100vw, 25vw" />
+          <img class="family-visual" src="/images/premium-2027/material-alveolar-large.webp" width="1800" height="1200" loading="lazy" decoding="async" alt="Estructura geométrica de cubierta transparente" />
+        </picture>
+        <div class="family-copy"><span class="family-number">01 / LUZ</span><h3>Policarbonato alveolar</h3><p>Ligereza, color y control de luz para cubiertas residenciales y comerciales.</p><span class="collection-link">Explorar planchas ↗</span></div>
       </a>
+      <a routerLink="/materiales" [queryParams]="{q:'sólido'}" class="family-card family-top" data-clip="top">
+        <picture>
+          <source type="image/webp" srcset="/images/premium-2027/material-solid-small.webp 640w, /images/premium-2027/material-solid-medium.webp 1200w, /images/premium-2027/material-solid-large.webp 1800w" sizes="(max-width: 760px) 100vw, 25vw" />
+          <img class="family-visual" src="/images/premium-2027/material-solid-large.webp" width="1800" height="1200" loading="lazy" decoding="async" alt="Cerramiento transparente de líneas claras" />
+        </picture>
+        <div class="family-copy"><span class="family-number">02 / CLARIDAD</span><h3>Policarbonato sólido</h3><p>Resistencia visual limpia para fachadas, divisiones y detalles arquitectónicos.</p><span class="collection-link">Explorar sólidos ↗</span></div>
+      </a>
+      <a routerLink="/materiales" [queryParams]="{q:'perfil'}" class="family-card family-side" data-clip="right">
+        <picture>
+          <source type="image/webp" srcset="/images/premium-2027/material-profiles-small.webp 640w, /images/premium-2027/material-profiles-medium.webp 1200w, /images/premium-2027/material-profiles-large.webp 1800w" sizes="(max-width: 760px) 100vw, 25vw" />
+          <img class="family-visual" src="/images/premium-2027/material-profiles-large.webp" width="1800" height="1200" loading="lazy" decoding="async" alt="Detalle macro de un perfil de aluminio" />
+        </picture>
+        <div class="family-copy"><span class="family-number">03 / ESTRUCTURA</span><h3>Aluminios y perfiles</h3><p>Perfiles H, U y terminaciones que alinean, contienen y finalizan el sistema.</p><span class="collection-link">Explorar perfiles ↗</span></div>
+      </a>
+      <a routerLink="/materiales" [queryParams]="{q:'accesorio'}" class="family-card family-wide" data-clip="bottom">
+        <picture>
+          <source type="image/webp" srcset="/images/premium-2027/material-fixings-small.webp 640w, /images/premium-2027/material-fixings-medium.webp 1200w, /images/premium-2027/material-fixings-large.webp 1800w" sizes="(max-width: 760px) 100vw, 25vw" />
+          <img class="family-visual" src="/images/premium-2027/material-fixings-large.webp" width="1800" height="1200" loading="lazy" decoding="async" alt="Fijaciones metálicas de montaje en primer plano" />
+        </picture>
+        <div class="family-copy"><span class="family-number">04 / UNIÓN</span><h3>Accesorios</h3><p>Fijaciones, selladores, cintas y conectores para una terminación coherente.</p><span class="collection-link">Explorar accesorios ↗</span></div>
+      </a>
+    </div>
+    <p class="visual-reference-note">Las fotografías introductorias son referencias arquitectónicas; especificaciones y disponibilidad provienen del catálogo ERP.</p>
+
+    @if (catalogo().length) {
+      <div class="section-head compact" data-reveal>
+        <div><span class="eyebrow">Publicado desde el ERP</span><h2>Stock, medidas y <em>precio.</em></h2></div>
+        <a class="btn" routerLink="/materiales">Ver los {{ catalogoTotal() }} productos ↗</a>
+      </div>
+        <div class="mvp-product-track" data-reveal>
+        @for (entrada of entradasCatalogo(); track entrada.clave) {
+          @let producto = entrada.producto;
+          <article class="product-card erp-product-card">
+            <a class="product-image" [routerLink]="['/catalogo', producto.id]">
+              @if (entrada.familia?.imagenUrl || producto.imagenUrl; as imagen) {
+                <img [src]="media(imagen)" [alt]="entrada.familia?.nombre || producto.nombre" loading="lazy" />
+              } @else {
+                <span class="product-material-fallback"><b>{{ producto.codigoSku || 'ERP' }}</b><small>Imagen pendiente de publicar</small></span>
+              }
+            </a>
+            <div class="product-body">
+              <div class="product-meta">{{ producto.categoriaNombre || 'Material' }}</div>
+              <h3><a [routerLink]="['/catalogo', producto.id]">{{ entrada.familia?.nombre || producto.nombre }}</a></h3>
+              <p>{{ entrada.familia?.descripcion || producto.descripcion || 'Consulta las características del material.' }}</p>
+              <div class="product-foot">
+                <span class="product-price">
+                  @if (entrada.familia) { {{ entrada.variantes.length }} {{ entrada.variantes.length === 1 ? 'variante' : 'variantes' }} }
+                  @else if (producto.precioVisible !== false) {
+                    {{ pen(producto.precioPublico) }} <small>/ {{ producto.unidad || 'unidad' }}</small>
+                  } @else { Consultar precio }
+                </span>
+                <a class="btn btn-sm" [routerLink]="['/catalogo', producto.id]">Ver material →</a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
     }
+  </div>
+</section>
+
+@if (contenidosCms().length) {
+  <section class="section cms-material-showcase">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div><span class="eyebrow">Contenido configurado en ERP</span><h2>Decide con una guía <em>visual.</em></h2></div>
+        <p>Estos recursos se actualizan desde Gestor web y reflejan los puntos que el equipo ha decidido publicar.</p>
+      </div>
+      <div class="cms-material-grid" data-reveal>
+        @for (material of contenidosCms(); track material.id; let i = $index) {
+          <article class="cms-material-card" [class.featured]="$first">
+            @if (material.imagenUrl; as imagen) {
+              <img [src]="media(imagen)" [alt]="material.nombre" loading="lazy" decoding="async" />
+            } @else {
+              <div class="cms-material-pattern" aria-hidden="true"></div>
+            }
+            <div class="cms-material-copy">
+              <span>0{{ i + 1 }} / GUÍA</span>
+              <h3>{{ material.nombre }}</h3>
+              <p>{{ material.resumen }}</p>
+              @if (material.videoUrl) { <a [routerLink]="['/materiales']">Ver demostración ↗</a> }
+            </div>
+          </article>
+        }
+      </div>
     </div>
-  }
-</section>
+  </section>
+}
 
-<section class="section" id="servicios" aria-labelledby="titulo-servicios">
-  <div class="section-head">
-    <div>
-      <p class="kicker">Servicios</p>
-      <h2 id="titulo-servicios">De la idea a la instalación</h2>
+<section class="section app-section home-applications" data-tone="dark">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <div><span class="eyebrow">Aplicaciones</span><h2 data-motion-text>Una misma materia, muchas formas de habitar.</h2></div>
+      <p>{{ obras().length ? 'Proyectos publicados y actualizados desde el ERP.' : 'Explora referencias de aplicación mientras el equipo publica sus proyectos reales.' }}</p>
     </div>
-    <a class="btn btn-line btn-sm" routerLink="/servicios">Ver servicios</a>
-  </div>
-  @if (servicios().length) {
-    <div class="band">
-      @for (servicio of servicios().slice(0, 3); track servicio.id) {
-        <article>
-          <strong>{{ servicio.nombre }}</strong>
-          <p>{{ servicio.descripcion || 'Servicio publicado desde el ERP.' }}</p>
-          <p class="price">{{ pen(servicio.precio) }}</p>
-        </article>
-      }
+    <div class="application-stage" data-reveal>
+      <div class="application-stage-content">
+        <div class="application-photo-wrap">
+          <img [src]="aplicacionActual().imagen" [alt]="aplicacionActual().titulo" loading="lazy" decoding="async" width="1800" height="1200" />
+          <a class="application-expand" routerLink="/aplicaciones" aria-label="Abrir la sección completa de aplicaciones">↗</a>
+          <div class="application-caption">
+            <small>{{ aplicacionActual().etiqueta }}</small>
+            <h3>{{ aplicacionActual().titulo }}</h3>
+          </div>
+        </div>
+        <div class="application-selector">
+          <div class="application-list" role="tablist" aria-label="Etapas de aplicación">
+            @for (item of aplicaciones; track item.titulo; let i = $index) {
+              <button type="button" class="application-tab" role="tab"
+                [class.active]="aplicacion() === i"
+                [attr.aria-selected]="aplicacion() === i"
+                [attr.aria-controls]="'application-detail-' + i"
+                (click)="elegirAplicacion(i)">
+                <span>0{{ i + 1 }}</span>
+                <span><strong>{{ item.titulo }}</strong><small>{{ item.subtitulo }}</small></span>
+              </button>
+            }
+          </div>
+          <div class="application-detail" [id]="'application-detail-' + aplicacion()" role="tabpanel">
+            <p>{{ aplicacionActual().descripcion }}</p>
+            <a routerLink="/aplicaciones">Explorar aplicaciones ↗</a>
+          </div>
+          <div class="application-controls">
+            <span>0{{ aplicacion() + 1 }} / 04</span>
+            <div><button type="button" (click)="moverAplicacion(-1)" aria-label="Aplicación anterior">←</button><button type="button" (click)="moverAplicacion(1)" aria-label="Aplicación siguiente">→</button></div>
+          </div>
+        </div>
+      </div>
     </div>
-  } @else {
-    <p class="muted">Consulta con nosotros el corte y la instalación que necesita tu proyecto.</p>
-  }
+  </div>
 </section>
 
-<section class="mvp-route" id="ruta-mvp" aria-labelledby="titulo-ruta-mvp">
-  <div class="mvp-route-head">
-    <div>
-      <p class="kicker">Compra acompañada</p>
-      <h2 id="titulo-ruta-mvp">Del material a la obra, sin perder el contexto.</h2>
+<section class="section project-panorama" aria-labelledby="panorama-title">
+  <div class="panorama-head wrap">
+    <span class="eyebrow">{{ obras().length ? 'Proyectos publicados' : 'Inspiración para proyectos' }}</span>
+    <p>{{ obras().length ? 'Referencias visuales conectadas al ERP.' : 'Ideas arquitectónicas para explorar, no proyectos ejecutados por POLICALUM.' }}</p>
+  </div>
+  <div class="panorama-track" data-reveal tabindex="0" aria-label="Panorama de referencias de proyectos">
+    @for (item of [
+      { titulo: 'Luz que transforma', tipo: 'Arquitectura', imagen: '/images/premium-2027/applications-large.webp' },
+      { titulo: 'Conectar con el exterior', tipo: 'Servicios', imagen: '/images/premium-2027/service-precision-large.webp' },
+      { titulo: 'Diseño con propósito', tipo: 'Cubiertas', imagen: '/images/premium-2027/hero-architectural-large.webp' },
+      { titulo: 'La precisión se nota', tipo: 'Detalles', imagen: '/images/premium-2027/material-profiles-large.webp' }
+    ]; track item.titulo; let i = $index) {
+      <article class="panorama-card">
+        <img [src]="item.imagen" [alt]="item.titulo + ' · visualización conceptual'" loading="lazy" decoding="async" />
+        <div><span>0{{ i + 1 }} / {{ item.tipo }}</span><h3 id="{{ i === 0 ? 'panorama-title' : '' }}">{{ item.titulo }}</h3></div>
+      </article>
+    }
+  </div>
+  <p class="panorama-note">Referencias visuales · Las obras reales publicadas desde ERP aparecen también en Aplicaciones y Portafolio.</p>
+</section>
+
+<section class="section quote-section home-quote">
+  <div class="wrap quote-shell">
+    <aside class="quote-aside" data-reveal>
+      <span class="eyebrow">Atención conectada al ERP</span>
+      <h2>Tu proyecto empieza con una medida clara.</h2>
+      <p>{{ cms.paquete()?.resumen || 'Selecciona materiales, fracciones y cantidades. El equipo comercial continuará con una cotización registrada y verificable.' }}</p>
+      <div class="quote-contact-data">
+        @if (marca.empresa().telefono) { <a [href]="'tel:' + marca.empresa().telefono">{{ marca.empresa().telefono }}</a> }
+        @if (cms.paquete()?.correoSoporte || marca.empresa().email; as correo) { <a [href]="'mailto:' + correo">{{ correo }}</a> }
+        <span>{{ cms.paquete()?.horarioSemana || 'Horario publicado desde ERP' }}</span>
+        <span>{{ cms.paquete()?.horarioSabado || '' }}</span>
+      </div>
+    </aside>
+    <div class="quote-form mvp-quote-preview" data-reveal>
+      <span class="eyebrow">Siguiente paso</span>
+      <h2>Define lo que necesitas. Nosotros conectamos el resto.</h2>
+      <ol class="project-route">
+        <li><b>01</b><span>Elige material y medida.</span></li>
+        <li><b>02</b><span>Agrega cantidades o fracciones.</span></li>
+        <li><b>03</b><span>Envía y sigue la cotización.</span></li>
+      </ol>
+      <div class="hero-actions">
+        <a class="btn btn-primary" routerLink="/materiales">Explorar materiales ↗</a>
+        <a class="btn" routerLink="/cotizar">Continuar cotización →</a>
+      </div>
     </div>
-    <p class="mvp-route-intro">El MVP mantiene el catálogo y el carrito como punto de partida, pero deja la confirmación de precio, stock y despacho en manos de ventas.</p>
-  </div>
-  <div class="mvp-steps">
-    <article data-step>
-      <span class="step-index" aria-hidden="true">01</span>
-      <h3>Elige tus materiales</h3>
-      <p>Compara familias, medidas y usos. Agrega al carrito lo que quieres considerar para tu proyecto.</p>
-      <a class="text-link" routerLink="/catalogo">Explorar catálogo</a>
-    </article>
-    <article data-step>
-      <span class="step-index" aria-hidden="true">02</span>
-      <h3>Recibe una cotización</h3>
-      <p>Envía tu selección con RUC, distrito y medidas. El equipo comercial revisa la solicitud.</p>
-      <a class="text-link" routerLink="/cotizar">Preparar solicitud</a>
-    </article>
-    <article data-step>
-      <span class="step-index" aria-hidden="true">03</span>
-      <h3>Coordina despacho o recojo</h3>
-      <p>Define el siguiente paso con ventas: entrega local, recojo en sede o consulta técnica.</p>
-      <a class="text-link" href="https://wa.me/51954668279" target="_blank" rel="noopener">Hablar con ventas</a>
-    </article>
   </div>
 </section>
-
-<section class="quick-quote" id="cotizador-rapido" aria-labelledby="titulo-cotizador-rapido">
-  <div>
-    <p class="kicker">Cotizador rápido</p>
-    <h2 id="titulo-cotizador-rapido">Convierte tu medida en una solicitud precisa.</h2>
-    <p>Elige tus materiales, agrega el distrito y envía la selección con los datos de tu empresa.</p>
-  </div>
-  <div class="quick-quote-actions">
-    <a class="btn btn-primary" routerLink="/cotizar">Cotizar proyecto</a>
-    <a class="btn btn-line" routerLink="/catalogo">Agregar materiales</a>
-  </div>
-</section>
-
-<section class="band" id="confianza" aria-label="Por qué POLICALUM">
-  <article>
-    <strong>Distribución desde Trujillo</strong>
-    <p>{{ marca.empresa().direccion || 'Sede principal para despacho y recojo.' }}</p>
-  </article>
-  <article>
-    <strong>Corte a medida</strong>
-    <p>Planchas y perfiles según la obra. Consulta las opciones disponibles con nuestro equipo.</p>
-  </article>
-  <article>
-    <strong>Industria, obra y comercio</strong>
-    <p>El mismo catálogo sirve para naves, viviendas y reventa.</p>
-  </article>
-  <article>
-    <strong>Cotización con RUC</strong>
-    <p>Dejas los datos de tu empresa y ventas recibe el documento pendiente.</p>
-  </article>
-</section>
-
-<section class="sedes-cinema" id="sedes" aria-label="Nuestras sedes">
-  <article><p class="kicker">01 / Sede Trujillo</p><h2>Elvira García y García 711</h2><p>Frente al Colegio Manucci. Coordinamos tu visita y recojo por WhatsApp.</p></article>
-  <article><p class="kicker">02 / Almacén</p><h2>Chicago</h2><p>Consulta con ventas el punto de recojo antes de acercarte.</p><a class="btn btn-line" href="https://wa.me/51954668279" target="_blank" rel="noopener">Coordinar visita</a></article>
-</section>
-<app-mapa-local id="mapa" />
-
-<section class="cta-comercial" id="contacto" aria-labelledby="titulo-contacto">
-  <div>
-    <p class="kicker">Siguiente paso</p>
-    <h2 id="titulo-contacto">Tu próximo espacio empieza aquí.</h2>
-    <p>Cuéntanos tu idea. Te ayudamos a elegir materiales y preparar una cotización para tu obra.</p>
-  </div>
-  <div class="hero-actions">
-    <a class="btn btn-primary" routerLink="/cotizar">Cotizar proyecto</a>
-    <a class="btn btn-line" routerLink="/reclamaciones">Hablar con ventas</a>
-  </div>
-</section>
-
-<!-- El mapa existente se conserva junto a sedes, antes del contacto. -->

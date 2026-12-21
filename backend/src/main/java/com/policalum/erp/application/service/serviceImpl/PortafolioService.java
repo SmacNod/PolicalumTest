@@ -50,7 +50,7 @@ public class PortafolioService {
 
     @Transactional
     public void eliminar(UUID id) {
-        repository.delete(buscar(id));
+        buscar(id).setPublicado(false);
         publicador.publicar("portafolio");
     }
 

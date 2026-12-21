@@ -1,0 +1,75 @@
+<section class="mvp-page-hero"><div class="wrap">
+  <span class="eyebrow">Checkout seguro</span>
+  <h1>De tu selección<br><em>a un pedido validado.</em></h1>
+  <p>El backend confirma precios, stock, entrega y total antes de crear la reserva.</p>
+</div></section>
+<section class="section">
+  <div class="wrap checkout-shell">
+    <nav class="quote-steps checkout-steps" aria-label="Etapas de checkout" aria-live="polite">
+      <span class="quote-step" [class.active]="paso() >= 1"><b>01</b> Datos</span>
+      <span class="quote-step" [class.active]="paso() >= 2"><b>02</b> Entrega</span>
+      <span class="quote-step" [class.active]="paso() >= 3"><b>03</b> Pago</span>
+    </nav>
+    @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+    <form class="quote-form" [formGroup]="datos" (ngSubmit)="siguiente()">
+      @if (paso() === 1) {
+        <div class="checkout-pane" data-motion-reveal>
+        <h2>Datos de la operación</h2>
+        <label class="field" for="checkout-sede">Sede</label><select id="checkout-sede" class="select" formControlName="sedeId" aria-describedby="checkout-sede-msg"
+          [attr.aria-invalid]="datos.controls.sedeId.invalid && (datos.controls.sedeId.touched || intentado())">
+          @for (sede of sedes(); track sede.id) { <option [value]="sede.id">{{ sede.nombre }}</option> }
+        </select>
+        <app-field-feedback id="checkout-sede-msg" [control]="datos.controls.sedeId" etiqueta="Sede" [submitted]="intentado()" />
+        <div class="quote-grid">
+          <div class="field-group"><label for="checkout-tipo-documento">Tipo de documento</label><select id="checkout-tipo-documento" class="select" formControlName="tipoDocumento"><option>DNI</option><option>RUC</option><option>CE</option><option>PASAPORTE</option></select></div>
+          <div class="field-group"><label for="checkout-documento">Documento</label><input id="checkout-documento" class="input" formControlName="numeroDocumento" inputmode="numeric" maxlength="11" aria-describedby="checkout-documento-msg"><app-field-feedback id="checkout-documento-msg" [control]="datos.controls.numeroDocumento" etiqueta="Documento" ejemplo="12345678" [submitted]="intentado()" /></div>
+        </div>
+        <p class="form-help">El documento se pide aquí porque se necesita para cotización, pago y comprobante.</p>
+        </div>
+      }
+      @if (paso() === 2) {
+        <div class="checkout-pane" data-motion-reveal>
+        <h2>Entrega</h2>
+        <label class="field" for="checkout-modalidad">Modalidad</label><select id="checkout-modalidad" class="select" formControlName="modalidad">
+          <option value="RECOJO">Recojo en sede</option><option value="DOMICILIO">Despacho a domicilio</option><option value="AGENCIA">Agencia</option>
+        </select>
+        @if (datos.controls.modalidad.value !== 'RECOJO') {
+          <div class="quote-grid">
+            <div class="field-group"><label for="checkout-distrito">Distrito</label><input id="checkout-distrito" class="input" formControlName="distrito" autocomplete="address-level2" aria-describedby="checkout-distrito-msg"></div>
+            <div class="field-group span-2"><label for="checkout-direccion">Dirección</label><input id="checkout-direccion" class="input" formControlName="direccion" autocomplete="street-address" aria-describedby="checkout-direccion-msg"></div>
+          </div>
+          <p id="checkout-distrito-msg" class="field-feedback invalid">@if (intentado() && !datos.controls.distrito.value.trim()) { Indica el distrito de entrega. }</p>
+          <p id="checkout-direccion-msg" class="field-feedback invalid">@if (intentado() && !datos.controls.direccion.value.trim()) { Indica la dirección de entrega. }</p>
+        }
+        <label class="field" for="checkout-observaciones">Observaciones</label><textarea id="checkout-observaciones" class="textarea" rows="3" formControlName="observaciones"></textarea>
+        <p class="muted">Trujillo se calcula sin cargo. Otros distritos se validan con la tarifa publicada por el ERP.</p>
+        </div>
+      }
+      @if (paso() < 3) {
+        <div class="wizard-actions">
+          @if (paso() > 1) { <button type="button" class="btn btn-line" (click)="anterior()">Anterior</button> }
+          <button type="submit" class="btn btn-primary" [disabled]="ocupado()">{{ ocupado() ? 'Guardando…' : ('Continuar al ' + (paso() === 1 ? 'entrega' : 'pago')) }}</button>
+        </div>
+      }
+    </form>
+    @if (paso() === 3) {
+      <article class="quote-form" data-motion-reveal>
+        <h2>Pago completo por Izipay</h2>
+        <p>Resumen local: {{ pen(totalLocal) }}. El monto definitivo puede incluir despacho.</p>
+        @if (pedido(); as creado) {
+          <p>Pedido {{ creado.numero }}</p>
+          <p>Total confirmado: <strong>{{ pen(creado.total) }}</strong></p>
+          <p>Reserva válida hasta {{ creado.reservaExpira }}</p>
+          <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="pagar()">Pagar con Izipay</button>
+        } @else {
+          <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="crearPedido()">
+            {{ ocupado() ? 'Validando…' : 'Validar precio, stock y crear pedido' }}
+          </button>
+        }
+        <p class="muted">Cerrar la web no confirma un pago. Sólo el webhook firmado de Izipay actualiza el estado.</p>
+        <button type="button" class="btn btn-line" (click)="anterior()">Volver a entrega</button>
+      </article>
+    }
+    <a class="btn btn-line" routerLink="/carrito">Volver al carrito</a>
+  </div>
+</section>

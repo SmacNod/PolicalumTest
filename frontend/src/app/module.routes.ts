@@ -89,6 +89,12 @@ export const MODULE_ROUTES: Routes = [
     canActivate: [RoleGuard],
     data: { expectedRoles: ADMIN },
   },
+  {
+    path: 'modules/pedidos-web',
+    loadChildren: () => import('./features/pedidos-web/pedidos-web-page.component').then((m) => m.PEDIDOS_WEB_ROUTES),
+    canActivate: [RoleGuard],
+    data: { expectedRoles: OPERACION },
+  },
 
   // ─────────────── Inventario / Catálogo ───────────────
   {

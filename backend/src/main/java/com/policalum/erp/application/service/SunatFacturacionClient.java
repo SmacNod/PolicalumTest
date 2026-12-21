@@ -33,7 +33,7 @@ public interface SunatFacturacionClient {
                  String receptor, String tipoDocumento, String documento, String direccionReceptor,
                  String fechaVenta, String ticket, String moneda, BigDecimal neto, BigDecimal igv,
                  BigDecimal total, List<Linea> lineas, NotaCredito nota, Traslado traslado,
-                 boolean anticipo, List<AnticipoAplicado> anticipos) {
+                 boolean anticipo, List<AnticipoAplicado> anticipos, Regularizacion regularizacion) {
         public Datos {
             anticipos = anticipos == null ? List.of() : List.copyOf(anticipos);
         }
@@ -41,6 +41,19 @@ public interface SunatFacturacionClient {
         public BigDecimal montoFiscal() {
             return total.subtract(anticipos.stream().map(AnticipoAplicado::monto)
                     .reduce(BigDecimal.ZERO, BigDecimal::add));
+        }
+
+        public Datos(Emisor emisor, String sede, String direccionSede, String receptor, String tipoDocumento,
+                     String documento, String direccionReceptor, String fechaVenta, String ticket, String moneda,
+                     BigDecimal neto, BigDecimal igv, BigDecimal total, List<Linea> lineas,
+                     NotaCredito nota, Traslado traslado, boolean anticipo, List<AnticipoAplicado> anticipos) {
+            this(emisor, sede, direccionSede, receptor, tipoDocumento, documento, direccionReceptor, fechaVenta,
+                    ticket, moneda, neto, igv, total, lineas, nota, traslado, anticipo, anticipos, null);
+        }
+
+        public Datos conRegularizacion(Regularizacion regularizacion) {
+            return new Datos(emisor, sede, direccionSede, receptor, tipoDocumento, documento, direccionReceptor,
+                    fechaVenta, ticket, moneda, neto, igv, total, lineas, nota, traslado, anticipo, anticipos, regularizacion);
         }
 
         public Datos(Emisor emisor, String sede, String direccionSede, String receptor, String tipoDocumento,
@@ -57,6 +70,7 @@ public interface SunatFacturacionClient {
                     ticket, moneda, neto, igv, total, lineas, null, null);
         }
     }
+    record Regularizacion(String fechaOperacion, String periodoTributario, String motivo, String estadoContable) {}
     /** Importe bruto del comprobante de anticipo, pagado y aceptado por el proveedor. */
     record AnticipoAplicado(String tipo, String serie, String correlativo, BigDecimal monto) {}
     record NotaCredito(String tipoOriginal, String serieOriginal, String correlativoOriginal, String codigo, String motivo) {}

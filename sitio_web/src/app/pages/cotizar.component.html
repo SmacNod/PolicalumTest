@@ -1,107 +1,127 @@
-<section class="section page-intro">
-  <p class="kicker">Cotización formal</p>
-  <h1>Demos forma a tu proyecto.</h1>
-  <p class="lead">Elige el distrito de entrega. Revisa los materiales, el envío y el total antes de enviar tu solicitud.</p>
+<section class="mvp-page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Cotización conectada al ERP</span>
+    <h1>Demos forma<br>a tu <em>proyecto.</em></h1>
+    <p>Elige distrito, revisa materiales, movilidad y cargos. La cotización se registra para que Ventas pueda atenderla.</p>
+  </div>
 </section>
 
 @if (!lineas().length && !creada()) {
-  <div class="empty-state"><p class="kicker">Tu selección, a tu medida</p><h2>Primero, elige tus materiales.</h2><p>Agrega los productos a tu carrito y vuelve aquí para preparar tu cotización.</p><a class="btn btn-primary" routerLink="/catalogo">Elegir materiales ↗</a></div>
+  <section class="section">
+    <div class="wrap">
+      <div class="empty-state"><p class="kicker">Tu selección, a tu medida</p><h2>Primero, elige tus materiales.</h2><p>Agrega productos a tu carrito y vuelve aquí para preparar la cotización.</p><a class="btn btn-primary" routerLink="/materiales">Elegir materiales ↗</a></div>
+    </div>
+  </section>
 } @else if (creada(); as oficial) {
-  <div class="okbox">Cotización registrada. En el ERP, Ventas ya puede abrirla: alguien quiere comprar y el pedido quedó listado.</div>
-  <article class="sheet" style="margin-top:1rem">
-    <header class="sheet-head">
-      <div>
-        <p class="kicker">{{ marca.empresa().razonSocial || marca.empresa().nombreComercial }}</p>
-        <h2>Cotización</h2>
-        @if (marca.empresa().ruc) { <p>RUC {{ marca.empresa().ruc }}</p> }
-        @if (marca.empresa().direccion) { <p class="muted">{{ marca.empresa().direccion }}</p> }
-      </div>
-      <div>
-        <p>N.º {{ oficial.id.slice(0, 8).toUpperCase() }}</p>
-        <p>Estado {{ oficial.estado }}</p>
-        <p class="muted">Vigente hasta {{ oficial.fechaVigencia }}</p>
-      </div>
-    </header>
-    <p>Cliente: {{ oficial.clienteNombre }}</p>
-    <p class="muted">Entrega en {{ oficial.cargos?.distrito }} · {{ oficial.origen || 'WEB' }}</p>
-    @if (oficial.cargos?.modificada) {
-      <p class="alert">La empresa modificó esta cotización. {{ oficial.cargos.notaCambio }}</p>
-    }
-    <div class="table-scroll">
-      <table>
-        <thead><tr><th>Ítem</th><th>Cantidad</th><th>Subtotal</th></tr></thead>
-        <tbody>
-          @for (linea of oficial.lineas; track $index) {
-            <tr>
-              <td>{{ linea.productoNombre || linea.servicioNombre }} {{ linea.fraccionNombre }}</td>
-              <td>{{ linea.cantidad }}</td>
-              <td>{{ pen(linea.subtotal) }}</td>
-            </tr>
-          }
-          <tr><td>Materiales</td><td></td><td>{{ pen(oficial.cargos?.subtotalMateriales) }}</td></tr>
-          <tr><td>Movilidad {{ oficial.cargos?.distrito }}</td><td></td><td>{{ pen(oficial.cargos?.movilidadMonto) }}</td></tr>
-          <tr><td>Otros cargos</td><td></td><td>{{ pen(oficial.cargos?.otrosMonto) }}</td></tr>
-        </tbody>
-      </table>
-    </div>
-    @if (oficial.cargos?.otrosDetalle) { <p class="muted">{{ oficial.cargos.otrosDetalle }}</p> }
-    <p class="price">Total {{ pen(oficial.total) }}</p>
-    <div class="hero-actions no-print">
-      <button type="button" class="btn btn-primary" (click)="pdf()">Descargar cotización</button>
-      @if (whatsapp(oficial); as enlace) {
-        <a class="btn btn-wa" [href]="enlace" target="_blank" rel="noopener">Contactar a la empresa</a>
-      }
-      <a class="btn btn-line" routerLink="/reclamaciones">Escribir por el sitio</a>
-    </div>
-  </article>
-} @else {
-  <div class="quote-grid">
-    <form class="panel" style="padding:1rem; display:grid; gap:0.7rem" [formGroup]="form" (ngSubmit)="realizar()">
-      <label class="field trap" aria-hidden="true">Web<input class="input" formControlName="website" tabindex="-1" autocomplete="off" /></label>
-      <label class="field"><span>RUC</span><input class="input" formControlName="ruc" inputmode="numeric" maxlength="11" /></label>
-      <label class="field"><span>Razón social</span><input class="input" formControlName="razonSocial" /></label>
-      <label class="field"><span>Correo</span><input class="input" type="email" formControlName="correo" /></label>
-      <label class="field"><span>Teléfono</span><input class="input" formControlName="telefono" /></label>
-      <label class="field"><span>Distrito de Trujillo</span>
-        <select class="input" formControlName="distrito">
-          <option value="">Elige el distrito</option>
-          @for (item of formato()?.distritos ?? []; track item.distrito) {
-            <option [value]="item.distrito">{{ item.distrito }}</option>
-          }
-        </select>
-      </label>
-      <label class="field"><span>Qué necesitas</span><textarea class="textarea" formControlName="observaciones" placeholder="Medidas, obra o fecha de entrega"></textarea></label>
-      @if (error()) { <p class="alert">{{ error() }}</p> }
-      <button type="submit" class="btn btn-line no-print" [disabled]="calculando()">{{ calculando() ? 'Calculando...' : 'Realizar cotización' }}</button>
-    </form>
-    @if (vista(); as previa) {
-      <article class="sheet">
-        <p class="kicker">{{ marca.empresa().nombreComercial }}</p>
-        <h2>{{ form.controls.razonSocial.value }}</h2>
-        <p class="muted">RUC {{ form.controls.ruc.value }} · {{ form.controls.correo.value }} · {{ previa.cargos.distrito }}</p>
-        <div class="table-scroll"><table>
-          <thead><tr><th>Ítem</th><th>Cantidad</th><th>Subtotal</th></tr></thead>
-          <tbody>
-            @for (linea of previa.lineas; track $index) {
-              <tr>
-                <td>{{ linea.productoNombre || linea.servicioNombre }} {{ linea.fraccionNombre }}</td>
-                <td>{{ linea.cantidad }}</td>
-                <td>{{ pen(linea.subtotal) }}</td>
-              </tr>
+  <section class="section quote-section">
+    <div class="wrap quote-shell">
+      <aside class="quote-aside">
+        <span class="eyebrow">Solicitud registrada</span>
+        <h2>Tu cotización ya está <span style="color:#86dcef">en Ventas.</span></h2>
+        <p>Descarga el documento, contacta a la empresa o consulta el estado con el equipo comercial.</p>
+      </aside>
+      <article class="sheet quote-form">
+        <header class="sheet-head">
+          <div>
+            <p class="kicker">{{ marca.empresa().razonSocial || marca.empresa().nombreComercial }}</p>
+            <h2>Cotización</h2>
+            @if (marca.empresa().ruc) { <p>RUC {{ marca.empresa().ruc }}</p> }
+            @if (marca.empresa().direccion) { <p class="muted">{{ marca.empresa().direccion }}</p> }
+          </div>
+          <div><p>N.º {{ oficial.id.slice(0, 8).toUpperCase() }}</p><p>Estado {{ oficial.estado }}</p><p class="muted">Vigente hasta {{ oficial.fechaVigencia }}</p></div>
+        </header>
+        <p>Cliente: {{ oficial.clienteNombre }}</p>
+        <p class="muted">Entrega en {{ oficial.cargos?.distrito }} · {{ oficial.origen || 'WEB' }}</p>
+        @if (oficial.cargos?.modificada) { <p class="alert">La empresa modificó esta cotización. {{ oficial.cargos.notaCambio }}</p> }
+        <div class="table-scroll">
+          <table><thead><tr><th>Ítem</th><th>Cantidad</th><th>Subtotal</th></tr></thead><tbody>
+            @for (linea of oficial.lineas; track $index) {
+              <tr><td>{{ linea.productoNombre || linea.servicioNombre }} {{ linea.fraccionNombre }}</td><td>{{ linea.cantidad }}</td><td>{{ pen(linea.subtotal) }}</td></tr>
             }
-            <tr><td>Materiales</td><td></td><td>{{ pen(previa.cargos.subtotalMateriales) }}</td></tr>
-            <tr><td>Movilidad {{ previa.cargos.distrito }}</td><td></td><td>{{ pen(previa.cargos.movilidadMonto) }}</td></tr>
-            <tr><td>Otros cargos</td><td></td><td>{{ pen(previa.cargos.otrosMonto) }}</td></tr>
-          </tbody>
-        </table></div>
-        @if (previa.cargos.otrosDetalle) { <p class="muted">{{ previa.cargos.otrosDetalle }}</p> }
-        <p class="price">Total {{ pen(previa.total) }}</p>
-        <p class="muted">Este total sale del formato publicado en el ERP. Si ventas lo corrige, el documento indicará qué cambió.</p>
+            <tr><td>Materiales</td><td></td><td>{{ pen(oficial.cargos?.subtotalMateriales) }}</td></tr>
+            <tr><td>Movilidad {{ oficial.cargos?.distrito }}</td><td></td><td>{{ pen(oficial.cargos?.movilidadMonto) }}</td></tr>
+            <tr><td>Otros cargos</td><td></td><td>{{ pen(oficial.cargos?.otrosMonto) }}</td></tr>
+          </tbody></table>
+        </div>
+        <p class="price">Total {{ pen(oficial.total) }}</p>
         <div class="hero-actions no-print">
-          <button type="button" class="btn btn-line" (click)="imprimir()">Descargar cotización</button>
-          <button type="button" class="btn btn-primary" (click)="enviar()" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar cotización a POLICALUM' }}</button>
+          <button type="button" class="btn btn-primary" (click)="pdf()">Descargar cotización</button>
+          @if (whatsapp(oficial); as enlace) { <a class="btn" [href]="enlace" target="_blank" rel="noopener">Contactar a la empresa</a> }
+          <a class="btn" routerLink="/reclamaciones">Escribir por el sitio</a>
         </div>
       </article>
-    }
-  </div>
+    </div>
+  </section>
+} @else {
+  <section class="section quote-section">
+    <div class="wrap quote-shell">
+      <aside class="quote-aside">
+        <span class="eyebrow">Atención de proyectos</span>
+        <h2>Cuéntanos qué quieres <span style="color:#86dcef">construir.</span></h2>
+        <p>Prepara tu solicitud con los materiales, el distrito y los datos de tu empresa.</p>
+        <div class="quote-benefits">
+          <div class="quote-benefit"><span>✓</span> Sin pago en línea</div>
+          <div class="quote-benefit"><span>✓</span> Materiales del ERP</div>
+          <div class="quote-benefit"><span>✓</span> Cargos y movilidad</div>
+          <div class="quote-benefit"><span>✓</span> Revisión comercial</div>
+        </div>
+      </aside>
+      <div class="quote-form">
+        <div class="quote-steps">
+          <div class="quote-step" [class.active]="paso() === 1"><b>1</b> Datos</div><div class="quote-connector"></div>
+          <button type="button" class="quote-step step-button" [class.active]="paso() === 2" [disabled]="!vista()" (click)="revisarResumen()"><b>2</b> Revisión</button><div class="quote-connector"></div>
+          <div class="quote-step" [class.active]="paso() === 3"><b>3</b> Confirmación</div>
+        </div>
+        @if (paso() === 1) {
+        <form [formGroup]="form" (ngSubmit)="realizar()">
+          <div class="quote-pane active" data-motion-reveal>
+            <h3>Datos de la cotización</h3>
+            <p>El total se calcula con el formato vigente publicado desde el ERP.</p>
+            <div class="quote-grid">
+              <label class="field trap" aria-hidden="true">Web<input formControlName="website" tabindex="-1" autocomplete="off" /></label>
+              <div class="field-group"><label for="quote-documento">Documento</label><input id="quote-documento" formControlName="ruc" inputmode="numeric" maxlength="11" aria-describedby="quote-documento-msg" [attr.aria-invalid]="form.controls.ruc.invalid && (form.controls.ruc.touched || intentado())" /><app-field-feedback id="quote-documento-msg" [control]="form.controls.ruc" etiqueta="Documento" ejemplo="20123456789" [submitted]="intentado()" /></div>
+              <div class="field-group"><label for="quote-razon">Razón social</label><input id="quote-razon" formControlName="razonSocial" aria-describedby="quote-razon-msg" autocomplete="organization" /><app-field-feedback id="quote-razon-msg" [control]="form.controls.razonSocial" etiqueta="Razón social" [submitted]="intentado()" /></div>
+              <div class="field-group"><label for="quote-correo">Correo</label><input id="quote-correo" type="email" inputmode="email" formControlName="correo" autocomplete="email" aria-describedby="quote-correo-msg" /><app-field-feedback id="quote-correo-msg" [control]="form.controls.correo" etiqueta="Correo" ejemplo="nombre@dominio.com" [submitted]="intentado()" /></div>
+              <div class="field-group"><label for="quote-telefono">Teléfono</label><input id="quote-telefono" type="tel" inputmode="tel" formControlName="telefono" autocomplete="tel" aria-describedby="quote-telefono-msg" /><app-field-feedback id="quote-telefono-msg" [control]="form.controls.telefono" etiqueta="Teléfono" ejemplo="+51 999 999 999" [submitted]="intentado()" /></div>
+              <div class="field-group span-2"><label for="quote-distrito">Distrito de Trujillo</label><select id="quote-distrito" formControlName="distrito" aria-describedby="quote-distrito-msg"><option value="">Elige el distrito</option>@for (item of formato()?.distritos ?? []; track item.distrito) { <option [value]="item.distrito">{{ item.distrito }}</option> }</select><app-field-feedback id="quote-distrito-msg" [control]="form.controls.distrito" etiqueta="Distrito" [submitted]="intentado()" /></div>
+              <div class="field-group span-2"><label for="quote-observaciones">Qué necesitas</label><textarea id="quote-observaciones" formControlName="observaciones" placeholder="Medidas, obra o fecha de entrega"></textarea></div>
+            </div>
+            @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+            <div class="quote-nav-actions"><a class="btn" routerLink="/carrito">← Revisar carrito</a><button type="submit" class="btn btn-primary" [disabled]="calculando()">{{ calculando() ? 'Calculando…' : 'Calcular cotización' }}</button></div>
+          </div>
+        </form>
+        }
+        @if (paso() === 2 && vista(); as previa) {
+          <article class="sheet" data-motion-reveal>
+            <p class="kicker">{{ marca.empresa().nombreComercial }}</p>
+            <h2>{{ form.controls.razonSocial.value }}</h2>
+            <p class="muted">RUC {{ form.controls.ruc.value }} · {{ previa.cargos.distrito }}</p>
+            <div class="table-scroll"><table><thead><tr><th>Ítem</th><th>Cantidad</th><th>Subtotal</th></tr></thead><tbody>
+              @for (linea of previa.lineas; track $index) { <tr><td>{{ linea.productoNombre || linea.servicioNombre }} {{ linea.fraccionNombre }}</td><td>{{ linea.cantidad }}</td><td>{{ pen(linea.subtotal) }}</td></tr> }
+              <tr><td>Materiales</td><td></td><td>{{ pen(previa.cargos.subtotalMateriales) }}</td></tr>
+              <tr><td>Movilidad {{ previa.cargos.distrito }}</td><td></td><td>{{ pen(previa.cargos.movilidadMonto) }}</td></tr>
+              <tr><td>Otros cargos</td><td></td><td>{{ pen(previa.cargos.otrosMonto) }}</td></tr>
+            </tbody></table></div>
+            <p class="price">Total {{ pen(previa.total) }}</p>
+            <div class="hero-actions no-print">
+              <button type="button" class="btn" (click)="revisarDatos()">Volver a datos</button>
+              <button type="button" class="btn" (click)="imprimir()">Imprimir</button>
+              <button type="button" class="btn btn-primary" (click)="enviar()" [disabled]="enviando()">{{ enviando() ? 'Enviando…' : 'Enviar cotización' }}</button>
+            </div>
+          </article>
+        }
+        @if (paso() === 3 && creada(); as confirmada) {
+          <article class="quote-confirmation" role="status" aria-live="polite">
+            <p class="eyebrow">Solicitud confirmada</p>
+            <h2>Cotización {{ confirmada.id }}</h2>
+            <p>El ERP registró la solicitud por {{ pen(confirmada.total) }}. Puedes consultar su estado desde tu cuenta.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" routerLink="/seguimiento">Ver mis cotizaciones</a>
+              <a class="btn btn-line" routerLink="/materiales">Seguir explorando</a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
 }

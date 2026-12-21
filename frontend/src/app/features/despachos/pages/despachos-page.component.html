@@ -15,8 +15,8 @@
   </app-filter-bar>
   <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay despachos" emptyMessage="Crea un despacho a partir de una venta." emptyAction="Nuevo despacho" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <button type="button" (click)="abrirAsignar(row)" class="table-action-icon primary" title="Asignar" aria-label="Asignar"><app-icon name="users"></app-icon></button>
-      <button type="button" (click)="abrirEstado(row)" class="table-action-icon info" title="Estado" aria-label="Estado"><app-icon name="refresh"></app-icon></button>
+      <button *ngIf="admin && row.estado === 'PENDIENTE'" type="button" (click)="abrirAsignar(row)" class="table-action-icon primary" title="Asignar" aria-label="Asignar"><app-icon name="users"></app-icon></button>
+      <button *ngIf="admin && row.estado !== 'ENTREGADO'" type="button" (click)="abrirEstado(row)" class="table-action-icon info" title="Estado" aria-label="Estado"><app-icon name="refresh"></app-icon></button>
       <button type="button" *ngIf="row.tieneEvidencia" (click)="verEvidencia(row)" class="table-action-icon info" title="Ver foto" aria-label="Ver foto"><app-icon name="image"></app-icon></button>
     </ng-template>
   </app-data-table>

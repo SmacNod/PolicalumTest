@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+  <title id="title">Pali, mascota técnica de POLICALUM</title>
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#70dcf0"/><stop offset=".52" stop-color="#1698bd"/><stop offset="1" stop-color="#08708f"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d5faff"/><stop offset="1" stop-color="#70d7eb"/>
+    </linearGradient>
+  </defs>
+  <path d="M111 124c34 3 35-42 6-41-20 1-26 28-7 35 10 4 20-5 16-14-3-8-15-6-15 1" fill="none" stroke="#0b718f" stroke-width="11" stroke-linecap="round"/>
+  <path d="M44 71c-7 14-8 33 2 47 9 12 29 15 47 7 17-8 23-25 18-45l-16-2-51-7Z" fill="url(#skin)" stroke="#07526b" stroke-width="3"/>
+  <path d="m48 66 4-32 17 8 14-21 16 23 22-1-7 38c-14 20-48 20-66-15Z" fill="url(#skin)" stroke="#07526b" stroke-width="3"/>
+  <path d="m51 37 12 8 19-18 6 17-10 5-13-3-14-9Z" fill="url(#glow)" opacity=".62"/>
+  <path d="m63 54 49-2-9 23c-12 9-29 8-40-1V54Z" fill="#b9f4fb" stroke="#07526b" stroke-width="2"/>
+  <ellipse cx="77" cy="51" rx="12" ry="15" fill="#f7fdff"/><ellipse cx="101" cy="50" rx="12" ry="15" fill="#f7fdff"/>
+  <circle cx="80" cy="53" r="6" fill="#0a3a54"/><circle cx="98" cy="52" r="6" fill="#0a3a54"/>
+  <circle cx="82" cy="50" r="2" fill="#fff"/><circle cx="100" cy="49" r="2" fill="#fff"/>
+  <path d="M72 66c11 7 24 7 34 0-3 15-29 18-34 0Z" fill="#073f57"/>
+  <path d="M77 69c8 4 15 4 23 0" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+  <path d="M35 88c-13 3-20 13-16 24M111 84c14 0 22 10 21 22" fill="none" stroke="#087b9b" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="18" cy="116" r="7" fill="#74dff0" stroke="#07526b" stroke-width="2"/><circle cx="133" cy="109" r="7" fill="#74dff0" stroke="#07526b" stroke-width="2"/>
+  <path d="M48 105 31 95M97 121l10 14" stroke="#07526b" stroke-width="3" stroke-linecap="round"/>
+  <rect x="57" y="87" width="47" height="18" rx="4" fill="#103f55"/><path d="M64 92h33M64 97h23" stroke="#70dcf0" stroke-width="2"/>
+</svg>

@@ -1,0 +1,130 @@
+<section class="calculator-intro mvp-page-hero" data-viewport-hero data-tone="dark">
+  <div class="viewport-hero-media" aria-hidden="true"></div>
+  <div class="wrap calculator-intro-grid">
+    <div>
+      <span class="eyebrow">Simulación del proyecto</span>
+      <h1>Medidas que<br><em>se entienden.</em></h1>
+      <p>Define la plancha, el color visual y las dimensiones. La recomendación final usa las reglas y precios publicados por el ERP.</p>
+      <a class="btn btn-primary viewport-hero-action" routerLink="." fragment="calcular-cobertura" queryParamsHandling="preserve">Empezar cálculo</a>
+    </div>
+    <div class="calculator-intro-note">
+      <span>01</span>
+      <p>Primero dibuja tu área.</p>
+      <span>02</span>
+      <p>Compara fracciones y cortes.</p>
+      <span>03</span>
+      <p>Revisa la selección estimada.</p>
+    </div>
+  </div>
+</section>
+
+<section class="calculator-workbench" id="calcular-cobertura" tabindex="-1">
+  <div class="wrap calculator-grid">
+    <article class="calculator-panel">
+      <div class="calculator-panel-head">
+        <span class="eyebrow">01 / Parámetros</span>
+        <h2>Diseña tu cobertura</h2>
+        <p>Las cotas del diagrama cambian mientras escribes. La cantidad final se confirma con el servidor.</p>
+      </div>
+      @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+      <form [formGroup]="form" (ngSubmit)="calcular()">
+        <div class="calculator-field">
+          <label for="calc-material">Material</label>
+          <select id="calc-material" formControlName="productoId" aria-describedby="calc-material-msg">
+            @for (producto of productos(); track producto.id) { <option [value]="producto.id">{{ producto.nombre }}</option> }
+          </select>
+          <app-field-feedback id="calc-material-msg" [control]="form.controls.productoId" etiqueta="Material" [submitted]="intentado()" />
+        </div>
+        <div class="calculator-two-col">
+          <div class="calculator-field">
+            <label for="calc-ancho">Ancho del área</label>
+            <div class="input-unit"><input id="calc-ancho" type="number" inputmode="decimal" min=".1" step=".1" formControlName="ancho" aria-describedby="calc-ancho-msg"><span>m</span></div>
+            <app-field-feedback id="calc-ancho-msg" [control]="form.controls.ancho" etiqueta="Ancho" ejemplo="8.0" [submitted]="intentado()" />
+          </div>
+          <div class="calculator-field">
+            <label for="calc-largo">Largo del área</label>
+            <div class="input-unit"><input id="calc-largo" type="number" inputmode="decimal" min=".1" step=".1" formControlName="largo" aria-describedby="calc-largo-msg"><span>m</span></div>
+            <app-field-feedback id="calc-largo-msg" [control]="form.controls.largo" etiqueta="Largo" ejemplo="6.0" [submitted]="intentado()" />
+          </div>
+        </div>
+        <div class="calculator-two-col">
+          <div class="calculator-field">
+            <label for="calc-areas">Cantidad de áreas</label>
+            <input id="calc-areas" type="number" inputmode="numeric" min="1" max="100" formControlName="areas" aria-describedby="calc-areas-msg">
+            <app-field-feedback id="calc-areas-msg" [control]="form.controls.areas" etiqueta="Número de áreas" ejemplo="1" [submitted]="intentado()" />
+          </div>
+          <fieldset class="material-colors">
+            <legend>Color visual</legend>
+            @for (opcion of ['cristal','bronce','opal','azul']; track opcion) {
+              <button type="button" [class.active]="color() === opcion" (click)="color.set($any(opcion))" [attr.aria-label]="'Visualizar ' + opcion"><i [class]="opcion"></i></button>
+            }
+          </fieldset>
+        </div>
+        <div class="calculator-live-metrics" aria-live="polite">
+          <div><small>Área por proyecto</small><strong>{{ (largoVista() * anchoVista()).toFixed(2) }} m²</strong></div>
+          <div><small>Áreas</small><strong>{{ form.controls.areas.value || 0 }}</strong></div>
+          <div><small>Material</small><strong>{{ productoSeleccionado()?.unidad || 'Plancha' }}</strong></div>
+        </div>
+        <button class="btn btn-primary calculator-submit" type="submit" [disabled]="calculando()">{{ calculando() ? 'Calculando…' : 'Calcular cobertura' }}</button>
+      </form>
+    </article>
+
+    <article class="calculator-visual" aria-label="Diagrama proporcional de la cobertura">
+      <div class="calculator-visual-head">
+        <span class="eyebrow">02 / Visualización</span>
+        <div><span class="visual-live-dot"></span> Vista estimativa</div>
+      </div>
+      <div class="sheet-stage">
+        <div class="sheet-ruler sheet-ruler-top"><span>{{ largoVista().toFixed(2) }} m</span></div>
+        <div class="sheet-ruler sheet-ruler-side"><span>{{ anchoVista().toFixed(2) }} m</span></div>
+        <div class="sheet-stage-grid"></div>
+        <div class="sheet-projection" [style.width]="anchoVisual()" [style.height]="largoVisual()">
+          <div class="sheet-surface" [style.--sheet-color]="colorPlancha()" [style.--cut-ratio]="proporcionFraccion()">
+            <span class="sheet-measure">{{ anchoVista().toFixed(2) }} × {{ largoVista().toFixed(2) }} m</span>
+            <span class="sheet-cut-line" [style.width.%]="proporcionFraccion() * 100"></span>
+            <span class="sheet-shadow"></span>
+          </div>
+        </div>
+      </div>
+      <div class="visual-caption">
+        <p><strong>{{ productoSeleccionado()?.nombre || 'Selecciona una plancha' }}</strong><span>{{ color() }} · {{ resultado()?.orientacion || 'orientación pendiente de calcular' }}</span></p>
+        <p>El modelo explica proporciones y orientación. No sustituye revisión técnica.</p>
+      </div>
+
+      @if (resultado(); as calculo) {
+        <div class="calculator-result-grid" aria-live="polite">
+          <div><small>Planchas</small><strong>{{ calculo.planchas }}</strong></div>
+          <div><small>Distribución</small><strong>{{ calculo.filas }} × {{ calculo.columnas }}</strong></div>
+          <div><small>Área cubierta</small><strong>{{ calculo.areaCubiertaMetros }} m²</strong></div>
+          <div><small>Merma estimada</small><strong>{{ calculo.mermaEstimadaPorcentaje }} %</strong></div>
+          <div><small>Orientación</small><strong>{{ calculo.orientacion.toLowerCase() }}</strong></div>
+          <div><small>Total referencial</small><strong>{{ pen(calculo.subtotalReferencial) }}</strong></div>
+        </div>
+        <div class="calculator-result-actions">
+          <button type="button" class="btn btn-primary" (click)="agregar()">Añadir {{ calculo.planchas }} planchas</button>
+          <a class="btn btn-line" routerLink="/cotizar">Continuar a cotización</a>
+        </div>
+      } @else {
+        <div class="calculator-empty-result">
+          <strong>Tu resumen aparecerá aquí.</strong>
+          <p>Calcula para confirmar filas, columnas, planchas, perfiles y presupuesto con reglas del ERP.</p>
+        </div>
+      }
+    </article>
+  </div>
+</section>
+
+<section class="calculator-explanation">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">03 / Cómo leer el resultado</span><h2>Corte con una<br>decisión visual.</h2></div>
+      <p>La fracción cambia la banda interior, las cotas reaccionan a tus medidas y el resumen sólo aparece con datos validados.</p>
+    </div>
+    <div class="calculator-steps">
+      <article><span>01</span><h3>Dimensión</h3><p>El rectángulo conserva la proporción del área escrita.</p></article>
+      <article><span>02</span><h3>Orientación</h3><p>El servidor compara filas y columnas según la regla publicada.</p></article>
+      <article><span>03</span><h3>Material</h3><p>El color cambia sólo la lectura visual; precio y SKU siguen siendo del ERP.</p></article>
+      <article><span>04</span><h3>Selección</h3><p>Agrega la cantidad calculada al carrito y confirma stock al cotizar.</p></article>
+    </div>
+  </div>
+</section>

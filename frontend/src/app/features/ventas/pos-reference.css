@@ -701,3 +701,253 @@
     color: #ffffff;
   }
 }
+
+
+/* =========================================================
+   CARRITO PREMIUM POLICALUM
+   Override visual aislado: conserva la lógica y estilos existentes.
+   ========================================================= */
+.pos .ticket {
+  position: sticky;
+  top: 18px;
+  isolation: isolate;
+}
+
+.pos .ticket::before {
+  position: absolute;
+  z-index: -1;
+  top: -26px;
+  right: -24px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(83,185,226,.18), transparent 68%);
+  content: '';
+  pointer-events: none;
+  animation: cartAmbient 9s ease-in-out infinite alternate;
+}
+
+.pos .ticket-bloque {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: linear-gradient(145deg, rgba(255,255,255,.055), transparent 32%), var(--pos-surface);
+  border: 1px solid rgba(125,194,226,.28);
+  border-radius: 24px;
+  box-shadow: 0 22px 55px rgba(11,27,44,.20), inset 0 1px 0 rgba(255,255,255,.07);
+}
+
+.pos .ticket-bloque::after {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  width: 42%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(158,226,249,.85), transparent);
+  content: '';
+}
+
+.pos .ticket-head {
+  position: relative;
+  display: flex;
+  min-height: 92px;
+  padding: 21px 22px 17px;
+  align-items: flex-start;
+  border-bottom: 1px solid rgba(125,194,226,.16);
+}
+
+.pos .ticket-head h2 {
+  margin: 0;
+  color: var(--pos-text);
+  font-size: clamp(1.15rem, 1.4vw, 1.45rem);
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+.pos .ticket-head p {
+  max-width: 22ch;
+  margin: 5px 0 0;
+  color: var(--pos-muted);
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+.pos .ticket-head > strong {
+  min-height: 30px;
+  margin-left: auto;
+  padding: 6px 10px;
+  color: var(--pos-text);
+  background: rgba(83,185,226,.13);
+  border: 1px solid rgba(83,185,226,.23);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(83,185,226,.10);
+  font-size: .72rem;
+  white-space: nowrap;
+}
+
+.pos .ticket-steps {
+  margin: 0;
+  padding: 13px 22px 14px;
+  background: rgba(0,0,0,.08);
+  border-bottom: 1px solid rgba(125,194,226,.13);
+}
+
+.pos .ticket-steps li {
+  position: relative;
+  padding-top: 2px;
+  color: color-mix(in srgb, var(--pos-muted) 82%, transparent);
+  font-size: .64rem;
+}
+
+.pos .ticket-steps li.done { color: var(--pos-success); }
+
+.pos .ticket-steps li.done::before {
+  position: absolute;
+  top: -5px;
+  right: 50%;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pos-success), rgba(67,181,129,.18));
+  border-radius: 999px;
+  content: '';
+}
+
+.pos .ticket-bloque > div:not(.ticket-head):not(.ticket-steps) { padding: 4px 22px 0; }
+
+.pos .linea {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 17px 0;
+  border-bottom: 1px solid rgba(125,194,226,.13);
+  animation: cartLineIn .32s ease both;
+  transition: padding .2s ease, background .2s ease;
+}
+
+.pos .linea:hover,
+.pos .linea.resaltada {
+  padding-right: 8px;
+  padding-left: 8px;
+  background: linear-gradient(90deg, rgba(83,185,226,.08), transparent);
+  border-radius: 13px;
+}
+
+.pos .linea > div:first-child > strong { display: block; color: var(--pos-text); font-size: .86rem; line-height: 1.35; }
+.pos .linea p { margin: 4px 0 0; color: var(--pos-muted); font-size: .71rem; line-height: 1.45; }
+.pos .linea-acciones { display: flex; min-width: 0; grid-column: 1 / -1; align-items: center; gap: 8px; }
+.pos .linea-acciones > strong { margin-left: auto; color: var(--pos-text); font-size: .86rem; font-variant-numeric: tabular-nums; }
+
+.pos .stepper {
+  height: 36px;
+  overflow: hidden;
+  background: rgba(6,20,33,.28);
+  border: 1px solid rgba(125,194,226,.22);
+  border-radius: 11px;
+}
+
+.pos .stepper button {
+  width: 36px;
+  height: 34px;
+  color: var(--pos-text);
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+
+.pos .stepper button:hover { color: #fff; background: var(--pos-primary); transform: scale(1.04); }
+.pos .stepper input { width: 42px; height: 34px; color: var(--pos-text); font-weight: 750; }
+
+.pos .quitar {
+  min-height: 34px;
+  padding: 6px 9px;
+  color: #ff9da4;
+  background: rgba(239,119,119,.08);
+  border: 1px solid rgba(239,119,119,.20);
+  border-radius: 9px;
+  font-size: .68rem;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.pos .quitar:hover { background: rgba(239,119,119,.17); border-color: rgba(239,119,119,.42); transform: translateY(-1px); }
+
+.pos .ticket-vacio {
+  margin: 14px 0;
+  padding: 24px 18px;
+  background: radial-gradient(circle at 50% 0, rgba(83,185,226,.10), transparent 60%), rgba(0,0,0,.08);
+  border: 1px dashed rgba(125,194,226,.25);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.pos .ticket-vacio > strong { display: block; color: var(--pos-text); font-size: .9rem; }
+.pos .ticket-vacio ol { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; color: var(--pos-muted); font-size: .71rem; line-height: 1.45; list-style-position: inside; text-align: left; }
+
+.pos .totales { margin: 6px 22px 0; padding: 16px 0 19px; border-top: 1px solid rgba(125,194,226,.16); }
+.pos .totales > div { color: var(--pos-muted); font-size: .78rem; }
+.pos .totales > div strong { color: var(--pos-text); font-variant-numeric: tabular-nums; }
+.pos .totales .gran-total { margin-top: 11px; padding: 15px 0 0; color: var(--pos-text); border-top: 1px solid rgba(125,194,226,.22); }
+.pos .totales .gran-total strong { color: #bcecff; font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -.035em; text-shadow: 0 0 22px rgba(83,185,226,.24); }
+.pos .totales > p { margin: 10px 0 0; color: var(--pos-muted); font-size: .65rem; }
+
+.pos .finalizar-compra {
+  position: relative;
+  display: flex;
+  min-height: 64px;
+  margin-top: 11px;
+  padding: 12px 18px;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  color: #061522;
+  background: linear-gradient(105deg, #a9e8fa 0%, #58bddf 48%, #8cdcf2 100%);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 15px 30px rgba(42,157,197,.24), inset 0 1px 0 rgba(255,255,255,.7);
+  font-size: .86rem;
+  font-weight: 800;
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+
+.pos .finalizar-compra::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -38%;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
+  content: '';
+  transform: skewX(-20deg);
+  transition: left .5s ease;
+}
+
+.pos .finalizar-compra:hover:not(:disabled) { filter: saturate(1.08); box-shadow: 0 20px 36px rgba(42,157,197,.34), inset 0 1px 0 rgba(255,255,255,.75); transform: translateY(-2px); }
+.pos .finalizar-compra:hover:not(:disabled)::before { left: 120%; }
+.pos .finalizar-compra:active:not(:disabled) { transform: translateY(0) scale(.985); }
+.pos .finalizar-compra:disabled { color: var(--pos-muted); background: var(--pos-surface-3); border: 1px solid var(--pos-border); box-shadow: none; opacity: .72; }
+
+@keyframes cartLineIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes cartAmbient { from { transform: translate3d(0,0,0) scale(.92); opacity: .65; } to { transform: translate3d(-12px,15px,0) scale(1.08); opacity: 1; } }
+
+@media (max-width: 900px) { .pos .ticket { position: relative; top: auto; } }
+
+@media (max-width: 640px) {
+  .pos .ticket-head,
+  .pos .ticket-steps,
+  .pos .ticket-bloque > div:not(.ticket-head):not(.ticket-steps) { padding-right: 15px; padding-left: 15px; }
+  .pos .ticket-head { min-height: 82px; }
+  .pos .ticket-head h2 { font-size: 1.08rem; }
+  .pos .linea { padding-top: 15px; padding-bottom: 15px; }
+  .pos .linea-acciones { gap: 6px; }
+  .pos .linea-acciones > strong { font-size: .8rem; }
+  .pos .stepper button { width: 33px; }
+  .pos .quitar { padding-right: 7px; padding-left: 7px; }
+  .pos .totales { margin-right: 15px; margin-left: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos .ticket::before,
+  .pos .linea { animation: none; }
+  .pos .finalizar-compra,
+  .pos .stepper button,
+  .pos .quitar { transition: none; }
+}

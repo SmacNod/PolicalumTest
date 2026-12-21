@@ -1,0 +1,202 @@
+.mvp-stage > :is(app-catalogo, app-portafolio, app-servicios, app-cotizar) {
+  display: block;
+  width: 100%;
+  padding-block: 0;
+}
+
+.portfolio-contenido,
+.catalogo-contenido {
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+
+.catalogo-contenido .mobile-filter-actions { margin-top: 0; }
+
+.mvp-stage [data-viewport-hero][data-tone] {
+  --hero-shade: linear-gradient(100deg, rgb(6 23 36 / 96%), rgb(6 23 36 / 73%) 46%, rgb(6 23 36 / 26%) 100%);
+  --hero-vertical-shade: linear-gradient(0deg, rgb(5 22 34 / 45%), transparent 50%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  align-content: center;
+  min-block-size: max(0px, calc(100svh - var(--viewport-chrome, 108px)));
+  max-block-size: none;
+  inline-size: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: clip;
+  background: #102a3b;
+  color: #fff;
+}
+
+.mvp-stage [data-viewport-hero][data-tone]::after {
+  content: '';
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  animation: none;
+  background: var(--hero-shade), var(--hero-vertical-shade);
+  pointer-events: none;
+}
+
+[data-viewport-hero] > .viewport-hero-media {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: none;
+  background: var(--hero-image) center / cover no-repeat;
+}
+
+[data-viewport-hero][data-hero-motion] > .viewport-hero-media {
+  top: calc(-1 * var(--hero-overscan));
+  height: calc(100% + var(--hero-overscan));
+}
+
+.viewport-hero-media > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.services-hero { --hero-image: url('/images/premium-2027/service-precision-medium.webp'); }
+.catalog-hero { --hero-image: url('/images/premium-2027/material-alveolar-medium.webp'); }
+.calculator-intro { --hero-image: url('/images/premium/estructura-conceptual-medium.webp'); }
+.projects-intro { --hero-image: url('/images/premium/hero-cubierta-medium.webp'); }
+.applications-intro { --hero-image: url('/images/premium-2027/applications-medium.webp'); }
+.about-hero { --hero-image: url('/images/premium/arquitectura-luz-large.webp'); }
+.contact-hero { --hero-image: url('/images/premium/almacen-policalum-medium.webp'); }
+.faq-hero { --hero-image: url('/images/premium-2027/material-alveolar-medium.webp'); }
+
+@media (min-width: 1600px) {
+  .services-hero { --hero-image: url('/images/premium-2027/service-precision-large.webp'); }
+  .catalog-hero, .faq-hero { --hero-image: url('/images/premium-2027/material-alveolar-large.webp'); }
+  .projects-intro { --hero-image: url('/images/premium/hero-cubierta-large.webp'); }
+  .applications-intro { --hero-image: url('/images/premium-2027/applications-large.webp'); }
+}
+
+.mvp-stage [data-viewport-hero] > :is(.wrap, .proceso-intro) {
+  padding-block: clamp(2.25rem, 7vw, 6.5rem);
+}
+
+.mvp-stage [data-viewport-hero] h1 {
+  max-width: min(16ch, 100%);
+  margin-block: .18em .23em;
+  color: #fff;
+  font-size: clamp(2.5rem, 7.3vw, 7.75rem);
+  line-height: .96;
+  letter-spacing: -.06em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.mvp-stage [data-viewport-hero] :is(.lead, .deck, .hero-lead) { color: #e0edf3; }
+.mvp-stage [data-viewport-hero] .kicker { color: #b7eaf3; }
+.mvp-stage [data-viewport-hero] .viewport-hero-action { margin-top: 1.25rem; }
+.viewport-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.5rem;
+}
+.viewport-hero-actions .btn-outline {
+  background: rgb(6 23 36 / 55%);
+  border-color: #a5c5d3;
+  color: #fff;
+}
+[data-viewport-hero] :is(.btn, .catalogo-acciones) { max-width: 100%; }
+[data-viewport-hero] .btn { white-space: normal; }
+.catalogo-contenido .catalogo-acciones { margin: 0 0 1rem; }
+.calculator-intro .calculator-intro-note { padding-inline: 1.25rem; background: rgb(5 23 36 / 72%); }
+
+.mvp-stage .home-premium-hero[data-viewport-hero] {
+  align-content: stretch;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+}
+
+.mvp-stage .home-premium-hero[data-viewport-hero] > .hero-layout {
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+
+.home-premium-hero[data-viewport-hero] .hero-content { padding: 0; }
+.home-premium-hero[data-viewport-hero] .hero-live-card { position: static; width: auto; margin: 0; }
+.home-premium-hero[data-viewport-hero] .hero-bottom { position: relative; }
+
+@media (max-width: 900px) {
+  .mvp-stage [data-viewport-hero][data-tone] {
+    --hero-shade: linear-gradient(0deg, rgb(6 23 36 / 96%), rgb(6 23 36 / 75%) 60%, rgb(6 23 36 / 44%) 100%);
+  }
+  .mvp-stage .home-premium-hero[data-viewport-hero] .hero-layout { gap: 1.5rem; }
+  .home-premium-hero[data-viewport-hero] .hero-live-card { max-width: 30rem; }
+}
+
+@media (max-width: 767px) {
+  .mvp-stage [data-viewport-hero] h1 { font-size: clamp(2.05rem, 10vw, 4.3rem); }
+  .mvp-stage [data-viewport-hero] > :is(.wrap, .proceso-intro) { padding-block: clamp(1.75rem, 7vw, 3.5rem); }
+  .mvp-stage .home-premium-hero[data-viewport-hero] > .hero-layout { padding-block: 2rem 1.5rem; }
+  .home-premium-hero[data-viewport-hero] .hero-bottom-inner { min-height: 0; padding-block: .75rem; }
+  .calculator-intro .calculator-intro-note { display: none; }
+  .services-hero { --hero-image: url('/images/premium-2027/service-precision-small.webp'); }
+  .catalog-hero, .faq-hero { --hero-image: url('/images/premium-2027/material-alveolar-small.webp'); }
+  .calculator-intro { --hero-image: url('/images/premium/estructura-conceptual-small.webp'); }
+  .projects-intro { --hero-image: url('/images/premium/hero-cubierta-small.webp'); }
+  .applications-intro { --hero-image: url('/images/premium-2027/applications-small.webp'); }
+  .about-hero { --hero-image: url('/images/premium/arquitectura-luz-small.webp'); }
+  .contact-hero { --hero-image: url('/images/premium/almacen-policalum-small.webp'); }
+}
+
+@media (max-width: 319px) {
+  .mvp-stage [data-viewport-hero] h1 { font-size: clamp(1.35rem, 10vw, 2rem) !important; }
+  .mvp-stage [data-viewport-hero] > :is(.wrap, .proceso-intro) { padding-block: 1.25rem; }
+  .catalogo-contenido .catalogo-acciones { justify-content: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-viewport-hero] > .viewport-hero-media {
+    top: 0 !important;
+    height: 100% !important;
+    transform: none !important;
+  }
+}
+
+:root:active-view-transition-type(policalum-static)::view-transition-group(*),
+:root:active-view-transition-type(policalum-static)::view-transition-old(*),
+:root:active-view-transition-type(policalum-static)::view-transition-new(*) {
+  animation: none;
+}
+
+:root:active-view-transition-type(policalum-static)::view-transition-old(*) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-filter-dialog[open] { animation: filtro-entrada .18s ease-out; }
+  .catalog-filter-dialog::backdrop { animation: filtro-fondo .22s ease-out; }
+  #mobileMenu:not([hidden]) { animation: menu-entrada .19s ease-out; }
+}
+
+@keyframes filtro-entrada {
+  from { opacity: .74; }
+}
+
+@keyframes filtro-fondo {
+  from { opacity: 0; }
+}
+
+@keyframes menu-entrada {
+  from { opacity: .65; transform: translateY(-.25rem); }
+}

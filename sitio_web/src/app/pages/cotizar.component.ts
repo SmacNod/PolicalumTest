@@ -6,15 +6,18 @@ import { CmsStore } from '../core/cms.store';
 import { EmpresaStore } from '../core/empresa.store';
 import { CotizacionCreada, FormatoCotizacion, LineaCarrito, VistaCotizacion } from '../core/models';
 import { PortalApi, mensajeError, pen } from '../core/portal.api';
+import { ClienteCuentaService } from '../core/cliente-cuenta.service';
+import { FieldFeedbackComponent } from '../shared/field-feedback.component';
 
 @Component({
   selector: 'app-cotizar',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FieldFeedbackComponent],
   templateUrl: './cotizar.component.html',
 })
 export class CotizarComponent implements OnInit {
   private readonly api = inject(PortalApi);
   private readonly cms = inject(CmsStore);
+  private readonly cuenta = inject(ClienteCuentaService);
   readonly carrito = inject(CarritoService);
   readonly marca = inject(EmpresaStore);
   readonly pen = pen;
@@ -23,10 +26,12 @@ export class CotizarComponent implements OnInit {
   readonly enviando = signal(false);
   readonly calculando = signal(false);
   readonly error = signal('');
+  readonly intentado = signal(false);
+  readonly paso = signal<1 | 2 | 3>(1);
   readonly creada = signal<CotizacionCreada | null>(null);
   private vistaPayload: ReturnType<CotizarComponent['crearPayloadVista']> | null = null;
   readonly form = inject(FormBuilder).nonNullable.group({
-    ruc: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
+    ruc: ['', [Validators.required, Validators.pattern(/^\d{8,11}$/)]],
     razonSocial: ['', [Validators.required, Validators.maxLength(200)]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
     telefono: ['', [Validators.required, Validators.pattern(/^[0-9+()\- ]{6,20}$/)]],
@@ -37,11 +42,25 @@ export class CotizarComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.cms.cambiosPublicos() > 0) untracked(() => this.cargarFormato(true));
+      const secuencia = this.cms.cambiosPublicos();
+      const invalidacion = this.cms.invalidacion?.();
+      if (secuencia > 0 && (!invalidacion || invalidacion.tipo === 'general' ||
+        invalidacion.tipo === 'catalogo' || invalidacion.tipo === 'servicios')) {
+        untracked(() => this.cargarFormato(true));
+      }
     });
   }
 
   ngOnInit(): void {
+    const sesion = this.cuenta.sesion();
+    if (sesion) {
+      this.form.patchValue({
+        ruc: sesion.documento ?? '',
+        razonSocial: sesion.nombre,
+        correo: sesion.email,
+        telefono: sesion.telefono ?? '',
+      });
+    }
     this.cargarFormato();
   }
 
@@ -67,6 +86,7 @@ export class CotizarComponent implements OnInit {
   }
 
   realizar(): void {
+    this.intentado.set(true);
     this.error.set('');
     this.vista.set(null);
     this.vistaPayload = null;
@@ -74,6 +94,7 @@ export class CotizarComponent implements OnInit {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error.set('Revisa el RUC, la razón social, el correo, el teléfono y el distrito.');
+      window.setTimeout(() => document.querySelector<HTMLElement>('.quote-form .ng-invalid:not(form)')?.focus(), 0);
       return;
     }
     this.calculando.set(true);
@@ -82,6 +103,7 @@ export class CotizarComponent implements OnInit {
       next: (vista) => {
         this.vista.set(vista);
         this.vistaPayload = payload;
+        this.paso.set(2);
         this.calculando.set(false);
       },
       error: (error: unknown) => {
@@ -112,9 +134,10 @@ export class CotizarComponent implements OnInit {
       observaciones: valor.observaciones || undefined,
       website: valor.website,
       lineas: payload.lineas,
-    }).subscribe({
+    }, this.cuenta.token()).subscribe({
       next: (creada) => {
         this.creada.set(creada);
+        this.paso.set(3);
         this.enviando.set(false);
         this.carrito.vaciar();
       },
@@ -123,6 +146,14 @@ export class CotizarComponent implements OnInit {
         this.error.set(mensajeError(error));
       },
     });
+  }
+
+  revisarDatos(): void {
+    this.paso.set(1);
+  }
+
+  revisarResumen(): void {
+    if (this.vista()) this.paso.set(2);
   }
 
   private crearPayloadVista() {
@@ -150,6 +181,16 @@ export class CotizarComponent implements OnInit {
   pdf(): void {
     const id = this.creada()?.id;
     if (!id) return;
-    window.open(this.api.pdfUrl(id), '_blank', 'noopener');
+    this.api.pdfCotizacion(id, this.cuenta.token()).subscribe({
+      next: (pdf) => {
+        const url = URL.createObjectURL(pdf);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = `cotizacion-${id}.pdf`;
+        enlace.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: (error) => this.error.set(mensajeError(error)),
+    });
   }
 }

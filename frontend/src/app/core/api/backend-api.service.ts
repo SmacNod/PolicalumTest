@@ -1,8 +1,9 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { EndpointDefinition } from './api-endpoints.generated';
+import { OMITIR_FILTRO_SEDE } from '../interceptors/sede.interceptor';
 
 export type QueryValue = string | number | boolean | null | undefined;
 export type QueryMap = Record<string, QueryValue>;
@@ -44,7 +45,10 @@ export class BackendApiService {
 
     const url = `${this.baseUrl}${path}`;
 
-    if (endpoint.method === 'GET') return this.http.get<T>(url, { params });
+    if (endpoint.method === 'GET') {
+      const context = new HttpContext().set(OMITIR_FILTRO_SEDE, endpoint.path.startsWith('/api/v1/reportes/') && queryValues['sedeId'] === '');
+      return this.http.get<T>(url, { params, context });
+    }
     if (endpoint.method === 'POST') return this.http.post<T>(url, body ?? {}, { params });
     if (endpoint.method === 'PUT') return this.http.put<T>(url, body ?? {}, { params });
     if (endpoint.method === 'PATCH') return this.http.patch<T>(url, body ?? {}, { params });

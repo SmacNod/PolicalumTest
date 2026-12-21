@@ -23,6 +23,7 @@ import { applyServerErrors, fieldError, problemStatus, problemText } from '../..
 import { ignoreStale, PageState } from '../../../shared/utils/page-state';
 import { lineaProductoServicioOFraccion } from '../../../shared/utils/validators';
 import { CatalogoFraccionesApiService } from '../../catalogo-fracciones/data-access/catalogo-fracciones.api';
+import { ClientesApiService } from '../../clientes/data-access/clientes.api';
 import { PreformasApiService } from '../data-access/preformas.api';
 
 @Component({
@@ -38,6 +39,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly caja = inject(CajaSessionService);
   private readonly inventario = inject(InventarioSyncService);
+  private readonly destroy$ = new Subject<void>();
   readonly admin = inject(AuthService).isAdmin();
   tab = 'abiertas';
   readonly state = new PageState<Api.PreformaListadoDTO>();
@@ -70,8 +72,12 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   clientes: SelectOption[] = [];
   productos: SelectOption[] = [];
   servicios: SelectOption[] = [];
-  fracciones: SelectOption[] = [];
+  private fraccionesPorProducto = new Map<string, SelectOption[]>();
   almacenes: SelectOption[] = [];
+  receptorConfirmacion: Api.ClienteResponseDTO | null = null;
+  detalleConfirmacion: Api.PreformaVentaResponseDTO | null = null;
+  cargandoConfirmacion = false;
+  private solicitudConfirmacion = 0;
   modal = false;
   editando = false;
   editId = '';
@@ -88,11 +94,11 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   seleccionado: Api.PreformaListadoDTO | null = null;
   dashboard: Api.PreformaDashboardDTO | null = null;
   detalles = new Map<string, Api.PreformaVentaResponseDTO>();
-  private readonly destroy$ = new Subject<void>();
 
   constructor(
     private readonly api: PreformasApiService,
     private readonly fraccionesApi: CatalogoFraccionesApiService,
+    private readonly clientesApi: ClientesApiService,
     private readonly lookup: LookupService,
     private readonly toast: ToastService,
     private readonly router: Router,
@@ -115,7 +121,24 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   }
 
   get lineas() { return this.form.controls.lineas; }
-  get turnoLocal(): string { return this.caja.id(); }
+  get turnoLocal(): string {
+    const turno = this.caja.turno();
+    return turno?.estado === 'ABIERTO' && (!turno.sede?.id || turno.sede.id === this.detalleConfirmacion?.sedeId) ? turno.id ?? '' : '';
+  }
+
+  get errorReceptor(): string {
+    const cliente = this.receptorConfirmacion;
+    const documento = cliente?.numeroDocumento?.trim() ?? '';
+    const factura = this.confirmarForm.controls.tipoComprobante.value === 'FACTURA';
+    if (factura) return cliente?.tipoDocumento === 'RUC' && /^\d{11}$/.test(documento) ? '' : 'Selecciona un cliente con RUC en el borrador para emitir factura.';
+    if (!documento || !cliente?.nombre || (cliente.tipoDocumento === 'DNI' && documento === '99999999')) {
+      return this.modoAdelanto || this.saldoPendiente > 700 ? 'Identifica al cliente del borrador antes de continuar.' : '';
+    }
+    const valido = cliente.tipoDocumento === 'RUC' ? /^\d{11}$/.test(documento)
+      : cliente.tipoDocumento === 'DNI' ? /^\d{8}$/.test(documento)
+      : (cliente.tipoDocumento === 'CE' || cliente.tipoDocumento === 'PASAPORTE') && /^[A-Za-z0-9]{1,20}$/.test(documento);
+    return valido ? '' : 'El documento del cliente no es válido.';
+  }
 
   estadoTextoPendientes(): string {
     return this.state.rows.length === 1 ? '1 borrador pendiente' : `${this.state.rows.length} borradores pendientes`;
@@ -197,6 +220,19 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.getRawValue();
+    for (const linea of value.lineas) {
+      if (linea.productoId) {
+        const producto = this.lookup.productos.find(p => p.id === linea.productoId);
+        if (!producto?.activo || (producto.esFraccionable && !linea.fraccionId)
+            || (linea.fraccionId && !this.fraccionesPara(linea.productoId).some(f => f.value === linea.fraccionId))) {
+          this.errorFormulario = 'Selecciona un producto activo y su fracción disponible cuando corresponda.';
+          return;
+        }
+      } else if (!this.lookup.servicios.some(s => s.id === linea.servicioId && s.activo)) {
+        this.errorFormulario = 'Selecciona un servicio activo.';
+        return;
+      }
+    }
     const body: Api.PreformaVentaRequestDTO = {
       sedeId: value.sedeId,
       clienteId: value.clienteId || undefined,
@@ -261,14 +297,11 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   }
 
   abrirAdelanto(row: Api.PreformaListadoDTO): void {
-    this.abrirConfirmar(row);
-    this.modoAdelanto = true;
-    this.operacionAdelanto = crypto.randomUUID();
-    this.confirmarForm.controls.monto.setValue(0);
+    this.abrirConfirmar(row, true);
   }
 
   registrarAdelanto(): void {
-    if (this.guardando || !this.turnoLocal || !this.seleccionado?.id) return;
+    if (this.guardando || this.cargandoConfirmacion || this.errorReceptor || !this.turnoLocal || !this.seleccionado?.id) return;
     const value = this.confirmarForm.getRawValue();
     if (this.confirmarForm.controls.monto.invalid || value.monto >= this.saldoPendiente) {
       this.toast.error('El adelanto debe ser mayor a cero y menor al saldo pendiente.');
@@ -290,23 +323,61 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  abrirConfirmar(row: unknown): void {
+  abrirConfirmar(row: unknown, adelanto = false): void {
     const item = row as Api.PreformaListadoDTO;
+    if (!item.id) return;
     this.seleccionado = item;
-    this.modoAdelanto = false;
+    this.modoAdelanto = adelanto;
+    this.receptorConfirmacion = null;
+    this.detalleConfirmacion = null;
+    this.almacenes = [];
+    this.cargandoConfirmacion = true;
+    const solicitud = ++this.solicitudConfirmacion;
+    if (adelanto) this.operacionAdelanto = crypto.randomUUID();
     this.confirmarForm.reset({
       almacenId: '',
       tipoComprobante: item.tipoComprobanteAdelanto ?? 'BOLETA',
       canalVenta: 'LOCAL',
       metodoPago: 'EFECTIVO',
-      monto: this.saldoPendiente,
+      monto: adelanto ? 0 : this.saldoPendiente,
       referencia: '',
     });
     this.confirmarAbierto = true;
+    this.api.GetApiV1PreformasId({ id: item.id }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: detalle => {
+        if (solicitud !== this.solicitudConfirmacion || !this.confirmarAbierto) return;
+        this.detalleConfirmacion = detalle;
+        this.actualizarAlmacenes();
+        if (!detalle.clienteId) {
+          this.cargandoConfirmacion = false;
+          this.pintar();
+          return;
+        }
+        this.clientesApi.GetApiV1ClientesId({ id: detalle.clienteId }).pipe(takeUntil(this.destroy$)).subscribe({
+          next: cliente => {
+            if (solicitud !== this.solicitudConfirmacion || !this.confirmarAbierto) return;
+            this.receptorConfirmacion = cliente;
+            this.confirmarForm.controls.tipoComprobante.setValue(detalle.tipoComprobanteAdelanto ?? (cliente.tipoDocumento === 'RUC' ? 'FACTURA' : 'BOLETA'));
+            this.cargandoConfirmacion = false;
+            this.pintar();
+          },
+          error: error => this.errorConfirmacion(solicitud, error),
+        });
+      },
+      error: error => this.errorConfirmacion(solicitud, error),
+    });
+  }
+
+  private errorConfirmacion(solicitud: number, error: unknown): void {
+    if (solicitud !== this.solicitudConfirmacion) return;
+    this.cargandoConfirmacion = false;
+    this.confirmarAbierto = false;
+    this.toast.error(problemText(error));
+    this.pintar();
   }
 
   confirmarVenta(): void {
-    if (this.guardando) return;
+    if (this.guardando || this.cargandoConfirmacion || this.errorReceptor) return;
     if (!this.turnoLocal) {
       this.toast.error('Para confirmar el borrador POS abre la caja de su sede.');
       return;
@@ -327,7 +398,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
         this.inventario.marcarCambio();
         this.caja.tocar();
         this.lookup.invalidate('productos');
-        this.toast.success(`Venta ${resultado.venta?.serieCorrelativo ?? ''} registrada en el ERP. Emisión SUNAT pendiente de configurar.`.trim());
+        this.toast.success(`Venta ${resultado.venta?.serieCorrelativo ?? ''} registrada. Gestiona su comprobante en Facturación SUNAT.`.trim());
         this.cargar();
       },
       error: (error: unknown) => { this.guardando = false; this.toast.error(problemText(error)); },
@@ -371,20 +442,17 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
 
   private cargarCombos(): void {
     this.lookup.loadSedes().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.sedes = this.lookup.options(rows, (row) => (row as Api.SedeResponseDTO).nombre ?? 'Sede'); });
-    this.lookup.loadClientes().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.clientes = this.lookup.options(rows, (row) => (row as Api.ClienteResponseDTO).nombre ?? 'Cliente'); });
-    this.lookup.loadProductos().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.productos = this.lookup.options(rows, (row) => (row as Api.ProductoResponseDTO).nombre ?? 'Producto'); });
-    this.lookup.loadServicios().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.servicios = this.lookup.options(rows, (row) => (row as Api.ServicioResponseDTO).nombre ?? 'Servicio'); });
-    this.lookup.loadAlmacenes().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.almacenes = this.lookup.options(rows, (row) => (row as Api.AlmacenResponseDTO).nombre ?? 'Almacén'); });
-    this.fraccionesApi.GetApiV1CatalogoFracciones({ page: 0, size: 200, sort: 'nombreFraccion,asc' }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: (page) => {
-        this.fracciones = (page.content ?? []).filter((row) => row.id).map((row) => ({
-          value: row.id ?? '',
-          label: row.productoNombre ? `${row.productoNombre} · ${row.nombreFraccion ?? 'Fracción'}` : (row.nombreFraccion ?? 'Fracción'),
-        }));
-      },
-      error: () => { this.fracciones = []; },
-    });
+    this.lookup.loadClientes().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.clientes = rows.filter(row => row.id && row.activo !== false).map(row => ({ value: row.id!, label: `${row.nombre ?? 'Cliente'} · ${row.tipoDocumento ?? ''} ${row.numeroDocumento ?? ''}`.trim() })); });
+    this.lookup.loadProductos().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.productos = this.lookup.options(rows.filter(row => row.activo), (row) => (row as Api.ProductoResponseDTO).nombre ?? 'Producto'); });
+    this.lookup.loadServicios().pipe(takeUntil(this.destroy$)).subscribe((rows) => { this.servicios = this.lookup.options(rows.filter(row => row.activo), (row) => (row as Api.ServicioResponseDTO).nombre ?? 'Servicio'); });
+    this.lookup.loadAlmacenes().pipe(takeUntil(this.destroy$)).subscribe(() => this.actualizarAlmacenes());
   }
+
+  private actualizarAlmacenes(): void {
+    this.almacenes = this.lookup.options(this.lookup.almacenes.filter(a => a.activo && a.sede?.id === this.detalleConfirmacion?.sedeId), row => (row as Api.AlmacenResponseDTO).nombre ?? 'Almacén');
+  }
+
+  fraccionesPara(productoId: string): SelectOption[] { return this.fraccionesPorProducto.get(productoId) ?? []; }
 
   private cargarDetalles(rows: Api.PreformaListadoDTO[]): void {
     for (const row of rows) {
@@ -408,12 +476,31 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
   }
 
   private linea(productoId = '', servicioId = '', fraccionId = '', cantidad = 1) {
-    return this.fb.nonNullable.group({
+    const group = this.fb.nonNullable.group({
       productoId: [productoId ?? ''],
       servicioId: [servicioId ?? ''],
       fraccionId: [fraccionId ?? ''],
       cantidad: [cantidad ?? 1, [Validators.required, Validators.min(0.0001)]],
     }, { validators: lineaProductoServicioOFraccion });
+    const cargarFracciones = (id: string) => {
+      if (!id) return;
+      this.fraccionesApi.GetApiV1CatalogoFraccionesProductoProductoIdDisponibles({ productoId: id }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: rows => { this.fraccionesPorProducto.set(id, this.lookup.options(rows.filter(row => row.activo !== false), row => (row as Api.CatalogoFraccionResponseDTO).nombreFraccion ?? 'Fracción')); this.pintar(); },
+        error: error => { this.fraccionesPorProducto.delete(id); this.toast.error(problemText(error)); },
+      });
+    };
+    group.controls.productoId.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(id => {
+      group.controls.fraccionId.setValue('', { emitEvent: false });
+      if (id) group.controls.servicioId.setValue('', { emitEvent: false });
+      cargarFracciones(id);
+    });
+    group.controls.servicioId.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(id => {
+      if (!id) return;
+      group.controls.productoId.setValue('', { emitEvent: false });
+      group.controls.fraccionId.setValue('', { emitEvent: false });
+    });
+    cargarFracciones(productoId);
+    return group;
   }
 }
 

@@ -2378,6 +2378,7 @@ html[data-theme="dark"] .modal .btn-danger {
   border-color: #ff9da2 !important;
 }
 
+
 .app-content :is(.btn, button):not(:disabled):active,
 .modal :is(.btn, button):not(:disabled):active {
   filter: brightness(0.94);

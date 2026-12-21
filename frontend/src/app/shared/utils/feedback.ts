@@ -69,8 +69,8 @@ export function fieldError(control: AbstractControl | null, custom: Record<strin
     email: 'Ingresa un correo válido.',
     pattern: 'El formato no es válido.',
     documento: 'El documento no coincide con el tipo seleccionado.',
-    linea: 'Indica un producto o un servicio.',
-    lineaUnica: 'Indica un producto, un servicio o una fracción.',
+    linea: 'Selecciona únicamente un producto o un servicio. La fracción requiere un producto.',
+    lineaUnica: 'Selecciona únicamente un producto o un servicio. La fracción requiere un producto.',
     json: 'El JSON de permisos no es válido.',
   };
   return custom[key] ?? defaults[key] ?? 'Valor no válido.';

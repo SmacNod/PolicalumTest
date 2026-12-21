@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../../services/auth.service';
 import { Routes } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import * as Api from '../../../core/api/openapi.types';
@@ -31,6 +32,7 @@ import { MovilidadesApiService } from '../../movilidades/data-access/movilidades
   styleUrls: ['./despachos-page.component.css'],
 })
 export class DespachosPageComponent implements OnInit, OnDestroy {
+  readonly admin = inject(AuthService).isAdmin();
   private readonly fb = inject(FormBuilder);
   readonly state = new PageState<Api.OrdenDespachoResponseDTO>();
   readonly columns: ColumnDef[] = [
@@ -145,6 +147,7 @@ export class DespachosPageComponent implements OnInit, OnDestroy {
   }
 
   abrirAsignar(row: unknown): void {
+    if (!this.admin) return;
     const item = row as Api.OrdenDespachoResponseDTO;
     this.seleccionado = item;
     this.asignacion.reset({ responsableId: item.responsableId ?? '', movilidadId: item.movilidadId ?? '' });
@@ -152,6 +155,7 @@ export class DespachosPageComponent implements OnInit, OnDestroy {
   }
 
   asignar(): void {
+    if (!this.admin || this.guardando) return;
     this.asignacion.markAllAsTouched();
     if (!this.seleccionado?.id || this.asignacion.invalid) return;
     const value = this.asignacion.getRawValue();
@@ -163,6 +167,7 @@ export class DespachosPageComponent implements OnInit, OnDestroy {
   }
 
   abrirEstado(row: unknown): void {
+    if (!this.admin) return;
     const item = row as Api.OrdenDespachoResponseDTO;
     this.seleccionado = item;
     this.archivoEvidencia = null;
@@ -206,6 +211,7 @@ export class DespachosPageComponent implements OnInit, OnDestroy {
   }
 
   cambiarEstado(): void {
+    if (!this.admin || this.guardando) return;
     this.cambio.markAllAsTouched();
     if (!this.seleccionado?.id || this.cambio.invalid) return;
     const value = this.cambio.getRawValue();

@@ -2,3 +2,9 @@ User-agent: *
 Allow: /
 
 Sitemap: https://policalum.com/sitemap.xml
+Disallow: /cuenta
+Disallow: /seguimiento
+Disallow: /500
+Disallow: /cookies
+Disallow: /seguridad
+Disallow: /cambios

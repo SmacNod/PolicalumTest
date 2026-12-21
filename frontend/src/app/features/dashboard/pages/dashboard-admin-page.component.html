@@ -32,22 +32,22 @@
   <section class="panel-kpis" aria-label="Indicadores principales">
     <a class="dashboard-kpi tv-sensitive" routerLink="/modules/ventas">
       <span class="kpi-label">Ventas totales</span>
-      <strong>{{ cargando ? '—' : ((resumen?.total ?? 0) | pen) }}</strong>
+      <strong><span *ngIf="cargando && !resumen; else valor29" class="operational-skeleton kpi-skeleton" aria-label="Cargando indicador"></span><ng-template #valor29>{{ ((resumen?.total ?? 0) | pen) }}</ng-template></strong>
       <small>Periodo seleccionado</small>
     </a>
     <a class="dashboard-kpi" routerLink="/modules/ventas">
       <span class="kpi-label">Órdenes de venta</span>
-      <strong>{{ cargando ? '—' : (resumen?.cantidad ?? 0) }}</strong>
+      <strong><span *ngIf="cargando && !resumen; else valor24" class="operational-skeleton kpi-skeleton" aria-label="Cargando indicador"></span><ng-template #valor24>{{ (resumen?.cantidad ?? 0) }}</ng-template></strong>
       <small>Comprobantes emitidos</small>
     </a>
     <a class="dashboard-kpi" routerLink="/modules/clientes">
       <span class="kpi-label">Clientes registrados</span>
-      <strong>{{ cargando ? '—' : clientes }}</strong>
+      <strong><span *ngIf="cargando && !resumen; else valor8" class="operational-skeleton kpi-skeleton" aria-label="Cargando indicador"></span><ng-template #valor8>{{ clientes }}</ng-template></strong>
       <small class="kpi-link">→ Registrar cliente</small>
     </a>
     <a class="dashboard-kpi stock-kpi" routerLink="/modules/stock">
       <span class="kpi-label">Productos en stock</span>
-      <strong>{{ cargando ? '—' : (stock?.productosConStock ?? 0) }} SKUs</strong>
+      <strong><span *ngIf="cargando && !resumen; else valor31" class="operational-skeleton kpi-skeleton" aria-label="Cargando indicador"></span><ng-template #valor31>{{ (stock?.productosConStock ?? 0) }}</ng-template> SKUs</strong>
       <small>{{ (stock?.agotados ?? 0) }} por agotarse</small>
     </a>
   </section>
@@ -109,7 +109,10 @@
           </ng-template>
         </svg>
       </div>
-      <ng-template #sinEvolucion><p class="empty-chart">No hay ventas registradas para este periodo.</p></ng-template>
+      <ng-template #sinEvolucion>
+        <div *ngIf="cargando; else graficoVacio" class="chart-frame" aria-busy="true" aria-label="Cargando evolución de ventas"><span class="operational-skeleton" style="width:100%; height:100%; min-height:160px"></span></div>
+        <ng-template #graficoVacio><p class="empty-chart">No hay ventas registradas para este periodo.</p></ng-template>
+      </ng-template>
       <div class="chart-labels" *ngIf="ingresos.length"><span *ngFor="let etiqueta of etiquetasVisibles">{{ etiqueta }}</span></div>
     </article>
 
@@ -131,7 +134,12 @@
           <small class="tv-sensitive">{{ (item.ingresoNetoReal ?? item.ingresoNeto ?? 0) | pen }} en ventas</small>
         </li>
       </ol>
-      <ng-template #sinProductos><p class="empty-chart">No hay productos vendidos en este periodo.</p></ng-template>
+      <ng-template #sinProductos>
+        <ol *ngIf="cargando; else rankingVacio" class="ranking-list" aria-busy="true" aria-label="Cargando ranking">
+          <li *ngFor="let item of [1,2,3,4,5]" aria-hidden="true"><span class="operational-skeleton cell-skeleton"></span><div class="ranking-track"></div><span class="operational-skeleton cell-skeleton" style="width:45%"></span></li>
+        </ol>
+        <ng-template #rankingVacio><p class="empty-chart">No hay productos vendidos en este periodo.</p></ng-template>
+      </ng-template>
     </article>
   </section>
 </section>

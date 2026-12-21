@@ -2624,3 +2624,14 @@ html[data-theme="light"] .app-content :is(.panel,.tile,.card,.stat-card,.mobile-
   content: none !important;
   display: none !important;
 }
+
+
+/* Stable, neutral loading surfaces for the operational views. */
+.operational-skeleton { display: block; border-radius: 4px; background: var(--color-bg-subtle, #e7ebef); min-width: 0; }
+.cell-skeleton { width: 76%; height: 1em; margin: .5rem 0; }
+.kpi-skeleton { width: 5.5em; max-width: 90%; height: 1.2em; }
+.dashboard-card-skeleton { min-height: 155px; }
+.dashboard-card-skeleton .operational-skeleton { height: 1em; width: 70%; }
+.dashboard-card-skeleton .operational-skeleton:first-child { width: 45%; }
+.dashboard-card-skeleton .operational-skeleton:last-child { width: 90%; height: 2.2em; }
+.btn:not(:disabled):active, .icon-btn:not(:disabled):active { filter: brightness(.95); }

@@ -1,0 +1,59 @@
+@let item = solucion();
+<section class="application-detail-hero" data-viewport-hero data-tone="dark">
+  <picture class="viewport-hero-media">
+    <source media="(max-width: 767px)" [srcset]="item.imagen.replace(/-(large|4k)\.webp$/, '-small.webp')" />
+    <source media="(max-width: 1599px)" [srcset]="item.imagen.replace(/-(large|4k)\.webp$/, '-medium.webp')" />
+    <img [src]="item.imagen" alt="" fetchpriority="high" />
+  </picture>
+  <div class="wrap">
+    <a class="application-back" routerLink="/aplicaciones">← Volver a aplicaciones</a>
+    <p class="eyebrow">Aplicación · cómo se construye</p>
+    <h1 data-motion-text>{{ item.titulo }}</h1>
+    <p>{{ item.subtitulo }}</p>
+  </div>
+</section>
+
+<section class="application-detail-intro section" data-clip="diagonal">
+  <div class="wrap">
+    <div><span class="eyebrow">Antes de construir</span><h2>El sistema se entiende<br>de afuera hacia adentro.</h2></div>
+    <p>{{ item.descripcion }}</p>
+  </div>
+</section>
+
+<section class="application-build" data-application-build>
+  <div class="wrap">
+    <div class="application-visual" aria-label="Despiece conceptual del sistema" data-assembly>
+      <div class="assembly-layer layer-plancha"><span>Plancha / panel</span></div>
+      <div class="assembly-layer layer-perfil"><span>Perfil de unión</span></div>
+      <div class="assembly-layer layer-estructura"><span>Estructura de soporte</span></div>
+      <div class="assembly-ground"></div>
+      <img [src]="item.imagen" alt="" loading="lazy" decoding="async" />
+    </div>
+    <div class="application-steps">
+      @for (etapa of item.etapas; track etapa[0]) {
+        <article data-application-step [attr.data-contact-clip]="$index % 2 ? 'right' : 'left'">
+          <span>{{ etapa[0] }}</span><div><h3>{{ etapa[1] }}</h3><p>{{ etapa[2] }}</p></div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="application-components section" data-reveal>
+  <div class="wrap">
+    <div><span class="eyebrow">Qué interviene</span><h2>Componentes del sistema</h2><p>La lista es referencial. La selección final depende del uso, el soporte, las medidas y las condiciones del ERP y del proveedor.</p></div>
+    <ul>@for (componente of item.componentes; track componente) { <li><span>+</span>{{ componente }}</li> }</ul>
+  </div>
+</section>
+
+<section class="application-next section" data-clip="left">
+  <div class="wrap">
+    <p class="eyebrow">Explora y valida</p>
+    <h2>La idea está clara.<br>Ahora define el material.</h2>
+    <div class="hero-actions">
+      <a class="btn btn-primary" routerLink="/materiales">Ver materiales disponibles</a>
+      <a class="btn btn-line" routerLink="/calculadora">Calcular cobertura</a>
+      <a class="btn btn-line" routerLink="/cotizar">Cotizar el proyecto</a>
+    </div>
+  </div>
+</section>

@@ -77,6 +77,17 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "local": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -99,6 +110,9 @@
             },
             "development": {
               "buildTarget": "poliFront:build:development"
+            },
+            "local": {
+              "buildTarget": "poliFront:build:local"
             }
           },
           "defaultConfiguration": "development"

@@ -2,6 +2,7 @@ package com.policalum.erp.application.service.serviceImpl;
 
 import com.policalum.erp.exception.FileStorageException;
 import com.policalum.erp.infrastructure.config.FileStorageProperties;
+import com.policalum.erp.infrastructure.storage.CloudinaryMedioStorage;
 import jakarta.validation.ValidationException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,6 +34,7 @@ public class CmsMedioService {
     private static final Set<String> VIDEOS = Set.of("mp4", "webm");
 
     private final FileStorageProperties props;
+    private final CloudinaryMedioStorage cloudinary;
 
     public String guardar(MultipartFile archivo) {
         if (archivo == null || archivo.isEmpty()) {
@@ -53,8 +55,13 @@ public class CmsMedioService {
                 && (video ? !tipo.startsWith("video/") : !tipo.startsWith("image/"))) {
             throw new ValidationException("El archivo no coincide con una imagen o un video");
         }
+        validarContenido(archivo, extension, imagen);
         LocalDate hoy = LocalDate.now();
-        String relativa = String.format("sitio/%04d/%02d/%s.%s", hoy.getYear(), hoy.getMonthValue(), UUID.randomUUID(), extension);
+        String publicId = String.format("sitio/%04d/%02d/%s", hoy.getYear(), hoy.getMonthValue(), UUID.randomUUID());
+        if (cloudinary.disponible()) {
+            return cloudinary.subir(archivo, publicId, video);
+        }
+        String relativa = publicId + "." + extension;
         try {
             Path destino = resolver(relativa);
             Files.createDirectories(destino.getParent());
@@ -115,5 +122,37 @@ public class CmsMedioService {
         if (barra >= 0) limpio = limpio.substring(barra + 1);
         int punto = limpio.lastIndexOf('.');
         return punto > 0 ? limpio.substring(punto + 1).toLowerCase(Locale.ROOT) : "";
+    }
+
+    private static void validarContenido(MultipartFile archivo, String extension, boolean imagen) {
+        try (InputStream entrada = archivo.getInputStream()) {
+            byte[] cabecera = entrada.readNBytes(12);
+            boolean valido = switch (extension) {
+                case "png" -> cabecera.length >= 8
+                        && cabecera[0] == (byte) 0x89 && cabecera[1] == 'P' && cabecera[2] == 'N' && cabecera[3] == 'G';
+                case "jpg", "jpeg" -> cabecera.length >= 3
+                        && (cabecera[0] & 0xFF) == 0xFF && (cabecera[1] & 0xFF) == 0xD8;
+                case "webp" -> cabecera.length >= 12
+                        && texto(cabecera, 0, "RIFF") && texto(cabecera, 8, "WEBP");
+                case "mp4" -> cabecera.length >= 12 && texto(cabecera, 4, "ftyp");
+                case "webm" -> cabecera.length >= 4
+                        && (cabecera[0] & 0xFF) == 0x1A && (cabecera[1] & 0xFF) == 0x45
+                        && (cabecera[2] & 0xFF) == 0xDF && (cabecera[3] & 0xFF) == 0xA3;
+                default -> false;
+            };
+            if (!valido) {
+                throw new ValidationException("El contenido no corresponde a " + (imagen ? "la imagen" : "el video") + " declarado");
+            }
+        } catch (IOException e) {
+            throw new FileStorageException("No se pudo validar el contenido del medio", e);
+        }
+    }
+
+    private static boolean texto(byte[] bytes, int desde, String esperado) {
+        if (bytes.length < desde + esperado.length()) return false;
+        for (int i = 0; i < esperado.length(); i++) {
+            if (bytes[desde + i] != esperado.charAt(i)) return false;
+        }
+        return true;
     }
 }

@@ -2,18 +2,23 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmpresaStore } from '../core/empresa.store';
 import { PortalApi, mensajeError } from '../core/portal.api';
+import { ClienteCuentaService } from '../core/cliente-cuenta.service';
+import { FieldFeedbackComponent } from '../shared/field-feedback.component';
 
 @Component({
   selector: 'app-contacto',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, FieldFeedbackComponent],
   templateUrl: './contacto.component.html',
+  styleUrl: './contacto.component.css',
 })
 export class ContactoComponent {
   private readonly api = inject(PortalApi);
+  private readonly cuenta = inject(ClienteCuentaService);
   readonly marca = inject(EmpresaStore);
   readonly enviado = signal(false);
   readonly error = signal('');
   readonly enviando = signal(false);
+  readonly intentado = signal(false);
   readonly form = inject(FormBuilder).nonNullable.group({
     tipo: ['CONSULTA', Validators.required],
     nombre: ['', [Validators.required, Validators.maxLength(120)]],
@@ -31,6 +36,11 @@ export class ContactoComponent {
   });
 
   constructor() {
+    const sesion = this.cuenta.sesion();
+    if (sesion) this.form.patchValue({
+      nombre: sesion.nombre, correo: sesion.email, telefono: sesion.telefono ?? '',
+      documentoNumero: sesion.documento ?? '',
+    });
     this.form.controls.tipo.valueChanges.subscribe((tipo) => this.ajustar(tipo));
   }
 
@@ -40,12 +50,14 @@ export class ContactoComponent {
   }
 
   enviar(): void {
+    this.intentado.set(true);
     this.ajustar(this.form.controls.tipo.value);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error.set(this.esLibro()
         ? 'Completa nombre, documento, correo, teléfono, dirección, el producto o servicio, el pedido y el detalle.'
         : 'Completa nombre, correo, teléfono, el pedido y el detalle.');
+      window.setTimeout(() => document.querySelector<HTMLElement>('.libro-form .ng-invalid:not(form)')?.focus(), 0);
       return;
     }
     this.enviando.set(true);
@@ -65,7 +77,7 @@ export class ContactoComponent {
       pedido: valor.pedido,
       mensaje: valor.mensaje,
       website: valor.website,
-    }).subscribe({
+    }, this.cuenta.token()).subscribe({
       next: () => {
         this.enviando.set(false);
         this.enviado.set(true);

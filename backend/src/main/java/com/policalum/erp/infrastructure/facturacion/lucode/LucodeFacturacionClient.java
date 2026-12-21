@@ -179,6 +179,17 @@ public class LucodeFacturacionClient implements SunatFacturacionClient {
             case RECHAZADO -> "Lucode informó un rechazo.";
             case INCIERTO -> "Documento pendiente de confirmación por Lucode.";
         };
+        var xml = archivos.stream().filter(archivo -> "xml".equals(archivo.formato())).findFirst();
+        boolean coincide = xml.isPresent() && LucodeXmlIdentidad.coincide(xml.get(), solicitud);
+        if (!coincide && "SANDBOX".equals(ambiente) && xml.isPresent()) {
+            mensaje += " El XML del sandbox es de ejemplo o no coincide con la identidad solicitada; evidencia sin validez tributaria.";
+        }
+        if (!coincide && "PRODUCCION".equals(ambiente)) {
+            archivos.clear();
+            if (estado == Estado.ACEPTADO || estado == Estado.CON_OBSERVACION) estado = Estado.INCIERTO;
+            mensaje = "Lucode informó " + estadoRemoto + ", pero el XML no está disponible o no coincide con el comprobante. Consulta su estado sin reenviar.";
+            hash = null;
+        }
         return new Resultado(estado, mensaje, estadoRemoto.isBlank() ? null : estadoRemoto, null,
                 solicitud.serie(), solicitud.correlativo(), solicitud.fechaEmision(), archivos, hash);
     }

@@ -1,25 +1,92 @@
 @if (error()) { <section class="empty-state" role="alert"><p class="kicker">Catálogo</p><h1>No pudimos cargar este material.</h1><p>{{ error() }}</p><a class="btn btn-primary" routerLink="/catalogo">Volver al catálogo</a></section> }
+@else if (!producto()) { <p class="product-loading" role="status">Cargando ficha del material…</p> }
 @if (producto(); as item) {
-  <article class="product section">
-    <div class="product-photo">
-      <app-visor [src]="foto(item)" [alt]="item.nombre" [nombre]="item.nombre" />
+  <nav class="product-breadcrumb" aria-label="Ruta del producto">
+    <a routerLink="/materiales">Materiales</a>
+    @if (item.categoriaId && item.categoriaNombre) {
+      <span aria-hidden="true">/</span>
+      <a routerLink="/materiales" [queryParams]="{ categoria: item.categoriaId }">{{ item.categoriaNombre }}</a>
+    }
+  </nav>
+  <article class="product product-detail section">
+    <div class="product-photo product-detail-media" style="view-transition-name: product-media">
+      <div class="product-gallery-stage">
+        <app-visor [src]="foto()" [alt]="item.nombre" [nombre]="item.nombre" />
+        @if (item.oferta && item.precioVisible !== false) {
+          <div class="product-media-label"><span class="product-offer">Oferta vigente</span></div>
+        }
+      </div>
+      @if (fotos().length > 1) {
+        <div class="product-thumbs" role="group" aria-label="Fotos del SKU seleccionado">
+          @for (imagen of fotos(); track imagen; let indice = $index) {
+            <button type="button" [attr.aria-label]="'Ver foto ' + (indice + 1)"
+              [attr.aria-pressed]="foto() === imagen" (click)="fotoElegida.set(imagen)">
+              <img [src]="imagen" alt="" decoding="async" loading="lazy" />
+            </button>
+          }
+        </div>
+      }
     </div>
-    <div>
-      <p class="kicker">{{ item.categoriaNombre || 'Catálogo' }}</p>
-      <h1>{{ item.nombre }}</h1>
-      <p class="lead">{{ item.descripcion || 'Consulta las medidas y el acabado que necesita tu proyecto.' }}</p>
-      <p class="price">@if (precioAnterior(item)) { <span class="precio-antes">{{ precioAnterior(item) }}</span> }{{ precioVisible(item) }} <span class="muted">/ {{ item.unidad || 'unidad' }}</span></p>
-      <p class="tile-meta">
-        @if (item.codigoSku) { <span>SKU {{ item.codigoSku }}</span> }
-        <span class="stock" [class.on]="item.disponible" [class.off]="!item.disponible">
-          {{ item.disponible ? 'Stock ' + item.stock : 'Agotado' }}
-        </span>
-      </p>
-      @if (item.oferta) { <p class="tile-badge static">Oferta</p> }
+    <div class="product-detail-copy">
+      <h1>{{ item.familia?.nombre || item.nombre }}</h1>
+      @if (item.codigoSku) { <p class="product-reference">SKU {{ item.codigoSku }}</p> }
+      @if (catalogoDemostracion) { <p class="product-reference">Datos de demostración</p> }
+      @if (item.descripcion || item.familia?.descripcion; as descripcion) { <p class="lead">{{ descripcion }}</p> }
+      <div class="product-commercial" aria-live="polite" aria-atomic="true">
+        <div>
+          @if (item.precioVisible !== false) { <span class="product-price-label">Precio publicado</span> }
+          <p class="price">
+            @if (item.precioVisible !== false && precioAnterior(item)) { <span class="precio-antes">{{ precioAnterior(item) }}</span> }
+            {{ precioVisible(item) }}
+            @if (item.precioVisible !== false && !item.esFraccionable) { <span class="muted">/ {{ item.unidad || 'unidad' }}</span> }
+            @if (item.precioVisible !== false && !item.esFraccionable && descuento(item)) { <span class="product-discount">−{{ descuento(item) }}%</span> }
+          </p>
+        </div>
+        <div class="product-availability" [class.off]="!item.disponible">
+          <span class="availability-dot" aria-hidden="true"></span>
+          <span>{{ item.disponible ? (item.stock != null ? 'Disponible · ' + item.stock + ' ' + (item.unidad || 'unid.') : 'Disponible') : 'Sin stock · consultar reposición' }}</span>
+        </div>
+      </div>
+      @if (variantes().length > 1) {
+        <section class="product-config" aria-labelledby="configurar-producto">
+          <h2 id="configurar-producto">Configura tu producto</h2>
+          @for (campo of configuracion(); track campo.nombre) {
+            <fieldset class="product-options">
+              <legend>{{ campo.nombre }}</legend>
+              @if (campo.opciones.length === 1) {
+                <span class="product-option-fixed">{{ campo.seleccion || 'Sin dato publicado' }}</span>
+              } @else {
+                <div class="product-options-list">
+                  @for (opcion of campo.opciones; track opcion) {
+                  <button type="button" [attr.aria-pressed]="campo.seleccion === opcion"
+                    (click)="elegirAtributo(campo.nombre, opcion)">
+                    @if (media(campo.muestras.get(opcion)); as muestra) {
+                      <img [src]="muestra" alt="" loading="lazy" decoding="async" />
+                    }
+                    {{ opcion || 'Sin dato publicado' }}
+                  </button>
+                  }
+                </div>
+              }
+            </fieldset>
+          }
+          @if (referenciasCompatibles().length > 1) {
+            <label class="product-sku-select">
+              Referencia
+              <select [value]="item.id" (change)="elegirReferencia($any($event.target).value)">
+                @for (sku of referenciasCompatibles(); track sku.id) {
+                  <option [value]="sku.id">{{ sku.codigoSku || sku.nombre }}</option>
+                }
+              </select>
+            </label>
+          }
+        </section>
+      }
+      @if (item.precioVisible !== false) {
       <form class="buy" [formGroup]="form" (ngSubmit)="agregar(item)">
         @if (item.esFraccionable) {
           <label class="field">
-            <span>Corte</span>
+            <span>Selecciona el corte</span>
             <select class="select" formControlName="fraccionId">
               @for (fraccion of item.fracciones; track fraccion.id) {
                 <option [value]="fraccion.id">{{ fraccion.nombre }}</option>
@@ -27,36 +94,69 @@
             </select>
           </label>
         }
-        <label class="field">
-          <span>Cantidad</span>
-          <input class="input qty" type="number" min="0.0001" step="0.0001" formControlName="cantidad" />
-        </label>
-        <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Agregar al carrito</button>
-        @if (aviso()) { <p class="okbox">{{ aviso() }} <a routerLink="/carrito">Ir al carrito</a></p> }
+        <div class="field">
+          <label for="product-quantity">Cantidad</label>
+          <input id="product-quantity" class="input qty" type="number" inputmode="decimal" min="0.0001" step="0.0001" formControlName="cantidad" aria-describedby="product-quantity-msg" />
+          <app-field-feedback id="product-quantity-msg" [control]="form.controls.cantidad" etiqueta="Cantidad" />
+        </div>
+        <div class="product-order-total"><span>Subtotal estimado</span><strong>{{ subtotal(item) }}</strong></div>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)">
+          {{ item.disponible ? 'Agregar al carrito' : 'Producto no disponible' }}
+        </button>
+        @if (aviso()) { <p class="okbox" role="status">{{ aviso() }} <a routerLink="/carrito">Ver mi selección</a></p> }
       </form>
+      } @else {
+        <a class="btn btn-primary" routerLink="/contacto">Consultar este SKU</a>
+      }
+      <nav class="product-actions" aria-label="Ayuda para comprar">
+        <a routerLink="/calculadora">Calcular cobertura</a>
+        @if (aviso() && carrito.tiene(item.id)) { <a routerLink="/cotizar">Continuar a cotización</a> }
+        @if (fichaTecnica(); as ficha) { <a [href]="ficha" target="_blank" rel="noopener">Ficha técnica (PDF)</a> }
+      </nav>
     </div>
   </article>
+  <section class="product-information section" aria-labelledby="ficha-material">
+    <div>
+      <h2 id="ficha-material">Especificaciones técnicas</h2>
+      @if (item.familia) { <p>{{ item.nombre }}</p> }
+    </div>
+    <dl class="product-spec-list">
+      <div><dt>Categoría</dt><dd>{{ item.categoriaNombre || 'Catálogo POLICALUM' }}</dd></div>
+      <div><dt>Código SKU</dt><dd>{{ item.codigoSku || 'Disponible bajo consulta' }}</dd></div>
+      <div><dt>Unidad</dt><dd>{{ item.unidad || 'Unidad' }}</dd></div>
+      @for (dato of especificaciones(); track dato[0]) {
+        <div><dt>{{ dato[0] }}</dt><dd>{{ dato[1] }}</dd></div>
+      }
+      @if (item.esFraccionable && item.fracciones.length) { <div><dt>Cortes</dt><dd>{{ cortes(item) }}</dd></div> }
+    </dl>
+  </section>
+  @if (item.precioVisible !== false) {
+    <div class="product-sticky-cta" aria-label="Compra rápida">
+      <div><strong>{{ precioVisible(item) }}</strong><span>{{ item.disponible ? 'Disponible' : 'Sin stock' }}</span></div>
+      <button type="button" class="btn btn-primary" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)" (click)="agregar(item)">Agregar</button>
+    </div>
+  }
   @if (relacionados().length) {
-    <section class="section">
-      <h2>Productos relacionados</h2>
+    <section class="section product-related-section">
+      <div class="product-section-heading"><p class="kicker">Continúa eligiendo</p><h2>Productos relacionados</h2></div>
       <div class="product-grid">
-        @for (producto of relacionados(); track producto.id) { <app-ficha [producto]="producto" /> }
+        @for (entrada of relacionados(); track entrada.clave) { <app-tarjeta-catalogo [entrada]="entrada" /> }
       </div>
     </section>
   }
   @if (interes().length) {
-    <section class="section">
-      <h2>También te puede interesar</h2>
+    <section class="section product-related-section">
+      <div class="product-section-heading"><p class="kicker">Alternativas</p><h2>También te puede interesar</h2></div>
       <div class="product-grid">
-        @for (producto of interes(); track producto.id) { <app-ficha [producto]="producto" /> }
+        @for (entrada of interes(); track entrada.clave) { <app-tarjeta-catalogo [entrada]="entrada" /> }
       </div>
     </section>
   }
   @if (nuevos().length) {
-    <section class="section">
-      <h2>Recién llegados</h2>
+    <section class="section product-related-section">
+      <div class="product-section-heading"><p class="kicker">Catálogo actualizado</p><h2>Recién llegados</h2></div>
       <div class="product-grid">
-        @for (producto of nuevos(); track producto.id) { <app-ficha [producto]="producto" /> }
+        @for (entrada of nuevos(); track entrada.clave) { <app-tarjeta-catalogo [entrada]="entrada" /> }
       </div>
     </section>
   }

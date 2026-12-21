@@ -27,6 +27,10 @@ $env:APP_SEED_ENABLED = 'false'
 $env:SPRING_MAIN_LAZY_INITIALIZATION = 'false'
 $env:SHOW_SQL = 'false'
 $env:PORT = '8080'
+# Permite el frontend local alternativo sin ampliar CORS en producción.
+$origenes = @($env:APP_CORS_ORIGINS -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$origenes += @('http://localhost:4200', 'http://127.0.0.1:4200', 'http://localhost:4201', 'http://127.0.0.1:4201', 'http://localhost:4202', 'http://127.0.0.1:4202')
+$env:APP_CORS_ORIGINS = ($origenes | Select-Object -Unique) -join ','
 Push-Location $backendRoot
 try {
     & mvn -o spring-boot:run

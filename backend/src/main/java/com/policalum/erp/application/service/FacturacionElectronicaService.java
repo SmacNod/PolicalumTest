@@ -8,8 +8,12 @@ import java.math.BigDecimal;
 
 public interface FacturacionElectronicaService {
     FacturacionElectronicaPanelDTO panel(String email, UUID sedeId);
+    EstadoPos estadoPos(String email, UUID sedeId);
+    record EstadoPos(UUID sedeId, String ruc, String ambiente, String estado, String mensaje) {}
     Comprobante emitir(String email, UUID ventaId);
+    Comprobante regularizarVenta(String email, UUID ventaId, String motivo);
     Comprobante emitirAnticipo(String email, UUID pagoId);
+    Comprobante regularizarAnticipo(String email, UUID pagoId, String motivo);
     Comprobante emitirNotaAnticipo(String email, UUID pagoId);
     Comprobante emitirNota(String email, UUID ventaId, UUID devolucionId);
     CorreccionFiscal emitirCorreccionAnticipos(String email, UUID ventaId, UUID devolucionId);

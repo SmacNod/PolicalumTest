@@ -4,6 +4,8 @@ import com.policalum.erp.application.dto.request.*;
 import com.policalum.erp.application.dto.response.VentaProcesadaResponseDTO;
 import com.policalum.erp.application.dto.response.*;
 import com.policalum.erp.application.service.KardexService;
+import com.policalum.erp.application.service.IdentificacionFiscal;
+import com.policalum.erp.application.service.DesgloseIgv;
 import com.policalum.erp.application.service.VentaService;
 import com.policalum.erp.application.service.support.RangosConsulta;
 import com.policalum.erp.domain.enums.*;
@@ -25,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class VentaServiceImpl implements VentaService {
-    private static final BigDecimal IGV = new BigDecimal("0.18");
     private final VentaRepository ventaRepository;
     private final DetalleVentaRepository detalleRepository;
     private final PagoVentaRepository pagoRepository;
@@ -73,7 +74,7 @@ public class VentaServiceImpl implements VentaService {
         }
         String fiscal = siguienteNumero(sede.getId(), r.tipoComprobante());
         String ticket = siguienteNumero(sede.getId(), TipoComprobante.TICKET);
-        String pendiente = "Venta, serie local del comprobante y ticket interno guardados en el ERP. La emisión electrónica a SUNAT está pendiente hasta configurar un proveedor.";
+        String pendiente = "Venta registrada. Comprobante electrónico pendiente de emisión.";
 
         Venta venta = Venta.builder().sede(sede).user(user).cliente(cliente).turnoCaja(turno)
                 .tipoComprobante(r.tipoComprobante()).canalVenta(r.canalVenta() == null ? CanalVenta.LOCAL : r.canalVenta())
@@ -90,8 +91,12 @@ public class VentaServiceImpl implements VentaService {
                 c = calcularLinea(linea);
             } else {
                 DetallePreforma d = detalles.get(i);
+                var desglose = DesgloseIgv.desdeTotal(d.getSubtotal());
+                if (!desglose.compatible(d.getSubtotal(), d.getValorUnitarioNeto(), d.getIgvLinea())) {
+                    throw new IllegalArgumentException("Los importes de la preforma requieren conciliación.");
+                }
                 c = new LineaCalculada(d.getProducto(), d.getServicio(), d.getFraccion(),
-                        d.getPrecioUnitarioConIgv(), d.getValorUnitarioNeto(), d.getIgvLinea(), d.getSubtotal());
+                        d.getPrecioUnitarioConIgv(), desglose.neto(), desglose.igv(), d.getSubtotal());
             }
             DetalleVenta detalle = DetalleVenta.builder().venta(venta).producto(c.producto).fraccion(c.fraccion).servicio(c.servicio)
                     .cantidad(linea.cantidad()).precioUnitarioConIgv(c.precio).valorUnitarioNeto(c.neto)
@@ -116,6 +121,9 @@ public class VentaServiceImpl implements VentaService {
                         "Salida automática por venta " + venta.getSerieCorrelativo(), eq));
             }
         }
+        IdentificacionFiscal.validar(r.tipoComprobante() == TipoComprobante.FACTURA,
+                cliente == null ? null : cliente.getNombre(), cliente == null ? null : cliente.getTipoDocumento(),
+                cliente == null ? null : cliente.getNumeroDocumento(), total);
         BigDecimal pagos = r.pagos().stream().map(PagoVentaCommandDTO::monto).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
         for (PagoVenta adelanto : adelantos) {
             if (adelanto.getVenta() != null || adelanto.getMonto().signum() <= 0
@@ -223,8 +231,8 @@ public class VentaServiceImpl implements VentaService {
             } else { if (Boolean.TRUE.equals(p.getEsFraccionable())) throw new IllegalArgumentException("Seleccione una fracción para este producto"); precio = com.policalum.erp.application.service.PrecioComercial.venta(p); }
         } else { if (l.fraccionId() != null) throw new IllegalArgumentException("Un servicio no admite fracción"); s = servicioRepository.findById(l.servicioId()).orElseThrow(() -> new ResourceNotFoundException("Servicio no encontrado")); if (!Boolean.TRUE.equals(s.getActivo())) throw new IllegalArgumentException("El servicio está inactivo"); precio = s.getPrecio(); }
         BigDecimal total = precio.multiply(l.cantidad()).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal neto = total.divide(BigDecimal.ONE.add(IGV), 4, RoundingMode.HALF_UP);
-        return new LineaCalculada(p, s, f, precio, neto, total.subtract(neto).setScale(2, RoundingMode.HALF_UP), total);
+        var desglose = DesgloseIgv.desdeTotal(total);
+        return new LineaCalculada(p, s, f, precio, desglose.neto(), desglose.igv(), total);
     }
     private User usuarioActual() { String email = SecurityContextHolder.getContext().getAuthentication().getName(); return userRepository.findByEmailAndActivoTrue(email).orElseThrow(() -> new IllegalStateException("Usuario autenticado no válido")); }
     private boolean esAdmin(User user) { return user.getRol() != null && user.getRol().getNombre() == RolNombre.ROLE_ADMIN; }

@@ -41,9 +41,8 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
- * Órdenes de despacho. Todo el personal (ADMIN y MULTIFUNCIONAL) puede crear, consultar y
- * asignar; cambiar estado y registrar la entrega solo el ADMIN o el repartidor asignado
- * (lo valida el servicio).
+ * Órdenes de despacho. El personal autorizado puede crear y consultar; el administrador
+ * asigna repartidores, modifica estados y registra la entrega.
  */
 @Tag(name = "Despachos")
 @RestController
@@ -108,7 +107,7 @@ public class OrdenDespachoController {
 
     /** Asigna o cambia el repartidor (y la movilidad). Solo en PENDIENTE. */
     @PostMapping("/{id}/asignar-repartidor")
-    @PreAuthorize("hasAnyRole('ADMIN','MULTIFUNCIONAL') and @rolePermissionGuard.permite(authentication, 'despachos', 'asignar')")
+    @PreAuthorize("hasRole('ADMIN') and @rolePermissionGuard.permite(authentication, 'despachos', 'asignar')")
     public ResponseEntity<OrdenDespachoResponseDTO> asignarRepartidor(@PathVariable UUID id,
                                                                       @Valid @RequestBody AsignarRepartidorRequestDTO request) {
         return ResponseEntity.ok(despachoService.asignarRepartidor(id, request));
@@ -116,7 +115,7 @@ public class OrdenDespachoController {
 
     /** Cambia el estado (EN_CAMINO, FALLIDO o reprogramar a PENDIENTE). ENTREGADO va por /evidencia. */
     @PatchMapping("/{id}/estado")
-    @PreAuthorize("hasAnyRole('ADMIN','MULTIFUNCIONAL') and @rolePermissionGuard.permite(authentication, 'despachos', 'cambiar_estado')")
+    @PreAuthorize("hasRole('ADMIN') and @rolePermissionGuard.permite(authentication, 'despachos', 'cambiar_estado')")
     public ResponseEntity<OrdenDespachoResponseDTO> cambiarEstado(@PathVariable UUID id,
                                                                   @Valid @RequestBody CambiarEstadoDespachoRequestDTO request) {
         return ResponseEntity.ok(despachoService.cambiarEstado(id, request));
@@ -127,7 +126,7 @@ public class OrdenDespachoController {
      * Campos: archivo, recibidoPorNombre, recibidoPorDocumento?, latitud?, longitud?, observaciones?
      */
     @PostMapping(value = "/{id}/evidencia", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','MULTIFUNCIONAL') and @rolePermissionGuard.permite(authentication, 'despachos', 'registrar_entrega')")
+    @PreAuthorize("hasRole('ADMIN') and @rolePermissionGuard.permite(authentication, 'despachos', 'registrar_entrega')")
     public ResponseEntity<OrdenDespachoResponseDTO> registrarEntrega(
             @PathVariable UUID id,
             @RequestParam("archivo") MultipartFile archivo,

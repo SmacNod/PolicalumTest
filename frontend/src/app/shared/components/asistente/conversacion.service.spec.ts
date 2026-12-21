@@ -222,4 +222,27 @@ describe('Conversación temporal', () => {
     fixture.destroy();
   });
 
+  it('muestra Pali en el encabezado y en las respuestas del asistente', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.componentRef.setInput('pagina', true);
+    fixture.componentInstance.chat.agregar({ usuario: false, texto: 'Respuesta' });
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.assistant-mascot img')?.getAttribute('src')).toBe('/mascota-policalum.svg');
+    expect(root.querySelector('.assistant-row .avatar img')?.getAttribute('src')).toBe('/mascota-policalum.svg');
+    fixture.destroy();
+  });
+
+  it('keeps the composer and dialog visible when rendered as a page', () => {
+    const fixture = TestBed.createComponent(AsistenteComponent);
+    fixture.componentRef.setInput('pagina', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.panel')?.hasAttribute('hidden')).toBe(false);
+    expect(root.querySelector('.messages')).not.toBeNull();
+    expect(root.querySelector('.composer')).not.toBeNull();
+    expect(root.querySelector('#asistente-mensaje')).not.toBeNull();
+    fixture.destroy();
+  });
+
 });

@@ -34,6 +34,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: 'turnos-caja', label: 'Caja', path: '/modules/turnos-caja', icon: 'calendar', roles: AMBOS },
       { id: 'ventas', label: 'Ventas', path: '/modules/ventas', icon: 'cart', roles: AMBOS },
       { id: 'cotizaciones', label: 'Cotizaciones', path: '/modules/cotizaciones', icon: 'clipboard', roles: AMBOS },
+      { id: 'pedidos-web', label: 'Pedidos Web', path: '/modules/pedidos-web', icon: 'cart', roles: AMBOS },
       { id: 'devoluciones', label: 'Devoluciones', path: '/modules/devoluciones', icon: 'refresh', roles: AMBOS },
       { id: 'reembolsos', label: 'Reembolsos', path: '/modules/reembolsos', icon: 'card', roles: AMBOS },
       { id: 'clientes', label: 'Clientes', path: '/modules/clientes', icon: 'users', roles: AMBOS },

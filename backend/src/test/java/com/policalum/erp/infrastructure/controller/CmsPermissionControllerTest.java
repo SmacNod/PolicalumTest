@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.policalum.erp.application.dto.response.CmsPublicoDTO;
 import com.policalum.erp.application.service.serviceImpl.CmsMedioService;
 import com.policalum.erp.application.service.serviceImpl.CmsPublicador;
+import com.policalum.erp.application.service.serviceImpl.CmsPublicacionService;
 import com.policalum.erp.application.service.serviceImpl.CmsService;
 import com.policalum.erp.application.service.serviceImpl.PortafolioService;
 import com.policalum.erp.domain.enums.RolNombre;
@@ -54,6 +55,9 @@ class CmsPermissionControllerTest {
     CmsPublicador publicador;
 
     @MockitoBean
+    CmsPublicacionService publicaciones;
+
+    @MockitoBean
     PortafolioService portafolio;
 
     @MockitoBean
@@ -78,7 +82,7 @@ class CmsPermissionControllerTest {
                 .build();
         when(userRepository.findPerfilByEmail("operador@policalum.com")).thenReturn(Optional.of(operador));
         when(cms.publico()).thenReturn(new CmsPublicoDTO("#111111", "#FFFFFF", 16, "claro", "", false,
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
 
         mvc.perform(put("/api/v1/cms/settings")
                         .contentType(MediaType.APPLICATION_JSON)

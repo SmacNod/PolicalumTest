@@ -34,10 +34,15 @@
     </span>
   </div>
 
-  <p *ngIf="cargando" class="estado-carga">Cargando tu información…</p>
+  <div *ngIf="cargando && !datosCargados" class="mi-dia-grid" aria-busy="true" aria-label="Cargando información del turno">
+    <article *ngFor="let card of skeletonCards" class="tarjeta dashboard-card-skeleton" aria-hidden="true">
+      <span class="operational-skeleton"></span><span class="operational-skeleton"></span><span class="operational-skeleton"></span>
+    </article>
+  </div>
   <p *ngIf="error" class="estado-error">{{ error }}</p>
+  <p *ngIf="cargando && datosCargados" class="estado-carga">Actualizando información…</p>
 
-  <div *ngIf="!cargando && !error" class="mi-dia-grid">
+  <div *ngIf="datosCargados" class="mi-dia-grid" [attr.aria-busy]="cargando">
 
     <!-- ═══════════════ SECCIÓN 2: ASISTENCIAS HOY ═══════════════ -->
     <article class="tarjeta tarjeta-asistencias">

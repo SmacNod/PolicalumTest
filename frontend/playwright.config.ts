@@ -1,7 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 const externalBaseUrl = process.env['E2E_BASE_URL'];
 const baseURL = externalBaseUrl ?? 'http://127.0.0.1:4200';
+const windowsChrome = process.platform === 'win32'
+  ? join(homedir(), 'AppData', 'Local', 'ms-playwright', 'chromium-1260', 'chrome-win64', 'chrome.exe')
+  : '';
+const chromeExecutable = windowsChrome && existsSync(windowsChrome) ? windowsChrome : undefined;
 
 export default defineConfig({
   testDir: './e2e',
@@ -15,6 +22,7 @@ export default defineConfig({
     : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,
+    launchOptions: chromeExecutable ? { executablePath: chromeExecutable } : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

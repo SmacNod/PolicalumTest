@@ -720,3 +720,18 @@
   color: #f4c45e;
   border-color: rgba(244, 196, 94, 0.4);
 }
+
+
+.pos-skeleton { pointer-events: none; }
+.pos-skeleton .skeleton-copy { flex: 1; display: grid; gap: 8px; }
+.pos-skeleton .skeleton-copy span, .pos-skeleton .skeleton-prices span {
+  display: block; background: var(--pos-border); opacity: .65; border-radius: 4px; height: 14px;
+}
+.pos-skeleton .skeleton-copy span:first-child { width: 75%; }
+.pos-skeleton .skeleton-copy span:last-child { width: 45%; }
+.pos-skeleton .skeleton-prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pos-skeleton .skeleton-prices span { height: 40px; }
+.pos .media img { opacity: 0; transition: opacity 160ms ease; }
+.pos .media img.imagen-cargada { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pos .media img { transition: none; } }
+.pos button:not(:disabled):active { filter: brightness(.95); }

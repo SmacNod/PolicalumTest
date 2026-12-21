@@ -6,7 +6,7 @@ import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { problemText } from '../../../shared/utils/feedback';
 import {
-  ComprobanteSunat, ComprobanteLocal, EmisorSede, EstadoFiscal, EvidenciaFiscal,
+  ComprobanteSunat, ComprobanteLocal, EmisorSede, EstadoFiscal, EvidenciaFiscal, PlazoEmision,
   FacturacionElectronicaApiService, FacturacionElectronicaPanel, GuiaFiscalSolicitud,
 } from '../data-access/facturacion-electronica.api';
 
@@ -27,6 +27,8 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   sedeActiva = '';
   ventaId = '';
   anticipoId = '';
+  regularizacionId = '';
+  motivoRegularizacion = '';
   notaId = '';
   guiaId = '';
   modalidadGuia: '01' | '02' = '02';
@@ -92,6 +94,8 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     this.sedeActiva = sedeId;
     this.ventaId = '';
     this.anticipoId = '';
+    this.regularizacionId = '';
+    this.motivoRegularizacion = '';
     this.notaId = '';
     this.guiaId = '';
     this.resultado = null;
@@ -109,8 +113,8 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
       next: panel => {
         this.panel = panel;
         if (!sede) this.sedes = panel.emisores ?? [];
-        if (!panel.ventas?.some(venta => venta.id === this.ventaId && !venta.requiereAnticipos)) this.ventaId = '';
-        if (!panel.anticipos?.some(anticipo => anticipo.id === this.anticipoId)) this.anticipoId = '';
+        if (!panel.ventas?.some(venta => venta.id === this.ventaId && !venta.requiereAnticipos && !this.plazoBloqueado(venta.plazo))) this.ventaId = '';
+        if (!panel.anticipos?.some(anticipo => anticipo.id === this.anticipoId && !this.plazoBloqueado(anticipo.plazo))) this.anticipoId = '';
         if (!panel.notas?.some(nota => nota.id === this.notaId)) this.notaId = '';
         if (!panel.guias?.some(guia => guia.id === this.guiaId)) this.guiaId = '';
       },
@@ -122,15 +126,44 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   emitir(): void {
-    if (this.operable && this.panel?.habilitada && this.ventaId && !this.ocupado) {
+    const venta = this.panel?.ventas.find(item => item.id === this.ventaId);
+    if (this.operable && this.panel?.habilitada && venta && !venta.requiereAnticipos && !this.plazoBloqueado(venta.plazo) && !this.ocupado) {
       this.operacion(this.api.emitir(this.ventaId));
     }
   }
 
   emitirAnticipo(): void {
-    if (this.operable && this.panel?.habilitada && this.anticipoId && !this.ocupado) {
+    const anticipo = this.panel?.anticipos?.find(item => item.id === this.anticipoId);
+    if (this.operable && this.panel?.habilitada && anticipo && !this.plazoBloqueado(anticipo.plazo) && !this.ocupado) {
       this.operacion(this.api.emitirAnticipo(this.anticipoId));
     }
+  }
+
+  plazoBloqueado(plazo?: PlazoEmision): boolean {
+    return !!plazo && plazo.estado !== 'EN_PLAZO';
+  }
+
+  get ventasVencidas() {
+    return (this.panel?.ventas ?? []).filter(venta => venta.plazo?.estado === 'VENCIDO' && !venta.requiereAnticipos);
+  }
+
+  get anticiposVencidos() {
+    return (this.panel?.anticipos ?? []).filter(anticipo => anticipo.plazo?.estado === 'VENCIDO');
+  }
+
+  regularizar(): void {
+    const motivo = this.motivoRegularizacion.trim();
+    if (!this.operable || !this.panel?.habilitada || !this.panel.puedeRegularizar || this.ocupado || !motivo || motivo.length > 500) return;
+    const venta = this.ventasVencidas.find(item => 'VENTA:' + item.id === this.regularizacionId);
+    const anticipo = this.anticiposVencidos.find(item => 'ANTICIPO:' + item.id === this.regularizacionId);
+    if (venta) this.operacion(this.api.regularizarVenta(venta.id, motivo));
+    else if (anticipo) this.operacion(this.api.regularizarAnticipo(anticipo.id, motivo));
+  }
+
+  etiquetaPlazo(plazo?: PlazoEmision): string {
+    if (!plazo) return '';
+    const etiquetas = { EN_PLAZO: 'Emitir hoy', VENCIDO: 'Vencido · requiere regularización', SIN_FECHA: 'Fecha fiscal sin confirmar', FECHA_FUTURA: 'Fecha fiscal futura' };
+    return `${plazo.fechaOperacion ?? ''} · ${etiquetas[plazo.estado]}`;
   }
 
   emitirNota(): void {
@@ -215,6 +248,10 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     request.pipe(takeUntil(this.destroy$), finalize(() => this.ocupado = false)).subscribe({
       next: row => {
         this.resultado = row.referencia + ' · ' + row.mensaje;
+        if (row.regularizacion) {
+          this.regularizacionId = '';
+          this.motivoRegularizacion = '';
+        }
         this.cargar();
       },
       error: (error: unknown) => this.error = problemText(error),

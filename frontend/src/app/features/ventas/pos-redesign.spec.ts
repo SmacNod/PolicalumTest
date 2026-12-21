@@ -2,7 +2,7 @@ import { Component, ViewEncapsulation, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { PosComponent } from './pos.component';
 import { Fraccion, Producto } from './ventas-api.service';
@@ -13,7 +13,7 @@ import { LookupService } from '../../shared/services/lookup.service';
 import { MarcaService } from '../../shared/services/marca.service';
 import { ConversacionService } from '../../shared/components/asistente/conversacion.service';
 import { CotizacionesApiService } from '../cotizaciones/data-access/cotizaciones.api';
-import { ConfiguracionApiService } from '../configuracion/data-access/configuracion.api';
+import { FacturacionElectronicaApiService } from '../facturacion-electronica/data-access/facturacion-electronica.api';
 import { PreformasApiService } from '../preformas/data-access/preformas.api';
 import { VentasApiService as GeneratedVentasApiService } from './data-access/ventas.api';
 import { SedeFiltroService } from '../../shared/services/sede-filtro.service';
@@ -71,7 +71,8 @@ function producto(id: string, categoria?: { id: string; nombre: string }, esFrac
 
 function crearPos(productos: Producto[] = []): PosRedesignApi {
   const pos = Object.create(PosComponent.prototype) as PosRedesignApi;
-  Object.defineProperty(pos, 'cdr', { value: { detectChanges: vi.fn() } });
+  Object.defineProperty(pos, 'cdr', { value: { detectChanges: vi.fn(), markForCheck: vi.fn() } });
+  Object.defineProperty(pos, 'fiscalToken', { value: 0, writable: true });
   pos.productos = productos;
   pos.servicios = [];
   pos.catalogo = 'productos';
@@ -87,18 +88,66 @@ function crearPos(productos: Producto[] = []): PosRedesignApi {
   pos.almacenId = 'almacen-1';
   pos.categoriaSeleccionada = '';
   pos.checkoutAbierto = false;
+  pos.momentoEmision = 'POSTERIOR';
   pos.error = '';
   pos.mensaje = '';
   return pos;
 }
 
 describe('rediseño del catálogo y finalización del POS', () => {
-  it('actualiza el borrador antes de confirmarlo desde el POS', () => {
+  it('descarta respuestas fiscales de otra sede y conserva el RUC solo en una recarga fallida de la misma sede', () => {
+    const pos = crearPos();
+    const primera = new Subject<any>();
+    const segunda = new Subject<any>();
+    const recarga = new Subject<any>();
+    Object.defineProperties(pos, {
+      destroy$: { value: new Subject<void>() },
+      facturacion: { value: { estadoPos: vi.fn().mockReturnValueOnce(primera).mockReturnValueOnce(segunda).mockReturnValueOnce(recarga) } },
+    });
+    pos.sedeId = 'sede-1';
+    pos.cargarEstadoFiscal();
+    pos.sedeId = 'sede-2';
+    pos.cargarEstadoFiscal();
+    primera.next({ sedeId: 'sede-1', ruc: '20000000001', estado: 'CONFIGURADO', mensaje: 'Sandbox' });
+    primera.complete();
+    expect(pos.rucEmpresa).toBe('');
+    segunda.next({ sedeId: 'sede-2', ruc: '20000000002', estado: 'CONFIGURADO', mensaje: 'Sandbox' });
+    segunda.complete();
+    expect(pos.rucEmpresa).toBe('20000000002');
+    pos.cargarEstadoFiscal();
+    recarga.error(new Error('sin red'));
+    expect(pos.estadoFiscal).toBe('stale');
+    expect(pos.rucEmpresa).toBe('20000000002');
+  });
+
+  it('muestra un estado de error si la consulta fiscal supera el timeout', () => {
+    vi.useFakeTimers();
+    try {
+      const pos = crearPos();
+      Object.defineProperties(pos, {
+        destroy$: { value: new Subject<void>() },
+        facturacion: { value: { estadoPos: () => new Subject() } },
+      });
+      pos.sedeId = 'sede-1';
+      pos.cargarEstadoFiscal();
+      expect(pos.estadoFiscal).toBe('loading');
+      vi.advanceTimersByTime(10001);
+      expect(pos.estadoFiscal).toBe('error');
+      expect(pos.rucEmpresa).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(['DIRECTA', 'POSTERIOR', 'ERROR_DIRECTA'] as const)('actualiza el borrador antes de confirmar con emisión %s', (momento) => {
     const pos = crearPos();
     const put = vi.fn().mockReturnValue(of({ id: 'pre-1' }));
     const confirmar = vi.fn().mockReturnValue(of({
       venta: { id: 'venta-1', serieCorrelativo: 'B001-1', estado: 'COMPLETADA', subtotalNeto: 8.47, totalIgv: 1.53, total: 10 },
     }));
+    const emitir = vi.fn().mockReturnValue(momento === 'ERROR_DIRECTA'
+      ? throwError(() => new Error('Red interrumpida'))
+      : of({ id: 'fiscal-1', estado: 'ACEPTADO', serie: 'B001', correlativo: '1', evidencias: ['pdf'], mensaje: 'Aceptado' }));
     Object.defineProperties(pos, {
       destroy$: { value: new Subject<void>() },
       preformas: { value: { PutApiV1PreformasId: put, PostApiV1PreformasIdConfirmar: confirmar } },
@@ -106,6 +155,7 @@ describe('rediseño del catálogo y finalización del POS', () => {
       inventario: { value: { marcarCambio: vi.fn() } },
       caja: { value: { tocar: vi.fn() } },
       lookup: { value: { invalidate: vi.fn() } },
+      facturacion: { value: { emitir } },
     });
     pos.preformaId = 'pre-1';
     pos.clienteId = '';
@@ -113,6 +163,7 @@ describe('rediseño del catálogo y finalización del POS', () => {
     pos.sedes = [];
     pos.referencia = '';
     pos.comprobante = 'BOLETA';
+    pos.momentoEmision = momento === 'POSTERIOR' ? 'POSTERIOR' : 'DIRECTA';
     pos.metodo = 'EFECTIVO';
     pos.turno = { id: 'turno-1', montoInicial: 0, estado: 'ABIERTO', fechaApertura: '' };
     pos.sedeId = 'sede-1';
@@ -125,6 +176,19 @@ describe('rediseño del catálogo y finalización del POS', () => {
       lineas: [{ productoId: 'p1', fraccionId: undefined, servicioId: undefined, cantidad: 1 }],
     }));
     expect(confirmar).toHaveBeenCalled();
+    if (momento === 'DIRECTA') {
+      expect(emitir).toHaveBeenCalledWith('venta-1');
+      expect(pos.ventaRegistrada?.estadoSunat).toBe('ACEPTADO');
+    } else if (momento === 'POSTERIOR') {
+      expect(emitir).not.toHaveBeenCalled();
+      expect(pos.ventaRegistrada?.estadoSunat).toBe('PENDIENTE');
+    } else {
+      expect(emitir).toHaveBeenCalledTimes(1);
+      expect(confirmar).toHaveBeenCalledTimes(1);
+      expect(pos.ventaRegistrada?.estadoSunat).toBe('PENDIENTE');
+      expect(pos.mensajeEmision).toContain('Venta registrada');
+      expect(pos.carrito).toEqual([]);
+    }
   });
 
   it('notifica al agregar y quitar una línea del ticket', () => {
@@ -244,7 +308,7 @@ describe('rediseño del catálogo y finalización del POS', () => {
           { provide: LookupService, useValue: {} },
           { provide: PreformasApiService, useValue: {} },
           { provide: CotizacionesApiService, useValue: {} },
-          { provide: ConfiguracionApiService, useValue: { GetApiV1ConfiguracionEmpresa: () => of(null) } },
+          { provide: FacturacionElectronicaApiService, useValue: { estadoPos: (sedeId: string) => of({ sedeId, ruc: null, ambiente: null, estado: 'SIN_EMISOR', mensaje: 'Emisor fiscal sin configurar' }) } },
           { provide: MarcaService, useValue: { logoSrc: () => '', nombre: () => 'Policalum', usarRespaldo: vi.fn() } },
           { provide: SedeFiltroService, useValue: { sedeId: () => null } },
           { provide: ConversacionService, useValue: { actual: () => ({ chat: { seleccion: signal([]) } }) } },

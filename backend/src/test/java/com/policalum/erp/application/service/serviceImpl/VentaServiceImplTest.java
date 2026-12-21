@@ -158,6 +158,18 @@ class VentaServiceImplTest {
     }
 
     @Test
+    void registrar_variasLineas_redondeaNetoPorLineaYConservaTotalCobrado() {
+        producto.setPrecioVentaBase(new BigDecimal("89.00"));
+        servicio.setPrecio(new BigDecimal("120.00"));
+        VentaProcesadaResponseDTO r = service.registrar(request(List.of(lineaProducto("1"), lineaServicio("1")),
+                List.of(pago(MetodoPago.EFECTIVO, "209.00"))));
+        assertEquals(new BigDecimal("177.11"), r.subtotalNeto());
+        assertEquals(new BigDecimal("31.89"), r.totalIgv());
+        assertEquals(new BigDecimal("209.00"), r.total());
+        assertEquals(r.total(), r.subtotalNeto().add(r.totalIgv()));
+    }
+
+    @Test
     void registrar_productoMasServicio_servicioNoMueveKardexYTotalesCuadran() {
         VentaProcesadaResponseDTO r = service.registrar(request(List.of(lineaProducto("2"), lineaServicio("1")),
                 List.of(pago(MetodoPago.EFECTIVO, "100.00"), pago(MetodoPago.YAPE, "43.00"))));

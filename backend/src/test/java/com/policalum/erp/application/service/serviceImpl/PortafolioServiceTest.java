@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 import com.policalum.erp.application.dto.request.ProyectoPortafolioRequestDTO;
@@ -92,5 +93,19 @@ class PortafolioServiceTest {
     void descripcionConMasDe40PalabrasEsRechazada() {
         String larga = "palabra ".repeat(41).trim();
         assertThrows(IllegalArgumentException.class, () -> service.crear(request("Proyecto", larga, true)));
+    }
+
+    @Test
+    void eliminarDespublicaYConservaLaFicha() {
+        UUID id = UUID.randomUUID();
+        ProyectoPortafolio proyecto = ProyectoPortafolio.builder()
+                .id(id).titulo("Proyecto").descripcion("Descripción").orden(1).publicado(true).build();
+        when(repository.findById(id)).thenReturn(Optional.of(proyecto));
+
+        service.eliminar(id);
+
+        assertFalse(proyecto.getPublicado());
+        verify(repository, never()).delete(any(ProyectoPortafolio.class));
+        verify(publicador).publicar("portafolio");
     }
 }

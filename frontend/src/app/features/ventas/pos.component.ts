@@ -4,7 +4,7 @@ import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnIn
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, forkJoin, Observable, of, Subject } from 'rxjs';
-import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
+import { catchError, map, switchMap, takeUntil, timeout } from 'rxjs/operators';
 import { expand, reduce } from 'rxjs/operators';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { PenPipe } from '../../shared/pipes/format.pipes';
@@ -17,7 +17,7 @@ import { MarcaService } from '../../shared/services/marca.service';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { CotizacionesApiService } from '../cotizaciones/data-access/cotizaciones.api';
-import { ConfiguracionApiService } from '../configuracion/data-access/configuracion.api';
+import { ComprobanteSunat, EstadoFiscalPos, FacturacionElectronicaApiService } from '../facturacion-electronica/data-access/facturacion-electronica.api';
 import { PreformasApiService } from '../preformas/data-access/preformas.api';
 import { TicketVentaData, VentaTicketComponent, ticketDesdeVenta } from './components/venta-ticket.component';
 import { ofertaVigente, precioFraccionVigente, precioVigente } from '../../shared/utils/precio-oferta';
@@ -111,10 +111,15 @@ export class PosComponent implements OnInit, OnDestroy {
   error = '';
   catalogo: Catalogo = 'productos';
   comprobante: Comprobante = 'BOLETA';
+  momentoEmision: 'DIRECTA' | 'POSTERIOR' = 'DIRECTA';
+  comprobanteFiscal: ComprobanteSunat | null = null;
+  mensajeEmision = '';
   metodo: Metodo = 'EFECTIVO';
   referencia = '';
   guardando = false;
-  catalogoCargando = false;
+  catalogoCargando = true;
+  readonly skeletonCatalogo = Array.from({ length: 8 });
+  readonly imagenCargada = new Set<string>();
   stockListo = false;
   stockError = false;
   resaltada = '';
@@ -124,7 +129,16 @@ export class PosComponent implements OnInit, OnDestroy {
   tamanoPaginaCatalogo = 8;
   readonly tamanosPaginaCatalogo = [8, 12, 24];
   fraccionesExpandidas = new Set<string>();
-  rucEmpresa = '';
+  fiscal: EstadoFiscalPos | null = null;
+  estadoFiscal: 'loading' | 'success' | 'empty' | 'error' | 'stale' = 'empty';
+  private fiscalToken = 0;
+  get rucEmpresa(): string { return this.fiscal?.ruc ?? ''; }
+  get mensajeFiscal(): string {
+    if (this.estadoFiscal === 'loading') return 'Consultando estado fiscal…';
+    if (this.estadoFiscal === 'stale') return 'Estado fiscal por actualizar';
+    if (this.estadoFiscal === 'error') return 'Consulta fiscal no disponible';
+    return this.fiscal?.mensaje ?? 'Selecciona una sede';
+  }
   checkoutAbierto = false;
   resumenFraccion: ResumenFraccion | null = null;
   ventaRegistrada: TicketVentaData | null = null;
@@ -136,6 +150,7 @@ export class PosComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
   private stockToken = 0;
+  private catalogoToken = 0;
   private sedeToken = 0;
   private readonly blobs: string[] = [];
   private resalteTimer?: ReturnType<typeof setTimeout>;
@@ -155,7 +170,7 @@ export class PosComponent implements OnInit, OnDestroy {
     private readonly lookup: LookupService,
     private readonly preformas: PreformasApiService,
     private readonly cotizaciones: CotizacionesApiService,
-    private readonly configuracion: ConfiguracionApiService,
+    private readonly facturacion: FacturacionElectronicaApiService,
     readonly marca: MarcaService,
     private readonly cdr: ChangeDetectorRef,
     private readonly sedeFiltro: SedeFiltroService,
@@ -205,10 +220,6 @@ export class PosComponent implements OnInit, OnDestroy {
     });
     this.cargarCatalogos();
     this.api.clientes().pipe(takeUntil(this.destroy$)).subscribe((page) => { this.clientes = page.content; this.refrescar(); });
-    this.configuracion.GetApiV1ConfiguracionEmpresa().pipe(takeUntil(this.destroy$), catchError(() => of(null))).subscribe((empresa) => {
-      this.rucEmpresa = empresa?.ruc?.trim() ?? '';
-      this.refrescar();
-    });
     this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       const id = params.get('preforma') ?? '';
       if (!id) return;
@@ -281,6 +292,21 @@ export class PosComponent implements OnInit, OnDestroy {
 
   get clienteSeleccionado(): Cliente | undefined {
     return this.clientes.find((cliente) => cliente.id === this.clienteId);
+  }
+
+  get errorIdentificacionFiscal(): string {
+    const cliente = this.clienteSeleccionado;
+    const numero = cliente?.numeroDocumento?.trim() ?? '';
+    if (this.comprobante === 'FACTURA') {
+      return cliente?.tipoDocumento === 'RUC' && /^\d{11}$/.test(numero) ? '' : 'Para emitir una factura, selecciona un cliente con RUC.';
+    }
+    if (!numero || (cliente?.tipoDocumento === 'DNI' && numero === '99999999')) {
+      return this.total > 700 ? 'La boleta superior a S/ 700 requiere un cliente identificado.' : '';
+    }
+    const tipo = cliente?.tipoDocumento;
+    const valido = tipo === 'DNI' ? /^\d{8}$/.test(numero) : tipo === 'RUC' ? /^\d{11}$/.test(numero)
+      : (tipo === 'CE' || tipo === 'PASAPORTE') && /^[A-Za-z0-9]{1,20}$/.test(numero);
+    return valido ? '' : 'El documento de identidad del cliente no es válido.';
   }
 
   get almacenNombre(): string {
@@ -389,7 +415,8 @@ export class PosComponent implements OnInit, OnDestroy {
   }
 
   cargarCatalogos(): void {
-    this.reiniciarPaginaCatalogo();
+    if (!this.productos.length && !this.servicios.length) this.reiniciarPaginaCatalogo();
+    const token = ++this.catalogoToken;
     this.catalogoCargando = true;
     forkJoin({
       productos: this.api.productos().pipe(
@@ -398,7 +425,8 @@ export class PosComponent implements OnInit, OnDestroy {
       ),
       servicios: this.api.servicios().pipe(map((page) => page.content ?? []), catchError(() => of(null))),
     }).pipe(takeUntil(this.destroy$)).subscribe(({ productos, servicios }) => {
-      if (!productos) this.error = 'No se pudo cargar el catálogo de productos.';
+      if (token !== this.catalogoToken) return;
+      if (!productos) this.error = this.productos.length ? 'Catálogo sin actualizar. Reintenta para confirmar precios y disponibilidad.' : 'No se pudo cargar el catálogo de productos.';
       else {
         this.productos = productos;
         this.aplicarFracciones(productos);
@@ -417,6 +445,7 @@ export class PosComponent implements OnInit, OnDestroy {
     const token = ++this.sedeToken;
     this.stockToken += 1;
     this.sedeId = id;
+    this.cargarEstadoFiscal(id);
     this.almacenId = '';
     this.almacenes = [];
     this.stock = {};
@@ -442,10 +471,35 @@ export class PosComponent implements OnInit, OnDestroy {
     });
   }
 
+  cargarEstadoFiscal(sedeId = this.sedeId): void {
+    const token = ++this.fiscalToken;
+    if (this.fiscal?.sedeId !== sedeId) this.fiscal = null;
+    this.estadoFiscal = sedeId ? 'loading' : 'empty';
+    if (!sedeId) return;
+    this.facturacion.estadoPos(sedeId).pipe(timeout(10000), takeUntil(this.destroy$)).subscribe({
+      next: estado => {
+        if (token !== this.fiscalToken) return;
+        if (estado.sedeId !== this.sedeId) {
+          this.estadoFiscal = this.fiscal ? 'stale' : 'error';
+          this.refrescar();
+          return;
+        }
+        this.fiscal = estado;
+        this.estadoFiscal = 'success';
+        this.refrescar();
+      },
+      error: () => {
+        if (token !== this.fiscalToken) return;
+        this.estadoFiscal = this.fiscal ? 'stale' : 'error';
+        this.refrescar();
+      },
+    });
+  }
+
   seleccionarAlmacen(id: string): void {
     const token = ++this.stockToken;
+    if (this.almacenId !== id) this.stock = {};
     this.almacenId = id;
-    this.stock = {};
     this.stockListo = false;
     this.stockError = false;
     this.error = '';
@@ -654,12 +708,18 @@ export class PosComponent implements OnInit, OnDestroy {
   }
 
   alternarFavorito(id: string): void {
-    const siguiente = new Set(this.favoritos);
+    const anterior = this.favoritos;
+    const siguiente = new Set(anterior);
     if (siguiente.has(id)) siguiente.delete(id);
     else siguiente.add(id);
     this.favoritos = siguiente;
-    localStorage.setItem(FAVORITOS, JSON.stringify([...siguiente]));
-    this.reiniciarPaginaCatalogo();
+    try {
+      localStorage.setItem(FAVORITOS, JSON.stringify([...siguiente]));
+      this.reiniciarPaginaCatalogo();
+    } catch {
+      this.favoritos = anterior;
+      this.toast.error('No se pudo guardar el favorito en este navegador.');
+    }
   }
 
   enOferta(producto: Producto): boolean { return ofertaVigente(producto); }
@@ -783,8 +843,8 @@ export class PosComponent implements OnInit, OnDestroy {
 
   importe(linea: Linea): { neto: number; igv: number; total: number } {
     const total = redondear(Number(linea.precio) * linea.cantidad);
-    const neto = total / 1.18;
-    return { neto, igv: total - neto, total };
+    const neto = redondear(total / 1.18);
+    return { neto, igv: redondear(total - neto), total };
   }
 
   consumoTexto(linea: Linea): string {
@@ -806,6 +866,11 @@ export class PosComponent implements OnInit, OnDestroy {
       this.error = 'La caja abierta pertenece a otra sede.';
       return;
     }
+    if (this.errorIdentificacionFiscal) {
+      this.error = this.errorIdentificacionFiscal;
+      return;
+    }
+    const emitirAhora = this.momentoEmision === 'DIRECTA';
     const total = this.total;
     const data: Api.RegistrarVentaRequestDTO = {
       sedeId: this.sedeId,
@@ -879,19 +944,25 @@ export class PosComponent implements OnInit, OnDestroy {
           pagos,
         };
         this.ticketDetalleError = '';
+        this.comprobanteFiscal = null;
+        this.mensajeEmision = emitirAhora ? 'Enviando comprobante a Lucode…' : 'Emisión pendiente. Disponible en Facturación SUNAT.';
         this.checkoutAbierto = false;
         this.ticketAbierto = true;
         this.ventasApi.GetApiV1VentasId({ id: venta.id }).pipe(takeUntil(this.destroy$)).subscribe({
           next: (detalle) => {
-            if (this.ventaRegistrada?.id === venta.id) this.ventaRegistrada = ticketDesdeVenta(detalle) ?? this.ventaRegistrada;
+            if (this.ventaRegistrada?.id === venta.id) {
+              const ticket = ticketDesdeVenta(detalle);
+              if (ticket) this.ventaRegistrada = { ...ticket, estadoSunat: this.comprobanteFiscal?.estado ?? ticket.estadoSunat };
+            }
           },
           error: (error: unknown) => {
             console.error('La venta se registró, pero no se pudo cargar su detalle persistido.', error);
             this.ticketDetalleError = 'No se pudo actualizar el ticket con el detalle del servidor; se muestra el resumen capturado al cobrar.';
           },
         });
-        this.mensaje = `Venta registrada en el ERP. Emisión electrónica SUNAT pendiente de configurar.`;
+        this.mensaje = 'Venta registrada en el ERP.';
         this.guardando = false;
+        if (emitirAhora) this.emitirComprobanteVenta(venta.id);
       },
       error: (error: unknown) => {
         this.error = mensajeError(error);
@@ -900,11 +971,46 @@ export class PosComponent implements OnInit, OnDestroy {
     });
   }
 
+  private emitirComprobanteVenta(ventaId: string): void {
+    this.facturacion.emitir(ventaId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (comprobante) => {
+        if (this.ventaRegistrada?.id !== ventaId) return;
+        this.comprobanteFiscal = comprobante;
+        this.ventaRegistrada = { ...this.ventaRegistrada, estadoSunat: comprobante.estado };
+        this.mensajeEmision = `${comprobante.estado} · ${comprobante.serie ?? ''}-${comprobante.correlativo ?? ''} · ${comprobante.mensaje}`;
+        this.cdr?.markForCheck();
+      },
+      error: (error: unknown) => {
+        if (this.ventaRegistrada?.id !== ventaId) return;
+        this.mensajeEmision = `Venta registrada. Verifica la emisión en Facturación SUNAT: ${mensajeError(error)}`;
+        this.cdr?.markForCheck();
+      },
+    });
+  }
+
+  descargarComprobanteFiscal(): void {
+    const comprobante = this.comprobanteFiscal;
+    if (!comprobante?.evidencias.includes('pdf')) return;
+    this.facturacion.evidencia(comprobante.id, 'pdf').pipe(takeUntil(this.destroy$)).subscribe({
+      next: (respuesta) => {
+        if (!respuesta.body) return;
+        const url = URL.createObjectURL(respuesta.body);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = `${comprobante.serie}-${comprobante.correlativo}.pdf`;
+        enlace.click();
+        URL.revokeObjectURL(url);
+      },
+      error: (error: unknown) => { this.toast.error(mensajeError(error)); },
+    });
+  }
+
   cerrarTicket(): void {
     this.ticketAbierto = false;
   }
 
   abrirCheckout(): void {
+    if (this.sedeId) this.cargarEstadoFiscal();
     this.error = '';
     this.mensaje = '';
     if (!this.carrito.length) {

@@ -11,11 +11,11 @@ import { VisorProductoComponent } from './visor-producto.component';
   template: `
     <article class="tile" [class.elegida]="enCarrito" [class.lista]="lista">
       <div class="tile-photo" [class.gira]="girando()">
-        <a [routerLink]="['/catalogo', producto.id]" [attr.aria-label]="producto.nombre">
+        <a [routerLink]="['/catalogo', producto.id]" (click)="prepararTransicion($event)">
           <app-visor [src]="foto" [alt]="producto.nombre" [nombre]="producto.nombre" />
         </a>
-        @if (producto.oferta) {
-          <span class="tile-badge oferta">Oferta</span>
+        @if (producto.oferta && producto.precioVisible !== false) {
+          <span class="tile-badge oferta">{{ descuento }}% OFF</span>
         } @else if (ultimas) {
           <span class="tile-badge bajo">Últimas unidades</span>
         } @else if (producto.destacado) {
@@ -34,7 +34,7 @@ import { VisorProductoComponent } from './visor-producto.component';
           <span [class.on]="producto.disponible" [class.off]="!producto.disponible">{{ existencia }}</span>
           @if (producto.codigoSku) { <span>{{ producto.codigoSku }}</span> }
         </p>
-        @if (producto.esFraccionable) {
+        @if (producto.esFraccionable && producto.precioVisible !== false) {
           <label class="fraccion-picker">Corte publicado
             <select [value]="fraccionElegida?.id || ''" (change)="fraccionId.set($any($event.target).value)">
               @for (fraccion of producto.fracciones; track fraccion.id) {
@@ -45,9 +45,11 @@ import { VisorProductoComponent } from './visor-producto.component';
         }
         <div class="tile-row">
           <p class="tile-price">@if (antes) { <span class="precio-antes">{{ antes }}</span> }{{ precio }}</p>
-          <button type="button" class="btn btn-sm" [class.btn-primary]="!enCarrito" [class.btn-ok]="enCarrito" [disabled]="!producto.disponible || (producto.esFraccionable && !fraccionElegida)" (click)="sumar()">
-            {{ enCarrito ? 'En el carrito' : 'Agregar' }}
-          </button>
+          @if (producto.precioVisible !== false) {
+            <button type="button" class="btn btn-sm" [class.btn-primary]="!enCarrito" [class.btn-ok]="enCarrito" [disabled]="!producto.disponible || (producto.esFraccionable && !fraccionElegida)" (click)="sumar()">
+              {{ enCarrito ? 'En el carrito' : 'Agregar' }}
+            </button>
+          }
         </div>
       </div>
     </article>
@@ -84,8 +86,15 @@ export class FichaProductoComponent {
     window.setTimeout(() => this.girando.set(false), 1100);
   }
 
+  prepararTransicion(event: Event): void {
+    const enlace = event.currentTarget;
+    if (enlace instanceof HTMLElement && 'startViewTransition' in document) {
+      enlace.closest<HTMLElement>('.tile-photo')?.style.setProperty('view-transition-name', 'product-media');
+    }
+  }
+
   sumar(): void {
-    if (!this.producto.disponible) return;
+    if (!this.producto.disponible || this.producto.precioVisible === false) return;
     const fraccion = this.fraccionElegida;
     if (this.producto.esFraccionable && !fraccion) return;
     this.carrito.agregar({
@@ -109,13 +118,21 @@ export class FichaProductoComponent {
   }
 
   get precio(): string {
+    if (this.producto.precioVisible === false) return 'Consultar precio';
     return pen(this.fraccionElegida?.precio ?? this.producto.precioPublico);
   }
 
   get antes(): string {
     const lista = Number(this.fraccionElegida ? this.fraccionElegida.precioLista : this.producto.precioLista);
-    if (!this.producto.oferta || !(lista > Number(this.fraccionElegida?.precio ?? this.producto.precioPublico))) return '';
+    if (this.producto.precioVisible === false || !this.producto.oferta || !(lista > Number(this.fraccionElegida?.precio ?? this.producto.precioPublico))) return '';
     return pen(lista);
+  }
+
+  get descuento(): number {
+    const lista = Number(this.producto.precioLista);
+    const actual = Number(this.fraccionElegida?.precio ?? this.producto.precioPublico);
+    if (!this.producto.oferta || !(lista > actual)) return 0;
+    return Math.round(((lista - actual) / lista) * 100);
   }
 
   get existencia(): string {

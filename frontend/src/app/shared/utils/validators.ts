@@ -26,13 +26,12 @@ export function jsonObject(control: AbstractControl): ValidationErrors | null {
 export function lineaProductoOServicio(control: AbstractControl): ValidationErrors | null {
   const producto = control.get('productoId')?.value;
   const servicio = control.get('servicioId')?.value;
-  if (!producto && !servicio) return { linea: true };
+  const fraccion = control.get('fraccionId')?.value;
+  if (!!producto === !!servicio || (fraccion && !producto)) return { linea: true };
   return null;
 }
 
-/** Una preforma acepta producto, servicio o fracción, y solo uno de ellos. */
+/** La fracción pertenece al producto y nunca a una línea de servicio. */
 export function lineaProductoServicioOFraccion(control: AbstractControl): ValidationErrors | null {
-  const marcados = ['productoId', 'servicioId', 'fraccionId'].filter((campo) => control.get(campo)?.value).length;
-  if (marcados !== 1) return { lineaUnica: true };
-  return null;
+  return lineaProductoOServicio(control) ? { lineaUnica: true } : null;
 }

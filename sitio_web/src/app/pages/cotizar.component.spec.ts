@@ -8,6 +8,7 @@ import { EmpresaStore } from '../core/empresa.store';
 import { FormatoCotizacion, LineaCarrito, VistaCotizacion } from '../core/models';
 import { PortalApi } from '../core/portal.api';
 import { CotizarComponent } from './cotizar.component';
+import { ClienteCuentaService } from '../core/cliente-cuenta.service';
 
 describe('CotizarComponent', () => {
   let component: CotizarComponent;
@@ -43,6 +44,7 @@ describe('CotizarComponent', () => {
         { provide: CarritoService, useValue: carrito },
         { provide: EmpresaStore, useValue: {} },
         { provide: CmsStore, useValue: { cambiosPublicos } },
+        { provide: ClienteCuentaService, useValue: { token: () => 'customer-token', sesion: () => null } },
       ],
     });
     component = TestBed.runInInjectionContext(() => new CotizarComponent());
@@ -86,7 +88,7 @@ describe('CotizarComponent', () => {
     expect(api.cotizar).toHaveBeenCalledWith(expect.objectContaining({
       distrito: 'Trujillo',
       lineas: [{ productoId: 'producto-1', fraccionId: undefined, cantidad: 2 }],
-    }));
+    }), 'customer-token');
     expect(carrito.vaciar).toHaveBeenCalled();
   });
 
@@ -103,5 +105,12 @@ describe('CotizarComponent', () => {
     expect(component.formato()?.utilidadPorcentaje).toBe(12);
     expect(component.vista()).toBeNull();
     expect(component.error()).toContain('Recalcula antes de enviar');
+  });
+
+  it('keeps form values when moving from review back to data', () => {
+    component.realizar();
+    component.revisarDatos();
+    expect(component.paso()).toBe(1);
+    expect(component.form.controls.razonSocial.value).toBe('Empresa');
   });
 });

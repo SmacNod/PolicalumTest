@@ -1,9 +1,12 @@
-import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AvisoCompraService } from '../core/aviso-compra.service';
 import { CarritoService } from '../core/carrito.service';
 import { EmpresaStore } from '../core/empresa.store';
 import { LineaChat, PortalApi, mensajeError } from '../core/portal.api';
+import { ClienteCuentaService } from '../core/cliente-cuenta.service';
+import { FieldFeedbackComponent } from '../shared/field-feedback.component';
 
 const FICHA = 'policalum-chat';
 
@@ -24,15 +27,17 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
 
 @Component({
   selector: 'app-asistente',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink, FieldFeedbackComponent],
   template: `
-    <div class="flotantes flotantes-horizontal" [class.lanzador-oculto]="lanzadorOculto">
+    <div class="flotantes flotantes-horizontal" [class.lanzador-oculto]="lanzadorOculto" [class.desplazando]="desplazando()">
       @if (abierto()) {
-        <section class="chat-panel" role="dialog" aria-label="Chat con ventas">
+        <button type="button" class="chat-backdrop" aria-label="Cerrar chat" (click)="cerrar()"></button>
+        <section class="chat-panel" role="dialog" aria-modal="true" aria-label="Chat con ventas">
           <header>
+            <img class="chat-mascota" src="/mascota/pali-ayuda.png" alt="" />
             <div>
               <strong>Ventas POLICALUM</strong>
-              <p role="status" aria-live="polite">
+              <p role="status" aria-live="polite"><span class="status-dot"></span>
                 <span>{{ equipoEscribiendo() ? 'El equipo está escribiendo' : 'Mensajes' }}</span>
                 @if (equipoEscribiendo()) { <span class="typing-indicator" aria-hidden="true"><i></i><i></i><i></i></span> }
               </p>
@@ -40,6 +45,14 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
             <button type="button" (click)="cerrar()" aria-label="Cerrar chat">×</button>
           </header>
           <div class="chat-cuerpo">
+            @if (lineas().length === 0) {
+              <div class="chat-welcome">
+                <img src="/mascota/pali-bienvenida.png" alt="" />
+                <span class="eyebrow">Asistente de ventas</span>
+                <h2>Hola, soy Pali</h2>
+                <p>Te ayudo a elegir materiales, revisar stock, cotizar y coordinar con ventas.</p>
+              </div>
+            }
             @for (nota of locales(); track $index) {
               <p class="burbuja" [class.yo]="nota.lado === 'cliente'" [class.ellos]="nota.lado === 'guia'">{{ nota.texto }}</p>
             }
@@ -66,16 +79,12 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
               <button type="button" (click)="confirmar(false)">No, soy otra persona</button>
             </div>
           } @else if (!identidad()) {
-            <form class="chat-form" [formGroup]="datos" (ngSubmit)="guardarDatos()">
-              <input class="input" formControlName="nombre" placeholder="Nombre" aria-label="Nombre" />
-              <input class="input" type="email" formControlName="correo" placeholder="Correo" aria-label="Correo" />
-              <input class="input" formControlName="telefono" placeholder="Teléfono" aria-label="Teléfono" />
-              <button type="submit" class="btn btn-primary btn-sm">Continuar</button>
-            </form>
+            <a class="btn btn-primary btn-sm" routerLink="/cuenta">Inicia sesión para hablar con ventas</a>
           } @else {
             <form class="chat-form" [formGroup]="texto" (ngSubmit)="enviar()">
-              <textarea class="textarea" formControlName="mensaje" rows="2" placeholder="Escribe un mensaje" aria-label="Mensaje" (input)="presencia()" (keydown)="tecla($event)"></textarea>
-              <button type="submit" class="btn btn-primary btn-sm" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar' }}</button>
+              <textarea id="chat-mensaje" class="textarea" formControlName="mensaje" rows="2" placeholder="Escribe un mensaje" aria-label="Mensaje" aria-describedby="chat-mensaje-msg" (input)="presencia()" (keydown)="tecla($event)"></textarea>
+              <app-field-feedback id="chat-mensaje-msg" [control]="texto.controls.mensaje" etiqueta="Mensaje" />
+              <button type="submit" class="btn btn-primary btn-sm" [disabled]="enviando() || texto.invalid">{{ enviando() ? 'Enviando...' : 'Enviar' }}</button>
             </form>
           }
         </section>
@@ -83,15 +92,7 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
       @if (!abierto() && !lanzadorOculto) {
         <div class="launcher-wrap">
           <button type="button" class="flotante chat launcher" (click)="alternar()" [attr.aria-expanded]="abierto()" aria-label="Abrir asistente de ventas POLICALUM">
-            <svg class="launcher-mascota" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-              <path d="M10 19 13 9h22l3 10" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
-              <path d="M7 19h34v4H7z" fill="#f6c453" stroke="#855d16" stroke-linejoin="round" stroke-width="2"/>
-              <rect x="10" y="20" width="28" height="23" rx="8" fill="#f4f8fc" stroke="#173b5b" stroke-width="2"/>
-              <rect x="14" y="25" width="20" height="12" rx="5" fill="#25c8d1"/>
-              <circle cx="20" cy="31" r="1.8" fill="#123d59"/><circle cx="28" cy="31" r="1.8" fill="#123d59"/>
-              <path d="M21 35h6" fill="none" stroke="#123d59" stroke-linecap="round" stroke-width="1.7"/>
-              <path d="M24 20v-3m-7 25h14" fill="none" stroke="#173b5b" stroke-linecap="round" stroke-width="2"/>
-            </svg>
+            <img class="launcher-mascota" src="/mascota/pali-ayuda.png" alt="" />
             @if (noLeidos() > 0) { <span class="chat-badge">{{ noLeidos() > 9 ? '9+' : noLeidos() }}</span> }
           </button>
           <button type="button" class="launcher-dismiss" (click)="ocultarLanzador()" aria-label="Ocultar el asistente"><span aria-hidden="true">×</span></button>
@@ -99,10 +100,15 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
       } @else if (!abierto() && lanzadorOculto) {
         <button type="button" class="launcher-restore" (click)="mostrarLanzador()" aria-label="Mostrar el asistente" title="Mostrar el asistente"><span aria-hidden="true">‹</span></button>
       }
-      @if (true) {
-        <a class="flotante wa" href="https://wa.me/51954668279" target="_blank" rel="noopener" aria-label="WhatsApp 954668279">
-          <svg class="marca-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 2.1 16.8L1 23l6.4-1.1A11 11 0 0 0 12 23a11 11 0 0 0 8.5-19.5zM12 21a9 9 0 0 1-4.6-1.3l-.3-.2-3.7.6.7-3.6-.2-.3A9 9 0 1 1 12 21zm5-6.8c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.4 7.4 0 0 1-2.2-1.4 8 8 0 0 1-1.5-1.9c-.2-.3 0-.4.1-.6l.4-.4c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4.1c.6.2 1.1.4 1.5.5a3.6 3.6 0 0 0 1.7.1 2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.2-.3-.2-.6-.3z"/></svg>
-        </a>
+      @if (!abierto() && !whatsappOculto) {
+        <div class="whatsapp-wrap">
+          <a class="flotante wa" href="https://wa.me/51954668279" target="_blank" rel="noopener" aria-label="WhatsApp 954668279">
+            <svg class="marca-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11 11 0 0 0 2.1 16.8L1 23l6.4-1.1A11 11 0 0 0 12 23a11 11 0 0 0 8.5-19.5zM12 21a9 9 0 0 1-4.6-1.3l-.3-.2-3.7.6.7-3.6-.2-.3A9 9 0 1 1 12 21zm5-6.8c-.3-.1-1.6-.8-1.8-.9s-.4-.1-.6.1-.7.9-.8 1-.3.2-.6.1a7.4 7.4 0 0 1-2.2-1.4 8 8 0 0 1-1.5-1.9c-.2-.3 0-.4.1-.6l.4-.4c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4.1c.6.2 1.1.4 1.5.5a3.6 3.6 0 0 0 1.7.1 2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.2-.3-.2-.6-.3z"/></svg>
+          </a>
+          <button type="button" class="whatsapp-dismiss" (click)="ocultarWhatsapp()" aria-label="Ocultar WhatsApp">×</button>
+        </div>
+      } @else if (!abierto() && whatsappOculto) {
+        <button type="button" class="whatsapp-restore" (click)="mostrarWhatsapp()" aria-label="Mostrar WhatsApp" title="Mostrar WhatsApp">W</button>
       }
     </div>
   `,
@@ -112,10 +118,14 @@ export class AsistenteComponent implements OnDestroy {
   private readonly marca = inject(EmpresaStore);
   private readonly carrito = inject(CarritoService);
   private readonly compra = inject(AvisoCompraService);
+  private readonly cuenta = inject(ClienteCuentaService);
   private reloj = 0;
   private ultimaPresencia = 0;
   readonly abierto = signal(false);
+  readonly desplazando = signal(false);
   lanzadorOculto = false;
+  whatsappOculto = false;
+  private scrollTimer = 0;
   readonly enviando = signal(false);
   readonly error = signal('');
   readonly paso = signal<Paso>('menu');
@@ -137,7 +147,11 @@ export class AsistenteComponent implements OnDestroy {
   });
 
   constructor() {
-    const ficha = this.leer();
+    const sesion = this.cuenta.sesion();
+    if (sesion) localStorage.removeItem(FICHA);
+    const ficha: FichaChat | null = sesion ? {
+      nombre: sesion.nombre, correo: sesion.email, telefono: sesion.telefono ?? '', empresa: '',
+    } : this.leer();
     if (ficha) {
       this.identidad.set(ficha);
       this.clave.set(ficha.clave ?? '');
@@ -149,6 +163,7 @@ export class AsistenteComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     window.clearInterval(this.reloj);
+    window.clearTimeout(this.scrollTimer);
   }
 
   whatsapp(): string | null {
@@ -237,7 +252,7 @@ export class AsistenteComponent implements OnDestroy {
       empresa: valor.empresa.trim(),
     };
     this.error.set('');
-    this.api.coincidencias(ficha.correo, ficha.telefono, dispositivo()).subscribe({
+    this.api.coincidencias(ficha.correo, ficha.telefono, dispositivo(), this.cuenta.token()).subscribe({
       next: (coincidencia) => {
         if (!coincidencia.encontrada || !coincidencia.referencia) {
           this.guardar(ficha);
@@ -279,7 +294,7 @@ export class AsistenteComponent implements OnDestroy {
   }
 
   private retomar(referencia: string, ficha: FichaChat): void {
-    this.api.continuarChat({ referencia, correo: ficha.correo, telefono: ficha.telefono, dispositivo: dispositivo() }).subscribe({
+    this.api.continuarChat({ referencia, correo: ficha.correo, telefono: ficha.telefono, dispositivo: dispositivo() }, this.cuenta.token()).subscribe({
       next: (respuesta) => {
         ficha.clave = respuesta.clave;
         this.clave.set(respuesta.clave);
@@ -310,7 +325,7 @@ export class AsistenteComponent implements OnDestroy {
       empresa: quien.empresa || undefined,
       texto: mensaje,
       dispositivo: dispositivo(),
-    }).subscribe({
+    }, this.cuenta.token()).subscribe({
       next: (hilo) => {
         this.enviando.set(false);
         this.clave.set(hilo.clave);
@@ -332,7 +347,7 @@ export class AsistenteComponent implements OnDestroy {
     const ahora = Date.now();
     if (!clave || ahora - this.ultimaPresencia < 2000) return;
     this.ultimaPresencia = ahora;
-    this.api.presenciaChat(clave, activo).subscribe({ error: () => undefined });
+    this.api.presenciaChat(clave, activo, this.cuenta.token()).subscribe({ error: () => undefined });
   }
 
   tecla(event: KeyboardEvent): void {
@@ -351,6 +366,21 @@ export class AsistenteComponent implements OnDestroy {
 
   ocultarLanzador(): void {
     this.lanzadorOculto = true;
+  }
+
+  ocultarWhatsapp(): void {
+    this.whatsappOculto = true;
+  }
+
+  mostrarWhatsapp(): void {
+    this.whatsappOculto = false;
+  }
+
+  @HostListener('window:scroll')
+  alDesplazar(): void {
+    this.desplazando.set(true);
+    window.clearTimeout(this.scrollTimer);
+    this.scrollTimer = window.setTimeout(() => this.desplazando.set(false), 650);
   }
 
   mostrarLanzador(): void {
@@ -373,7 +403,7 @@ export class AsistenteComponent implements OnDestroy {
   private refrescar(): void {
     const clave = this.clave();
     if (!clave) return;
-    this.api.leerChat(clave).subscribe({
+    this.api.leerChat(clave, this.cuenta.token()).subscribe({
       next: (hilo) => {
         const anteriores = this.lineas().filter((linea) => linea.autor === 'EQUIPO').length;
         const actuales = (hilo.lineas ?? []).filter((linea) => linea.autor === 'EQUIPO').length;
@@ -383,7 +413,7 @@ export class AsistenteComponent implements OnDestroy {
         this.equipoEscribiendo.set(hilo.equipoEscribiendo);
         if (this.abierto()) {
           this.noLeidos.set(0);
-          if (hilo.noLeidos > 0) this.api.leerChatCliente(clave).subscribe({ error: () => undefined });
+          if (hilo.noLeidos > 0) this.api.leerChatCliente(clave, this.cuenta.token()).subscribe({ error: () => undefined });
         } else {
           this.noLeidos.set(hilo.noLeidos ?? 0);
         }
@@ -418,7 +448,7 @@ export class AsistenteComponent implements OnDestroy {
   private marcarLeido(): void {
     this.noLeidos.set(0);
     const clave = this.clave();
-    if (clave) this.api.leerChatCliente(clave).subscribe({ error: () => undefined });
+    if (clave) this.api.leerChatCliente(clave, this.cuenta.token()).subscribe({ error: () => undefined });
     this.bajar();
   }
 
@@ -444,7 +474,7 @@ export class AsistenteComponent implements OnDestroy {
   }
 
   private guardar(ficha: FichaChat): void {
-    localStorage.setItem(FICHA, JSON.stringify(ficha));
+    if (!this.cuenta.activa()) localStorage.setItem(FICHA, JSON.stringify(ficha));
     this.identidad.set(ficha);
   }
 

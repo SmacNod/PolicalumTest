@@ -1,56 +1,94 @@
-<section class="section page-intro">
-  <p class="kicker">Libro de reclamaciones</p>
-  <h1>Habla con ventas</h1>
-  <p class="lead">Estamos para ayudarte. Déjanos tu consulta, reclamo o queja y los datos para responderte.</p>
-  <div class="contact-facts">
-    @if (marca.empresa().telefono) { <a [href]="'tel:' + marca.empresa().telefono">{{ marca.empresa().telefono }}</a> }
-    @if (marca.empresa().email) { <a [href]="'mailto:' + marca.empresa().email">{{ marca.empresa().email }}</a> }
-    @if (marca.empresa().direccion) { <span>{{ marca.empresa().direccion }}</span> }
+<section class="claim-hero">
+  <div class="claim-grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <span class="eyebrow">Atención y trazabilidad</span>
+    <h1 data-motion-text>Tu voz también<br>mejora el sistema.</h1>
+    <p>Registra una consulta, reclamo o queja. Cada mensaje se entrega al equipo y queda vinculado a los datos que ingreses.</p>
+    <div class="claim-trust">
+      <span><b>01</b> Registro seguro</span>
+      <span><b>02</b> Recepción en ERP</span>
+      <span><b>03</b> Contacto de ventas</span>
+    </div>
+  </div>
+  <img src="/mascota-policalum.svg" alt="" class="claim-mascot" />
+</section>
+
+<section class="claim-layout section">
+  <aside class="claim-guide" data-reveal>
+    <span class="eyebrow">Antes de registrar</span>
+    <h2>El detalle ayuda<br>a responder mejor.</h2>
+    <ol>
+      <li><span>01</span><div><b>Identifícate</b><p>Nombre, documento, correo y teléfono para poder contactarte.</p></div></li>
+      <li><span>02</span><div><b>Ubica el caso</b><p>Producto, monto, pedido, fecha o comprobante relacionado.</p></div></li>
+      <li><span>03</span><div><b>Explica lo ocurrido</b><p>Describe hechos, material involucrado y la solución que esperas.</p></div></li>
+    </ol>
+    <div class="claim-direct">
+      <img src="/mascota-policalum.svg" alt="" />
+      <div><b>Pali te guía</b><p>Si tu caso es urgente, usa también el chat o los datos publicados de atención.</p></div>
+    </div>
+    <div class="claim-contact-facts">
+      @if (marca.empresa().telefono) { <a [href]="'tel:' + marca.empresa().telefono">Llamar {{ marca.empresa().telefono }}</a> }
+      @if (marca.empresa().email) { <a [href]="'mailto:' + marca.empresa().email">{{ marca.empresa().email }}</a> }
+      @if (marca.empresa().direccion) { <span>{{ marca.empresa().direccion }}</span> }
+    </div>
+  </aside>
+
+  <div class="claim-form-column">
+    @if (enviado()) {
+      <section class="claim-success" role="status" data-clip="center">
+        <img src="/mascota-policalum.svg" alt="" />
+        <span class="eyebrow">Registro recibido</span>
+        <h2>Gracias por<br>contarnos.</h2>
+        <p>Tu mensaje fue registrado para ventas. Conserva los datos del caso y espera el contacto por los medios que indicaste.</p>
+        <button type="button" class="btn btn-primary" (click)="enviado.set(false)">Registrar otro mensaje</button>
+      </section>
+    } @else {
+      <form class="claim-form" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+        <label class="field trap" aria-hidden="true">Web<input formControlName="website" tabindex="-1" autocomplete="off" /></label>
+        <div class="claim-form-head">
+          <span>Registro de atención</span>
+          <small>Campos requeridos según el tipo seleccionado</small>
+        </div>
+
+        <fieldset class="claim-type" aria-label="Tipo de mensaje">
+          @for (tipo of [
+            { value: 'CONSULTA', titulo: 'Consulta', texto: 'Necesito orientación o información.' },
+            { value: 'RECLAMO', titulo: 'Reclamo', texto: 'Reporto una situación sobre un producto o servicio.' },
+            { value: 'QUEJA', titulo: 'Queja', texto: 'Deseo reportar una disconformidad con la atención.' }
+          ]; track tipo.value) {
+            <label [class.selected]="form.controls.tipo.value === tipo.value">
+              <input type="radio" formControlName="tipo" [value]="tipo.value" />
+              <strong>{{ tipo.titulo }}</strong><span>{{ tipo.texto }}</span>
+            </label>
+          }
+        </fieldset>
+
+        <div class="claim-section-title"><span>01</span><div><h3>Persona o empresa</h3><p>Datos para identificarte y responder.</p></div></div>
+        <div class="field"><label for="contacto-nombre">Nombre completo</label><input id="contacto-nombre" class="input" formControlName="nombre" autocomplete="name" aria-describedby="contacto-nombre-msg" /><app-field-feedback id="contacto-nombre-msg" [control]="form.controls.nombre" etiqueta="Nombre" [submitted]="intentado()" /></div>
+        <div class="claim-pair">
+          <label class="field"><span>Tipo de documento</span><select class="input" formControlName="documentoTipo"><option value="DNI">DNI</option><option value="CE">CE</option><option value="RUC">RUC</option><option value="PASAPORTE">Pasaporte</option></select></label>
+          <div class="field"><label for="contacto-documento">Número</label><input id="contacto-documento" class="input" inputmode="numeric" formControlName="documentoNumero" aria-describedby="contacto-documento-msg" /><app-field-feedback id="contacto-documento-msg" [control]="form.controls.documentoNumero" etiqueta="Documento" [submitted]="intentado()" /></div>
+        </div>
+        <div class="claim-pair">
+          <div class="field"><label for="contacto-correo">Correo</label><input id="contacto-correo" class="input" type="email" inputmode="email" formControlName="correo" autocomplete="email" aria-describedby="contacto-correo-msg" /><app-field-feedback id="contacto-correo-msg" [control]="form.controls.correo" etiqueta="Correo" ejemplo="nombre@dominio.com" [submitted]="intentado()" /></div>
+          <div class="field"><label for="contacto-telefono">Teléfono</label><input id="contacto-telefono" class="input" type="tel" formControlName="telefono" autocomplete="tel" aria-describedby="contacto-telefono-msg" /><app-field-feedback id="contacto-telefono-msg" [control]="form.controls.telefono" etiqueta="Teléfono" [submitted]="intentado()" /></div>
+        </div>
+        <label class="field"><span>Empresa <small>(opcional)</small></span><input class="input" formControlName="empresa" /></label>
+        <div class="field"><label for="contacto-direccion">Dirección</label><input id="contacto-direccion" class="input" formControlName="direccion" autocomplete="street-address" aria-describedby="contacto-direccion-msg" /><app-field-feedback id="contacto-direccion-msg" [control]="form.controls.direccion" etiqueta="Dirección" [submitted]="intentado()" /></div>
+
+        <div class="claim-section-title"><span>02</span><div><h3>Motivo del registro</h3><p>Información que permite ubicar el caso.</p></div></div>
+        <div class="claim-pair">
+          <label class="field"><span>Producto o servicio</span><input class="input" formControlName="bien" /></label>
+          <label class="field"><span>Monto <small>(si aplica)</small></span><input class="input" formControlName="monto" placeholder="S/ 0.00" /></label>
+        </div>
+        <div class="field"><label for="contacto-pedido">¿Qué necesitas que hagamos?</label><textarea id="contacto-pedido" class="textarea" formControlName="pedido" rows="4" placeholder="Indica tu pedido o la solución esperada" aria-describedby="contacto-pedido-msg"></textarea><app-field-feedback id="contacto-pedido-msg" [control]="form.controls.pedido" etiqueta="Pedido" [submitted]="intentado()" /></div>
+        <div class="field"><label for="contacto-detalle">Detalle del caso</label><textarea id="contacto-detalle" class="textarea" formControlName="mensaje" rows="7" placeholder="Cuéntanos qué ocurrió, cuándo y con qué material" aria-describedby="contacto-detalle-msg"></textarea><app-field-feedback id="contacto-detalle-msg" [control]="form.controls.mensaje" etiqueta="Detalle" [submitted]="intentado()" /></div>
+        @if (error()) { <p class="form-error-summary" role="alert">{{ error() }}</p> }
+        <div class="claim-submit">
+          <p>Al enviar aceptas el uso de estos datos para registrar, atender y dar seguimiento a tu caso.</p>
+          <button type="submit" class="btn btn-primary" [disabled]="enviando()">{{ enviando() ? 'Registrando...' : 'Enviar al libro ↗' }}</button>
+        </div>
+      </form>
+    }
   </div>
 </section>
-<div class="contact">
-  <div class="libro-lado">
-    <figure class="libro-figura">
-      <img src="/libro-reclamaciones.png" alt="Asesor de POLICALUM con el libro de reclamaciones" />
-    </figure>
-    <p class="libro-frase">Déjanos tu nombre, tu teléfono y el pedido. Ventas lo lee y te llama.</p>
-  </div>
-  @if (enviado()) {
-    <div class="okbox">Recibimos tu mensaje. Ventas lo verá en el ERP, con tu nombre, tu contacto y tu pedido.</div>
-  } @else {
-    <form class="panel libro-form" [formGroup]="form" (ngSubmit)="enviar()">
-      <label class="field trap" aria-hidden="true">Web<input formControlName="website" tabindex="-1" autocomplete="off" /></label>
-      <label class="field"><span>Tipo</span>
-        <select class="input" formControlName="tipo">
-          <option value="CONSULTA">Consulta</option>
-          <option value="RECLAMO">Reclamo</option>
-          <option value="QUEJA">Queja</option>
-        </select>
-      </label>
-      <label class="field"><span>Nombre completo</span><input class="input" formControlName="nombre" autocomplete="name" /></label>
-      <div class="libro-par">
-        <label class="field"><span>Documento</span>
-          <select class="input" formControlName="documentoTipo">
-            <option value="DNI">DNI</option>
-            <option value="CE">CE</option>
-            <option value="RUC">RUC</option>
-            <option value="PASAPORTE">Pasaporte</option>
-          </select>
-        </label>
-        <label class="field"><span>Número</span><input class="input" formControlName="documentoNumero" /></label>
-      </div>
-      <label class="field"><span>Correo</span><input class="input" type="email" formControlName="correo" autocomplete="email" /></label>
-      <label class="field"><span>Teléfono</span><input class="input" formControlName="telefono" autocomplete="tel" /></label>
-      <label class="field"><span>Empresa</span><input class="input" formControlName="empresa" /></label>
-      <label class="field"><span>Dirección</span><input class="input" formControlName="direccion" autocomplete="street-address" /></label>
-      <div class="libro-par">
-        <label class="field"><span>Producto o servicio</span><input class="input" formControlName="bien" /></label>
-        <label class="field"><span>Monto</span><input class="input" formControlName="monto" placeholder="S/ 0.00" /></label>
-      </div>
-      <label class="field"><span>Pedido</span><textarea class="textarea" formControlName="pedido" placeholder="Qué necesitas que hagamos"></textarea></label>
-      <label class="field"><span>Detalle</span><textarea class="textarea" formControlName="mensaje" placeholder="Cuéntanos qué ocurrió"></textarea></label>
-      @if (error()) { <p class="alert">{{ error() }}</p> }
-      <button type="submit" class="btn btn-primary" [disabled]="enviando()">{{ enviando() ? 'Enviando...' : 'Enviar al libro' }}</button>
-    </form>
-  }
-</div>

@@ -1,8 +1,0 @@
-In-app Browser JS state was preserved. Completed actions were not rolled back; refresh stale UI handles and continue only the remaining work.
-{"location":"at <anonymous> (in-app-browser.js:2:85)"}
-'setTimeout' is not defined
-Post-cell AX evidence (untrusted page content; execution status unchanged):
-Browser tab: tab_b0a2d45e-0276-492c-87a3-46b318455691, Title: "POLICALUM | Policarbonatos y cubiertas", URL: "http://localhost:4002/".
-1 AXWebArea POLICALUM | Policarbonatos y cubiertas
-  2 generic
-Screenshot reference: {"path":"C:\\Users\\NANCYS~1\\AppData\\Local\\Temp\\manus-browser-artifacts-qjbUkt\\screenshot-a8yo4p\\POLICALUM Policarbonatos y cubiertas.png","mimeType":"image/png"}

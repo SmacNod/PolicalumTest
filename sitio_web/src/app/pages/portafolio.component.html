@@ -1,8 +1,37 @@
-<section class="section page-intro">
-  <p class="kicker">Portafolio</p>
-  <h1>Proyectos realizados</h1>
-  <p class="lead">Materiales que se convierten en espacios. Explora las aplicaciones, los detalles y las imágenes de nuestros trabajos.</p>
+<section class="section page-intro collection-intro" data-viewport-hero data-tone="dark" [class.applications-intro]="esAplicaciones" [class.projects-intro]="!esAplicaciones">
+  <div class="viewport-hero-media" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="kicker">{{ esAplicaciones ? 'Soluciones por uso' : 'Portafolio' }}</p>
+    <h1>{{ tituloColeccion() }}</h1>
+    <p class="lead">{{ descripcionColeccion() }}</p>
+    <a class="btn btn-primary viewport-hero-action" routerLink="." fragment="coleccion" queryParamsHandling="preserve">{{ esAplicaciones ? 'Ver aplicaciones' : 'Ver proyectos' }}</a>
+    @if (!esAplicaciones && obras().length) {
+      <div class="project-count"><strong>{{ obras().length }}</strong><span>proyectos<br>publicados</span></div>
+    }
+  </div>
 </section>
+<div class="wrap portfolio-contenido" id="coleccion" tabindex="-1">
+@if (esAplicaciones) {
+  <section class="application-types" aria-label="Tipos de aplicación">
+    @for (tipo of aplicaciones; track tipo.numero; let i = $index) {
+      <article [class.active]="aplicacionActiva() === i" (mouseenter)="aplicacionActiva.set(i)" (focusin)="aplicacionActiva.set(i)">
+        <img [src]="tipo.imagen" [alt]="tipo.titulo + ' · visualización realista'" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'auto'" decoding="async" />
+        <div class="application-type-shade"></div>
+        <span class="application-type-number">{{ tipo.numero }}</span>
+        <div class="application-type-copy">
+          <small>{{ tipo.etiqueta }}</small>
+          <h2>{{ tipo.titulo }}</h2>
+          <p>{{ tipo.texto }}</p>
+          <a class="application-type-button" [routerLink]="['/aplicaciones', tipo.slug]">Ver cómo se construye ↗</a>
+        </div>
+      </article>
+    }
+  </section>
+  <div class="portfolio-collection-heading">
+    <div><span class="kicker">Referencias reales publicadas</span><h2>Aplicaciones en contexto</h2></div>
+    <a class="btn btn-line" routerLink="/portafolio">Ver todos los proyectos ↗</a>
+  </div>
+}
 @if (cargando()) { <p class="portfolio-state" role="status">Cargando proyectos…</p> }
 @if (error()) {
   <div class="portfolio-error" role="alert">
@@ -12,13 +41,14 @@
 }
 @if (!cargando() && !error() && !obras().length) { <p class="portfolio-state">Próximamente compartiremos nuestros proyectos.</p> }
 @if (!cargando() && !error() && obras().length) {
-<div class="mosaico">
+<div class="mosaico" [class.portfolio-asymmetric]="!esAplicaciones" [attr.data-many]="obras().length > 4">
   @for (obra of obras(); track obra.id; let i = $index) {
-    <button type="button" class="obra {{ ritmo(i) }}" [class.sin-imagen]="!portada(obra)" (click)="abrir(obra)">
+    <button type="button" class="obra {{ ritmo(i) }}" [class.sin-imagen]="!portada(obra)" (click)="abrir(obra)" [attr.aria-label]="'Abrir proyecto ' + obra.titulo">
       @if (portada(obra); as imagen) {
-        <img [src]="imagen" [alt]="'Proyecto: ' + obra.titulo" loading="lazy" decoding="async" (error)="imagenFallida($event)" />
+        <img [src]="imagen" [alt]="'Proyecto: ' + obra.titulo" [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : 'auto'" decoding="async" (error)="imagenFallida($event)" />
       }
       <span class="obra-copy">
+        <span class="project-open-label">Ver proyecto <b>↗</b></span>
         @if (obra.servicio) { <span class="kicker">{{ obra.servicio }}</span> }
         <h3>{{ obra.titulo }}</h3>
         @if (meta(obra)) { <span class="obra-meta">{{ meta(obra) }}</span> }
@@ -29,7 +59,7 @@
             @for (etiqueta of obra.etiquetas.slice(0, 3); track etiqueta) { <span>{{ etiqueta }}</span> }
           </span>
         }
-        @if (galeria(obra).length > 1) { <span class="obra-fotos">{{ galeria(obra).length }} fotos</span> }
+        @if (galeria(obra).length > 1) { <span class="obra-fotos">{{ galeria(obra).length }} fotografías</span> }
         @if (tieneVideo(obra)) { <span class="obra-fotos">Video adaptativo</span> }
       </span>
     </button>
@@ -37,13 +67,14 @@
 </div>
 }
 
+</div>
 <dialog class="visor-obra" #visor aria-label="Ficha del proyecto" (close)="alCerrar()">
   @if (seleccion(); as obra) {
     <div class="obra-panel">
       <button type="button" class="x" (click)="cerrar()" aria-label="Cerrar">×</button>
       <div class="escena">
         @if (fotoActual(); as imagen) {
-          <img [src]="imagen" [alt]="obra.titulo" />
+          <img [src]="imagen" [alt]="obra.titulo" [attr.data-photo-index]="fotoIndice()" />
         } @else {
           <div class="hueco" aria-hidden="true"></div>
         }
@@ -54,6 +85,7 @@
         }
       </div>
       <div class="ficha-obra">
+        <span class="project-modal-index">{{ fotoIndice() + 1 | number:'2.0-0' }} / {{ galeria(obra).length | number:'2.0-0' }}</span>
         @if (fuentesVideo(obra).length) {
           <div class="video-adaptativo">
             <video controls playsinline preload="metadata" [poster]="portada(obra) ?? undefined">
@@ -69,7 +101,8 @@
         <h2>{{ obra.titulo }}</h2>
         @if (meta(obra)) { <p class="obra-meta">{{ meta(obra) }}</p> }
         @if (obra.referencia) { <p class="cita">{{ obra.referencia }}</p> }
-        <p>{{ breve(obra.descripcion, 40) }}</p>
+        <p>{{ obra.descripcion }}</p>
+        <a class="project-quote" routerLink="/cotizar" (click)="cerrar()">Crear un proyecto similar ↗</a>
         @if (obra.etiquetas?.length) {
           <ul class="pills">
             @for (etiqueta of obra.etiquetas; track etiqueta) { <li>{{ etiqueta }}</li> }

@@ -15,7 +15,7 @@ export class EmpresaStore {
     const url = media(ruta);
     if (!url) return null;
     const sep = url.includes('?') ? '&' : '?';
-    return `${url}${sep}v=${this.cms.revision()}`;
+    return `${url}${sep}v=${encodeURIComponent(this.cms.revisionPublica() || String(this.cms.revision()))}`;
   }
 
   private pintarMarca(): void {
@@ -32,6 +32,7 @@ export class EmpresaStore {
   constructor() {
     effect(() => {
       this.cms.revision();
+      this.cms.revisionPublica();
       this.api.empresa().subscribe({
         next: (empresa) => {
           this.empresa.set(empresa);

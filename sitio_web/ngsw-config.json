@@ -29,5 +29,49 @@
         ]
       }
     }
-  ]
+  ],
+  "dataGroups": [
+    {
+      "name": "cms-publico",
+      "urls": [
+        "*/api/v1/public/cms",
+        "*/api/v1/public/empresa",
+        "*/api/v1/public/sedes"
+      ],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 20,
+        "maxAge": "1h",
+        "timeout": "3s"
+      }
+    },
+    {
+      "name": "catalogo-publico",
+      "urls": [
+        "*/api/v1/public/catalogo/**",
+        "*/api/v1/public/servicios",
+        "*/api/v1/public/portafolio"
+      ],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxSize": 80,
+        "maxAge": "6h",
+        "timeout": "4s"
+      }
+    },
+    {
+      "name": "medios-publicos",
+      "urls": [
+        "*/api/v1/public/archivos/**",
+        "*/api/v1/public/medios/**",
+        "*/uploads/**"
+      ],
+      "cacheConfig": {
+        "strategy": "performance",
+        "maxSize": 120,
+        "maxAge": "7d"
+      }
+    }
+  ],
+  "navigationRequestStrategy": "freshness"
 }
