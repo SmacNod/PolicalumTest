@@ -1193,8 +1193,8 @@ Las rutas de carrito, checkout, cotizar, reclamaciones y seguimiento usan
 clienteGuard. Confirmar la ruta en el archivo fuente si se hacen cambios.
 
 Mapa por capas:
-- src/app/layout/: shell compartido, header, navegación, footer y componentes
-  persistentes según composición actual.
+- src/app/app.html: shell compartido con header, navegación, footer y accesos
+  persistentes. Las piezas reutilizables viven en components/ y shared/.
 - src/app/pages/: vistas de ruta y piezas visuales específicas.
 - src/app/shared/: componentes reutilizables.
 - src/app/core/: estado transversal, tema, motion, guardas y acceso a servicios.
@@ -1224,11 +1224,13 @@ Actualizaciones visuales registradas:
   AUDITORIA-INTEGRAL.md.
 
 Prototipo visual autónomo:
-- prototipos/mvp-sitio.html recorre 29 rutas representativas, ofrece navegación,
-  catálogo, detalle, acciones de lista, tema, menú móvil y footer de rutas.
-- Usa contenido conceptual y datos ilustrativos. No conecta CMS, ERP, stock,
-  cálculo de obra, pagos o servicios comerciales. No copiar datos de maqueta al
-  catálogo publicado.
+- prototipos/mvp-sitio.html refleja el DOM de cada pantalla abierta en Angular.
+  El índice reúne rutas, aplicaciones, fichas del catálogo local y estados
+  capturados en día y noche. Usa catálogo y sesión de prueba.
+- El hero de Inicio conserva la foto arquitectónica de extremo a extremo, las
+  capas y el degradado, el título y botones a la izquierda, y el panel de
+  atención con cifras a la derecha. Un punto de bronce acompaña la etiqueta
+  superior. El movimiento se documenta en la sección de animaciones.
 
 Control de mantenimiento:
 - Mantener este inventario y resumenPolicalum.txt sincronizados con cambios de ruta,
@@ -1236,3 +1238,232 @@ Control de mantenimiento:
 - No retirar información comercial ni funcionalidad al documentar o pulir UI.
 - Antes de declarar contraste/responsive completo, ejecutar pruebas sobre las
   vistas afectadas y registrar el alcance real, incluyendo lo que no se probó.
+
+ANEXO DE VISTAS RENDERIZADAS
+============================
+
+Inventario generado a partir del DOM visible en el entorno local de prueba.
+Prototipo HTML con los estilos y recursos de las propias vistas.
+
+/  |  POLICALUM | Policarbonatos y cubiertas
+Encabezados y secciones visibles — Luz, estructura y precisión. · Una solución completa, pieza por pieza. · Policarbonato alveolar · Policarbonato sólido · Aluminios y perfiles · Accesorios · Stock, medidas y precio. · Policarbonato alveolar 6 mm · Perfil H de aluminio · Arandela de neopreno · Una misma materia, muchas formas de habitar. · Estructura de soporte · Luz que transforma · Conectar con el exterior · Diseño con propósito · La precisión se nota · Tu proyecto empieza con una medida clara. · Define lo que necesitas. Nosotros conectamos el resto.
+Composición y piezas renderizadas — section / hero.home-premium-hero / Luz, estructura y precisión. · aside / hero-live-card · section / capability-marquee · section / section.materials-section.home-materials / Una solución completa, pieza por pieza. · article / product-card.erp-product-card / Policarbonato alveolar 6 mm · article / product-card.erp-product-card / Policarbonato sólido · article / product-card.erp-product-card / Perfil H de aluminio · article / product-card.erp-product-card / Arandela de neopreno · section / section.app-section.home-applications / Una misma materia, muchas formas de habitar. · section / section.project-panorama / Luz que transforma · article / panorama-card / Luz que transforma · article / panorama-card / Conectar con el exterior · article / panorama-card / Diseño con propósito · article / panorama-card / La precisión se nota · section / section.quote-section.home-quote / Tu proyecto empieza con una medida clara. · aside / quote-aside / Tu proyecto empieza con una medida clara.
+Controles, etiquetas y columnas visibles — 01 Estructura de soporte La base que define estabilidad y geometría. · 02 Plancha de policarbonato La superficie que deja pasar la luz y protege. · 03 Perfiles de unión y cierre Las piezas que ordenan el sistema. · 04 Fijaciones y terminación El detalle final para terminar con precisión. · ← · →
+
+/proceso  |  Cómo se construye | POLICALUM
+Encabezados y secciones visibles — Cómo se construye una cubierta · Etapas del montaje · 01 Estructura de soporte · 02 Planchas de policarbonato · 03 Perfiles de unión y cierre · 04 Fijaciones y terminación
+Composición y piezas renderizadas — section / proceso-hero / Cómo se construye una cubierta · section / proceso-etapas / Etapas del montaje
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/materiales  |  Materiales | POLICALUM
+Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · aside / filtros · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Categorías 5 · Mostrar · Ofertas · Destacados · Se vende por corte · Solo con stock · Últimas unidades · Tipo 4 · Todos · Accesorio · Alveolar · Perfil · Sólido · Material · Presentación · Color · Espesor · Modelo · Medida · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+
+/calculadora  |  Calculadora de cobertura | POLICALUM
+Encabezados y secciones visibles — Medidas que se entienden. · Diseña tu cobertura · COLOR VISUAL · Corte con una decisión visual. · Dimensión · Orientación · Material · Selección
+Composición y piezas renderizadas — section / calculator-intro.mvp-page-hero / Medidas que se entienden. · section / calculator-workbench / Diseña tu cobertura · article / calculator-panel / Diseña tu cobertura · form / ng-untouched.ng-pristine.ng-valid / COLOR VISUAL · article / calculator-visual · section / calculator-explanation / Corte con una decisión visual. · article / Dimensión · article / Orientación · article / Material · article / Selección
+Controles, etiquetas y columnas visibles — MATERIAL · Policarbonato alveolar 6 mm Policarbonato sólido 4 mm Policarbonato sólido 6 mm bronce · ANCHO DEL ÁREA · LARGO DEL ÁREA · CANTIDAD DE ÁREAS · Visualizar cristal · Visualizar bronce · Visualizar opal · Visualizar azul · Calcular cobertura
+
+/aplicaciones  |  Aplicaciones | POLICALUM
+Encabezados y secciones visibles — Aplicaciones posibles · Cubiertas y terrazas · Fachadas y cierres · Iluminación natural · Protección industrial · Aplicaciones en contexto
+Composición y piezas renderizadas — section / section.page-intro.collection-intro / Aplicaciones posibles · section / application-types / Cubiertas y terrazas · article / active / Cubiertas y terrazas · article / Fachadas y cierres · article / Iluminación natural · article / Protección industrial
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/catalogo  |  Catálogo | POLICALUM
+Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · aside / filtros · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Categorías 5 · Mostrar · Ofertas · Destacados · Se vende por corte · Solo con stock · Últimas unidades · Tipo 4 · Todos · Accesorio · Alveolar · Perfil · Sólido · Material · Presentación · Color · Espesor · Modelo · Medida · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+
+/carrito  |  Carrito | POLICALUM
+Encabezados y secciones visibles — Tu proyecto empieza aquí. · Materiales en espera. · Tu selección toma forma.
+Composición y piezas renderizadas — section / cart-hero / Tu proyecto empieza aquí. · section / cart-filled-layout / Materiales en espera. · article / panel.line · aside / cart-summary / Tu selección toma forma.
+Controles, etiquetas y columnas visibles — CANTIDAD · Cantidad de Policarbonato alveolar 6 mm · Quitar producto · Comprar por WhatsApp
+
+/checkout  |  Checkout seguro | POLICALUM
+Encabezados y secciones visibles — De tu selección a un pedido validado. · Datos de la operación
+Composición y piezas renderizadas — section / mvp-page-hero / De tu selección a un pedido validado. · section / section.checkout-content / Datos de la operación · form / quote-form.ng-untouched.ng-pristine / Datos de la operación
+Controles, etiquetas y columnas visibles — Sede · Sede Principal Las Quintanas · Tipo de documento · DNI RUC CE PASAPORTE · Documento · Continuar al entrega
+
+/cotizar  |  Cotización | POLICALUM
+Encabezados y secciones visibles — Demos forma a tu proyecto. · Cuéntanos qué quieres construir. · Datos de la cotización
+Composición y piezas renderizadas — section / mvp-page-hero / Demos forma a tu proyecto. · section / section.quote-section / Cuéntanos qué quieres construir. · aside / quote-aside / Cuéntanos qué quieres construir. · form / ng-untouched.ng-pristine.ng-invalid / Datos de la cotización
+Controles, etiquetas y columnas visibles — 2 Revisión · Web · Documento · Razón social · Correo · Teléfono · Distrito de Trujillo · Elige el distrito Trujillo · Qué necesitas · Calcular cotización
+
+/servicios  |  Servicios | POLICALUM
+Encabezados y secciones visibles — Cada detalle, a tu medida. · Una visión clara. Soluciones conectadas. · De la idea a la entrega. · Corte a medida · Despacho local
+Composición y piezas renderizadas — section / services-hero / Cada detalle, a tu medida. · section / service-numbers-section / Una visión clara. Soluciones conectadas. · section / section.services-section / De la idea a la entrega. · article / service-premium-card.active / Corte a medida · article / service-premium-card / Despacho local
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/portafolio  |  Proyectos | POLICALUM
+Encabezados y secciones visibles — Proyectos realizados
+Composición y piezas renderizadas — section / section.page-intro.collection-intro / Proyectos realizados
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/contacto  |  Contacto y sedes | POLICALUM
+Encabezados y secciones visibles — Atención desde Trujillo. · Nuestras sedes. · Sede Principal · Las Quintanas · Respuestas para decidir mejor. · Tu próximo espacio empieza aquí. · ¿Qué necesitas?
+Composición y piezas renderizadas — section / contact-hero / Atención desde Trujillo. · section / section.branch-section / Nuestras sedes. · article / branch-feature / Sede Principal · article / branch-feature.reverse / Las Quintanas · section / section.faq-section / Respuestas para decidir mejor. · section / section.quote-section / Tu próximo espacio empieza aquí. · aside / quote-aside / Tu próximo espacio empieza aquí.
+Controles, etiquetas y columnas visibles — ¿Puedo comprar una plancha por fracciones? + · ¿Puedo solicitar corte a medida? + · ¿Qué necesito para instalar una cubierta? + · ¿Realizan envíos fuera de Trujillo? + · ¿Los precios y el stock son reales? +
+
+/privacidad  |  Política de privacidad | POLICALUM
+Encabezados y secciones visibles — Privacidad explicada con claridad. · Datos que usamos · Cómo los usamos · Protección y acceso · Conservación · Tus decisiones · ¿Necesitas aclarar algo?
+Composición y piezas renderizadas — section / legal-document.section / Datos que usamos · aside / legal-index · article / legal-copy / Datos que usamos · section / legal-clause / Datos que usamos · section / legal-clause / Cómo los usamos · section / legal-clause / Protección y acceso · section / legal-clause / Conservación · section / legal-clause / Tus decisiones
+Controles, etiquetas y columnas visibles — Lectura compacta · 01 Datos que usamos · 02 Cómo los usamos · 03 Protección y acceso · 04 Conservación · 05 Tus decisiones
+
+/terminos  |  Términos y condiciones | POLICALUM
+Encabezados y secciones visibles — Condiciones sin letra pequeña. · Información del catálogo · Cotizaciones · Stock y reservas · Entrega y medidas · Uso del sitio · ¿Necesitas aclarar algo?
+Composición y piezas renderizadas — section / legal-document.section / Información del catálogo · aside / legal-index · article / legal-copy / Información del catálogo · section / legal-clause / Información del catálogo · section / legal-clause / Cotizaciones · section / legal-clause / Stock y reservas · section / legal-clause / Entrega y medidas · section / legal-clause / Uso del sitio
+Controles, etiquetas y columnas visibles — Lectura compacta · 01 Información del catálogo · 02 Cotizaciones · 03 Stock y reservas · 04 Entrega y medidas · 05 Uso del sitio
+
+/envios  |  Envíos y cambios | POLICALUM
+Encabezados y secciones visibles — Envíos y cambios · Coordinación de entrega · Disponibilidad · Revisión de producto · Hablemos de tu entrega.
+Composición y piezas renderizadas — section / editorial-policy-content / Coordinación de entrega · article / editorial-policy-item / Coordinación de entrega · article / editorial-policy-item / Disponibilidad · article / editorial-policy-item / Revisión de producto · aside / editorial-policy-contact / Hablemos de tu entrega.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/reclamaciones  |  Libro de reclamaciones | POLICALUM
+Encabezados y secciones visibles — Tu voz también mejora el sistema. · El detalle ayuda a responder mejor. · Persona o empresa · Motivo del registro
+Composición y piezas renderizadas — section / claim-hero / Tu voz también mejora el sistema. · section / claim-layout.section / El detalle ayuda a responder mejor. · aside / claim-guide / El detalle ayuda a responder mejor. · form / claim-form.ng-untouched.ng-pristine / Persona o empresa
+Controles, etiquetas y columnas visibles — Web · Consulta Necesito orientación o información. · Reclamo Reporto una situación sobre un producto o servicio. · Queja Deseo reportar una disconformidad con la atención. · Nombre completo · Tipo de documento DNI CE RUC Pasaporte · DNI CE RUC Pasaporte · Número · Correo · Teléfono · Empresa (opcional) · Dirección · Producto o servicio · Monto (si aplica) · S/ 0.00 · ¿Qué necesitas que hagamos? · Detalle del caso · Enviar al libro ↗
+
+/nosotros  |  Nosotros | POLICALUM
+Encabezados y secciones visibles — Construir mejor empieza por una mejor decisión. · Una idea que empezó escuchando · Mejorar cómo construimos · Desde Trujillo, hacia todo el Perú · Diseño, claridad y precisión. · Orientación útil · Material correcto · Operación trazable · POLICALUM, de cerca. · Espesor que protege · Color y transparencia · Encuentros precisos · Encuéntranos · Una operación en Trujillo. Una visión de alcance nacional.
+Composición y piezas renderizadas — section / about-hero / Construir mejor empieza por una mejor decisión. · section / about-statement.section · section / about-story / Una idea que empezó escuchando · article / about-chapter / Una idea que empezó escuchando · article / about-chapter.reverse / Mejorar cómo construimos · article / about-chapter / Desde Trujillo, hacia todo el Perú · section / about-values.section / Diseño, claridad y precisión. · article / Orientación útil · article / Material correcto · article / Operación trazable · section / about-reels.section / POLICALUM, de cerca. · article / story-reel / Espesor que protege · article / story-reel / Color y transparencia · article / story-reel / Encuentros precisos · article / story-reel / Encuéntranos · section / about-contact.section / Una operación en Trujillo. Una visión de alcance nacional.
+Controles, etiquetas y columnas visibles — Ver reel · ▶
+
+/blog  |  Blog y noticias | POLICALUM
+Encabezados y secciones visibles — Blog y obras · Ideas y proyectos · Todavía no hay proyectos publicados.
+Composición y piezas renderizadas — section / journal-content.section / Ideas y proyectos
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/garantia  |  Garantía | POLICALUM
+Encabezados y secciones visibles — Garantía de fábrica · Alcance de revisión · Datos para evaluar el caso · Resolución · Comparte los datos de tu caso.
+Composición y piezas renderizadas — section / editorial-policy-content / Alcance de revisión · article / editorial-policy-item / Alcance de revisión · article / editorial-policy-item / Datos para evaluar el caso · article / editorial-policy-item / Resolución · aside / editorial-policy-contact / Comparte los datos de tu caso.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/faq  |  Preguntas frecuentes | POLICALUM
+Encabezados y secciones visibles — Respuestas claras. Decisiones mejor hechas. · Antes de preguntar. · Conversemos sobre tu caso específico.
+Composición y piezas renderizadas — section / faq-hero / Respuestas claras. Decisiones mejor hechas. · section / faq-directory.section / Antes de preguntar. · aside / Antes de preguntar. · article / faq-answer-card.open · article / faq-answer-card · section / faq-contact.section / Conversemos sobre tu caso específico.
+Controles, etiquetas y columnas visibles — BUSCAR UNA RESPUESTA · Ej.: fracciones, stock, envío... · Todas · Compra · Materiales · Instalación · Envíos · Sistema · Proyecto · 01 COMPRA ¿El precio de la ficha es el precio final? + · 02 COMPRA ¿Agregar al carrito aparta el stock? + · 03 COMPRA ¿Puedo cotizar sin pagar en línea? + · 04 COMPRA ¿Cómo recupero mi selección si cierro la página? + · 05 MATERIALES ¿Qué diferencia hay entre policarbonato alveolar y compacto? + · 06 MATERIALES ¿Cómo elijo el espesor de una plancha? + · 07 MATERIALES ¿Puedo comprar una plancha por fracciones? + · 08 MATERIALES ¿Puedo solicitar corte a medida? + · 09 INSTALACIÓN ¿Qué necesito para instalar una cubierta? + · 10 INSTALACIÓN ¿La plancha se puede perforar de cualquier forma? + · 11 INSTALACIÓN ¿Cómo evito filtraciones o condensación? + · 12 ENVÍOS ¿Realizan envíos fuera de Trujillo? + · 13 ENVÍOS ¿Qué ocurre si mi producto llega dañado? + · 14 SISTEMA ¿Los precios y el stock están conectados al ERP? + · 15 SISTEMA ¿Qué pasa si el sitio no carga el catálogo? + · 16 SISTEMA ¿Cómo actualizo mi sesión o mis datos de contacto? + · 17 PROYECTO ¿Puedo cotizar con una medida aproximada? + · 18 PROYECTO ¿Puedo usar una aplicación como referencia para mi obra? +
+
+/cookies  |  Política de cookies | POLICALUM
+Encabezados y secciones visibles — Política de cookies · Almacenamiento esencial · Tu consentimiento · Estado del documento · Tu navegación queda en tus manos.
+Composición y piezas renderizadas — section / editorial-policy-content / Almacenamiento esencial · article / editorial-policy-item / Almacenamiento esencial · article / editorial-policy-item / Tu consentimiento · article / editorial-policy-item.editorial-policy-note / Estado del documento · aside / editorial-policy-contact / Tu navegación queda en tus manos.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/seguridad  |  Política de seguridad | POLICALUM
+Encabezados y secciones visibles — Seguridad de pagos y cuentas · Datos de pago · Acceso y notificaciones · Estado del documento · ¿Tienes una consulta sobre tu cuenta?
+Composición y piezas renderizadas — section / editorial-policy-content / Datos de pago · article / editorial-policy-item / Datos de pago · article / editorial-policy-item / Acceso y notificaciones · article / editorial-policy-item.editorial-policy-note / Estado del documento · aside / editorial-policy-contact / ¿Tienes una consulta sobre tu cuenta?
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/cambios  |  Cambios y devoluciones | POLICALUM
+Encabezados y secciones visibles — Cambios, devoluciones y garantía · Material a medida · Registro de incidencia · Verificación · Estado del documento · Comparte el detalle de tu solicitud.
+Composición y piezas renderizadas — section / editorial-policy-content / Material a medida · article / editorial-policy-item / Material a medida · article / editorial-policy-item / Registro de incidencia · article / editorial-policy-item / Verificación · article / editorial-policy-item.editorial-policy-note / Estado del documento · aside / editorial-policy-contact / Comparte el detalle de tu solicitud.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/seguimiento  |  Seguimiento de pedido | POLICALUM
+Encabezados y secciones visibles — Tu pedido, paso a paso.
+Composición y piezas renderizadas — section / mvp-page-hero / Tu pedido, paso a paso. · section / section
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/cuenta  |  Mi cuenta | POLICALUM
+Encabezados y secciones visibles — Tu proyecto, siempre a la vista. · Ingresa a tu cuenta
+Composición y piezas renderizadas — section / account-page.account-auth-page / Tu proyecto, siempre a la vista. · aside / auth-visual / Tu proyecto, siempre a la vista. · form / ng-untouched.ng-pristine.ng-invalid
+Controles, etiquetas y columnas visibles — Ingresar · Crear cuenta · Correo · Contraseña · Recuperar contraseña · Mostrar · Ingresar a mi cuenta
+
+/500  |  Servicio no disponible | POLICALUM
+Encabezados y secciones visibles — El servicio está tomando un descanso.
+Composición y piezas renderizadas — article / empty-state / El servicio está tomando un descanso.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/catalogo/mock-sol-04  |  Policarbonato sólido 4 mm | POLICALUM
+Encabezados y secciones visibles — Policarbonato sólido · Configura tu producto · Modelo · Color · Espesor · Medida · Especificaciones técnicas · También te puede interesar · Policarbonato alveolar 6 mm · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — article / product.product-detail.section / Policarbonato sólido · section / product-config / Configura tu producto · form / buy.ng-untouched.ng-pristine · section / product-information.section / Especificaciones técnicas · section / section.product-related-section / También te puede interesar · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Ver foto 1 · Ver foto 2 · Compacto · Difusor · Cristal · Bronce · Cantidad · Agregar al carrito
+
+/catalogo/mock-sol-06  |  Policarbonato sólido 6 mm bronce | POLICALUM
+Encabezados y secciones visibles — Policarbonato sólido · Configura tu producto · Modelo · Color · Espesor · Medida · Especificaciones técnicas · También te puede interesar · Policarbonato alveolar 6 mm · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — article / product.product-detail.section / Policarbonato sólido · section / product-config / Configura tu producto · form / buy.ng-untouched.ng-pristine · section / product-information.section / Especificaciones técnicas · section / section.product-related-section / También te puede interesar · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Compacto · Difusor · Bronce · Cristal · Cantidad · Agregar al carrito
+
+/catalogo/mock-sol-opal  |  Policarbonato sólido 4 mm opal | POLICALUM
+Encabezados y secciones visibles — Policarbonato sólido · Configura tu producto · Modelo · Color · Espesor · Medida · Especificaciones técnicas · También te puede interesar · Policarbonato alveolar 6 mm · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — article / product.product-detail.section / Policarbonato sólido · section / product-config / Configura tu producto · form / buy.ng-untouched.ng-pristine · section / product-information.section / Especificaciones técnicas · section / section.product-related-section / También te puede interesar · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Difusor · Compacto · Cantidad · Producto no disponible
+
+/catalogo/mock-alv-06  |  Policarbonato alveolar 6 mm | POLICALUM
+Encabezados y secciones visibles — Policarbonato alveolar 6 mm · Especificaciones técnicas · También te puede interesar · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — article / product.product-detail.section / Policarbonato alveolar 6 mm · form / buy.ng-untouched.ng-pristine · section / product-information.section / Especificaciones técnicas · section / section.product-related-section / También te puede interesar · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Selecciona el corte Fracción 1 m² · Fracción 1 m² · Cantidad · Agregar al carrito
+
+/catalogo/mock-per-h  |  Perfil H de aluminio | POLICALUM
+Encabezados y secciones visibles — Perfil H de aluminio · Especificaciones técnicas · También te puede interesar · Policarbonato alveolar 6 mm · Policarbonato sólido · Arandela de neopreno
+Composición y piezas renderizadas — article / product.product-detail.section / Perfil H de aluminio · form / buy.ng-untouched.ng-pristine · section / product-information.section / Especificaciones técnicas · section / section.product-related-section / También te puede interesar · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Selecciona el corte Corte a medida · Corte a medida · Cantidad · Agregar al carrito
+
+/catalogo/mock-neo  |  Arandela de neopreno | POLICALUM
+Encabezados y secciones visibles — Arandela de neopreno · Especificaciones técnicas · También te puede interesar · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio
+Composición y piezas renderizadas — article / product.product-detail.section / Arandela de neopreno · form / buy.ng-untouched.ng-pristine · section / product-information.section / Especificaciones técnicas · section / section.product-related-section / También te puede interesar · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio
+Controles, etiquetas y columnas visibles — Cantidad · Agregar al carrito
+
+/aplicaciones/cubiertas  |  Cómo se construye | POLICALUM
+Encabezados y secciones visibles — Cubiertas y terrazas · El sistema se entiende de afuera hacia adentro. · Levantamiento y geometría · Estructura de soporte · Plancha y transmisión de luz · Encuentros y protección final · Componentes del sistema · La idea está clara. Ahora define el material.
+Composición y piezas renderizadas — section / application-detail-hero / Cubiertas y terrazas · section / application-detail-intro.section / El sistema se entiende de afuera hacia adentro. · section / application-build / Levantamiento y geometría · article / Levantamiento y geometría · article / Estructura de soporte · article / Plancha y transmisión de luz · article / Encuentros y protección final · section / application-components.section / Componentes del sistema · section / application-next.section / La idea está clara. Ahora define el material.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/aplicaciones/cierres  |  Cómo se construye | POLICALUM
+Encabezados y secciones visibles — Fachadas y cierres · El sistema se entiende de afuera hacia adentro. · Definición del paño · Anclajes perimetrales · Montaje modular · Terminaciones · Componentes del sistema · La idea está clara. Ahora define el material.
+Composición y piezas renderizadas — section / application-detail-hero / Fachadas y cierres · section / application-detail-intro.section / El sistema se entiende de afuera hacia adentro. · section / application-build / Definición del paño · article / Definición del paño · article / Anclajes perimetrales · article / Montaje modular · article / Terminaciones · section / application-components.section / Componentes del sistema · section / application-next.section / La idea está clara. Ahora define el material.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/aplicaciones/iluminacion  |  Cómo se construye | POLICALUM
+Encabezados y secciones visibles — Iluminación natural · El sistema se entiende de afuera hacia adentro. · Lectura del ambiente · Selección óptica · Espesor y resistencia · Control de sellos · Componentes del sistema · La idea está clara. Ahora define el material.
+Composición y piezas renderizadas — section / application-detail-hero / Iluminación natural · section / application-detail-intro.section / El sistema se entiende de afuera hacia adentro. · section / application-build / Lectura del ambiente · article / Lectura del ambiente · article / Selección óptica · article / Espesor y resistencia · article / Control de sellos · section / application-components.section / Componentes del sistema · section / application-next.section / La idea está clara. Ahora define el material.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/aplicaciones/industrial  |  Cómo se construye | POLICALUM
+Encabezados y secciones visibles — Protección industrial · El sistema se entiende de afuera hacia adentro. · Identificación del riesgo · Sistema modular · Material de protección · Acceso y mantenimiento · Componentes del sistema · La idea está clara. Ahora define el material.
+Composición y piezas renderizadas — section / application-detail-hero / Protección industrial · section / application-detail-intro.section / El sistema se entiende de afuera hacia adentro. · section / application-build / Identificación del riesgo · article / Identificación del riesgo · article / Sistema modular · article / Material de protección · article / Acceso y mantenimiento · section / application-components.section / Componentes del sistema · section / application-next.section / La idea está clara. Ahora define el material.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/404  |  Página no encontrada | POLICALUM
+Encabezados y secciones visibles — Esta medida no encaja con la ruta.
+Composición y piezas renderizadas — article / empty-state / Esta medida no encaja con la ruta.
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/cuenta-activa  |  Mi cuenta | POLICALUM
+Encabezados y secciones visibles — Todo tu proyecto, en un solo lugar. · Cliente Demostración
+Composición y piezas renderizadas — section / account-page / Todo tu proyecto, en un solo lugar. · aside / account-session-visual / Todo tu proyecto, en un solo lugar. · article / account-session-card / Cliente Demostración
+Controles, etiquetas y columnas visibles — Cerrar sesión
+
+/materiales-filtros  |  Materiales | POLICALUM
+Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · dialog / filtros.catalog-filter-dialog · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · × · Categorías 5 · Mostrar · Ofertas · Destacados · Se vende por corte · Solo con stock · Últimas unidades · Tipo 4 · Todos · Accesorio · Alveolar · Perfil · Sólido · Material · Presentación · Color · Espesor · Modelo · Medida · Ver 4 resultados · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+
+/checkout-entrega  |  Checkout seguro | POLICALUM
+Encabezados y secciones visibles — De tu selección a un pedido validado. · Entrega
+Composición y piezas renderizadas — section / mvp-page-hero / De tu selección a un pedido validado. · section / section.checkout-content / Entrega · form / quote-form.ng-dirty.ng-valid / Entrega
+Controles, etiquetas y columnas visibles — Modalidad · Recojo en sede Despacho a domicilio Agencia · Observaciones · Anterior · Continuar al pago
+
+/checkout-pago  |  Checkout seguro | POLICALUM
+Encabezados y secciones visibles — De tu selección a un pedido validado. · Pago completo por Izipay
+Composición y piezas renderizadas — section / mvp-page-hero / De tu selección a un pedido validado. · section / section.checkout-content / Pago completo por Izipay · form / quote-form.ng-valid.ng-dirty · article / quote-form / Pago completo por Izipay
+Controles, etiquetas y columnas visibles — Validar precio, stock y crear pedido · Volver a entrega
+
+/proceso-3d  |  Cómo se construye | POLICALUM
+Encabezados y secciones visibles — Cómo se construye una cubierta · Capas de la cubierta · Etapas del montaje · 01 Estructura de soporte · 02 Planchas de policarbonato · 03 Perfiles de unión y cierre · 04 Fijaciones y terminación
+Composición y piezas renderizadas — section / proceso-hero / Cómo se construye una cubierta · section / proceso-modelo / Capas de la cubierta · section / proceso-etapas / Etapas del montaje
+Controles, etiquetas y columnas visibles — Ocultar modelo 3D · 1. Estructura de soporte · 2. Planchas de policarbonato · 3. Perfiles de unión y cierre · 4. Fijaciones y terminación · Separar capas · Día · Cálida · Noche
+
+/materiales-movil  |  Materiales | POLICALUM
+Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+
+/catalogo-movil  |  Catálogo | POLICALUM
+Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+
+Variantes capturadas: 88
+Rutas o estados sin captura: ninguno en el manifiesto

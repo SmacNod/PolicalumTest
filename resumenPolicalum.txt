@@ -1,5 +1,5 @@
 MAPA DE REFERENCIA POLICALUM
-Actualizado: 20/12/2026
+Actualizado: 21/12/2026
 
 OBJETIVO
 Este archivo es el índice rápido para continuar el trabajo. Leerlo primero y abrir
@@ -20,19 +20,19 @@ ERP — ACCESO RÁPIDO
 - Temas/tokens: revisar styles.css, estilos del layout y estilos propios del módulo.
 - Catálogo de 38 carpetas de módulo y descripción visual: frontend.txt, sección
   “Inventario verificado”.
-- Prototipo: prototipos/mvp-erp.html. Es una maqueta navegable con datos ilustrativos,
-  no representa lecturas ni transacciones reales del ERP.
+- Réplica: prototipos/mvp-erp.html. Contiene pantallas renderizadas con las
+  sesiones de prueba de administración y operación.
 
 SITIO WEB — ACCESO RÁPIDO
 - Rutas: sitio_web/src/app/app.routes.ts
-- Layout/shared: sitio_web/src/app/layout/ y sitio_web/src/app/shared/
+- Shell: sitio_web/src/app/app.html. Piezas compartidas en components/ y shared/.
 - Vistas: sitio_web/src/app/pages/
 - Estilos globales y movimiento: sitio_web/src/mvp.css y sitio_web/src/app/core/
 - Tokens de marca y modos: buscar variables --material-* y atributos data-tema.
 - PWA: configuración del service worker en sitio_web/ngsw-config.json y angular.json.
 - Inventario completo, componentes, rutas, estados y pruebas: sitio_web.txt.
-- Prototipo: prototipos/mvp-sitio.html. Es una propuesta navegable con contenido
-  demostrativo. No consulta CMS, inventario ni ERP.
+- Réplica: prototipos/mvp-sitio.html. Captura el diseño real con el catálogo
+  y las sesiones de demostración del entorno de desarrollo.
 
 IDENTIDAD VISUAL ACTUAL
 - Marca: azul corporativo, azul profundo, blanco y neutros industriales.
@@ -48,20 +48,33 @@ CAMBIOS VISUALES RECIENTES
 - sitio_web: filtros de materiales en drawer superpuesto móvil, héroes/parallax
   adaptables, contenidos de proceso y aplicaciones; estados claros/oscuros en
   checkout, seguimiento, blog y páginas informativas.
-- sitio_web: foco de bronce reforzado en etiquetas, separadores y acentos, conservando
-  superficies y texto con contraste verificable.
+- sitio_web: bronce en las etiquetas, separadores, acentos y en el punto luminoso
+  del encabezado de Inicio. Usa el token de bronce sobre fondos oscuros.
 - sitio_web: nuevas pruebas visuales secundarias; reporte en
   sitio_web/AUDITORIA-INTEGRAL.md.
-- ERP: los inventarios de módulos y componentes están descritos en frontend.txt.
-  El prototipo MVP resume su shell e inventario navegable, sin cambiar funciones.
+- ERP: frontend.txt describe shell, componentes y módulos, con un anexo de
+  encabezados, bloques y controles observados por pantalla.
 
-PROTOTIPOS MVP
+RÉPLICAS HTML Y ACTUALIZACIÓN
+- Cobertura del inventario exportado: 44 vistas y estados del sitio y 94 del ERP,
+  cada uno en claro y oscuro. Incluye las fichas de los reportes del ERP,
+  pestañas internas y los datos de catálogo disponibles en desarrollo.
 - prototipos/mvp-sitio.html: home, catálogo, detalle, filtros, cotización, checkout,
   servicios, proyectos, proceso, calculadora, información y contacto.
 - prototipos/mvp-erp.html: dashboard, ventas, clientes, catálogo, stock, compras,
   finanzas, RRHH, reportes, web, configuración y otros módulos.
-- Ambos incluyen navegación interactiva, tema claro/oscuro, diseño responsive y
-  notas de oportunidad. Las cifras y filas son explícitamente ilustrativas.
+- Abrir los HTML directamente. El índice permite recorrer las capturas por ruta
+  y cambiar de tema. Se conservan el DOM, los estilos y los recursos visuales
+  integrados de la aplicación. Las páginas se capturan con datos de prueba.
+- Las réplicas son visuales. La escena 3D de Construcción se conserva como
+  imagen de la vista renderizada. La reproducción de vídeo, las operaciones
+  y las animaciones se consultan en sus proyectos Angular.
+- Para regenerar, iniciar frontend en el puerto 4320 y sitio_web en el 4331,
+  ambos con configuración development. Ejecutar desde la raíz
+  node prototipos/exportar.mjs erp y node prototipos/exportar.mjs sitio.
+  Los anexos de frontend.txt y sitio_web.txt se actualizan junto con cada HTML.
+- Si se añade una subruta dinámica o un estado visual relevante, incorporarlo al
+  manifiesto de capturas y documentar su recorrido en el inventario respectivo.
 
 VALIDACIÓN RECIENTE SITIO WEB
 - Pruebas e2e completas antes de los acentos finales: 104/104.

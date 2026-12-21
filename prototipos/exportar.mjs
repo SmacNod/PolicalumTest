@@ -1,0 +1,290 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = (path) => readFile(resolve(root, path), 'utf8');
+const require = createRequire(new URL('../sitio_web/package.json', import.meta.url));
+const { chromium } = require('playwright');
+const ts = require('typescript');
+const erp = process.argv.includes('erp');
+const project = erp ? 'frontend' : 'sitio_web';
+const name = erp ? 'erp' : 'sitio';
+const origin = 'http://127.0.0.1:' + (erp ? 4320 : 4331);
+const routePaths = (source) => [...source.matchAll(/path:\s*'([^']*)'/g)].map((match) => match[1]);
+const routeSource = await read(project + '/src/app/app.routes.ts');
+let views;
+let auth;
+
+if (erp) {
+  delete process.env.E2E_REAL_BACKEND;
+  const testRequire = createRequire(new URL('../frontend/package.json', import.meta.url));
+  auth = { exports: {} };
+  const helper = await read('frontend/e2e/helpers/auth.ts');
+  const compiled = ts.transpileModule(helper, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
+  new Function('exports', 'require', compiled.outputText)(auth.exports, testRequire);
+  const modules = await read('frontend/src/app/module.routes.ts');
+  const reports = await read('frontend/src/app/features/reportes/data-access/report-catalog.ts');
+  views = [
+    ...routePaths(modules).map(path => ({ path: '/' + path })),
+    ...routePaths(routeSource).filter(path => /^(login|continuidad|elegir-sede|asistente|asistencias|cuenta\/perfil|ventas\/pos|error\/)/.test(path)).map(path => ({ path: '/' + path, guest: ['login', 'continuidad'].includes(path) })),
+    ...[...reports.matchAll(/\{ id: '([^']+)', name:/g)].map(match => ({ path: '/modules/reportes/' + match[1] })),
+    { path: '/inicio', id: '/inicio-operativo', role: 'ROLE_MULTIFUNCIONAL' },
+  ];
+} else {
+  const products = await read('sitio_web/src/app/core/portal.mock.ts');
+  const applications = await read('sitio_web/src/app/pages/aplicacion.component.ts');
+  views = [
+    ...routePaths(routeSource).filter(path => !path.includes(':') && path !== '**').map(path => ({ path: '/' + path, guest: path === 'cuenta' })),
+    ...[...new Set([...products.matchAll(/\bid: '(mock-(?:(?:alv|sol|per|acc)-[^']+|neo))'/g)].map(match => match[1]))].map(id => ({ path: '/catalogo/' + id })),
+    ...[...applications.matchAll(/slug: '([^']+)'/g)].map(match => ({ path: '/aplicaciones/' + match[1] })),
+    { path: '/404' }, { path: '/cuenta', id: '/cuenta-activa' },
+    { path: '/materiales', id: '/materiales-movil', action: 'compact' },
+    { path: '/catalogo', id: '/catalogo-movil', action: 'compact' },
+    { path: '/materiales', id: '/materiales-filtros', action: 'filters' },
+    { path: '/checkout', id: '/checkout-entrega', action: 'delivery' },
+    { path: '/checkout', id: '/checkout-pago', action: 'payment' },
+    { path: '/proceso', id: '/proceso-3d', action: 'model' },
+  ];
+}
+
+const only = process.argv.find(argument => argument.startsWith('--view='))?.slice(7).split(',');
+if (only) views = views.filter(view => only.includes(view.id || view.path));
+if (!views.length) throw Error('No hay vistas para exportar');
+const previous = only ? JSON.parse((await read('prototipos/mvp-' + name + '.html'))
+  .split('type="application/json">')[1].split('</script>')[0]) : null;
+const assets = previous?.assets ?? {};
+const missing = new Set();
+const resourceJobs = new Map();
+const mime = {
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.ico': 'image/x-icon',
+  '.gif': 'image/gif', '.mp4': 'video/mp4',
+};
+const absoluteAsset = /(?:https?:\/\/127\.0\.0\.1:\d+)?\/(?:fonts|images|icons|marca|mascota|videos|media|assets)\/[^"'\s<>,)]+|\/(?:libro-reclamaciones\.png|mascota-policalum\.svg|favicon\.svg)/g;
+async function rememberAsset(raw) {
+  const url = new URL(raw, origin);
+  if (url.origin !== origin) return;
+  const path = decodeURIComponent(url.pathname);
+  if (resourceJobs.has(path)) return resourceJobs.get(path);
+  const type = mime[extname(path)];
+  if (!type || type === 'video/mp4') return;
+  const job = (async () => {
+    const publicRoot = resolve(root, project, 'public');
+    const file = resolve(publicRoot, '.' + path);
+    if (!file.startsWith(publicRoot + sep)) return;
+    let bytes;
+    try { bytes = await readFile(file); }
+    catch {
+      const response = await fetch(url);
+      if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
+        missing.add(path);
+        return;
+      }
+      bytes = Buffer.from(await response.arrayBuffer());
+    }
+    assets[path] = 'data:' + type + ';base64,' + bytes.toString('base64');
+  })();
+  resourceJobs.set(path, job);
+  return job;
+}
+
+async function session(context, theme, guest, role) {
+  const page = await context.newPage();
+  if (erp) {
+    await auth.exports.mockBackend(page);
+    if (!guest) await auth.exports.loginAs(page, role);
+    await page.addInitScript(value => localStorage.setItem('erp-theme', value), theme);
+  } else {
+    await page.addInitScript(value => localStorage.setItem('policalum-tema', value), theme);
+    if (!guest) {
+      await page.goto(origin + '/cuenta');
+      await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+      const fields = {
+        nombre: 'Cliente', apellidos: 'Demostración', email: 'cliente@example.test',
+        password: 'Clave1234', 'confirm-password': 'Clave1234', telefono: '999999999',
+      };
+      for (const [field, value] of Object.entries(fields)) await page.locator('#alta-' + field).fill(value);
+      await page.getByRole('button', { name: 'Crear cuenta', exact: true }).last().click();
+      await page.getByText('Sesión activa').waitFor();
+      await page.evaluate(() => localStorage.setItem('policalum-carrito', JSON.stringify([{
+        productoId: 'mock-alv-06', nombre: 'Policarbonato alveolar 6 mm',
+        precio: 189, cantidad: 1, unidad: 'plancha',
+      }])));
+    }
+  }
+  return page;
+}
+
+async function readView(page, view) {
+  if (['filters', 'compact'].includes(view.action)) await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: view.action === 'model' ? 'no-preference' : 'reduce' });
+  await page.goto(origin + view.path);
+  await page.waitForLoadState('domcontentloaded');
+  const actual = new URL(page.url()).pathname;
+  if (actual !== view.path && view.path !== '/continuidad') throw Error('Redirigió a ' + actual);
+  if (view.action === 'filters') {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('.mobile-filter-actions button').first().click();
+  }
+  if (['delivery', 'payment'].includes(view.action)) {
+    await page.locator('#checkout-documento').fill('12345678');
+    await page.getByRole('button', { name: /Continuar al entrega/i }).click();
+    if (view.action === 'payment') await page.getByRole('button', { name: /Continuar al pago/i }).click();
+  }
+  if (view.action === 'model') {
+    await page.getByRole('button', { name: 'Explorar modelo 3D' }).click();
+    await page.locator('#proceso-canvas').waitFor();
+    await page.locator('.proceso-carga').waitFor({ state: 'hidden' });
+    const image = await page.locator('#proceso-canvas').screenshot({ type: 'png', timeout: 20000, animations: 'disabled' });
+    return readDom(page, 'data:image/png;base64,' + image.toString('base64'));
+  }
+  await page.locator('main, h1, app-root').first().waitFor({ state: 'attached' });
+  await page.waitForTimeout(240);
+  return readDom(page);
+}
+
+function readDom(page, modelImage) {
+  return page.evaluate((modelImage) => {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('script, link, base, meta[http-equiv], iframe').forEach(el => el.remove());
+    clone.querySelectorAll('video').forEach(el => {
+      el.removeAttribute('src');
+      el.removeAttribute('autoplay');
+      el.querySelectorAll('source').forEach(source => source.remove());
+    });
+    const liveCanvases = [...document.querySelectorAll('canvas')];
+    clone.querySelectorAll('canvas').forEach((canvas, index) => {
+      try {
+        const image = document.createElement('img');
+        image.src = canvas.id === 'proceso-canvas' && modelImage
+          ? modelImage : liveCanvases[index].toDataURL('image/webp');
+        image.className = canvas.className;
+        image.style.cssText = canvas.style.cssText;
+        image.width = canvas.width;
+        image.height = canvas.height;
+        canvas.replaceWith(image);
+      } catch { /* A canvas can require a live WebGL context. */ }
+    });
+    for (const [index, input] of [...document.querySelectorAll('input')].entries()) {
+      const output = clone.querySelectorAll('input')[index];
+      if (input.type !== 'password') output.setAttribute('value', input.value);
+      output.toggleAttribute('checked', input.checked);
+    }
+    clone.querySelectorAll('select').forEach((select, index) => {
+      const selected = document.querySelectorAll('select')[index].selectedIndex;
+      [...select.options].forEach((option, position) => option.toggleAttribute('selected', position === selected));
+    });
+    const css = [...document.styleSheets].flatMap(sheet => {
+      try {
+        return [[...sheet.cssRules].map(rule => rule.cssText).join('\n')];
+      } catch { return []; }
+    });
+    clone.querySelectorAll('style').forEach(el => el.remove());
+    const main = document.querySelector('main') || document.body;
+    const visible = (element) => element.getClientRects().length > 0;
+    const labels = selector => [...new Set([...main.querySelectorAll(selector)]
+      .filter(visible).map(el => (el.innerText || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 140)).filter(Boolean))];
+    const blocks = [...main.querySelectorAll('section, article, aside, form, table, dialog[open]')].filter(visible)
+      .map(el => [el.localName, [...el.classList].slice(0, 3).join('.'), el.querySelector('h1,h2,h3,legend,caption')?.innerText?.trim().replace(/\s+/g, ' ')].filter(Boolean).join(' / '));
+    return {
+      title: document.title, html: clone.outerHTML.replace(/<!--[\s\S]*?-->/g, ''), css,
+      headings: labels('h1,h2,h3,h4,legend'), controls: labels('button, label, summary, th, input, select'),
+      blocks: [...new Set(blocks)], theme: document.documentElement.getAttribute('data-tema') || document.documentElement.getAttribute('data-theme'),
+    };
+  }, modelImage);
+}
+
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+const styles = previous?.styles ?? [];
+const entries = previous?.entries.filter(entry => !only.includes(entry.id)) ?? [];
+const issues = [];
+const themes = erp ? ['light', 'dark'] : ['dia', 'noche'];
+function saveSnapshot(snapshot, view, theme) {
+  const { css, ...entry } = snapshot;
+  entry.styles = css.map(sheet => {
+    if (!styles.includes(sheet)) styles.push(sheet);
+    return styles.indexOf(sheet);
+  });
+  entry.id = view.id || view.path;
+  entry.path = view.path;
+  entry.tab = view.tab;
+  entry.mode = theme;
+  entries.push(entry);
+  for (const raw of (entry.html + css.join('\n')).match(absoluteAsset) || []) rememberAsset(raw);
+}
+
+try {
+  for (const theme of themes) {
+    const contexts = [];
+    const pages = new Map();
+    for (const view of views) {
+      const role = view.role ?? 'ROLE_ADMIN';
+      const group = view.guest ? 'guest' : role;
+      try {
+        if (!pages.has(group)) {
+          const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+          contexts.push(context);
+          await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+          pages.set(group, await session(context, theme, view.guest, role));
+        }
+        const page = pages.get(group);
+        page.setDefaultTimeout(4500);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const snapshot = await readView(page, view);
+        saveSnapshot(snapshot, view, theme);
+        if (erp && ['/ventas/pos','/modules/finanzas','/modules/rrhh','/modules/configuracion','/modules/gestor-web'].includes(view.path)) {
+          const tabs = await page.getByRole('tab').allTextContents();
+          for (const [position, label] of tabs.entries()) {
+            const tab = page.getByRole('tab').nth(position);
+            if (await tab.getAttribute('aria-selected') === 'true') continue;
+            await tab.click();
+            await page.waitForTimeout(180);
+            const tabView = { ...view, id: view.path + '/vista-' + (position + 1), tab: label.trim() };
+            saveSnapshot(await readDom(page), tabView, theme);
+          }
+        }
+      } catch (error) {
+        issues.push((view.id || view.path) + ' / ' + theme + ' ' + error.message.split('\n')[0]);
+      }
+    }
+    console.log(project, theme, entries.length, 'capturas acumuladas');
+    await Promise.all(contexts.map(context => context.close()));
+  }
+  await Promise.all(resourceJobs.values());
+} finally {
+  await browser.close();
+}
+
+const data = JSON.stringify({ entries, styles, assets }).replace(/</g, '\\u003c');
+const pageTitle = erp ? 'Policalum ERP' : 'Policalum sitio web';
+const viewer = await read('prototipos/visor.js');
+const output = `<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${pageTitle}</title>
+<style>body{margin:0;font:1rem system-ui;color:#122a3c}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}nav{position:fixed;z-index:1;right:0;bottom:0;padding:.2rem;background:#fff;border:1px solid #9d6a50}nav[open]{top:0;max-width:min(30rem,95vw);overflow:auto;padding:1rem}details{max-height:65vh;overflow:auto}summary,button{cursor:pointer}a{display:block;padding:.3rem;color:#075078}</style>
+<iframe title="${pageTitle}" sandbox="allow-same-origin allow-forms"></iframe>
+<nav aria-label="Índice de la réplica"><details><summary>Índice de vistas</summary><p>Capturas de la aplicación local con datos de prueba.</p><button type="button" id="theme">Cambiar tema</button><div id="routes"></div></details></nav>
+<script id="data" type="application/json">${data}</script><script>${viewer}</script></html>`;
+if (only ? entries.filter(entry => only.includes(entry.id)).length !== views.length * themes.length : entries.length < views.length) {
+  throw Error('Captura incompleta: ' + issues.join(' | '));
+}
+await writeFile(resolve(root, 'prototipos/mvp-' + name + '.html'), output);
+const description = entries.filter(entry => entry.mode === themes[0]).map(entry => [
+  entry.id + '  |  ' + entry.title,
+  'Encabezados y secciones visibles — ' + (entry.headings.join(' · ') || 'Sin encabezado visible.'),
+  'Composición y piezas renderizadas — ' + (entry.blocks.join(' · ') || 'Consultar la captura de la ruta.'),
+  'Controles, etiquetas y columnas visibles — ' + (entry.controls.join(' · ') || 'Sin controles en el área principal.'),
+].join('\n'));
+const docPath = project + '.txt';
+const marker = 'ANEXO DE VISTAS RENDERIZADAS';
+const prior = (await read(docPath)).split('\n' + marker)[0].trimEnd();
+await writeFile(resolve(root, docPath), prior + '\n\n' + marker + '\n============================\n\n'
+  + 'Inventario generado a partir del DOM visible en el entorno local de prueba.\n'
+  + 'Prototipo HTML con los estilos y recursos de las propias vistas.\n\n'
+  + description.join('\n\n') + '\n\n'
+  + 'Variantes capturadas: ' + entries.length + '\n'
+  + 'Rutas o estados sin captura: ' + (issues.join(' | ') || 'ninguno en el manifiesto') + '\n');
+console.log({ project, entries: entries.length, assets: Object.keys(assets).length, issues, missing: [...missing] });

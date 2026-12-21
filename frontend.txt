@@ -1976,7 +1976,8 @@ Fuentes principales revisadas:
 Rutas y arquitectura verificadas contra el código actual:
 - Rutas raíz y autenticación: frontend/src/app/app.routes.ts.
 - Rutas de módulos y permisos ADMIN/OPERACION: frontend/src/app/module.routes.ts.
-- Módulos lazy-loaded: 33 entradas bajo modules/, además de inicio y notificaciones.
+- Rutas bajo modules/, incluida Notificaciones. Inicio y las pantallas de
+  acceso, continuidad, sede, POS y perfil tienen sus propias entradas.
 - Las carpetas de features incluyen almacenes, asistente, auditoria,
   catalogo-fracciones, categorias, clientes, compras, configuracion, continuidad,
   cotizaciones, cuentas-por-pagar, dashboard, despachos, devoluciones,
@@ -1997,12 +1998,490 @@ Dashboard, archivos observados:
   valores de ejemplo de prototipos como cifras reales.
 
 MVP de referencia:
-- prototipos/mvp-erp.html resume el shell y ofrece navegación visual a grupos de
-  módulos, filtros básicos, tabla de muestra, tema y menú móvil.
-- Prototipo autónomo y demostrativo. No altera módulos, permisos ni persistencia
-  del ERP. No sustituye las vistas reales.
+- prototipos/mvp-erp.html muestra las pantallas renderizadas por el ERP local
+  con la sesión de prueba. Incluye el shell real, ambos temas, los módulos y
+  las fichas de reportes. El índice abre las vistas sin arrancar el servidor.
 
 Decisiones y próximos cambios de documentación:
 - Cada nueva vista, subruta o átomo compartido se debe registrar aquí cuando cambie.
 - Para describir interacciones específicas, complementar con el componente fuente,
   su plantilla, hoja de estilos y pruebas. El archivo general no reemplaza el código.
+
+ANEXO DE VISTAS RENDERIZADAS
+============================
+
+Inventario generado a partir del DOM visible en el entorno local de prueba.
+Prototipo HTML con los estilos y recursos de las propias vistas.
+
+/inicio  |  Dashboard · POLICALUM ERP
+Encabezados y secciones visibles — Dashboard · Ventas por periodo · Productos más vendidos
+Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / pending-strip · section / dashboard-main-grid / Ventas por periodo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
+Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizar · Línea · Barras
+
+/modules/notificaciones  |  Notificaciones · POLICALUM ERP
+Encabezados y secciones visibles — Notificaciones
+Composición y piezas renderizadas — section / module-page / Notificaciones
+Controles, etiquetas y columnas visibles — Hoy 0 · Todas · Eliminadas · Pasadas · Eliminar visibles (0) · Marcar no leídas como leídas
+
+/modules/ventas  |  Ventas · POLICALUM ERP
+Encabezados y secciones visibles — Historial de ventas
+Composición y piezas renderizadas — section / module-page / Historial de ventas · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Registrar venta · Sede · Todas · Cliente · Todos · Estado · Todos Completada Anulada · Canal · Todos Local Online · Desde · Hasta · Filtrar · Limpiar · COMPROBANTE ↕ · CLIENTE · TIPO · CANAL · ESTADO · FECHA ↓ · TOTAL · ACCIONES
+
+/modules/preformas  |  Borradores POS · POLICALUM ERP
+Encabezados y secciones visibles — Borrador POS · No hay borradores POS
+Composición y piezas renderizadas — section / module-page / Borrador POS · section / borradores-seccion / No hay borradores POS
+Controles, etiquetas y columnas visibles — Nuevo borrador · Abiertas · Vencidas · Resumen · Crear borrador
+
+/modules/cotizaciones  |  Cotizaciones · POLICALUM ERP
+Encabezados y secciones visibles — Cotizaciones
+Composición y piezas renderizadas — section / module-page / Cotizaciones · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nueva cotización · Usar selección del asistente · Cotizaciones · Vencidas · Cliente · Todos · Sede · Todas · Estado · Todos Nuevo (web) Emitida Aceptada No comprada Rechazada Vencida Convertida · Desde · Hasta · Filtrar · Limpiar · CLIENTE · ORIGEN · ESTADO · VIGENCIA · CREADA ↕ · TOTAL · ACCIONES
+
+/modules/devoluciones  |  Devoluciones · POLICALUM ERP
+Encabezados y secciones visibles — Devoluciones
+Composición y piezas renderizadas — section / module-page / Devoluciones · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nueva devolución · Devoluciones · Resumen · Sede · Todas · Estado · Todos Pendiente Aprobada Rechazada · Desde · Hasta · Filtrar · Limpiar · CÓDIGO · VENTA · CLIENTE · SEDE · ESTADO · SOLICITUD ↕ · MONTO · ACCIONES
+
+/modules/reembolsos  |  Reembolsos · POLICALUM ERP
+Encabezados y secciones visibles — Reembolsos
+Composición y piezas renderizadas — section / module-page / Reembolsos · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nuevo reembolso · Sede · Todas · Estado · Todos Pendiente Procesado · Método · Todos Efectivo Yape Plin Tarjeta Transferencia · Desde · Hasta · Filtrar · Limpiar · DEVOLUCIÓN · CLIENTE · MÉTODO · ESTADO · REGISTRO ↕ · MONTO · ACCIONES
+
+/modules/turnos-caja  |  Caja · POLICALUM ERP
+Encabezados y secciones visibles — Caja · Abrir turno · Cerrar turno
+Composición y piezas renderizadas — section / module-page.caja-pagina / Caja · form / card.caja-tarjeta.ng-untouched / Abrir turno · form / card.caja-tarjeta.ng-untouched / Cerrar turno
+Controles, etiquetas y columnas visibles — Sede * · Seleccionar · Monto inicial * · Observaciones · Abrir caja · Identificador del turno * · Se completa al abrir la caja · Monto declarado * · Ver resumen · Cerrar caja
+
+/modules/clientes  |  Clientes · POLICALUM ERP
+Encabezados y secciones visibles — Clientes
+Composición y piezas renderizadas — section / module-page / Clientes · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Nuevo cliente · Buscar · Nombre o documento · Tipo de documento · Todos DNI RUC CE Pasaporte · Filtrar · Limpiar · NOMBRE ↑ · TIPO · DOCUMENTO · CELULAR · CORREO · ACTIVO · REGISTRO ↕ · ACCIONES
+
+/modules/mensajes-web  |  Mensajes web · POLICALUM ERP
+Encabezados y secciones visibles — Mensajes
+Composición y piezas renderizadas — section / module-page.wa-pagina / Mensajes · aside / wa-lista · section / wa-hilo.wa-espera
+Controles, etiquetas y columnas visibles — Buscar conversación · Todos · Nuevos · En espera · Cerradas · Archivados
+
+/modules/portafolio-web  |  Portafolio web · POLICALUM ERP
+Encabezados y secciones visibles — Portafolio web
+Composición y piezas renderizadas — section / module-page / Portafolio web · form / form-grid.ng-untouched.ng-pristine
+Controles, etiquetas y columnas visibles — Título * · Nombre del proyecto · Orden de presentación · 0 · Descripción del trabajo · Servicio realizado · Cubierta, cerramiento, nave · Lugar · Trujillo, almacén, distrito · Año · 2026 · Cliente · Nombre del cliente · Referencia que llama la atención · 180 m² de policarbonato alveolar de 6 mm · Etiquetas · Cubierta, alveolar, 6 mm, Trujillo · Video MP4 (fallback) · https://cdn.example.com/reel.mp4 · Manifiesto HLS (.m3u8) · https://cdn.example.com/reel/master.m3u8 · Manifiesto DASH (.mpd) · https://cdn.example.com/reel/manifest.mpd · Subir imagen · Agregar URL · Visible en el portal · Agregar proyecto
+
+/modules/gestor-web  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Nombre comercial · Razón social · RUC · Teléfono · Correo · Ubigeo · Dirección · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-2  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Antetítulo · Título · Texto de la portada · Imagen de portada · URL o medio publicado desde el CMS · Franja superior · Texto del pie · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-3  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web · Navegación principal · Grupos del footer
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid / Navegación principal
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Etiqueta CTA principal · Ruta CTA principal · Etiqueta CTA secundaria · Ruta CTA secundaria · Título SEO · Descripción SEO · Imagen para compartir · Etiqueta · Ruta · Orden · Visible · Quitar · Agregar enlace · Grupo · Quitar enlace · Quitar grupo · Agregar grupo · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-4  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Antetítulo · Título · Introducción · Resumen · Portada o póster · Se llena al subir la imagen · Video · Se llena al subir el video · Publicado · Quitar · Agregar pieza · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-5  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Abierto · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-6  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Correo de soporte · Facebook · Instagram · LinkedIn · YouTube · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-7  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Privacidad · Términos · Garantía · Preguntas frecuentes · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-8  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web · Colores del sitio · Día · Noche
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid / Colores del sitio · section / ng-untouched.ng-pristine.ng-valid / Día · section / ng-untouched.ng-pristine.ng-valid / Noche · aside / muestra
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Texto del aviso · Publicar el aviso · Foto del aviso · Restablecer colores de ahora · Acento · Fondo · Tarjetas · Texto · Texto suave · Ofertas · Franja superior · Guardar borrador · Publicar borrador
+
+/modules/gestor-web/vista-9  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid · section / panel.form-grid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Guardar borrador · Publicar borrador · Producto Selecciona un producto · Selecciona un producto · Largo efectivo (mm) · Ancho efectivo (mm) · Traslape (mm) · Merma adicional (%) · Orientaciones permitidas · LONGITUDINAL, TRANSVERSAL · Habilitar calculadora para este producto · Guardar regla de cobertura
+
+/modules/gestor-web/vista-10  |  Sitio web · POLICALUM ERP
+Encabezados y secciones visibles — Sitio web
+Composición y piezas renderizadas — section / stack / Sitio web · form / ng-untouched.ng-pristine.ng-valid
+Controles, etiquetas y columnas visibles — Datos principales · Portada y pie · Navegación, footer y SEO · Reels · Horario de atención · Redes y contacto · Textos legales · Aviso y color · Calculadora de cobertura · Ofertas y margen · Marcar ofertas de 90 días · Buscar · Nombre, código o categoría · Categoría Todas · Todas · Orden Más recientes Nombre Precio de venta Ganancia · Más recientes Nombre Precio de venta Ganancia · Días de vigencia · En oferta
+
+/modules/pedidos-web  |  POLICALUM ERP
+Encabezados y secciones visibles — Pedidos web
+Composición y piezas renderizadas — section / stack / Pedidos web · article
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/modules/productos  |  Productos · POLICALUM ERP
+Encabezados y secciones visibles — Productos · Catálogo de productos · Productos con bajo stock · Mermas registradas
+Composición y piezas renderizadas — section / module-page.catalogo / Productos · article / resumen-indicador · article / resumen-indicador.resumen-alertas · aside / catalogo-side / Productos con bajo stock · article / card / Productos con bajo stock · article / card / Mermas registradas · article / card.resumen
+Controles, etiquetas y columnas visibles — Búsqueda · Buscar por SKU, nombre o categoría… (F2) · Categoría · Todas · Sede · Todas las sedes · Almacén · Todos los almacenes · Con stock · Bajo stock · Sin stock · Exportar · CSV · Nuevo producto · Importar · Tarjetas · Tabla · Limpiar filtros
+
+/modules/servicios  |  Servicios · POLICALUM ERP
+Encabezados y secciones visibles — Servicios · Catálogo de servicios · Disponibles hoy · Marcaciones de hoy · Equipo del servicio
+Composición y piezas renderizadas — section / module-page.catalogo / Servicios · aside / catalogo-side / Disponibles hoy · article / card / Disponibles hoy · article / card / Marcaciones de hoy · article / card / Equipo del servicio · article / card.resumen
+Controles, etiquetas y columnas visibles — Búsqueda · Buscar por nombre o descripción… (F2) · Activos · Inactivos · Nuevo servicio · Plantilla Excel · Importar Excel/CSV · Limpiar filtros
+
+/modules/categorias  |  Categorías · POLICALUM ERP
+Encabezados y secciones visibles — Categorías
+Composición y piezas renderizadas — section / module-page / Categorías · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nueva categoría · Buscar · Nombre o slug · Estado · Todas Activas Inactivas · Filtrar · Limpiar · CATEGORÍA ↑ · SLUG · PADRE · ACTIVA · ACCIONES
+
+/modules/catalogo-fracciones  |  Catálogo de Fracciones · POLICALUM ERP
+Encabezados y secciones visibles — Catálogo de Fracciones · Productos · Configura la venta fraccionada
+Composición y piezas renderizadas — section / module-page.fracciones-page / Catálogo de Fracciones · aside / card.productos-panel / Productos
+Controles, etiquetas y columnas visibles — Buscar producto · Todos · Fraccionables · Sin fraccionar
+
+/modules/almacenes  |  Almacenes · POLICALUM ERP
+Encabezados y secciones visibles — Almacenes
+Composición y piezas renderizadas — section / module-page / Almacenes · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nuevo almacén · Buscar · Nombre · Sede · Todas · Estado · Todos Activos Inactivos · Filtrar · Limpiar · ALMACÉN ↑ · SEDE · DESCRIPCIÓN · ACTIVO · ACCIONES
+
+/modules/stock  |  Stock · POLICALUM ERP
+Encabezados y secciones visibles — Stock
+Composición y piezas renderizadas — section / module-page / Stock · article / card.stat-card · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Consolidado · Bajo mínimo · Ajustes · Transferencias · Transferir · Ajustar stock · Búsqueda · Nombre o SKU · Sede · Todas · Almacén · Todos · Producto · Filtrar · Limpiar · PRODUCTO · SKU · STOCK · MÍNIMO · ALERTAS · UNIDAD
+
+/modules/kardex  |  Kardex · POLICALUM ERP
+Encabezados y secciones visibles — Kardex
+Composición y piezas renderizadas — section / module-page / Kardex · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Exportar · Registrar movimiento · Movimientos · Saldos · Valorización · Mermas · Producto · Todos · Almacén · Sede · Todas · Referencia · Todas VENTA COMPRA AJUSTE MERMA TRANSFERENCIA DEVOLUCION · Desde · Hasta · Filtrar · Limpiar · FECHA · PRODUCTO · ALMACÉN · MOVIMIENTO · ORIGEN · PRESENTACIÓN · CANT. COMERCIAL · FACTOR · CANT. BASE · PRECIO COMPRA · PRECIO VENTA · MARGEN · SALDO
+
+/modules/despachos  |  Despachos · POLICALUM ERP
+Encabezados y secciones visibles — Despachos
+Composición y piezas renderizadas — section / module-page / Despachos · article / card.stat-card · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nuevo despacho · Sede · Todas · Estado · Todos Pendiente En camino Entregado Fallido · Repartidor · Todos · Desde · Hasta · Filtrar · Limpiar · SEGUIMIENTO · CLIENTE · VENTA · ESTADO · REPARTIDOR · PROGRAMADA · DIRECCIÓN · ACCIONES
+
+/modules/movilidades  |  Movilidades · POLICALUM ERP
+Encabezados y secciones visibles — Movilidades
+Composición y piezas renderizadas — section / module-page / Movilidades · article / card.stat-card · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nueva movilidad · Texto · Placa o conductor · Sede · Todas · Tipo · Todos MOTO AUTO CAMIONETA CAMION · Estado · Todos Activos Inactivos · Filtrar · Limpiar · PLACA ↕ · TIPO · MARCA · MODELO · CONDUCTOR · SEDE · ACTIVO · ACCIONES
+
+/modules/compras  |  Compras · POLICALUM ERP
+Encabezados y secciones visibles — Compras
+Composición y piezas renderizadas — section / module-page / Compras · article / card.stat-card · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Nueva compra · Proveedor · Todos · Sede · Todas · Estado · Todos Borrador Recibida Anulada · Desde · Hasta · Filtrar · Limpiar · ORDEN ↕ · PROVEEDOR · EMISIÓN ↓ · COMPRA · PAGO · TOTAL · ACCIONES
+
+/modules/proveedores  |  Proveedores · POLICALUM ERP
+Encabezados y secciones visibles — Proveedores
+Composición y piezas renderizadas — section / module-page / Proveedores · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nuevo proveedor · Buscar · Razón social o documento · Estado · Todos Activos Inactivos · Filtrar · Limpiar · RAZÓN SOCIAL ↑ · TIPO · DOCUMENTO · CELULAR · DÍAS CRÉDITO · ACTIVO · ACCIONES
+
+/modules/finanzas  |  Finanzas · POLICALUM ERP
+Encabezados y secciones visibles — Finanzas · Utilidad mensual
+Composición y piezas renderizadas — section / module-page / Finanzas · article / card.stat-card · article / card.card-body / Utilidad mensual · table / sr-only.bar-chart-table
+Controles, etiquetas y columnas visibles — Resumen · Gastos empresariales · Cuentas · Retiros de socios · Exportar · Sede · Consolidado · Desde · Hasta · Actualizar · PERÍODO · VALOR
+
+/modules/finanzas/vista-2  |  Finanzas · POLICALUM ERP
+Encabezados y secciones visibles — Gastos empresariales
+Composición y piezas renderizadas — section / module-page / Gastos empresariales · section / table-wrap.is-compact-sheet · table / table
+Controles, etiquetas y columnas visibles — Resumen · Gastos empresariales · Cuentas · Retiros de socios · Exportar · Registrar gasto · Sede · Consolidado · Desde · Hasta · Filtrar · FECHA · TIPO · DETALLE · SEDE · MONTO · ACCIONES
+
+/modules/finanzas/vista-3  |  Finanzas · POLICALUM ERP
+Encabezados y secciones visibles — Cuentas financieras
+Composición y piezas renderizadas — section / module-page / Cuentas financieras · section / table-wrap.is-compact-sheet · table / table
+Controles, etiquetas y columnas visibles — Resumen · Gastos empresariales · Cuentas · Retiros de socios · Exportar · Nueva cuenta · CUENTA · TIPO · ENTIDAD · SEDE · ÚLTIMO SALDO · ACTIVA · ACCIONES
+
+/modules/finanzas/vista-4  |  Finanzas · POLICALUM ERP
+Encabezados y secciones visibles — Retiros de socios
+Composición y piezas renderizadas — section / module-page / Retiros de socios · section / table-wrap.is-compact-sheet · table / table
+Controles, etiquetas y columnas visibles — Resumen · Gastos empresariales · Cuentas · Retiros de socios · Exportar · Registrar retiro · Sede · Todas · Estado · Todos Registrado Anulado · Origen · Todos Caja física Cuenta bancaria · Desde · Hasta · Filtrar · Limpiar · FECHA · SOCIO · ORIGEN · ESTADO · SEDE · MONTO · ACCIONES
+
+/modules/cuentas-por-pagar  |  Cuentas por pagar · POLICALUM ERP
+Encabezados y secciones visibles — Cuentas por pagar
+Composición y piezas renderizadas — section / module-page / Cuentas por pagar · article / card.stat-card · section / table-wrap.is-compact-sheet · table / table
+Controles, etiquetas y columnas visibles — Sede · Todas · Proveedor · Todos · Estado · Todos PENDIENTE PAGADO_PARCIAL PAGADO · Vencidas · Todas Solo vencidas · Filtrar · Limpiar · PROVEEDOR · ORDEN · VENCE · TOTAL · SALDO · ESTADO · VENCIDA · ACCIONES
+
+/modules/facturacion-electronica  |  Error del servidor · POLICALUM ERP
+Encabezados y secciones visibles — Algo no salió bien
+Composición y piezas renderizadas — section / error-card / Algo no salió bien
+Controles, etiquetas y columnas visibles — Reintentar
+
+/modules/rrhh  |  Recursos humanos · POLICALUM ERP
+Encabezados y secciones visibles — Recursos humanos
+Composición y piezas renderizadas — section / module-page / Recursos humanos · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Nuevo legajo · Legajos · Asistencias · Turnos · Nóminas · Comisiones · Mi régimen · Texto · Sede · Todas · Contrato · Todos Planilla Recibo CAS · Pensión · Todos ONP AFP Ninguno · Activo · Todos Sí No · Filtrar · Limpiar · EMPLEADO · CONTRATO · PENSIÓN · INGRESO · SUELDO · DÍA DE PAGA · % COMISIÓN · ACTIVO · ACCIONES
+
+/modules/rrhh/vista-2  |  Recursos humanos · POLICALUM ERP
+Encabezados y secciones visibles — Recursos humanos · Historial de marcaciones
+Composición y piezas renderizadas — section / module-page / Recursos humanos · section / bloque · article / card.stat-card · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Legajos · Asistencias · Turnos · Nóminas · Comisiones · Mi régimen · Asistieron hoy · Escanear QR · QR dinámico · Marcación manual · Fecha · Sede Todas las sedes · Todas las sedes · Recargar · Marcar a todos los que no entraron · Empleado · Todos · Desde · Hasta · Filtrar · Limpiar · EMPLEADO · MARCACIÓN · FECHA · DISPOSITIVO
+
+/modules/rrhh/vista-3  |  Recursos humanos · POLICALUM ERP
+Encabezados y secciones visibles — Recursos humanos
+Composición y piezas renderizadas — section / module-page / Recursos humanos · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Nuevo turno · Legajos · Asistencias · Turnos · Nóminas · Comisiones · Mi régimen · Sede · Todas · Empleado · Todos · Activo · Todos Sí No · Filtrar · Limpiar · EMPLEADO · TURNO · INICIO · FIN · SEDE · ACTIVO · ACCIONES
+
+/modules/rrhh/vista-4  |  Recursos humanos · POLICALUM ERP
+Encabezados y secciones visibles — Recursos humanos
+Composición y piezas renderizadas — section / module-page / Recursos humanos · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Generar · Legajos · Asistencias · Turnos · Nóminas · Comisiones · Mi régimen · Periodo · 2026-10 · Sede · Todas · Estado · Todos Pendiente Aprobada Pagada · Filtrar · Limpiar · PERIODO · EMPLEADO · ESTADO · NETO · ACCIONES
+
+/modules/rrhh/vista-5  |  Recursos humanos · POLICALUM ERP
+Encabezados y secciones visibles — Recursos humanos
+Composición y piezas renderizadas — section / module-page / Recursos humanos · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Calcular · Legajos · Asistencias · Turnos · Nóminas · Comisiones · Mi régimen · Periodo · 2026-10 · Sede · Todas · Estado · Todos Calculada Aprobada Liquidada · Filtrar · Limpiar · PERIODO · EMPLEADO · ESTADO · COMISIÓN · ACCIONES
+
+/modules/rrhh/vista-6  |  Recursos humanos · POLICALUM ERP
+Encabezados y secciones visibles — Recursos humanos · Mi régimen de ganancia · ¿Cuánto gana usted? · GANANCIA DE LA EMPRESA · MI GANANCIA PERSONAL · UTILIDAD DE LA EMPRESA TRAS SU REPARTO
+Composición y piezas renderizadas — section / module-page / Recursos humanos · section / panel-config / ¿Cuánto gana usted? · section / panel-bolsillos · article / bolsillo.empresa · article / bolsillo.personal · article / cruce
+Controles, etiquetas y columnas visibles — Exportar · Legajos · Asistencias · Turnos · Nóminas · Comisiones · Mi régimen · Periodo · Sueldo base S/ 0.00 / mes Se define en RRHH → Legajos. Aquí solo decide si lo cobra. · Comisión por mis ventas 0% sobre ventas netas El porcentaje vive en su legajo. Se liquida cuando aprueba las comisiones del mes. · Reparto de utilidad Desactivado · Guardar régimen · Descartar cambios
+
+/modules/reportes  |  Centro de Reportes · POLICALUM ERP
+Encabezados y secciones visibles — Reportes Gerenciales · Reporte de Ventas · Reporte de Productos Más Vendidos · Reporte de Productos Estrella · Reporte de Cotizaciones · Reporte de Devoluciones · Reporte de Reembolsos · Reporte de Clientes · Reporte de Rentabilidad · Reporte de Flujo Financiero · Reporte de Gastos Externos · Reporte de Cuentas por Pagar · Reporte de Caja y Arqueos · Reporte de Resultados Financieros · Reporte de Stock e Inventario · Reporte de Inventario Valorizado · Reporte de Kardex y Movimientos de Inventario · Reporte de Movimientos de Inventario · Reporte de Productos con Stock Bajo · Reporte de Rotación de Productos · Reporte de Despachos y Movilidades · Reporte de Compras · Reporte de Proveedores · Reporte de Recepciones y Costos Reales · Reporte de Personal · Reporte de Asistencias · Reporte de Auditoría del Sistema · Reporte de Actividad de Usuarios
+Composición y piezas renderizadas — section / module-page.report-catalog / Reportes Gerenciales · section / report-catalog-filters.card · article / card.report-card / Reporte de Ventas · article / card.report-card / Reporte de Productos Más Vendidos · article / card.report-card / Reporte de Productos Estrella · article / card.report-card / Reporte de Cotizaciones · article / card.report-card / Reporte de Devoluciones · article / card.report-card / Reporte de Reembolsos · article / card.report-card / Reporte de Clientes · article / card.report-card / Reporte de Rentabilidad · article / card.report-card / Reporte de Flujo Financiero · article / card.report-card / Reporte de Gastos Externos · article / card.report-card / Reporte de Cuentas por Pagar · article / card.report-card / Reporte de Caja y Arqueos · article / card.report-card / Reporte de Resultados Financieros · article / card.report-card / Reporte de Stock e Inventario · article / card.report-card / Reporte de Inventario Valorizado · article / card.report-card / Reporte de Kardex y Movimientos de Inventario · article / card.report-card / Reporte de Movimientos de Inventario · article / card.report-card / Reporte de Productos con Stock Bajo · article / card.report-card / Reporte de Rotación de Productos · article / card.report-card / Reporte de Despachos y Movilidades · article / card.report-card / Reporte de Compras · article / card.report-card / Reporte de Proveedores · article / card.report-card / Reporte de Recepciones y Costos Reales · article / card.report-card / Reporte de Personal · article / card.report-card / Reporte de Asistencias · article / card.report-card / Reporte de Auditoría del Sistema · article / card.report-card / Reporte de Actividad de Usuarios
+Controles, etiquetas y columnas visibles — Buscar reportes · Buscar reportes por nombre, descripción o área · Área Todas las áreas Área Comercial Área Financiera Área de Inventario y Logística Área de Abastecimiento Área de Talento Humano Área de Con · Todas las áreas Área Comercial Área Financiera Área de Inventario y Logística Área de Abastecimiento Área de Talento Humano Área de Control  · Solo favoritos (0) · Agregar a favoritos
+
+/modules/auditoria  |  Auditoría · POLICALUM ERP
+Encabezados y secciones visibles — Auditoría
+Composición y piezas renderizadas — section / module-page / Auditoría · article / card.stat-card · section / table-wrap.is-compact-sheet · table / table
+Controles, etiquetas y columnas visibles — Tabla · ventas · Acción · Todas INSERT UPDATE DELETE LOGIN LOGOUT ACCESS · Usuario · Todos · Desde · Hasta · Filtrar · Limpiar · FECHA ↓ · ACCIÓN · TABLA · USUARIO · REGISTRO · ACCIONES
+
+/modules/configuracion  |  Configuración · POLICALUM ERP
+Encabezados y secciones visibles — Configuración · Notificaciones de este dispositivo · Marca de la empresa
+Composición y piezas renderizadas — section / module-page / Configuración · article / card.card-body / Notificaciones de este dispositivo · form / acordeon-cuerpo.marca-card.ng-untouched / Marca de la empresa · form / acordeon-cuerpo.form-grid.ng-untouched
+Controles, etiquetas y columnas visibles — Encender notificaciones aquí · Empresa · Parámetros · Series · Cotización · Marca · Nombre de la empresa * · Logo Elegir imagen PNG, JPG o WEBP · Guardar marca · Datos de la empresa · Razón social * · Nombre comercial · RUC * · Ubigeo * · Dirección fiscal * · Correo · Teléfono · Número de celular, Perú +51 · Guardar empresa
+
+/modules/configuracion/vista-2  |  Configuración · POLICALUM ERP
+Encabezados y secciones visibles — Configuración · Notificaciones de este dispositivo
+Composición y piezas renderizadas — section / module-page / Configuración · article / card.card-body / Notificaciones de este dispositivo · form / acordeon.ng-untouched.ng-pristine
+Controles, etiquetas y columnas visibles — Encender notificaciones aquí · Empresa · Parámetros · Series · Cotización · Finanzas · Meses históricos · Proyección por defecto · Proyección máxima · Inventario · Mínimo de justificación · Umbral de ajuste · RRHH · política de remuneración · División mensual del sueldo · Siempre 30 días (convención legal peruana) Días reales del mes (28 a 31) Solo los días laborables de la máscara · Tratamiento de ausencias · No afecta el sueldo Descontar días sin marcación (no disponible) · Lunes · Martes · Miércoles · Jueves · Viernes · Sábado · Domingo · Ventas y reportes · Vigencia de cotización (días) · Preforma por defecto (min) · Preforma mínima · Preforma máxima · Máximo de filas al exportar · Guardar parámetros
+
+/modules/configuracion/vista-3  |  Configuración · POLICALUM ERP
+Encabezados y secciones visibles — Configuración · Notificaciones de este dispositivo
+Composición y piezas renderizadas — section / module-page / Configuración · article / card.card-body / Notificaciones de este dispositivo · form / card.card-body.form-grid · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Encender notificaciones aquí · Empresa · Parámetros · Series · Cotización · Sede * · Sede · Serie * · Comprobante · Boleta Factura Ticket · Activa · Agregar · Guardar series · SERIE · COMPROBANTE · SEDE · ACTIVA · ACCIONES
+
+/modules/configuracion/vista-4  |  Configuración · POLICALUM ERP
+Encabezados y secciones visibles — Configuración · Notificaciones de este dispositivo · Formato de cotización
+Composición y piezas renderizadas — section / module-page / Configuración · article / card.card-body / Notificaciones de este dispositivo · form / card.card-body.ng-untouched / Formato de cotización · table / table.table-compact
+Controles, etiquetas y columnas visibles — Encender notificaciones aquí · Empresa · Parámetros · Series · Cotización · Utilidad sobre materiales % · Movilidad por distrito de Trujillo · DISTRITO · PRECIO BASE · UNIDADES INCLUIDAS · PRECIO POR PIEZA EXTRA · ACTIVA · Otros cargos · Agregar cargo · Guardar formato
+
+/modules/sedes  |  Sedes · POLICALUM ERP
+Encabezados y secciones visibles — Sedes · Sedes en el mapa
+Composición y piezas renderizadas — section / module-page / Sedes · article / card.card-body.sede-mapa / Sedes en el mapa · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nueva sede · Zoom in · Zoom out · Toggle attribution · Buscar · Nombre, ciudad o dirección · Estado · Todas Activas Inactivas · Filtrar · Limpiar · SEDE ↕ · CIUDAD · DIRECCIÓN · CELULAR · MONEDA · ACTIVA · ACCIONES
+
+/modules/users  |  Usuarios · POLICALUM ERP
+Encabezados y secciones visibles — Usuarios
+Composición y piezas renderizadas — section / module-page / Usuarios · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Nuevo usuario · Buscar · Nombre, usuario o correo · Filtrar · Limpiar · USUARIO · NOMBRE · APELLIDO · CORREO · ROL · SEDE · ACTIVO · ACCIONES
+
+/modules/roles  |  Roles · POLICALUM ERP
+Encabezados y secciones visibles — Roles y accesos
+Composición y piezas renderizadas — section / module-page / Roles y accesos
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/login  |  POLICALUM ERP
+Encabezados y secciones visibles — Iniciar sesión
+Composición y piezas renderizadas — section / login-card / Iniciar sesión · form / ng-untouched.ng-pristine.ng-invalid
+Controles, etiquetas y columnas visibles — Activar tema oscuro · Correo electrónico · usuario@policalum.com · Contraseña · Ingresa tu contraseña · Mostrar contraseña · Recordar mi correo en este equipo · Ingresar al sistema · ¿Problemas para ingresar?
+
+/continuidad  |  Continuar sesión · POLICALUM ERP
+Encabezados y secciones visibles — No se pudo continuar
+Composición y piezas renderizadas — section / continuity-card / No se pudo continuar
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+/elegir-sede  |  Elige tu sede · POLICALUM ERP
+Encabezados y secciones visibles — Bienvenido, administrador
+Composición y piezas renderizadas — section / rejilla
+Controles, etiquetas y columnas visibles — Ver todas las sedes Gestión general de toda la operación Continuar con vista general → · Crear una nueva sede Agrega un nuevo punto donde se venderá Configurar sede → · Cerrar sesión
+
+/asistente  |  Asistente IA · POLICALUM ERP
+Encabezados y secciones visibles — Hola, soy Pali
+Composición y piezas renderizadas — section / workspace / Hola, soy Pali · aside / gemini-sidebar · section / panel / Hola, soy Pali · form / composer.ng-untouched.ng-pristine
+Controles, etiquetas y columnas visibles — Nuevo chat · Biblioteca interna · Piezas y cortes · Nueva conversación · Nuevo · Cotizaciones pendientes ↗ · Consultar stock ↗ · Preparar cotización ↗ · Buscar en documentos internos ↗ · Preparar cotización Desplázate para revisar · ajusta la altura desde la esquina inferior · Buscar y seleccionar… · Tu consulta · ◉ Dictar · Leer respuestas · Enviar ↑ · ＋ Adjuntar PDF, imagen o Excel · Analizar · Interpretar cotización
+
+/asistencias  |  POLICALUM ERP
+Encabezados y secciones visibles — Asistencia y turnos · Resumen del día · QR de asistencia · POLICALUM · Registro de asistencias
+Composición y piezas renderizadas — table
+Controles, etiquetas y columnas visibles — Actualizar · Manual · Registrar manual · EMPLEADO · Todos los empleados · DESDE · HASTA · TIPO · Todos ENTRADA SALIDA INICIO_RECESO FIN_RECESO · ESTADO · Todos PRESENTE TARDANZA AUSENTE · Limpiar · Filtrar · FECHA/HORA · DISPOSITIVO
+
+/cuenta/perfil  |  Editar perfil · POLICALUM ERP
+Encabezados y secciones visibles — Editar perfil · Datos de la cuenta · Datos laborales · Cambiar contraseña
+Composición y piezas renderizadas — section / module-page.perfil / Editar perfil · article / card.identidad · form / card.datos.ng-untouched / Datos de la cuenta · aside / seguridad / Cambiar contraseña · form / card.ng-untouched.ng-pristine / Cambiar contraseña · article / card
+Controles, etiquetas y columnas visibles — Subir foto · Nombres * · Apellidos * · Correo electrónico * · Teléfono * · Número de celular, Perú +51 · Documento (DNI/RUC) · Sede asignada · Sin sede · Biografía / observaciones · Sueldo base · Día de cobro · Tipo de contrato · Sistema de pensión · Cancelar · Guardar cambios · Contraseña actual * · Nueva contraseña * · Confirmar contraseña * · Actualizar contraseña · Doble factor de autenticación · Cerrar otras sesiones
+
+/ventas/pos  |  POLICALUM ERP
+Encabezados y secciones visibles — Carrito
+Composición y piezas renderizadas — section / pos / Punto de venta · section / contexto · section / catalogo · aside / ticket / Carrito
+Controles, etiquetas y columnas visibles — Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Todas las categorías · Tarjetas · Tabla · Finalizar compra S/ 0.00
+
+/ventas/pos/vista-2  |  POLICALUM ERP
+Encabezados y secciones visibles — Carrito
+Composición y piezas renderizadas — section / pos / Punto de venta · section / contexto · section / catalogo · aside / ticket / Carrito
+Controles, etiquetas y columnas visibles — Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Tarjetas · Tabla · Finalizar compra S/ 0.00
+
+/ventas/pos/vista-3  |  POLICALUM ERP
+Encabezados y secciones visibles — Carrito
+Composición y piezas renderizadas — section / pos / Punto de venta · section / contexto · section / catalogo · aside / ticket / Carrito
+Controles, etiquetas y columnas visibles — Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Todas las categorías · Tarjetas · Tabla · Finalizar compra S/ 0.00
+
+/error/404  |  Página no encontrada · POLICALUM ERP
+Encabezados y secciones visibles — Esta dirección no existe
+Composición y piezas renderizadas — section / error-card / Esta dirección no existe
+Controles, etiquetas y columnas visibles — Reintentar
+
+/error/500  |  Error del servidor · POLICALUM ERP
+Encabezados y secciones visibles — Algo no salió bien
+Composición y piezas renderizadas — section / error-card / Algo no salió bien
+Controles, etiquetas y columnas visibles — Reintentar
+
+/error/permisos  |  Error de permisos · POLICALUM ERP
+Encabezados y secciones visibles — No puedes entrar a esta sección
+Composición y piezas renderizadas — section / error-card / No puedes entrar a esta sección
+Controles, etiquetas y columnas visibles — Reintentar
+
+/modules/reportes/ventas  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Ventas · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Ventas · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Exportar · Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · COMPROBANTE ↕ · CLIENTE ↕ · SEDE ↕ · ESTADO ↕ · TOTAL ↕
+
+/modules/reportes/productos-mas-vendidos  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Productos Más Vendidos · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Productos Más Vendidos · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO ↕ · CÓDIGO ↕ · UNIDADES ↕ · INGRESO NETO ↕ · MARGEN ↕
+
+/modules/reportes/productos-estrella  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Productos Estrella · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Productos Estrella · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Exportar · Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO ↕ · CÓDIGO ↕ · UNIDADES ↕ · INGRESO NETO ↕ · MARGEN ↕
+
+/modules/reportes/cotizaciones  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Cotizaciones · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Cotizaciones · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · COTIZACIÓN ↕ · CLIENTE ↕ · FECHA ↕ · ESTADO ↕ · TOTAL ↕
+
+/modules/reportes/devoluciones  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Devoluciones · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Devoluciones · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · DEVOLUCIÓN ↕ · VENTA ↕ · CLIENTE ↕ · FECHA ↕ · ESTADO ↕ · MONTO ↕
+
+/modules/reportes/reembolsos  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Reembolsos · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Reembolsos · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · VENTA ↕ · DEVOLUCIÓN ↕ · MEDIO ↕ · FECHA ↕ · ESTADO ↕ · MONTO ↕
+
+/modules/reportes/clientes  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Clientes · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Clientes · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Exportar · Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · # ↕ · CLIENTE ↕ · DOCUMENTO ↕ · COMPRAS ↕ · MONTO NETO ↕ · TICKET PROMEDIO ↕
+
+/modules/reportes/rentabilidad  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Rentabilidad · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Rentabilidad · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Exportar · Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO O SERVICIO ↕ · CATEGORÍA ↕ · CANTIDAD ↕ · INGRESO NETO ↕ · COSTO ↕ · MARGEN ↕
+
+/modules/reportes/flujo-financiero  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Flujo Financiero
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Flujo Financiero · section / bi-status-bar · article / card.stat-card
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar
+
+/modules/reportes/gastos-externos  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Gastos Externos · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Gastos Externos · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · CONCEPTO / SOCIO ↕ · ESTADO ↕ · MONTO ↕
+
+/modules/reportes/cuentas-por-pagar  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Cuentas por Pagar · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Cuentas por Pagar · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PROVEEDOR ↕ · COMPRA ↕ · VENCE ↕ · ESTADO ↕ · SALDO ↕
+
+/modules/reportes/caja-arqueos  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Caja y Arqueos · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Caja y Arqueos · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Exportar · Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · APERTURA ↕ · CAJERO ↕ · SEDE ↕ · ESTADO ↕ · MONTO INICIAL ↕ · VENTAS EN EFECTIVO ↕ · RETIROS ↕ · EFECTIVO ESPERADO ↕ · DECLARADO ↕ · DIFERENCIA ↕ · RESULTADO ↕
+
+/modules/reportes/resultados-financieros  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Resultados Financieros
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Resultados Financieros · section / bi-status-bar · article / card.stat-card
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar
+
+/modules/reportes/stock  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Stock e Inventario · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Stock e Inventario · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Almacén · Todos · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO ↕ · CÓDIGO ↕ · EXISTENCIAS ↕ · MÍNIMO ↕ · ALMACENES ↕ · ALMACENES BAJO MÍNIMO ↕
+
+/modules/reportes/inventario-valorizado  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Inventario Valorizado · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Inventario Valorizado · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Almacén · Todos · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO ↕ · CÓDIGO ↕ · EXISTENCIAS ↕ · COSTO UNITARIO ↕ · VALOR TOTAL ↕ · PRECIO DE VENTA ACTUAL ↕ · GANANCIA ESTIMADA ↕
+
+/modules/reportes/kardex  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Kardex y Movimientos de Inventario · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Kardex y Movimientos de Inventario · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Almacén · Todos · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · PRODUCTO ↕ · CÓDIGO ↕ · ALMACÉN ↕ · MOVIMIENTO ↕ · DOCUMENTO RELACIONADO ↕ · CANTIDAD ↕ · STOCK RESULTANTE ↕ · COSTO HISTÓRICO ↕ · PRECIO DE VENTA HISTÓRICO ↕ · MARGEN UNITARIO ↕
+
+/modules/reportes/movimientos-inventario  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Movimientos de Inventario · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Movimientos de Inventario · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Almacén · Todos · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · PRODUCTO ↕ · CÓDIGO ↕ · ALMACÉN ↕ · MOVIMIENTO ↕ · DOCUMENTO RELACIONADO ↕ · CANTIDAD ↕ · STOCK RESULTANTE ↕ · COSTO HISTÓRICO ↕ · PRECIO DE VENTA HISTÓRICO ↕ · MARGEN UNITARIO ↕
+
+/modules/reportes/stock-bajo  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Productos con Stock Bajo · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Productos con Stock Bajo · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Almacén · Todos · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO ↕ · CÓDIGO ↕ · ALMACÉN ↕ · EXISTENCIAS ↕ · MÍNIMO ↕ · ÚLTIMO MOVIMIENTO ↕
+
+/modules/reportes/rotacion-productos  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Rotación de Productos · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Rotación de Productos · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Almacén · Todos · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO ↕ · CÓDIGO ↕ · UNIDADES ↕ · INGRESO NETO ↕ · MARGEN ↕
+
+/modules/reportes/despachos-movilidades  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Despachos y Movilidades · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Despachos y Movilidades · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Almacén · Todos · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · DESPACHO ↕ · PROGRAMADO ↕ · REPARTIDOR ↕ · VEHÍCULO ↕ · ESTADO ↕
+
+/modules/reportes/compras  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Compras · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Compras · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · COMPRA ↕ · PROVEEDOR ↕ · FECHA ↕ · ESTADO ↕ · TOTAL ↕
+
+/modules/reportes/proveedores  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Proveedores · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Proveedores · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Exportar · Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · # ↕ · PROVEEDOR ↕ · RUC / DOCUMENTO ↕ · COMPRAS ↕ · RECIBIDAS ↕ · MONTO RECIBIDO ↕
+
+/modules/reportes/recepciones-costos  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Recepciones y Costos Reales · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Recepciones y Costos Reales · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · COMPRA ↕ · PROVEEDOR ↕ · FECHA ↕ · ESTADO ↕ · COSTO REAL ↕
+
+/modules/reportes/personal  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Personal
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Personal · section / bi-status-bar · article / card.stat-card
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar
+
+/modules/reportes/asistencias  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Asistencias
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Asistencias · section / bi-status-bar · article / card.stat-card
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar
+
+/modules/reportes/auditoria-sistema  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Auditoría del Sistema · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Auditoría del Sistema · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · USUARIO ↕ · MÓDULO ↕ · ACCIÓN ↕ · DETALLE ↕
+
+/modules/reportes/actividad-usuarios  |  Detalle del reporte · POLICALUM ERP
+Encabezados y secciones visibles — Reporte de Actividad de Usuarios · Registros del reporte
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Actividad de Usuarios · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · USUARIO ↕ · MÓDULO ↕ · ACCIÓN ↕ · DETALLE ↕
+
+/inicio-operativo  |  Dashboard · POLICALUM ERP
+Encabezados y secciones visibles — Buenos días, Operador E2E 👋 · Mis asistencias de hoy · Mis ventas de hoy · Mi turno de caja · Mi desempeño del mes · Tareas pendientes · Mi información · Accesos rápidos
+Composición y piezas renderizadas — section / mi-dia / Buenos días, Operador E2E 👋 · article / tarjeta.tarjeta-asistencias / Mis asistencias de hoy · article / tarjeta.tarjeta-ventas / Mis ventas de hoy · article / tarjeta.tarjeta-turno / Mi turno de caja · article / tarjeta.tarjeta-desempeno / Mi desempeño del mes · article / tarjeta.tarjeta-tareas / Tareas pendientes · article / tarjeta.tarjeta-info / Mi información · article / tarjeta.tarjeta-atajos / Accesos rápidos
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
+Variantes capturadas: 188
+Rutas o estados sin captura: ninguno en el manifiesto
