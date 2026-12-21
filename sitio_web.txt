@@ -1224,7 +1224,7 @@ Actualizaciones visuales registradas:
   AUDITORIA-INTEGRAL.md.
 
 Prototipo visual autónomo:
-- prototipos/mvp-sitio.html recorre 21 vistas representativas, ofrece navegación,
+- prototipos/mvp-sitio.html recorre 29 rutas representativas, ofrece navegación,
   catálogo, detalle, acciones de lista, tema, menú móvil y footer de rutas.
 - Usa contenido conceptual y datos ilustrativos. No conecta CMS, ERP, stock,
   cálculo de obra, pagos o servicios comerciales. No copiar datos de maqueta al

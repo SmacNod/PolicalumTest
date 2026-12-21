@@ -1,25 +1,865 @@
 <!doctype html>
 <html lang="es" data-theme="light">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#102d43"><title>Policalum ERP | MVP visual</title>
-  <style>
-    :root{--navy:#102d43;--blue:#087fae;--cyan:#65c9dc;--bronze:#9b562f;--bronze-hi:#d99a70;--bg:#f2f5f7;--surface:#fff;--surface2:#e8eef2;--ink:#142b3b;--muted:#526778;--line:#cbd7de;--shadow:0 12px 34px #17364d12;color-scheme:light}
-    [data-theme=dark]{--bg:#091722;--surface:#112535;--surface2:#193447;--ink:#eff6fa;--muted:#b4c5d1;--line:#355064;--shadow:0 16px 42px #0005;color-scheme:dark}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif;transition:background .25s,color .25s}button,input{font:inherit;color:inherit}button{cursor:pointer}.app{min-height:100vh}.top{height:68px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:0 22px;background:var(--surface);border-bottom:1px solid var(--line)}.brand{font-weight:900;letter-spacing:-.04em;min-width:180px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.08em}.mark{display:inline-block;vertical-align:middle;margin-right:9px;width:26px;height:25px;background:linear-gradient(145deg,#24a8d2 0 33%,#1768b5 34% 65%,#172d6a 66%);clip-path:polygon(50% 0,100% 30%,100% 54%,50% 28%,0 54%,0 30%,50% 0,50% 42%,100% 69%,100% 91%,50% 65%,0 91%,0 69%,50% 42%)}.search{height:40px;max-width:380px;flex:1;border:1px solid var(--line);border-radius:11px;padding:0 13px;background:var(--surface2)}.push{flex:1}.top button,.select{height:42px;border-radius:11px;border:1px solid var(--line);background:var(--surface);padding:0 12px}.select{display:flex;align-items:center}.menu-btn{display:none;width:44px}.layout{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:calc(100vh - 68px)}.side{background:var(--surface);border-right:1px solid var(--line);padding:17px 13px;position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}.sidetop{font-size:10px;font-weight:850;color:var(--bronze);text-transform:uppercase;letter-spacing:.15em;padding:6px 10px 12px}.group{margin:14px 0 5px;padding:0 10px;font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);font-weight:800}.nav{display:grid;gap:3px}.nav button{border:0;background:transparent;border-radius:9px;text-align:left;padding:9px 10px;color:var(--muted);font-weight:620}.nav button:hover,.nav button.active{background:var(--surface2);color:var(--ink)}.nav button.active{box-shadow:inset 3px 0 var(--bronze)}.nav .ico{display:inline-block;width:25px;color:var(--bronze)}main{padding:clamp(18px,3vw,36px);min-width:0;max-width:1700px;width:100%;margin:auto}.crumb{font-size:12px;color:var(--muted);margin-bottom:9px}.head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}.head h1{font-size:clamp(26px,3vw,40px);line-height:1.1;letter-spacing:-.045em;margin:0 0 5px}.head p{margin:0;color:var(--muted)}.kicker{font-size:10px;color:var(--bronze);font-weight:850;text-transform:uppercase;letter-spacing:.15em}.btn{min-height:42px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0 14px;font-weight:720}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.warm{background:var(--bronze);color:white;border-color:var(--bronze)}.btn:hover{filter:brightness(1.07)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.card{padding:16px;min-width:0}.label{font-size:11px;color:var(--muted);font-weight:700}.value{font-size:27px;font-weight:820;letter-spacing:-.045em;margin:8px 0 2px}.trend{font-size:11px;color:var(--bronze);font-weight:750}.panel{padding:18px;margin-top:16px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.panel h2{font-size:17px;margin:0}.columns{display:grid;grid-template-columns:1.45fr 1fr;gap:15px}.bars{height:200px;display:flex;align-items:end;gap:clamp(7px,2vw,19px);padding:15px 5px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 48px,var(--line) 49px,var(--line) 50px)}.bar{flex:1;max-width:44px;border-radius:6px 6px 0 0;background:linear-gradient(var(--cyan),var(--blue));position:relative;min-width:12px}.bar:nth-child(4n){background:linear-gradient(var(--bronze-hi),var(--bronze))}.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;padding-top:6px}.mini-list{display:grid;gap:10px}.item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:11px;background:var(--surface2)}.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--bronze) 16%,var(--surface));color:var(--bronze);font-weight:850}.item-copy{min-width:0;flex:1}.item-copy b,.item-copy small{display:block}.item-copy small{color:var(--muted)}.badge{padding:5px 8px;border-radius:99px;font-size:10px;font-weight:800;background:color-mix(in srgb,var(--bronze) 17%,var(--surface));color:var(--bronze);white-space:nowrap}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.toolbar input{height:40px;min-width:180px;flex:1;border:1px solid var(--line);border-radius:10px;padding:0 11px;background:var(--surface2)}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:640px;text-align:left}th,td{padding:12px 13px;border-bottom:1px solid var(--line);font-size:12px}th{background:var(--surface2);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}tr:last-child td{border-bottom:0}.status{color:#16744f;font-weight:800}.mobile-scrim{position:fixed;inset:0;z-index:19;background:#06131a9c;display:none}.mobile-scrim.open{display:block}.notice{position:fixed;bottom:20px;right:20px;z-index:20;max-width:min(390px,calc(100vw - 30px));padding:13px 17px;background:var(--surface);border:1px solid var(--bronze);border-radius:12px;box-shadow:var(--shadow)}.prototype{padding:12px 14px;margin-top:16px;border-radius:12px;background:var(--surface2);color:var(--muted);font-size:11px}.prototype b{color:var(--bronze)}.barbox{position:relative}.barbox:before{content:"";position:absolute;inset:0;background:linear-gradient(140deg,transparent 30%,#a45d3510);pointer-events:none}@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}@media(max-width:760px){.layout{display:block}.side{position:fixed;z-index:20;left:0;top:0;height:100dvh;width:min(300px,86vw);transform:translateX(-103%);transition:transform .22s;box-shadow:var(--shadow)}.side.open{transform:none}.top{padding:0 12px;gap:9px}.menu-btn{display:block}.brand{min-width:auto;font-size:13px}.brand small{font-size:8px}.search,.select{display:none}.push{display:block}.top button{height:40px;padding:0 10px}main{padding:18px 13px 30px}.head{align-items:start;flex-direction:column}.cards{gap:9px}.card{padding:13px}.panel{padding:14px}}@media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.value{font-size:22px}.head .actions{width:100%}.head .actions .btn{flex:1}.brand small{display:none}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-  </style>
-</head>
-<body><div class="app">
-  <header class="top"><button class="menu-btn" id="menu" aria-label="Abrir menú">☰</button><div class="brand"><span class="mark"></span>POLICALUM ERP<small>GESTIÓN · OPERACIÓN · CONTROL</small></div><input class="search" id="globalSearch" aria-label="Buscar en módulos" placeholder="Buscar módulo o vista…"><div class="push"></div><button class="select" id="site">◉ &nbsp; Sede Norte⌄</button><button id="theme" aria-label="Cambiar tema">◐</button><button id="alerts" aria-label="Notificaciones">♧ <span class="badge">3</span></button><button id="user">NS &nbsp; Nancy⌄</button></header>
-  <div class="layout"><aside class="side" id="side"><div class="sidetop">Espacio de trabajo</div><div class="nav" id="nav"></div><div class="prototype"><b>MVP visual</b><br>Vista resumida con datos ilustrativos. Los permisos y las operaciones reales pertenecen al ERP conectado.</div></aside><div class="mobile-scrim" id="scrim"></div><main id="main" tabindex="-1"></main></div><div id="notice" class="notice" hidden></div>
-  <script>
-  const groups=[['Inicio',['inicio','Dashboard']],['Operación',['ventas','Ventas y POS'],['turnos-caja','Turnos de caja'],['cotizaciones','Cotizaciones'],['pedidos-web','Pedidos web'],['devoluciones','Devoluciones'],['reembolsos','Reembolsos'],['despachos','Despachos'],['movilidades','Movilidades']],['Relación comercial',['clientes','Clientes'],['mensajes-web','Mensajes web'],['portafolio-web','Portafolio web'],['gestor-web','Gestor web']],['Catálogo e inventario',['productos','Productos'],['servicios','Servicios'],['categorias','Categorías'],['catalogo-fracciones','Fracciones'],['stock','Stock'],['kardex','Kardex'],['almacenes','Almacenes'],['preformas','Preformas']],['Abastecimiento',['compras','Compras'],['proveedores','Proveedores']],['Administración',['finanzas','Finanzas'],['cuentas-por-pagar','Cuentas por pagar'],['facturacion-electronica','Facturación electrónica'],['rrhh','RR. HH.'],['reportes','Reportes'],['auditoria','Auditoría'],['configuracion','Configuración'],['sedes','Sedes'],['users','Usuarios'],['roles','Roles']],['Cuenta y sistema',['perfil','Perfil'],['notificaciones','Notificaciones'],['asistente','Asistente']]];
-  let current='inicio';const $=s=>document.querySelector(s);function nav(){let out='';groups.forEach((g,i)=>{if(i===0){g.slice(1).forEach(x=>out+=`<button data-route="${x[0]}"><span class="ico">⌂</span>${x[1]}</button>`)}else{out+=`<div class="group">${g[0]}</div>`;g.slice(1).forEach((x,j)=>out+=`<button data-route="${x[0]}"><span class="ico">${['◈','▤','⌁','↗','⌗','◎'][j%6]}</span>${x[1]}</button>`)}});$('#nav').innerHTML=out;$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.route))}
-  function title(id){for(const g of groups)for(const x of g.slice(1))if(x[0]===id)return x[1];return id}
-  function go(id){current=id;render();$('#side').classList.remove('open');$('#scrim').classList.remove('open');history.replaceState({},'',`#${id}`);$('#nav').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.route===id));$('#main').focus({preventScroll:true})}
-  function dash(){return `<div class="crumb">Inicio / Resumen</div><div class="head"><div><div class="kicker">Panel de control · hoy</div><h1>Buenos días, Nancy.</h1><p>Una lectura rápida de la operación de esta sede. Datos ilustrativos del prototipo.</p></div><button class="btn warm" id="period">↗ Ver resumen</button></div><div class="cards">${[['Ventas del día','S/ 8,420','Referencia visual'],['Pedidos abiertos','18','Cola ilustrativa'],['Productos activos','246','Catálogo demo'],['Pendientes','7','Revisión requerida']].map((x,i)=>`<article class="card"><div class="label">${x[0]}</div><div class="value">${x[1]}</div><div class="trend">${i===3?'● Atención':'↗ '+x[2]}</div></article>`).join('')}</div><div class="columns"><section class="panel"><div class="panel-head"><h2>Movimiento comercial</h2><button class="btn" id="chartMode">Últimos 7 días⌄</button></div><div class="barbox"><div class="bars">${[46,68,57,84,63,94,72].map(h=>`<div class="bar" style="height:${h}%"></div>`).join('')}</div><div class="axis"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div></div><p class="label">Gráfico demostrativo, sin conexión a datos de negocio.</p></section><section class="panel"><div class="panel-head"><h2>Actividad reciente</h2><button class="btn" id="activity">Ver actividad</button></div><div class="mini-list">${[['PV','Pedido de venta','Pendiente de revisión'],['ST','Movimiento de stock','Registrado en demo'],['CT','Cotización web','Por confirmar']].map(x=>`<div class="item"><span class="avatar">${x[0]}</span><span class="item-copy"><b>${x[1]}</b><small>${x[2]}</small></span><span class="badge">Demo</span></div>`).join('')}</div></section></div><div class="prototype"><b>Oportunidades visuales</b> Jerarquía de métricas por rol, filtros persistentes, estados por sede, acciones de teclado y tablas compactas. No implican cambios en permisos, cálculos ni procesos.</div>`}
-  function module(id){let label=title(id),rows=[['REG-2401','Registro demostrativo A','En revisión','Hoy'],['REG-2402','Registro demostrativo B','Activo','Ayer'],['REG-2403','Registro demostrativo C','Pendiente','Ayer'],['REG-2404','Registro demostrativo D','Activo','18 dic']];let metrics=id==='stock'?['Productos','246','Bajo mínimo','12','Sedes','2','Movimientos','38']:id==='clientes'?['Clientes','1,284','Nuevos','24','Por contactar','16','En cartera','78']:['Registros','128','Pendientes','7','Completados','96','Última sync','Hoy'];return `<div class="crumb">Espacio de trabajo / ${label}</div><div class="head"><div><div class="kicker">Módulo ERP · ${label}</div><h1>${label}</h1><p>Herramientas y registros publicados para el perfil autorizado. Las cifras y filas son ilustrativas.</p></div><div class="actions"><button class="btn" id="export">↓ Exportar</button><button class="btn warm" id="create">＋ Nuevo registro</button></div></div><div class="cards">${[0,1,2,3].map(i=>`<article class="card"><div class="label">${metrics[i*2]}</div><div class="value">${metrics[i*2+1]}</div><div class="trend">Dato ilustrativo</div></article>`).join('')}</div><section class="panel"><div class="panel-head"><h2>Registros de ${label.toLowerCase()}</h2><span class="badge">Muestra de prototipo</span></div><div class="toolbar"><input id="filter" placeholder="Buscar por nombre o código"><button class="btn" id="filters">☷ Filtros</button><button class="btn" id="refresh">↻ Actualizar</button></div><div class="table-wrap"><table><thead><tr><th>Referencia</th><th>Descripción</th><th>Estado</th><th>Actualización</th><th>Acción</th></tr></thead><tbody id="rows">${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="status">● ${r[2]}</span></td><td>${r[3]}</td><td><button class="btn open-row">Abrir</button></td></tr>`).join('')}</tbody></table></div><div class="prototype"><b>Actual en el ERP</b> La implementación real de este módulo puede incluir formularios, subrutas y permisos propios. Consulta <code>frontend.txt</code> antes de proponer cambios. <b> Mejora visual</b> densidad de tabla adaptable, acciones por fila visibles y filtros coherentes en tema claro/oscuro.</div></section>`}
-  function render(){let label=title(current);$('#main').innerHTML=current==='inicio'?dash():module(current);$('#main').querySelectorAll('button').forEach(b=>{if(!b.id)b.onclick=()=>notify(`Acción de maqueta: ${b.textContent.trim()}. No se ejecutó ninguna operación.`)});$('#create')?.addEventListener('click',()=>notify('MVP visual: el formulario real permanece en el módulo conectado.'));$('#export')?.addEventListener('click',()=>notify('Exportación ilustrativa. No se generó ni descargó información real.'));$('#refresh')?.addEventListener('click',()=>notify('La maqueta no está conectada a servicios de datos.'));$('#filters')?.addEventListener('click',()=>notify('Filtros visuales: estado, fecha y sede.'));$('#filter')?.addEventListener('input',e=>{$$('#rows tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase()))});$('#period')?.addEventListener('click',()=>notify('Selector de periodo disponible como ejemplo de interacción.'));$('#chartMode')?.addEventListener('click',()=>notify('Gráfico demostrativo de la maqueta.'));$('#activity')?.addEventListener('click',()=>go('notificaciones'));}
-  function $$(s){return [...document.querySelectorAll(s)]}function notify(s){let n=$('#notice');n.textContent=s;n.hidden=false;setTimeout(()=>n.hidden=true,3000)}nav();$('#theme').onclick=()=>{let d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';localStorage.setItem('policalum-erp-mvp-theme',d.dataset.theme)};let saved=localStorage.getItem('policalum-erp-mvp-theme');if(saved)document.documentElement.dataset.theme=saved;$('#menu').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.add('open')};$('#scrim').onclick=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('open')};$('#alerts').onclick=()=>go('notificaciones');$('#user').onclick=()=>go('perfil');$('#site').onclick=()=>notify('Selector de sede ilustrativo. No se cambió la sede activa del ERP.');$('#globalSearch').onkeydown=e=>{if(e.key==='Enter'){let q=e.target.value.toLowerCase();let match=groups.flatMap(g=>g.slice(1)).find(x=>x[1].toLowerCase().includes(q)||x[0].includes(q));if(match)go(match[0]);else notify('No se encontró ese módulo en esta maqueta.')}};go(location.hash.slice(1)||'inicio');
-  </script>
-</div></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102d43" />
+    <title>Policalum ERP | MVP visual</title>
+    <style>
+      :root {
+        --navy: #102d43;
+        --blue: #087fae;
+        --cyan: #65c9dc;
+        --bronze: #9b562f;
+        --bronze-hi: #d99a70;
+        --bg: #f2f5f7;
+        --surface: #fff;
+        --surface2: #e8eef2;
+        --ink: #142b3b;
+        --muted: #526778;
+        --line: #cbd7de;
+        --shadow: 0 12px 34px #17364d12;
+        color-scheme: light;
+      }
+      [data-theme="dark"] {
+        --bg: #091722;
+        --surface: #112535;
+        --surface2: #193447;
+        --ink: #eff6fa;
+        --muted: #b4c5d1;
+        --line: #355064;
+        --shadow: 0 16px 42px #0005;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.5 Inter,
+          ui-sans-serif,
+          system-ui,
+          Segoe UI,
+          sans-serif;
+        transition:
+          background 0.25s,
+          color 0.25s;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .app {
+        min-height: 100vh;
+      }
+      .top {
+        height: 68px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 22px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        min-width: 180px;
+      }
+      .brand small {
+        display: block;
+        color: var(--muted);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+      }
+      .mark {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 9px;
+        width: 26px;
+        height: 25px;
+        background: linear-gradient(
+          145deg,
+          #24a8d2 0 33%,
+          #1768b5 34% 65%,
+          #172d6a 66%
+        );
+        clip-path: polygon(
+          50% 0,
+          100% 30%,
+          100% 54%,
+          50% 28%,
+          0 54%,
+          0 30%,
+          50% 0,
+          50% 42%,
+          100% 69%,
+          100% 91%,
+          50% 65%,
+          0 91%,
+          0 69%,
+          50% 42%
+        );
+      }
+      .search {
+        height: 40px;
+        max-width: 380px;
+        flex: 1;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 0 13px;
+        background: var(--surface2);
+      }
+      .push {
+        flex: 1;
+      }
+      .top button,
+      .select {
+        height: 42px;
+        border-radius: 11px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 0 12px;
+      }
+      .select {
+        display: flex;
+        align-items: center;
+      }
+      .menu-btn {
+        display: none;
+        width: 44px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 252px minmax(0, 1fr);
+        min-height: calc(100vh - 68px);
+      }
+      .side {
+        background: var(--surface);
+        border-right: 1px solid var(--line);
+        padding: 17px 13px;
+        position: sticky;
+        top: 68px;
+        height: calc(100vh - 68px);
+        overflow: auto;
+      }
+      .sidetop {
+        font-size: 10px;
+        font-weight: 850;
+        color: var(--bronze);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        padding: 6px 10px 12px;
+      }
+      .group {
+        margin: 14px 0 5px;
+        padding: 0 10px;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        color: var(--muted);
+        font-weight: 800;
+      }
+      .nav {
+        display: grid;
+        gap: 3px;
+      }
+      .nav button {
+        border: 0;
+        background: transparent;
+        border-radius: 9px;
+        text-align: left;
+        padding: 9px 10px;
+        color: var(--muted);
+        font-weight: 620;
+      }
+      .nav button:hover,
+      .nav button.active {
+        background: var(--surface2);
+        color: var(--ink);
+      }
+      .nav button.active {
+        box-shadow: inset 3px 0 var(--bronze);
+      }
+      .nav .ico {
+        display: inline-block;
+        width: 25px;
+        color: var(--bronze);
+      }
+      main {
+        padding: clamp(18px, 3vw, 36px);
+        min-width: 0;
+        max-width: 1700px;
+        width: 100%;
+        margin: auto;
+      }
+      .crumb {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 9px;
+      }
+      .head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 22px;
+      }
+      .head h1 {
+        font-size: clamp(26px, 3vw, 40px);
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+        margin: 0 0 5px;
+      }
+      .head p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .kicker {
+        font-size: 10px;
+        color: var(--bronze);
+        font-weight: 850;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+      }
+      .btn {
+        min-height: 42px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 10px;
+        padding: 0 14px;
+        font-weight: 720;
+      }
+      .btn.primary {
+        background: var(--blue);
+        color: #fff;
+        border-color: var(--blue);
+      }
+      .btn.warm {
+        background: var(--bronze);
+        color: white;
+        border-color: var(--bronze);
+      }
+      .btn:hover {
+        filter: brightness(1.07);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+      }
+      .card,
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+      }
+      .card {
+        padding: 16px;
+        min-width: 0;
+      }
+      .label {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .value {
+        font-size: 27px;
+        font-weight: 820;
+        letter-spacing: -0.045em;
+        margin: 8px 0 2px;
+      }
+      .trend {
+        font-size: 11px;
+        color: var(--bronze);
+        font-weight: 750;
+      }
+      .panel {
+        padding: 18px;
+        margin-top: 16px;
+        min-width: 0;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .panel h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 15px;
+      }
+      .bars {
+        height: 200px;
+        display: flex;
+        align-items: end;
+        gap: clamp(7px, 2vw, 19px);
+        padding: 15px 5px 0;
+        border-bottom: 1px solid var(--line);
+        background: repeating-linear-gradient(
+          to bottom,
+          transparent 0 48px,
+          var(--line) 49px,
+          var(--line) 50px
+        );
+      }
+      .bar {
+        flex: 1;
+        max-width: 44px;
+        border-radius: 6px 6px 0 0;
+        background: linear-gradient(var(--cyan), var(--blue));
+        position: relative;
+        min-width: 12px;
+      }
+      .bar:nth-child(4n) {
+        background: linear-gradient(var(--bronze-hi), var(--bronze));
+      }
+      .axis {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 10px;
+        padding-top: 6px;
+      }
+      .mini-list {
+        display: grid;
+        gap: 10px;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 11px;
+        background: var(--surface2);
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--bronze) 16%, var(--surface));
+        color: var(--bronze);
+        font-weight: 850;
+      }
+      .item-copy {
+        min-width: 0;
+        flex: 1;
+      }
+      .item-copy b,
+      .item-copy small {
+        display: block;
+      }
+      .item-copy small {
+        color: var(--muted);
+      }
+      .badge {
+        padding: 5px 8px;
+        border-radius: 99px;
+        font-size: 10px;
+        font-weight: 800;
+        background: color-mix(in srgb, var(--bronze) 17%, var(--surface));
+        color: var(--bronze);
+        white-space: nowrap;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+      }
+      .toolbar input {
+        height: 40px;
+        min-width: 180px;
+        flex: 1;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0 11px;
+        background: var(--surface2);
+      }
+      .table-wrap {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 640px;
+        text-align: left;
+      }
+      th,
+      td {
+        padding: 12px 13px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      th {
+        background: var(--surface2);
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .status {
+        color: #16744f;
+        font-weight: 800;
+      }
+      .mobile-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 19;
+        background: #06131a9c;
+        display: none;
+      }
+      .mobile-scrim.open {
+        display: block;
+      }
+      .notice {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 20;
+        max-width: min(390px, calc(100vw - 30px));
+        padding: 13px 17px;
+        background: var(--surface);
+        border: 1px solid var(--bronze);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      .prototype {
+        padding: 12px 14px;
+        margin-top: 16px;
+        border-radius: 12px;
+        background: var(--surface2);
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .prototype b {
+        color: var(--bronze);
+      }
+      .barbox {
+        position: relative;
+      }
+      .barbox:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(140deg, transparent 30%, #a45d3510);
+        pointer-events: none;
+      }
+      @media (max-width: 1050px) {
+        .layout {
+          grid-template-columns: 220px minmax(0, 1fr);
+        }
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .columns {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 760px) {
+        .layout {
+          display: block;
+        }
+        .side {
+          position: fixed;
+          z-index: 20;
+          left: 0;
+          top: 0;
+          height: 100dvh;
+          width: min(300px, 86vw);
+          transform: translateX(-103%);
+          transition: transform 0.22s;
+          box-shadow: var(--shadow);
+        }
+        .side.open {
+          transform: none;
+        }
+        .top {
+          padding: 0 12px;
+          gap: 9px;
+        }
+        .menu-btn {
+          display: block;
+        }
+        .brand {
+          min-width: auto;
+          font-size: 13px;
+        }
+        .brand small {
+          font-size: 8px;
+        }
+        .search,
+        .select {
+          display: none;
+        }
+        .push {
+          display: block;
+        }
+        .top button {
+          height: 40px;
+          padding: 0 10px;
+        }
+        main {
+          padding: 18px 13px 30px;
+        }
+        .head {
+          align-items: start;
+          flex-direction: column;
+        }
+        .cards {
+          gap: 9px;
+        }
+        .card {
+          padding: 13px;
+        }
+        .panel {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 420px) {
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .value {
+          font-size: 22px;
+        }
+        .head .actions {
+          width: 100%;
+        }
+        .head .actions .btn {
+          flex: 1;
+        }
+        .brand small {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <button class="menu-btn" id="menu" aria-label="Abrir menú">☰</button>
+        <div class="brand">
+          <span class="mark"></span>POLICALUM ERP<small
+            >GESTIÓN · OPERACIÓN · CONTROL</small
+          >
+        </div>
+        <input
+          class="search"
+          id="globalSearch"
+          aria-label="Buscar en módulos"
+          placeholder="Buscar módulo o vista…"
+        />
+        <div class="push"></div>
+        <button class="select" id="site">◉ &nbsp; Sede Norte⌄</button
+        ><button id="theme" aria-label="Cambiar tema">◐</button
+        ><button id="alerts" aria-label="Notificaciones">
+          ♧ <span class="badge">3</span></button
+        ><button id="user">NS &nbsp; Nancy⌄</button>
+      </header>
+      <div class="layout">
+        <aside class="side" id="side">
+          <div class="sidetop">Espacio de trabajo</div>
+          <div class="nav" id="nav"></div>
+          <div class="prototype">
+            <b>MVP visual</b><br />Vista resumida con datos ilustrativos. Los
+            permisos y las operaciones reales pertenecen al ERP conectado.
+          </div>
+        </aside>
+        <div class="mobile-scrim" id="scrim"></div>
+        <main id="main" tabindex="-1"></main>
+      </div>
+      <div id="notice" class="notice" hidden></div>
+      <script>
+        const groups = [
+          ["Inicio", ["inicio", "Dashboard"]],
+          [
+            "Operación",
+            ["ventas", "Ventas y POS"],
+            ["turnos-caja", "Turnos de caja"],
+            ["cotizaciones", "Cotizaciones"],
+            ["pedidos-web", "Pedidos web"],
+            ["devoluciones", "Devoluciones"],
+            ["reembolsos", "Reembolsos"],
+            ["despachos", "Despachos"],
+            ["movilidades", "Movilidades"],
+          ],
+          [
+            "Relación comercial",
+            ["clientes", "Clientes"],
+            ["mensajes-web", "Mensajes web"],
+            ["portafolio-web", "Portafolio web"],
+            ["gestor-web", "Gestor web"],
+          ],
+          [
+            "Catálogo e inventario",
+            ["productos", "Productos"],
+            ["servicios", "Servicios"],
+            ["categorias", "Categorías"],
+            ["catalogo-fracciones", "Fracciones"],
+            ["stock", "Stock"],
+            ["kardex", "Kardex"],
+            ["almacenes", "Almacenes"],
+            ["preformas", "Preformas"],
+          ],
+          [
+            "Abastecimiento",
+            ["compras", "Compras"],
+            ["proveedores", "Proveedores"],
+          ],
+          [
+            "Administración",
+            ["finanzas", "Finanzas"],
+            ["cuentas-por-pagar", "Cuentas por pagar"],
+            ["facturacion-electronica", "Facturación electrónica"],
+            ["rrhh", "RR. HH."],
+            ["reportes", "Reportes"],
+            ["auditoria", "Auditoría"],
+            ["configuracion", "Configuración"],
+            ["sedes", "Sedes"],
+            ["users", "Usuarios"],
+            ["roles", "Roles"],
+          ],
+          [
+            "Cuenta y sistema",
+            ["perfil", "Perfil"],
+            ["notificaciones", "Notificaciones"],
+            ["asistente", "Asistente"],
+          ],
+        ];
+        let current = "inicio";
+        const $ = (s) => document.querySelector(s);
+        function nav() {
+          let out = "";
+          groups.forEach((g, i) => {
+            if (i === 0) {
+              g.slice(1).forEach(
+                (x) =>
+                  (out += `<button data-route="${x[0]}"><span class="ico">⌂</span>${x[1]}</button>`),
+              );
+            } else {
+              out += `<div class="group">${g[0]}</div>`;
+              g.slice(1).forEach(
+                (x, j) =>
+                  (out += `<button data-route="${x[0]}"><span class="ico">${["◈", "▤", "⌁", "↗", "⌗", "◎"][j % 6]}</span>${x[1]}</button>`),
+              );
+            }
+          });
+          $("#nav").innerHTML = out;
+          $("#nav")
+            .querySelectorAll("button")
+            .forEach((b) => (b.onclick = () => go(b.dataset.route)));
+        }
+        function title(id) {
+          for (const g of groups)
+            for (const x of g.slice(1)) if (x[0] === id) return x[1];
+          return id;
+        }
+        function go(id) {
+          current = id;
+          render();
+          $("#side").classList.remove("open");
+          $("#scrim").classList.remove("open");
+          history.replaceState({}, "", `#${id}`);
+          $("#nav")
+            .querySelectorAll("button")
+            .forEach((b) =>
+              b.classList.toggle("active", b.dataset.route === id),
+            );
+          $("#main").focus({ preventScroll: true });
+        }
+        function dash() {
+          return `<div class="crumb">Inicio / Resumen</div><div class="head"><div><div class="kicker">Panel de control · hoy</div><h1>Buenos días, Nancy.</h1><p>Una lectura rápida de la operación de esta sede. Datos ilustrativos del prototipo.</p></div><button class="btn warm" id="period">↗ Ver resumen</button></div><div class="cards">${[
+            ["Ventas del día", "S/ 8,420", "Referencia visual"],
+            ["Pedidos abiertos", "18", "Cola ilustrativa"],
+            ["Productos activos", "246", "Catálogo demo"],
+            ["Pendientes", "7", "Revisión requerida"],
+          ]
+            .map(
+              (x, i) =>
+                `<article class="card"><div class="label">${x[0]}</div><div class="value">${x[1]}</div><div class="trend">${i === 3 ? "● Atención" : "↗ " + x[2]}</div></article>`,
+            )
+            .join(
+              "",
+            )}</div><div class="columns"><section class="panel"><div class="panel-head"><h2>Movimiento comercial</h2><button class="btn" id="chartMode">Últimos 7 días⌄</button></div><div class="barbox"><div class="bars">${[46, 68, 57, 84, 63, 94, 72].map((h) => `<div class="bar" style="height:${h}%"></div>`).join("")}</div><div class="axis"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div></div><p class="label">Gráfico demostrativo, sin conexión a datos de negocio.</p></section><section class="panel"><div class="panel-head"><h2>Actividad reciente</h2><button class="btn" id="activity">Ver actividad</button></div><div class="mini-list">${[
+            ["PV", "Pedido de venta", "Pendiente de revisión"],
+            ["ST", "Movimiento de stock", "Registrado en demo"],
+            ["CT", "Cotización web", "Por confirmar"],
+          ]
+            .map(
+              (x) =>
+                `<div class="item"><span class="avatar">${x[0]}</span><span class="item-copy"><b>${x[1]}</b><small>${x[2]}</small></span><span class="badge">Demo</span></div>`,
+            )
+            .join(
+              "",
+            )}</div></section></div><div class="prototype"><b>Oportunidades visuales</b> Jerarquía de métricas por rol, filtros persistentes, estados por sede, acciones de teclado y tablas compactas. No implican cambios en permisos, cálculos ni procesos.</div>`;
+        }
+        function module(id) {
+          let label = title(id),
+            rows = [
+              ["REG-2401", "Registro demostrativo A", "En revisión", "Hoy"],
+              ["REG-2402", "Registro demostrativo B", "Activo", "Ayer"],
+              ["REG-2403", "Registro demostrativo C", "Pendiente", "Ayer"],
+              ["REG-2404", "Registro demostrativo D", "Activo", "18 dic"],
+            ];
+          let metrics =
+            id === "stock"
+              ? [
+                  "Productos",
+                  "246",
+                  "Bajo mínimo",
+                  "12",
+                  "Sedes",
+                  "2",
+                  "Movimientos",
+                  "38",
+                ]
+              : id === "clientes"
+                ? [
+                    "Clientes",
+                    "1,284",
+                    "Nuevos",
+                    "24",
+                    "Por contactar",
+                    "16",
+                    "En cartera",
+                    "78",
+                  ]
+                : [
+                    "Registros",
+                    "128",
+                    "Pendientes",
+                    "7",
+                    "Completados",
+                    "96",
+                    "Última sync",
+                    "Hoy",
+                  ];
+          return `<div class="crumb">Espacio de trabajo / ${label}</div><div class="head"><div><div class="kicker">Módulo ERP · ${label}</div><h1>${label}</h1><p>Herramientas y registros publicados para el perfil autorizado. Las cifras y filas son ilustrativas.</p></div><div class="actions"><button class="btn" id="export">↓ Exportar</button><button class="btn warm" id="create">＋ Nuevo registro</button></div></div><div class="cards">${[0, 1, 2, 3].map((i) => `<article class="card"><div class="label">${metrics[i * 2]}</div><div class="value">${metrics[i * 2 + 1]}</div><div class="trend">Dato ilustrativo</div></article>`).join("")}</div><section class="panel"><div class="panel-head"><h2>Registros de ${label.toLowerCase()}</h2><span class="badge">Muestra de prototipo</span></div><div class="toolbar"><input id="filter" placeholder="Buscar por nombre o código"><button class="btn" id="filters">☷ Filtros</button><button class="btn" id="refresh">↻ Actualizar</button></div><div class="table-wrap"><table><thead><tr><th>Referencia</th><th>Descripción</th><th>Estado</th><th>Actualización</th><th>Acción</th></tr></thead><tbody id="rows">${rows.map((r) => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="status">● ${r[2]}</span></td><td>${r[3]}</td><td><button class="btn open-row">Abrir</button></td></tr>`).join("")}</tbody></table></div><div class="prototype"><b>Actual en el ERP</b> La implementación real de este módulo puede incluir formularios, subrutas y permisos propios. Consulta <code>frontend.txt</code> antes de proponer cambios. <b> Mejora visual</b> densidad de tabla adaptable, acciones por fila visibles y filtros coherentes en tema claro/oscuro.</div></section>`;
+        }
+        function render() {
+          let label = title(current);
+          $("#main").innerHTML =
+            current === "inicio" ? dash() : module(current);
+          $("#main")
+            .querySelectorAll("button")
+            .forEach((b) => {
+              if (!b.id)
+                b.onclick = () =>
+                  notify(
+                    `Acción de maqueta: ${b.textContent.trim()}. No se ejecutó ninguna operación.`,
+                  );
+            });
+          $("#create")?.addEventListener("click", () =>
+            notify(
+              "MVP visual: el formulario real permanece en el módulo conectado.",
+            ),
+          );
+          $("#export")?.addEventListener("click", () =>
+            notify(
+              "Exportación ilustrativa. No se generó ni descargó información real.",
+            ),
+          );
+          $("#refresh")?.addEventListener("click", () =>
+            notify("La maqueta no está conectada a servicios de datos."),
+          );
+          $("#filters")?.addEventListener("click", () =>
+            notify("Filtros visuales: estado, fecha y sede."),
+          );
+          $("#filter")?.addEventListener("input", (e) => {
+            $$("#rows tr").forEach(
+              (r) =>
+                (r.hidden = !r.textContent
+                  .toLowerCase()
+                  .includes(e.target.value.toLowerCase())),
+            );
+          });
+          $("#period")?.addEventListener("click", () =>
+            notify(
+              "Selector de periodo disponible como ejemplo de interacción.",
+            ),
+          );
+          $("#chartMode")?.addEventListener("click", () =>
+            notify("Gráfico demostrativo de la maqueta."),
+          );
+          $("#activity")?.addEventListener("click", () => go("notificaciones"));
+        }
+        function $$(s) {
+          return [...document.querySelectorAll(s)];
+        }
+        function notify(s) {
+          let n = $("#notice");
+          n.textContent = s;
+          n.hidden = false;
+          setTimeout(() => (n.hidden = true), 3000);
+        }
+        nav();
+        $("#theme").onclick = () => {
+          let d = document.documentElement;
+          d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark";
+          localStorage.setItem("policalum-erp-mvp-theme", d.dataset.theme);
+        };
+        let saved = localStorage.getItem("policalum-erp-mvp-theme");
+        if (saved) document.documentElement.dataset.theme = saved;
+        $("#menu").onclick = () => {
+          $("#side").classList.add("open");
+          $("#scrim").classList.add("open");
+        };
+        $("#scrim").onclick = () => {
+          $("#side").classList.remove("open");
+          $("#scrim").classList.remove("open");
+        };
+        $("#alerts").onclick = () => go("notificaciones");
+        $("#user").onclick = () => go("perfil");
+        $("#site").onclick = () =>
+          notify(
+            "Selector de sede ilustrativo. No se cambió la sede activa del ERP.",
+          );
+        $("#globalSearch").onkeydown = (e) => {
+          if (e.key === "Enter") {
+            let q = e.target.value.toLowerCase();
+            let match = groups
+              .flatMap((g) => g.slice(1))
+              .find((x) => x[1].toLowerCase().includes(q) || x[0].includes(q));
+            if (match) go(match[0]);
+            else notify("No se encontró ese módulo en esta maqueta.");
+          }
+        };
+        go(location.hash.slice(1) || "inicio");
+      </script>
+    </div>
+  </body>
+</html>
