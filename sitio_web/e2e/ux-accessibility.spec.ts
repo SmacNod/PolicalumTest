@@ -246,20 +246,45 @@ for (const viewport of [
       }])));
       await page.goto('/checkout');
       await expect(page.locator('#checkout-sede')).toBeVisible();
+      const checkoutForm = page.locator('.checkout-shell > .quote-form');
+      if (viewport.width < 1100) {
+        await page.getByRole('button', { name: 'Abrir menú' }).click();
+        await page.locator('.mobile-theme-toggle').click();
+        await page.getByRole('button', { name: 'Abrir menú' }).click();
+      } else {
+        await page.locator('.head-actions .theme-toggle').click();
+      }
+      await expect(page.locator('html')).toHaveAttribute('data-tema', 'noche');
+      await page.waitForTimeout(500);
+      const checkoutColors = await checkoutForm.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, color: style.color };
+      });
+      expect(checkoutColors.background).not.toBe('rgb(255, 255, 255)');
+      const checkoutContrast = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(checkoutContrast.violations, 'authenticated checkout night theme').toEqual([]);
       await page.locator('#checkout-documento').fill('12345678');
       await page.getByRole('button', { name: /Continuar al entrega/i }).click();
       await expect(page.getByRole('heading', { name: 'Entrega' })).toBeVisible();
       await page.getByRole('button', { name: /Continuar al pago/i }).click();
       await expect(page.getByRole('heading', { name: /Pago completo/ })).toBeVisible();
+      await page.goto('/seguimiento');
+      await expect(page.getByRole('heading', { name: /Tu pedido/ })).toBeVisible();
+      const trackingBackground = await page.locator('.account-grid').evaluate((element) => getComputedStyle(element).backgroundColor);
+      expect(trackingBackground).not.toBe('rgb(255, 255, 255)');
+      const trackingContrast = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(trackingContrast.violations, 'authenticated tracking night theme').toEqual([]);
       await page.goto('/reclamaciones');
       await expect(page.locator('.claim-guide')).toBeVisible();
       await expect(page.locator('.claim-form')).toBeVisible();
       await expect(page.locator('.claim-direct img')).toHaveAttribute('src', '/mascota/pali-ayuda.webp');
-      if (viewport.width < 768) {
-        await page.getByRole('button', { name: 'Abrir menú' }).click();
-        await page.getByRole('button', { name: 'Usar tema oscuro' }).click();
-      } else {
-        await page.getByRole('button', { name: 'Activar tema oscuro' }).click();
+      if (await page.locator('html').getAttribute('data-tema') !== 'noche') {
+        if (viewport.width < 768) {
+          await page.getByRole('button', { name: 'Abrir menú' }).click();
+          await page.getByRole('button', { name: 'Usar tema oscuro' }).click();
+        } else {
+          await page.getByRole('button', { name: 'Activar tema oscuro' }).click();
+        }
       }
       await expect(page.locator('html')).toHaveAttribute('data-tema', 'noche');
       await expect(page.locator('.claim-form')).toBeVisible();

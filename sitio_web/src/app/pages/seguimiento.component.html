@@ -1,5 +1,5 @@
 <section class="mvp-page-hero"><div class="wrap">
-  <span class="eyebrow">Mobile Orders</span>
+  <span class="eyebrow">Seguimiento comercial</span>
   <h1>Tu pedido,<br><em>paso a paso.</em></h1>
   <p>El estado comercial, el pago, la reserva, el despacho y el comprobante se muestran por separado.</p>
 </div></section>
@@ -8,7 +8,7 @@
     @if (cargando()) { <p role="status" class="muted">Consultando operaciones del ERP…</p> }
     @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
     @for (pedido of pedidos(); track pedido.id) {
-      <article class="quote-form order-card">
+      <article class="quote-form order-card tracking-order-card">
         <div class="section-head compact">
           <div><span class="eyebrow">{{ pedido.numero }}</span><h2>{{ pen(pedido.total) }}</h2></div>
           <strong>{{ pedido.estadoPedido }}</strong>

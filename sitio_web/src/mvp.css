@@ -455,10 +455,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .quote-benefits{display:grid;gap:13px;margin-top:38px}
 .quote-benefit{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.87);font-size:11px}
 .quote-benefit span{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(255,255,255,.27);border-radius:50%;color:#8eddf0;font-size:11px}
-.quote-form{padding:clamp(22px,4vw,42px);border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 14px 45px rgba(18,32,51,.055)}
+.quote-form{padding:clamp(22px,4vw,42px);border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text-strong);box-shadow:var(--shadow)}
 .quote-steps{display:flex;align-items:center;gap:7px;margin-bottom:29px}
-.quote-step{display:flex;align-items:center;gap:8px;color:#8b99a9;font-size:10px;font-weight:700}
-.quote-step b{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d7e1ec;border-radius:50%;font:10px var(--mono)}
+.quote-step{display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:10px;font-weight:700}
+.quote-step b{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--border-strong);border-radius:50%;font:10px var(--mono)}
 .quote-step.active{color:var(--material-copper)}.quote-step.active b{background:var(--material-copper);border-color:var(--material-copper);color:var(--material-copper-ink)}
 .step-button{padding:0;border:0;background:none;font:inherit}
 .step-button:disabled{opacity:.45;cursor:not-allowed}
@@ -2315,6 +2315,7 @@ app-inicio .product-card:hover .product-image img {
 .mvp-page-hero {
   position: relative;
   padding: clamp(90px, 12vw, 170px) 0 clamp(70px, 9vw, 120px);
+  border-bottom: 3px solid var(--material-copper);
   overflow: hidden;
   color: #fff;
   background:
@@ -2580,8 +2581,8 @@ app-inicio .product-card:hover .product-image img {
 .form-error-summary,
 .alert[role="alert"] { animation: feedback-enter .25s ease both; }
 @keyframes feedback-enter {
-  from { opacity: 0; transform: translateY(-5px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(-5px); }
+  to { transform: none; }
 }
 .mvp-count { animation: badge-in .32s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes badge-in {

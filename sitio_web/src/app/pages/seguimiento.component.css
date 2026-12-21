@@ -1,0 +1,19 @@
+:host{display:block;min-width:0;max-width:100%;background:var(--bg);color:var(--text-primary)}
+.account-grid{width:min(100% - 32px,1120px);margin-inline:auto;padding-block:clamp(28px,5vw,64px);gap:18px}
+.tracking-order-card{position:relative;overflow:hidden;border-top:3px solid var(--material-copper);background:var(--surface);color:var(--text-strong)}
+.tracking-order-card::after{position:absolute;top:-70px;right:-42px;width:170px;height:170px;border:27px solid color-mix(in srgb,var(--material-copper) 12%,transparent);content:"";transform:rotate(45deg);pointer-events:none}
+.tracking-order-card>.section-head{position:relative;z-index:1;align-items:start;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.tracking-order-card .section-head h2{margin:8px 0 0;color:var(--text-strong);font-size:clamp(1.7rem,4vw,2.7rem)}
+.tracking-order-card .section-head>strong{padding:8px 12px;border:1px solid color-mix(in srgb,var(--material-copper) 48%,var(--line));background:var(--material-copper-soft);color:var(--material-copper);font-size:11px}
+.tracking-order-card .order-states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:18px}
+.tracking-order-card .order-states span{min-width:0;padding:12px;border:1px solid var(--line);background:var(--surface-soft);color:var(--text-body);font-size:12px}
+.tracking-order-card .build-step-list{position:relative;gap:0;margin:20px 0;padding:0;list-style:none}
+.tracking-order-card .build-step-list li{position:relative;min-height:42px;padding:10px 12px 10px 29px;border-left:1px solid var(--line);color:var(--text-muted);font-size:12px}
+.tracking-order-card .build-step-list li::before{position:absolute;top:13px;left:-5px;width:9px;height:9px;border:1px solid var(--border-strong);border-radius:50%;background:var(--surface);content:""}
+.tracking-order-card .build-step-list li.active{border-color:var(--material-copper);color:var(--text-strong);font-weight:700}
+.tracking-order-card .build-step-list li.active::before{border-color:var(--material-copper);background:var(--material-copper);box-shadow:0 0 0 4px color-mix(in srgb,var(--material-copper) 17%,transparent)}
+.tracking-order-card>.muted{color:var(--text-body)}
+.account-grid>.quote-form:not(.tracking-order-card){border-top:3px solid var(--material-copper);background:var(--surface);color:var(--text-strong)}
+.account-grid>.quote-form h2{color:var(--text-strong)}
+@media(max-width:620px){.account-grid{width:min(100% - 24px,1120px);gap:14px}.tracking-order-card{padding:20px 16px}.tracking-order-card .order-states{grid-template-columns:minmax(0,1fr)}.tracking-order-card .section-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}}
+@media(prefers-reduced-motion:reduce){.tracking-order-card::after{transform:none}}

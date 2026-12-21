@@ -8,6 +8,7 @@ import { PortalApi, mensajeError, pen } from '../core/portal.api';
   selector: 'app-seguimiento',
   templateUrl: './seguimiento.component.html',
   imports: [RouterLink],
+  styleUrl: './seguimiento.component.css',
 })
 export class SeguimientoComponent implements OnInit {
   private readonly api = inject(PortalApi);

@@ -60,16 +60,20 @@ Los cambios en backend, conexión real al ERP, autenticación comercial, pago re
 - El visor de proyectos conservó el diseño de pantalla completa y se retiraron sus overrides `!important` mediante especificidad local. La prueba visual usa un proyecto de fixture aislado en E2E porque el mock local no publica proyectos.
 - Se difirió a `requestAnimationFrame` la medición de alto del hero después de cambios de layout para evitar ciclos de `ResizeObserver`.
 
+Se rediseñaron Envíos, Garantía, Cookies, Seguridad y Cambios con una cabecera inmersiva común, contenido editorial jerarquizado y rutas de contacto contextuales. Se conservaron los textos publicados y los borradores informativos. Blog ahora tiene portada editorial, estados de carga y error visibles y guía de contenido vacío. FAQ mantiene buscador, filtros y acordeones. Checkout y Seguimiento usan superficies semánticas en ambos temas. Se corrigieron formularios blancos en tema nocturno y las etapas del pedido. Las páginas de Cubiertas, Cierres e Iluminación conservan el despiece y las etapas animadas.
+
+El movimiento editorial se limita a transform y respeta movimiento reducido, para que el texto conserve contraste durante su entrada. El feedback de formularios conserva el movimiento de posición sin atenuar el texto.
+
 Resultados:
 
 | Prueba | Resultado |
 | --- | --- |
-| `npm run build` | Aprobado. Bundle inicial de 636.41 kB sin comprimir y transferencia estimada de 152.85 kB. Persisten avisos de presupuesto CSS en portafolio (11.63 kB), Nosotros (8.43 kB) y contacto (8.05 kB). |
-| `npm run e2e` | 100 de 100 pruebas aprobadas después de actualizar las expectativas de WhatsApp. Incluye matriz de rutas, temas, teclado, movimiento reducido, filtros, producto, autenticación, reclamos y chat. |
+| `npm run build` | Aprobado. Bundle inicial de 636.48 kB sin comprimir y transferencia estimada de 152.67 kB. Persisten avisos de presupuesto CSS en portafolio (11.63 kB), Nosotros (8.43 kB) y contacto (8.05 kB). |
+| `npm run e2e` | 104 de 104 pruebas aprobadas. Incluye revisión de páginas editoriales e inmersivas en ambos temas y navegación autenticada por checkout y seguimiento. |
 | `e2e/ux-accessibility.spec.ts` | La matriz de contraste axe recorrió 32 rutas en móvil y escritorio, con modo día y noche. Los cuatro recorridos pasaron sin infracciones WCAG AA de contraste. También pasaron las verificaciones de controles de cabecera, catálogo, navegación SPA, movimiento reducido y chat en la corrida completa. |
 | `e2e/universal-responsive.spec.ts` | La corrida recorrió 26 rutas entre 160 y 5120 px y pasó parallax, tamaños del filtro, zoom 200%, menú, PWA, variantes y la visibilidad de WhatsApp, manteniéndolo libre del dock y de la compra. |
 | Flujo autenticado de reclamos | En 320 px y escritorio se verificaron el formulario protegido, la imagen WebP de Pali y el cambio a tema oscuro desde el menú móvil o el control de encabezado. |
-| `npx ng test --watch=false --isolate=false --reporters=default --quiet` | 86 pruebas aprobadas en 27 archivos. |
+| `npx ng test --watch=false --isolate=false --reporters=default --quiet --runner-config=vitest-base.config.ts` | 86 pruebas aprobadas en 27 archivos. |
 | Navegación repetida SPA | Dos pruebas en móvil y escritorio pasaron sin `pageerror` ni errores de consola después de diferir la medición del hero. |
 | Consola durante pruebas | Se observó un aviso NG0913 de carga de la foto principal, corregido con prioridad alta. Las pruebas focalizadas posteriores no reprodujeron el aviso. `git diff --check` terminó limpio. |
 

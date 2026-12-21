@@ -1,0 +1,20 @@
+:host{display:block;min-width:0;max-width:100%;background:var(--bg);color:var(--text-primary)}
+.checkout-content{position:relative;padding-block:clamp(30px,5vw,68px);background:var(--bg)}
+.checkout-shell{width:min(100% - 32px,1040px);margin-inline:auto}
+.checkout-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;margin:0 0 24px;padding:12px;border:1px solid var(--line);background:var(--surface)}
+.checkout-steps::before{position:absolute;top:50%;left:12%;right:12%;height:1px;background:var(--line);content:""}
+.checkout-step{position:relative;z-index:1;justify-content:center;min-height:48px;padding:8px 12px;color:var(--text-muted)}
+.checkout-step.active{color:var(--text-strong)}
+.checkout-step b{width:32px;height:32px;background:var(--surface);color:var(--text-muted)}
+.checkout-step.active b{box-shadow:0 0 0 4px color-mix(in srgb,var(--material-copper) 16%,transparent)}
+.checkout-shell>.alert{margin-bottom:18px}
+.checkout-shell>.quote-form{display:grid;gap:20px;border-top:3px solid var(--material-copper)}
+.checkout-shell .checkout-pane{padding:clamp(20px,3.5vw,38px);border:1px solid var(--line);background:var(--surface-soft);color:var(--text-strong)}
+.checkout-shell .checkout-pane h2,.checkout-shell>.quote-form h2{margin:0 0 20px;color:var(--text-strong);font-size:clamp(1.45rem,3vw,2.15rem);letter-spacing:-.05em}
+.checkout-shell .form-help{padding:12px 14px;border-left:2px solid var(--material-copper);background:color-mix(in srgb,var(--material-copper-soft) 55%,var(--surface));color:var(--text-body)}
+.checkout-shell .wizard-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:2px}
+.checkout-shell>.btn-line{margin-top:18px}
+.checkout-shell .quote-step.active{font-weight:750}
+.checkout-shell .field-feedback{color:var(--danger)}
+@media(max-width:620px){.checkout-content{padding-block:22px 40px}.checkout-shell{width:min(100% - 24px,1040px)}.checkout-steps{padding:7px}.checkout-step{gap:5px;padding-inline:4px;font-size:9px}.checkout-step b{width:28px;height:28px}.checkout-steps::before{left:15%;right:15%}.checkout-shell>.quote-form{padding:18px 14px;gap:14px}.checkout-shell .checkout-pane{padding:20px 15px}.checkout-shell .wizard-actions{display:grid;grid-template-columns:1fr}.checkout-shell .wizard-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.checkout-step,.checkout-step b{transition:none}}

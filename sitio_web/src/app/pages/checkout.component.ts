@@ -20,6 +20,7 @@ declare global {
   selector: 'app-checkout',
   imports: [ReactiveFormsModule, RouterLink, FieldFeedbackComponent],
   templateUrl: './checkout.component.html',
+  styleUrl: './checkout.component.css',
 })
 export class CheckoutComponent implements OnInit {
   private readonly api = inject(PortalApi);

@@ -1,5 +1,5 @@
 :host{display:block}
-.faq-hero{position:relative;min-height:610px;display:flex;align-items:center;overflow:hidden;background:linear-gradient(110deg,rgb(5 27 41 / 97%),rgb(8 43 60 / 87%)),url('/images/premium-2027/material-alveolar-large.webp') center/cover;color:#fff}
+.faq-hero{position:relative;min-height:610px;display:flex;align-items:center;overflow:hidden;border-bottom:3px solid var(--material-copper);background:linear-gradient(110deg,rgb(5 27 41 / 97%),rgb(8 43 60 / 87%)),url('/images/premium-2027/material-alveolar-large.webp') center/cover;color:#fff}
 .faq-hero::after{content:"?";position:absolute;right:4%;top:50%;transform:translateY(-52%);color:rgb(139 220 240 / 9%);font-size:clamp(25rem,48vw,54rem);font-weight:900;line-height:.7;pointer-events:none}
 .faq-hero .wrap{position:relative;z-index:1;padding-block:90px}
 .faq-hero .eyebrow{color:#94dfec}

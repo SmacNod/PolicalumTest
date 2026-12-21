@@ -52,13 +52,24 @@ function lineasDe(texto?: string): string[] {
 
 @Component({
   selector: 'app-envios',
+  imports: [RouterLink],
+  styleUrl: './legal.component.css',
   template: `
-    <article class="legal section">
-      <h1>Envíos y cambios</h1>
-      <p>Este sitio no cobra en línea. El despacho, el recojo en sede y cualquier cambio de medida se confirman con ventas por WhatsApp, por el formulario de contacto o al aceptar la cotización.</p>
-      <p>El stock publicado es el del almacén al momento de consultar. Una ficha no aparta el material.</p>
-      <p>Si el producto llega con un daño de origen, escríbenos con tus datos y el número de cotización o de pedido para revisarlo.</p>
-    </article>
+    <main class="editorial-policy editorial-policy--envios">
+      <header class="editorial-policy-hero"><div class="wrap">
+        <p class="eyebrow">Entrega y coordinación</p><h1>Envíos y cambios</h1>
+        <p class="lead">Conoce cómo coordinamos despacho, recojo y revisión de materiales.</p>
+        <div class="editorial-policy-mark" aria-hidden="true"><span>POLI</span><i></i><b>CALUM</b></div>
+      </div></header>
+      <section class="editorial-policy-content"><div class="wrap">
+        <div class="editorial-policy-list">
+          <article class="editorial-policy-item"><span>01</span><div><h2>Coordinación de entrega</h2><p>Este sitio no cobra en línea. El despacho, el recojo en sede y cualquier cambio de medida se confirman con ventas por WhatsApp, por el formulario de contacto o al aceptar la cotización.</p></div></article>
+          <article class="editorial-policy-item"><span>02</span><div><h2>Disponibilidad</h2><p>El stock publicado es el del almacén al momento de consultar. Una ficha no aparta el material.</p></div></article>
+          <article class="editorial-policy-item"><span>03</span><div><h2>Revisión de producto</h2><p>Si el producto llega con un daño de origen, escríbenos con tus datos y el número de cotización o de pedido para revisarlo.</p></div></article>
+        </div>
+        <aside class="editorial-policy-contact"><span class="eyebrow">¿Necesitas coordinar?</span><h2>Hablemos de tu entrega.</h2><a class="btn btn-primary" routerLink="/contacto">Ver contacto y sedes</a></aside>
+      </div></section>
+    </main>
   `,
 })
 export class EnviosComponent {}
@@ -85,17 +96,21 @@ export class NosotrosComponent {
 
 @Component({
   selector: 'app-garantia',
+  styleUrl: './legal.component.css',
   template: `
-    <article class="legal section">
-      <h1>Garantía de fábrica</h1>
-      @if (partes().length) {
-        @for (parrafo of partes(); track $index) { <p>{{ parrafo }}</p> }
-      } @else {
-        <p>La garantía cubre defectos de fabricación del material, no el daño por un corte, una fijación o un almacenaje distintos a la recomendación de ventas.</p>
-        <p>Para revisarla necesitamos la cotización o el pedido, fotos del material y la fecha de entrega. El aviso entra por el libro de reclamaciones y queda en Mensajes web.</p>
-        <p>El cambio o la reposición se confirma después de esa revisión. Este sitio no reemplaza el comprobante de venta.</p>
-      }
-    </article>
+    <main class="editorial-policy editorial-policy--garantia">
+      <header class="editorial-policy-hero"><div class="wrap"><p class="eyebrow">Material y respaldo</p><h1>Garantía de fábrica</h1><p class="lead">Una revisión ordenada ayuda a evaluar cada caso con la información necesaria.</p><div class="editorial-policy-mark" aria-hidden="true"><span>POLI</span><i></i><b>CALUM</b></div></div></header>
+      <section class="editorial-policy-content"><div class="wrap">
+        <div class="editorial-policy-list">
+          @if (partes().length) { @for (parrafo of partes(); track $index) { <article class="editorial-policy-item"><span>0{{ $index + 1 }}</span><div><h2>Información de garantía</h2><p>{{ parrafo }}</p></div></article> } }
+          @else {
+            <article class="editorial-policy-item"><span>01</span><div><h2>Alcance de revisión</h2><p>La garantía cubre defectos de fabricación del material, no el daño por un corte, una fijación o un almacenaje distintos a la recomendación de ventas.</p></div></article>
+            <article class="editorial-policy-item"><span>02</span><div><h2>Datos para evaluar el caso</h2><p>Para revisarla necesitamos la cotización o el pedido, fotos del material y la fecha de entrega. El aviso entra por el libro de reclamaciones y queda en Mensajes web.</p></div></article>
+            <article class="editorial-policy-item"><span>03</span><div><h2>Resolución</h2><p>El cambio o la reposición se confirma después de esa revisión. Este sitio no reemplaza el comprobante de venta.</p></div></article>
+          }
+        </div><aside class="editorial-policy-contact"><span class="eyebrow">Atención comercial</span><h2>Comparte los datos de tu caso.</h2><a class="btn btn-primary" routerLink="/reclamaciones">Ir al libro de reclamaciones</a></aside>
+      </div></section>
+    </main>
   `,
 })
 export class GarantiaComponent {
@@ -126,41 +141,50 @@ export class FaqComponent {
 
 @Component({
   selector: 'app-cookies',
+  styleUrl: './legal.component.css',
   template: `
-    <article class="legal section">
-      <h1>Política de cookies</h1>
-      <p>Este sitio usa únicamente almacenamiento local esencial para recordar el tema visual, el carrito y el consentimiento de cookies.</p>
-      <p>No activamos analítica ni publicidad antes de tu consentimiento. Puedes retirar el consentimiento eliminando los datos de este sitio desde tu navegador.</p>
-      <p><strong>Borrador sujeto a revisión legal.</strong></p>
-    </article>
+    <main class="editorial-policy editorial-policy--cookies"><header class="editorial-policy-hero"><div class="wrap"><p class="eyebrow">Preferencias del sitio</p><h1>Política de cookies</h1><p class="lead">Información sobre el almacenamiento local esencial para el funcionamiento del sitio.</p><div class="editorial-policy-mark" aria-hidden="true"><span>POLI</span><i></i><b>CALUM</b></div></div></header>
+      <section class="editorial-policy-content"><div class="wrap"><div class="editorial-policy-list">
+        <article class="editorial-policy-item"><span>01</span><div><h2>Almacenamiento esencial</h2><p>Este sitio usa únicamente almacenamiento local esencial para recordar el tema visual, el carrito y el consentimiento de cookies.</p></div></article>
+        <article class="editorial-policy-item"><span>02</span><div><h2>Tu consentimiento</h2><p>No activamos analítica ni publicidad antes de tu consentimiento. Puedes retirar el consentimiento eliminando los datos de este sitio desde tu navegador.</p></div></article>
+        <article class="editorial-policy-item editorial-policy-note"><span>!</span><div><h2>Estado del documento</h2><p>Borrador sujeto a revisión legal.</p></div></article>
+      </div><aside class="editorial-policy-contact"><span class="eyebrow">Control de preferencias</span><h2>Tu navegación queda en tus manos.</h2><a class="btn btn-primary" routerLink="/contacto">Consultar con Policalum</a></aside></div></section>
+    </main>
   `,
+  imports: [RouterLink],
 })
 export class CookiesComponent {}
 
 @Component({
   selector: 'app-seguridad',
+  styleUrl: './legal.component.css',
   template: `
-    <article class="legal section">
-      <h1>Seguridad de pagos y cuentas</h1>
-      <p>Las operaciones de pago se realizan o se habilitarán mediante un proveedor externo. Los datos de tarjeta no deben enviarse a POLICALUM ni almacenarse en este sitio.</p>
-      <p>Las notificaciones deben verificar su firma en el servidor. Las sesiones y credenciales se protegerán con control de acceso, registro de auditoría y límites de intento.</p>
-      <p><strong>Borrador sujeto a revisión técnica y legal.</strong></p>
-    </article>
+    <main class="editorial-policy editorial-policy--seguridad"><header class="editorial-policy-hero"><div class="wrap"><p class="eyebrow">Cuenta y pagos</p><h1>Seguridad de pagos y cuentas</h1><p class="lead">Consulta las consideraciones de seguridad asociadas a las operaciones digitales.</p><div class="editorial-policy-mark" aria-hidden="true"><span>POLI</span><i></i><b>CALUM</b></div></div></header>
+      <section class="editorial-policy-content"><div class="wrap"><div class="editorial-policy-list">
+        <article class="editorial-policy-item"><span>01</span><div><h2>Datos de pago</h2><p>Las operaciones de pago se realizan o se habilitarán mediante un proveedor externo. Los datos de tarjeta no deben enviarse a POLICALUM ni almacenarse en este sitio.</p></div></article>
+        <article class="editorial-policy-item"><span>02</span><div><h2>Acceso y notificaciones</h2><p>Las notificaciones deben verificar su firma en el servidor. Las sesiones y credenciales se protegerán con control de acceso, registro de auditoría y límites de intento.</p></div></article>
+        <article class="editorial-policy-item editorial-policy-note"><span>!</span><div><h2>Estado del documento</h2><p>Borrador sujeto a revisión técnica y legal.</p></div></article>
+      </div><aside class="editorial-policy-contact"><span class="eyebrow">Atención Policalum</span><h2>¿Tienes una consulta sobre tu cuenta?</h2><a class="btn btn-primary" routerLink="/contacto">Ver contacto y sedes</a></aside></div></section>
+    </main>
   `,
+  imports: [RouterLink],
 })
 export class SeguridadComponent {}
 
 @Component({
   selector: 'app-cambios',
+  styleUrl: './legal.component.css',
   template: `
-    <article class="legal section">
-      <h1>Cambios, devoluciones y garantía</h1>
-      <p>Los materiales cortados a medida requieren revisión previa antes de aceptar un cambio o devolución. El producto debe conservar embalaje, medidas y estado de recepción.</p>
-      <p>Si una plancha o accesorio llega defectuoso, registra la incidencia con fotos, número de pedido o cotización y fecha de entrega.</p>
-      <p>Los cambios se aprueban después de verificar el producto y quedan sujetos a los términos acordados con ventas.</p>
-      <p><strong>Borrador sujeto a revisión legal.</strong></p>
-    </article>
+    <main class="editorial-policy editorial-policy--cambios"><header class="editorial-policy-hero"><div class="wrap"><p class="eyebrow">Atención posventa</p><h1>Cambios, devoluciones y garantía</h1><p class="lead">Revisa qué información se considera al solicitar la evaluación de un material.</p><div class="editorial-policy-mark" aria-hidden="true"><span>POLI</span><i></i><b>CALUM</b></div></div></header>
+      <section class="editorial-policy-content"><div class="wrap"><div class="editorial-policy-list">
+        <article class="editorial-policy-item"><span>01</span><div><h2>Material a medida</h2><p>Los materiales cortados a medida requieren revisión previa antes de aceptar un cambio o devolución. El producto debe conservar embalaje, medidas y estado de recepción.</p></div></article>
+        <article class="editorial-policy-item"><span>02</span><div><h2>Registro de incidencia</h2><p>Si una plancha o accesorio llega defectuoso, registra la incidencia con fotos, número de pedido o cotización y fecha de entrega.</p></div></article>
+        <article class="editorial-policy-item"><span>03</span><div><h2>Verificación</h2><p>Los cambios se aprueban después de verificar el producto y quedan sujetos a los términos acordados con ventas.</p></div></article>
+        <article class="editorial-policy-item editorial-policy-note"><span>!</span><div><h2>Estado del documento</h2><p>Borrador sujeto a revisión legal.</p></div></article>
+      </div><aside class="editorial-policy-contact"><span class="eyebrow">¿Necesitas ayuda?</span><h2>Comparte el detalle de tu solicitud.</h2><a class="btn btn-primary" routerLink="/reclamaciones">Ir al libro de reclamaciones</a></aside></div></section>
+    </main>
   `,
+  imports: [RouterLink],
 })
 export class CambiosComponent {}
 
@@ -230,18 +254,14 @@ export class Error500Component {}
 @Component({
   selector: 'app-blog',
   imports: [RouterLink],
-  styles: [':host .journal > p > .text-link { color: #075f78; } :host-context([data-tema="noche"]) .journal > p > .text-link { color: #9be3f0; }'],
+  styleUrl: './legal.component.css',
   template: `
-    <article class="section journal">
-      <header class="page-intro">
-      <p class="kicker">Noticias</p>
-      <h1>Blog y obras</h1>
-      <p class="lead">Ideas, aplicaciones y detalles de nuestros proyectos para inspirar tu próximo espacio.</p>
-      </header>
-      @if (cargando()) { <p class="muted" role="status">Cargando proyectos…</p> }
-      @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
-      @if (!cargando() && !obras().length && !error()) { <p class="muted">Todavía no hay proyectos publicados.</p> }
-      <div class="product-grid">
+    <main class="journal-experience"><header class="journal-hero"><div class="wrap"><span class="eyebrow">Ideas en material</span><h1>Blog y obras</h1><p class="lead">Ideas, aplicaciones y detalles de nuestros proyectos para inspirar tu próximo espacio.</p><a class="btn btn-primary" routerLink="/portafolio">Explorar proyectos</a><span class="journal-hero-index" aria-hidden="true">POLICALUM / CUADERNO DE OBRA</span></div></header>
+    <section class="journal-content section"><div class="wrap"><div class="journal-content-heading"><div><span class="eyebrow">Cuaderno de obra</span><h2>Ideas y proyectos</h2></div><span class="journal-rule" aria-hidden="true"></span></div>
+      @if (cargando()) { <p class="muted journal-state" role="status">Cargando proyectos…</p> }
+      @if (error()) { <p class="alert journal-state" role="alert">{{ error() }}</p> }
+      @if (!cargando() && !obras().length && !error()) { <div class="journal-empty"><span aria-hidden="true">01 / CAMPO</span><h3>Todavía no hay proyectos publicados.</h3><p>Mientras se publican nuevas obras, puedes explorar las aplicaciones y materiales disponibles.</p><a class="text-link" routerLink="/aplicaciones">Ver aplicaciones →</a></div> }
+      <div class="product-grid journal-grid">
         @for (obra of obras(); track obra.id) {
           <article class="tile">
             <h3>{{ obra.titulo }}</h3>
@@ -249,8 +269,7 @@ export class Error500Component {}
           </article>
         }
       </div>
-      <p><a class="text-link" routerLink="/portafolio">Ver proyectos</a></p>
-    </article>
+    </div></section></main>
   `,
 })
 export class BlogComponent implements OnInit {
