@@ -25,7 +25,7 @@ import { VisorProductoComponent } from './visor-producto.component';
           </p>
         }
         <a class="catalogo-tarjeta-enlace" [routerLink]="['/catalogo', entrada().producto.id]"
-          [attr.aria-label]="'Explorar ' + nombre()">Explorar producto <span aria-hidden="true">↗</span></a>
+          [attr.aria-label]="'Explorar producto: ' + nombre()">Explorar producto <span aria-hidden="true">↗</span></a>
       </div>
     </article>
   `,

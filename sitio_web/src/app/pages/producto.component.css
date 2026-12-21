@@ -56,11 +56,14 @@
 .product-thumbs button[aria-pressed="true"] { border-color: var(--interactive, var(--action)); box-shadow: inset 0 0 0 1px var(--interactive, var(--action)); }
 .product-thumbs img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .product-reference { margin: 0 0 .65rem; color: var(--muted); font-size: .85rem; }
+.product-detail-copy .product-price-label { color: var(--text-strong, var(--ink)); }
+.product-detail-copy .product-actions a { color: var(--text-strong, var(--ink)); text-decoration: underline; }
 .product-config { margin-block: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .product-config h2 { margin: 0 0 .6rem; font-size: clamp(1rem, 3vw, 1.25rem); }
 .product-options { min-width: 0; margin: 0 0 .85rem; padding: 0; border: 0; }
 .product-options legend, .product-sku-select { margin: 0 0 .4rem; font-size: .86rem; font-weight: 700; }
 .product-options-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.product-option-fixed { display: inline-block; padding: .35rem .65rem; border: 1px solid var(--line); font-size: .87rem; }
 
 .product-options-list button, .product-sku-select select {
   min-height: 2.75rem;

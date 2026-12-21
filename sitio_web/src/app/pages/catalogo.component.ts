@@ -244,7 +244,13 @@ export class CatalogoComponent implements OnInit, OnDestroy {
     if (this.orden() === 'nombre') lista.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     return lista;
   });
-  readonly entradas = computed(() => entradasCatalogo(this.visibles()));
+  readonly entradas = computed(() => {
+    const agrupadas = new Map(entradasCatalogo(this.productos()).map((entrada) => [entrada.clave, entrada]));
+    return entradasCatalogo(this.visibles()).map((entrada) => ({
+      ...entrada,
+      variantes: agrupadas.get(entrada.clave)?.variantes ?? entrada.variantes,
+    }));
+  });
 
   ngOnInit(): void {
     const consulta = window.matchMedia('(max-width: 767px), (max-width: 1023px) and (max-height: 500px)');

@@ -4,45 +4,6 @@
 @font-face{font-family:Inter;src:url("/fonts/inter-600.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
 @font-face{font-family:Inter;src:url("/fonts/inter-700.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
 
-/* Semantic theme tokens shared by every atom, molecule and surface. */
-:root,[data-tema="dia"]{
-  --surface:#fff;
-  --surface-soft:#f1f6f9;
-  --surface-raised:#e5eff4;
-  --text-strong:#102f42;
-  --text-body:#405c6b;
-  --text-muted:#5c7381;
-  --text-inverse:#f5fafc;
-  --border-strong:#a9bec9;
-  --interactive:#087e9f;
-  --interactive-hover:#086780;
-  --interactive-ink:#fff;
-}
-[data-tema="noche"]{
-  --surface:#102b3d;
-  --surface-soft:#16384c;
-  --surface-raised:#20465a;
-  --text-strong:#f3f8fb;
-  --text-body:#d1e0e7;
-  --text-muted:#b8cdd7;
-  --text-inverse:#071e2d;
-  --border-strong:#547486;
-  --interactive:#9be3f0;
-  --interactive-hover:#c5f4fa;
-  --interactive-ink:#082638;
-}
-
-:root{
-  --font: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-  --bg:#f3f6fb; --paper:#fff; --paper-2:#eaf1f7; --ink:#122033; --muted:#5e6d82;
-  --line:#d7e1ec; --brand:#1fa2d6; --brand-dark:#087eae; --brand-soft:rgba(31,162,214,.12);
-  --action:#075985;
-  --navy:#102538; --navy-2:#18384d; --ice:#dff5fb; --success:#188c62; --warning:#b97719;
-  --radius:20px; --radius-sm:12px; --shadow:0 18px 56px rgba(18,32,51,.12);
-  --container:1380px; --header-h:78px; --scroll:0;
-}
-
 /* Catalog contrast and square editorial surfaces. */
 app-catalogo .tile,
 app-catalogo .tile-photo,
@@ -269,7 +230,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .btn-dark{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn-ghost{background:transparent;color:inherit;border-color:currentColor}
 .btn-sm{min-height:39px;padding:9px 13px;font-size:12px}
-.icon-btn{display:grid;place-items:center;width:43px;height:43px;border:1px solid var(--line);border-radius:50%;background:#fff;transition:.2s}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;transition:.2s}
 .icon-btn:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-2px)}
 .icon-btn svg,.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .top-progress{position:fixed;z-index:500;left:0;right:0;top:0;height:3px;background:transparent;pointer-events:none}

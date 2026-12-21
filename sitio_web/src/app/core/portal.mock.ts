@@ -110,7 +110,10 @@ export const portalMockInterceptor: HttpInterceptorFn = (req, next) => {
   if (req.method === 'GET' && path === '/api/v1/public/catalogo/productos') {
     const query = req.params.get('q')?.toLowerCase();
     const categoriaId = req.params.get('categoriaId');
-    const filtrados = productos.filter((item) => (!query || item.nombre.toLowerCase().includes(query)) && (!categoriaId || item.categoriaId === categoriaId));
+    const filtrados = productos.filter((item) =>
+      (!categoriaId || item.categoriaId === categoriaId) &&
+      (!query || [item.nombre, item.codigoSku, item.descripcion, item.categoriaNombre]
+        .some((dato) => dato?.toLowerCase().includes(query))));
     return jsonResponse(pagina(filtrados.map(conVariantes)));
   }
   if (req.method === 'GET' && /^\/api\/v1\/public\/catalogo\/productos\/[^/]+$/.test(path)) {

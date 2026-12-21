@@ -34,7 +34,7 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
         <button type="button" class="chat-backdrop" aria-label="Cerrar chat" (click)="cerrar()"></button>
         <section class="chat-panel" role="dialog" aria-modal="true" aria-label="Chat con ventas">
           <header>
-            <img class="chat-mascota" src="/mascota-policalum.svg" alt="" />
+            <img class="chat-mascota" src="/mascota/pali-ayuda.png" alt="" />
             <div>
               <strong>Ventas POLICALUM</strong>
               <p role="status" aria-live="polite"><span class="status-dot"></span>
@@ -47,7 +47,7 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
           <div class="chat-cuerpo">
             @if (lineas().length === 0) {
               <div class="chat-welcome">
-                <img src="/mascota-policalum.svg" alt="" />
+                <img src="/mascota/pali-bienvenida.png" alt="" />
                 <span class="eyebrow">Asistente de ventas</span>
                 <h2>Hola, soy Pali</h2>
                 <p>Te ayudo a elegir materiales, revisar stock, cotizar y coordinar con ventas.</p>
@@ -92,7 +92,7 @@ type Paso = 'menu' | 'pedido' | 'cotizar' | 'comprar' | 'stock' | 'escribir' | '
       @if (!abierto() && !lanzadorOculto) {
         <div class="launcher-wrap">
           <button type="button" class="flotante chat launcher" (click)="alternar()" [attr.aria-expanded]="abierto()" aria-label="Abrir asistente de ventas POLICALUM">
-            <img class="launcher-mascota" src="/mascota-policalum.svg" alt="" />
+            <img class="launcher-mascota" src="/mascota/pali-ayuda.png" alt="" />
             @if (noLeidos() > 0) { <span class="chat-badge">{{ noLeidos() > 9 ? '9+' : noLeidos() }}</span> }
           </button>
           <button type="button" class="launcher-dismiss" (click)="ocultarLanzador()" aria-label="Ocultar el asistente"><span aria-hidden="true">×</span></button>

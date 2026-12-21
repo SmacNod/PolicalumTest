@@ -315,7 +315,7 @@ test.describe('universally responsive public site', () => {
     await expect(tarjeta).toHaveCount(1);
     await expect(tarjeta).toContainText('2 modelos');
     await expect(tarjeta).toContainText('3 colores');
-    await tarjeta.getByRole('link', { name: 'Explorar Policarbonato sólido' }).click();
+    await tarjeta.getByRole('link', { name: 'Explorar producto: Policarbonato sólido' }).click();
     const foto = page.locator('.product-gallery-stage img');
     const precio = page.locator('.product-commercial .price');
     await expect(precio).toContainText('265');
@@ -326,8 +326,9 @@ test.describe('universally responsive public site', () => {
     await expect(page.getByText('SKU MOCK-SOL-06')).toBeVisible();
     await expect(precio).toContainText('319');
     await expect(foto).toHaveAttribute('src', /material-solid-large/);
-    await expect(page.getByRole('button', { name: '6 mm', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: '4 mm', exact: true })).toHaveCount(0);
+    const espesor = page.getByRole('group', { name: 'Espesor', exact: true });
+    await expect(espesor).toContainText('6 mm');
+    await expect(espesor).not.toContainText('4 mm');
     await page.locator('#product-quantity').fill('2');
     await page.getByRole('button', { name: 'Agregar al carrito', exact: true }).click();
     const lineas = await page.evaluate(() => JSON.parse(localStorage.getItem('policalum-carrito') || '[]'));
@@ -336,6 +337,13 @@ test.describe('universally responsive public site', () => {
     await expect(page.getByText('SKU MOCK-SOL-OPAL')).toBeVisible();
     await expect(page.getByText('Sin stock · consultar reposición')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Producto no disponible', exact: true })).toBeDisabled();
+    await page.goto('/materiales');
+    await page.getByRole('searchbox', { name: 'Buscar materiales' }).fill('MOCK-SOL-06');
+    await page.getByRole('search').getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page).toHaveURL(/q=MOCK-SOL-06/);
+    await expect(page.locator('.catalogo-tarjeta')).toHaveCount(1);
+    await expect(tarjeta.getByRole('link')).toHaveAttribute('href', /\/catalogo\/mock-sol-06$/);
+    await expect(tarjeta).toContainText('3 colores');
   });
 
   test('home mobile keeps material cards, CTAs and footer in coherent columns', async ({ page }) => {

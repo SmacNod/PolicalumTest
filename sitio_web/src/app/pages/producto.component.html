@@ -11,9 +11,7 @@
   <article class="product product-detail section">
     <div class="product-photo product-detail-media" style="view-transition-name: product-media">
       <div class="product-gallery-stage">
-        @for (imagen of [foto()]; track imagen) {
-          <app-visor [src]="imagen" [alt]="item.nombre" [nombre]="item.nombre" />
-        }
+        <app-visor [src]="foto()" [alt]="item.nombre" [nombre]="item.nombre" />
         @if (item.oferta && item.precioVisible !== false) {
           <div class="product-media-label"><span class="product-offer">Oferta vigente</span></div>
         }
@@ -55,8 +53,11 @@
           @for (campo of configuracion(); track campo.nombre) {
             <fieldset class="product-options">
               <legend>{{ campo.nombre }}</legend>
-              <div class="product-options-list">
-                @for (opcion of campo.opciones; track opcion) {
+              @if (campo.opciones.length === 1) {
+                <span class="product-option-fixed">{{ campo.seleccion || 'Sin dato publicado' }}</span>
+              } @else {
+                <div class="product-options-list">
+                  @for (opcion of campo.opciones; track opcion) {
                   <button type="button" [attr.aria-pressed]="campo.seleccion === opcion"
                     (click)="elegirAtributo(campo.nombre, opcion)">
                     @if (media(campo.muestras.get(opcion)); as muestra) {
@@ -64,8 +65,9 @@
                     }
                     {{ opcion || 'Sin dato publicado' }}
                   </button>
-                }
-              </div>
+                  }
+                </div>
+              }
             </fieldset>
           }
           @if (referenciasCompatibles().length > 1) {
