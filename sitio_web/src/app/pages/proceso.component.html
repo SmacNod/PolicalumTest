@@ -6,16 +6,15 @@
   <div class="proceso-wrap proceso-intro">
     <h1 id="proceso-titulo">Cómo se construye una cubierta</h1>
     <p>Desde la estructura hasta las fijaciones, conoce las cuatro etapas del montaje de una cubierta de policarbonato.</p>
-    <a class="btn btn-primary viewport-hero-action" routerLink="." fragment="proceso-etapas" queryParamsHandling="preserve">Ver etapas</a>
-    @if (puedeVerModelo()) {
-      <button type="button" class="btn proceso-modelo-boton" [attr.aria-expanded]="modeloAbierto()"
-        aria-controls="proceso-modelo" (click)="alternarModelo()">
-        {{ modeloAbierto() ? 'Ocultar modelo 3D' : 'Explorar modelo 3D' }}
-      </button>
-    }
-    @if (modeloNoDisponible()) {
-      <p role="status">El modelo 3D no está disponible. Puedes consultar las cuatro etapas ilustradas.</p>
-    }
+    <div class="proceso-acciones">
+      <a class="btn btn-primary material-action viewport-hero-action" routerLink="." fragment="proceso-etapas" queryParamsHandling="preserve">Ver etapas</a>
+      @if (puedeVerModelo()) {
+        <button #abrirModelo type="button" class="btn proceso-modelo-boton" [attr.aria-expanded]="modeloAbierto()"
+          aria-controls="proceso-modelo" (click)="alternarModelo()">
+          {{ modeloAbierto() ? 'Ocultar modelo 3D' : 'Explorar modelo 3D' }}
+        </button>
+      }
+    </div>
   </div>
 </section>
 
@@ -25,12 +24,16 @@
     @if (modeloAbierto()) {
       <div class="proceso-visor">
         <canvas #canvas id="proceso-canvas" aria-hidden="true"></canvas>
+        <p class="proceso-visor-estado"><span>0{{ paso() + 1 }} / 04</span> {{ pasos[paso()].titulo }}</p>
         @if (!modeloListo()) {
           <p class="proceso-carga" role="status">Cargando modelo 3D…</p>
         }
       </div>
       <div class="proceso-controles">
-        <h2 id="proceso-modelo-titulo">Capas de la cubierta</h2>
+        <div class="proceso-panel-head">
+          <h2 #tituloModelo id="proceso-modelo-titulo" tabindex="-1">Capas de la cubierta</h2>
+          <button type="button" class="proceso-cerrar" (click)="alternarModelo()" aria-label="Cerrar visor 3D">×</button>
+        </div>
         <p aria-live="polite">{{ pasos[paso()].descripcion }}</p>
         <div class="proceso-capas" role="group" aria-label="Capas del modelo">
           @for (etapa of pasos; track etapa.titulo; let i = $index) {
@@ -41,23 +44,72 @@
         </div>
         <div class="proceso-herramientas">
           <button type="button" [attr.aria-pressed]="despiece()" (click)="despiece.update(valor => !valor)">Separar capas</button>
+          <div role="group" aria-label="Orientación del modelo">
+            <button type="button" (click)="girar(-1)" aria-label="Girar a la izquierda">↶</button>
+            <button type="button" (click)="girar(1)" aria-label="Girar a la derecha">↷</button>
+            <button type="button" (click)="restablecerVista()">Vista inicial</button>
+          </div>
           <div role="group" aria-label="Iluminación del modelo">
             @for (luz of luces; track luz.valor) {
               <button type="button" [attr.aria-pressed]="iluminacion() === luz.valor" (click)="iluminacion.set(luz.valor)">{{ luz.nombre }}</button>
             }
           </div>
         </div>
+        <small class="proceso-nota">Modelo ilustrativo del orden de montaje.</small>
       </div>
     }
   </section>
 
-  <section id="proceso-etapas" class="proceso-etapas" aria-labelledby="proceso-etapas-titulo" tabindex="-1">
+  <section #etapasIlustradas id="proceso-etapas" class="proceso-etapas" aria-labelledby="proceso-etapas-titulo" tabindex="-1">
     <h2 id="proceso-etapas-titulo">Etapas del montaje</h2>
+    @if (modeloNoDisponible()) {
+      <p class="proceso-aviso" role="status">El visor 3D no está disponible. Puedes seguir el montaje en la guía ilustrada.</p>
+    }
+    @if (!modeloAbierto()) {
+      <div class="proceso-guia" data-motion-skip>
+        <svg class="proceso-esquema" viewBox="0 0 400 252" role="img"
+          [attr.aria-label]="'Cubierta hasta la etapa ' + (paso() + 1) + ': ' + pasos[paso()].titulo">
+          <g class="esquema-soporte" [class.esquema-activo]="paso() === 0">
+            <path d="M52 153 243 80 352 135 161 211Z M68 162 255 86 M90 174 277 97 M115 186 301 109 M139 199 326 122 M101 134 210 190 M161 111 271 166 M219 89 328 144" />
+            <path d="M52 153v12l109 57 191-76v-11 M161 211v11" />
+          </g>
+          @if (paso() >= 1) {
+            <g class="esquema-paneles" [class.esquema-activo]="paso() === 1">
+              <path d="M54 126 243 53 295 79 107 153Z M113 156 301 82 350 108 161 182Z" />
+              <path class="esquema-detalle" d="M67 132 253 58 M83 140 270 65 M95 147 283 73 M125 162 312 88 M140 170 329 96 M153 177 341 103" />
+            </g>
+          }
+          @if (paso() >= 2) {
+            <path class="esquema-perfiles" [class.esquema-activo]="paso() === 2" d="M51 116 243 42 M107 143 298 69 M160 171 351 96" />
+          }
+          @if (paso() >= 3) {
+            <g class="esquema-fijaciones esquema-activo">
+              <circle cx="85" cy="96" r="4"/><circle cx="145" cy="73" r="4"/><circle cx="203" cy="51" r="4"/>
+              <circle cx="140" cy="123" r="4"/><circle cx="200" cy="100" r="4"/><circle cx="258" cy="78" r="4"/>
+              <circle cx="194" cy="151" r="4"/><circle cx="254" cy="128" r="4"/><circle cx="312" cy="105" r="4"/>
+            </g>
+          }
+        </svg>
+        <div class="proceso-guia-copy">
+          <div class="proceso-indice" role="group" aria-label="Etapas ilustradas">
+            @for (etapa of pasos; track etapa.titulo; let i = $index) {
+              <button type="button" [attr.aria-label]="(i + 1) + '. ' + etapa.titulo"
+                [attr.aria-pressed]="paso() === i" (click)="paso.set(i)">0{{ i + 1 }}</button>
+            }
+          </div>
+          <div class="proceso-guia-texto" aria-live="polite" aria-atomic="true">
+            <h3>{{ pasos[paso()].titulo }}</h3>
+            <p>{{ pasos[paso()].descripcion }}</p>
+          </div>
+          <small class="proceso-nota">El bronce identifica la capa de la etapa seleccionada.</small>
+        </div>
+      </div>
+    }
     <ol class="proceso-lista" role="list">
       @for (etapa of pasos; track etapa.titulo; let i = $index) {
         <li class="proceso-etapa">
           <div class="proceso-foto" data-motion-reveal>
-            <img [src]="etapa.imagen" [width]="etapa.ancho" [height]="etapa.alto" [alt]="etapa.alt" decoding="async">
+            <img [src]="etapa.imagen" [width]="etapa.ancho" [height]="etapa.alto" [alt]="etapa.alt" loading="lazy" decoding="async">
           </div>
           <div class="proceso-detalle">
             <h3><span>0{{ i + 1 }}</span>{{ etapa.titulo }}</h3>
@@ -69,7 +121,7 @@
     </ol>
     <div class="proceso-acciones">
       <a class="btn btn-line" routerLink="/materiales">Ver materiales</a>
-      <a class="btn btn-primary" routerLink="/cotizar">Cotizar una cubierta</a>
+      <a class="btn btn-primary material-action" routerLink="/cotizar">Cotizar una cubierta</a>
     </div>
   </section>
 </div>

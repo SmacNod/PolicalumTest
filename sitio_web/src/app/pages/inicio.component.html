@@ -15,7 +15,7 @@
         {{ cms.paquete()?.heroTexto || 'Policarbonato, perfiles y accesorios seleccionados para cubiertas y cerramientos. Consulta precio, stock, medidas y fraccionamiento publicados directamente desde nuestro ERP.' }}
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" [routerLink]="cms.paquete()?.heroRutaPrincipal || '/materiales'">{{ cms.paquete()?.heroCtaPrincipal || 'Explorar materiales' }} <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-primary material-action hero-material-action" [routerLink]="cms.paquete()?.heroRutaPrincipal || '/materiales'">{{ cms.paquete()?.heroCtaPrincipal || 'Explorar materiales' }} <span aria-hidden="true">↗</span></a>
         <a class="btn btn-outline" [routerLink]="cms.paquete()?.heroRutaSecundaria || '/cotizar'">{{ cms.paquete()?.heroCtaSecundaria || 'Cotizar mi proyecto' }} <span aria-hidden="true">→</span></a>
       </div>
     </div>

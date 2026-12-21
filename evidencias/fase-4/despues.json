@@ -1,0 +1,30 @@
+[
+  {
+    "device": "movil",
+    "mode": "claro",
+    "overflow": 0,
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "device": "movil",
+    "mode": "oscuro",
+    "overflow": 0,
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "device": "escritorio",
+    "mode": "claro",
+    "overflow": 0,
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "device": "escritorio",
+    "mode": "oscuro",
+    "overflow": 0,
+    "errors": [],
+    "contrast": []
+  }
+]

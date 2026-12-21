@@ -100,7 +100,7 @@
           <app-field-feedback id="product-quantity-msg" [control]="form.controls.cantidad" etiqueta="Cantidad" />
         </div>
         <div class="product-order-total"><span>Subtotal estimado</span><strong>{{ subtotal(item) }}</strong></div>
-        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)">
+        <button type="submit" class="btn btn-primary material-action" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)">
           {{ item.disponible ? 'Agregar al carrito' : 'Producto no disponible' }}
         </button>
         @if (aviso()) { <p class="okbox" role="status">{{ aviso() }} <a routerLink="/carrito">Ver mi selección</a></p> }
@@ -133,7 +133,7 @@
   @if (item.precioVisible !== false) {
     <div class="product-sticky-cta" aria-label="Compra rápida">
       <div><strong>{{ precioVisible(item) }}</strong><span>{{ item.disponible ? 'Disponible' : 'Sin stock' }}</span></div>
-      <button type="button" class="btn btn-primary" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)" (click)="agregar(item)">Agregar</button>
+      <button type="button" class="btn btn-primary material-action" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)" (click)="agregar(item)">Agregar</button>
     </div>
   }
   @if (relacionados().length) {

@@ -15,6 +15,31 @@ vistas, estados, animaciones, responsive y conexión real con el ERP.
 SISTEMA DE MOVIMIENTO CENTRALIZADO (2027)
 =========================================
 
+Fase 3 del recorrido público
+- Inicio, Materiales, ficha y Cotización usan la clase material-action para
+  la acción principal. El relleno se adapta al tema y a superficies oscuras.
+- El catálogo destaca su categoría activa y la ficha destaca el acabado
+  seleccionado, la galería y el precio con tokens de bronce.
+- Cotización reduce la altura de su encabezado, delimita los campos y
+  marca el paso activo mediante aria-current. Datos y Revisión tienen
+  una transición corta sin ocultar el contenido.
+- Comparación y resultados en evidencias/fase-3/.
+
+Fase 2 del plan de mejora
+- El historial restaura la posición anterior y la nueva ruta conserva la
+  navegación a anclas. La transición deja pasar las acciones del usuario.
+- Se limpian disparadores de elementos retirados en vistas dinámicas. El
+  modo reducido cubre también las transiciones de elementos nombrados.
+- Cuadros y Lista conserva la última selección durante cambios rápidos.
+- Matriz de efectos e informe en evidencias/fase-2/.
+
+Piloto visual de Inicio, 21/12/2026
+- La fotografía y la distribución original del hero se mantienen. El bronce
+  cálido identifica la etiqueta superior y el acceso primario a Materiales.
+- La tarjeta de atención utiliza una transición de bronce oscuro a azul
+  profundo, borde superior cálido y enlace de contacto en bronce.
+- Comparación de los dos temas en 390 y 1440 px en evidencias/fases-0-1/.
+
 Auditoría por fases:
 
 - FASE A — Completa: servicio MotionService, tokens, MatchMedia, contexto,
@@ -1251,9 +1276,9 @@ Composición y piezas renderizadas — section / hero.home-premium-hero / Luz, e
 Controles, etiquetas y columnas visibles — 01 Estructura de soporte La base que define estabilidad y geometría. · 02 Plancha de policarbonato La superficie que deja pasar la luz y protege. · 03 Perfiles de unión y cierre Las piezas que ordenan el sistema. · 04 Fijaciones y terminación El detalle final para terminar con precisión. · ← · →
 
 /proceso  |  Cómo se construye | POLICALUM
-Encabezados y secciones visibles — Cómo se construye una cubierta · Etapas del montaje · 01 Estructura de soporte · 02 Planchas de policarbonato · 03 Perfiles de unión y cierre · 04 Fijaciones y terminación
+Encabezados y secciones visibles — Cómo se construye una cubierta · Etapas del montaje · Estructura de soporte · 01 Estructura de soporte · 02 Planchas de policarbonato · 03 Perfiles de unión y cierre · 04 Fijaciones y terminación
 Composición y piezas renderizadas — section / proceso-hero / Cómo se construye una cubierta · section / proceso-etapas / Etapas del montaje
-Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+Controles, etiquetas y columnas visibles — 01 · 02 · 03 · 04
 
 /materiales  |  Materiales | POLICALUM
 Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
@@ -1287,7 +1312,7 @@ Controles, etiquetas y columnas visibles — Sede · Sede Principal Las Quintana
 
 /cotizar  |  Cotización | POLICALUM
 Encabezados y secciones visibles — Demos forma a tu proyecto. · Cuéntanos qué quieres construir. · Datos de la cotización
-Composición y piezas renderizadas — section / mvp-page-hero / Demos forma a tu proyecto. · section / section.quote-section / Cuéntanos qué quieres construir. · aside / quote-aside / Cuéntanos qué quieres construir. · form / ng-untouched.ng-pristine.ng-invalid / Datos de la cotización
+Composición y piezas renderizadas — section / mvp-page-hero.quote-hero / Demos forma a tu proyecto. · section / section.quote-section / Cuéntanos qué quieres construir. · aside / quote-aside / Cuéntanos qué quieres construir. · form / ng-untouched.ng-pristine.ng-invalid / Datos de la cotización
 Controles, etiquetas y columnas visibles — 2 Revisión · Web · Documento · Razón social · Correo · Teléfono · Distrito de Trujillo · Elige el distrito Trujillo · Qué necesitas · Calcular cotización
 
 /servicios  |  Servicios | POLICALUM
@@ -1453,7 +1478,7 @@ Controles, etiquetas y columnas visibles — Validar precio, stock y crear pedid
 /proceso-3d  |  Cómo se construye | POLICALUM
 Encabezados y secciones visibles — Cómo se construye una cubierta · Capas de la cubierta · Etapas del montaje · 01 Estructura de soporte · 02 Planchas de policarbonato · 03 Perfiles de unión y cierre · 04 Fijaciones y terminación
 Composición y piezas renderizadas — section / proceso-hero / Cómo se construye una cubierta · section / proceso-modelo / Capas de la cubierta · section / proceso-etapas / Etapas del montaje
-Controles, etiquetas y columnas visibles — Ocultar modelo 3D · 1. Estructura de soporte · 2. Planchas de policarbonato · 3. Perfiles de unión y cierre · 4. Fijaciones y terminación · Separar capas · Día · Cálida · Noche
+Controles, etiquetas y columnas visibles — Ocultar modelo 3D · × · 1. Estructura de soporte · 2. Planchas de policarbonato · 3. Perfiles de unión y cierre · 4. Fijaciones y terminación · Separar capas · ↶ · ↷ · Vista inicial · Día · Cálida · Noche
 
 /materiales-movil  |  Materiales | POLICALUM
 Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policalum · Cómo se construye · Comparación</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172332; background: #f4f2ef; }
+  body { max-width: 100rem; margin: auto; padding: clamp(1rem, 3vw, 3rem); }
+  h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.1; }
+  p { max-width: 64ch; line-height: 1.5; }
+  header { border-inline-start: .25rem solid #8a4b2a; padding-inline-start: 1rem; }
+  form { display: flex; flex-wrap: wrap; gap: .85rem; margin-block: 1.5rem; }
+  label { display: grid; gap: .3rem; font-weight: 650; }
+  select { font: inherit; border: 1px solid #74645a; background: white; color: inherit; border-radius: .35rem; min-height: 2.75rem; padding: 0 .6rem; }
+  .captures { display: grid; gap: 1rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  figure { min-width: 0; margin: 0; padding: .75rem; border-radius: .65rem; background: white; border: 1px solid #d5c8bc; }
+  figcaption { margin-block-end: .5rem; color: #733f25; font-weight: 700; }
+  img { display: block; width: 100%; height: auto; margin-inline: auto; }
+  [data-device="movil"] img { max-width: 390px; }
+  a { color: #793f24; }
+  :focus-visible { outline: .2rem solid #8a4b2a; outline-offset: .2rem; }
+  @media (max-width: 650px) { .captures { grid-template-columns: 1fr; } }
+</style>
+<header>
+  <h1>Cómo se construye · Antes y después</h1>
+  <p>Compara la portada, el despiece de escritorio y la guía de móvil. Abre una imagen para verla a tamaño completo.</p>
+</header>
+<form aria-label="Elegir comparación">
+  <label>Vista <select id="screen"><option value="etapas">Despiece o guía ilustrada</option><option value="portada">Portada</option></select>
+  </label>
+  <label>Dispositivo
+    <select id="device">
+      <option value="escritorio">Escritorio · 1440 × 900</option>
+      <option value="movil">Móvil · 390 × 844</option>
+    </select>
+  </label>
+  <label>Tema
+    <select id="theme">
+      <option value="claro">Claro</option>
+      <option value="oscuro">Oscuro</option>
+    </select>
+  </label>
+</form>
+<main class="captures" aria-label="Capturas comparadas">
+  <figure><figcaption>Antes</figcaption><a id="antes"><img alt=""></a></figure>
+  <figure><figcaption>Después</figcaption><a id="despues"><img alt=""></a></figure>
+</main>
+<script>
+  const screen = document.querySelector('#screen');
+  const device = document.querySelector('#device');
+  const theme = document.querySelector('#theme');
+  const captures = document.querySelector('.captures');
+  function show() {
+    captures.dataset.device = device.value;
+    for (const phase of ['antes', 'despues']) {
+      const link = document.getElementById(phase);
+      const image = link.querySelector('img');
+      link.href = [phase, screen.value, device.value, theme.value].join('-') + '.jpg';
+      image.src = link.href;
+      image.alt = [link.parentElement.querySelector('figcaption').textContent, screen.selectedOptions[0].textContent,
+        device.selectedOptions[0].textContent, theme.selectedOptions[0].textContent].join(' · ');
+    }
+  }
+  document.querySelector('form').addEventListener('change', show);
+  show();
+</script>
+</html>
+
+

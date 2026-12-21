@@ -1,0 +1,146 @@
+[
+  {
+    "view": "inicio",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "materiales",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "producto",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "inicio",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "materiales",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "producto",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "inicio",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "materiales",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "producto",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "inicio",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "materiales",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "producto",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": [],
+    "contrast": []
+  }
+]

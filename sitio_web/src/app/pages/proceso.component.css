@@ -1,7 +1,6 @@
 :host {
   --proceso-navy: #102b3d;
   --proceso-deep: #091f2d;
-  --proceso-cyan: #ace8f3;
   --proceso-gutter: clamp(.75rem, 4vw, 3rem);
 }
 
@@ -18,8 +17,7 @@
 }
 
 .proceso-modelo-boton {
-  margin-top: 1rem;
-  border: 1px solid var(--proceso-cyan);
+  border: 1px solid var(--material-copper-on-dark);
   background: var(--proceso-navy);
   color: #fff;
 }
@@ -27,6 +25,77 @@
 .proceso-etapas {
   padding-block: clamp(1.5rem, 5vw, 4rem);
 }
+
+.proceso-guia {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(.65rem, 3vw, 2rem);
+  margin-block-end: clamp(1.25rem, 4vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-block-start: 3px solid var(--material-copper);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: clip;
+}
+
+.proceso-esquema {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 400 / 252;
+  max-height: 20rem;
+  padding: clamp(.5rem, 2vw, 1.25rem);
+  background: linear-gradient(135deg, var(--surface-soft), var(--material-copper-soft));
+  color: var(--text-strong);
+}
+
+.proceso-esquema :is(path, circle) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.esquema-soporte { fill: none; stroke: currentColor; stroke-width: 4; }
+.esquema-paneles { fill: var(--surface); stroke: var(--link-color); stroke-width: 2.5; }
+.esquema-detalle { fill: none; stroke-width: 1.25; }
+.esquema-perfiles { fill: none; stroke: currentColor; stroke-width: 4.5; }
+.esquema-activo { stroke: var(--material-copper); }
+.esquema-paneles.esquema-activo, .esquema-fijaciones { fill: var(--material-copper-soft); }
+.esquema-fijaciones { stroke-width: 3; }
+
+.proceso-guia-copy {
+  display: grid;
+  gap: .8rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.proceso-indice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.proceso-indice button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: .35rem;
+  color: var(--ink);
+  background: var(--surface);
+  font: 700 .9rem var(--mono);
+}
+
+.proceso-indice button[aria-pressed="true"] {
+  border-color: var(--material-copper);
+  color: var(--material-copper-ink);
+  background: var(--material-copper);
+}
+
+.proceso-guia-texto h3 { margin: 0; font-size: clamp(1.1rem, 3vw, 1.65rem); }
+.proceso-guia-texto p { margin: .4rem 0 0; color: var(--muted); }
+.proceso-nota { display: block; color: var(--muted); font-size: .82rem; }
+.proceso-aviso { color: var(--ink); }
 
 .proceso-etapas h2,
 .proceso-controles h2 {
@@ -77,12 +146,8 @@
 }
 
 .proceso-detalle h3 span {
-  color: var(--action);
+  color: var(--material-copper);
   font: 700 .8em var(--mono);
-}
-
-:host-context([data-tema="noche"]) .proceso-detalle h3 span {
-  color: var(--proceso-cyan);
 }
 
 .proceso-detalle p {
@@ -118,15 +183,19 @@
   margin-top: 1.5rem;
   background: var(--proceso-navy);
   color: #fff;
+  border: 1px solid #587488;
+  border-block-start: 3px solid var(--material-copper-on-dark);
+  border-radius: var(--radius-sm);
+  overflow: clip;
 }
 
 .proceso-visor {
   position: relative;
   min-height: 26rem;
-  background: radial-gradient(ellipse at center, #305970, var(--proceso-deep) 76%);
+  background: radial-gradient(ellipse at 48% 54%, #36566a 0, var(--proceso-deep) 75%);
 }
 
-.proceso-visor canvas {
+.proceso-visor :is(canvas, img) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -141,13 +210,30 @@
   margin: 0;
 }
 
+.proceso-visor-estado {
+  position: absolute;
+  inset: 1rem auto auto 1rem;
+  margin: 0;
+  max-width: calc(100% - 2rem);
+  color: #fff;
+  background: var(--proceso-deep);
+  border: 1px solid #587488;
+  border-radius: .35rem;
+  padding: .45rem .65rem;
+  pointer-events: none;
+}
+.proceso-visor-estado span { color: var(--material-copper-on-dark); font: 700 .8rem var(--mono); }
+
 .proceso-controles {
   align-self: center;
   padding: clamp(1rem, 3vw, 2.5rem);
 }
 
+.proceso-panel-head { display: flex; align-items: start; justify-content: space-between; gap: .65rem; }
+.proceso-controles .proceso-cerrar { min-inline-size: 2.75rem; text-align: center; }
 .proceso-controles p { margin: 0 0 1rem; }
 .proceso-capas { display: grid; gap: .35rem; }
+.proceso-controles .proceso-nota { color: #c4dae4; margin-block-start: .9rem; }
 
 .proceso-herramientas,
 .proceso-herramientas [role="group"] {
@@ -165,16 +251,29 @@
   background: transparent;
   color: #fff;
   text-align: start;
+  border-radius: .35rem;
 }
 
 .proceso-controles button[aria-pressed="true"] {
-  border-color: var(--proceso-cyan);
-  background: var(--proceso-cyan);
-  color: var(--proceso-deep);
+  border-color: var(--material-copper-on-dark);
+  background: var(--material-copper-on-dark);
+  color: var(--material-copper-on-dark-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.proceso-controles, .proceso-indice) button {
+    transition: background-color var(--material-feedback-duration) var(--material-feedback-ease),
+      border-color var(--material-feedback-duration) var(--material-feedback-ease);
+  }
 }
 
 @media (min-width: 640px) {
   .proceso-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 639px) {
+  .proceso-guia { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .proceso-guia-copy { padding-inline-end: max(1rem, calc(3.75rem - var(--proceso-gutter))); }
 }
 
 @media (max-width: 319px) {

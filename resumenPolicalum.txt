@@ -45,6 +45,15 @@ IDENTIDAD VISUAL ACTUAL
 - Movimiento sutil; respetar prefers-reduced-motion.
 
 CAMBIOS VISUALES RECIENTES
+- Fase 3 del sitio público: Inicio, Materiales, ficha y Cotización comparten
+  la acción principal y la selección en bronce. Comparación responsive con
+  ambos temas e informe en evidencias/fase-3/.
+- Fase 2: movimiento, navegación y accesibilidad. Matriz de 140 efectos e
+  informe disponibles en evidencias/fase-2/. Las capturas del piloto conservan
+  la comparación de fases 0 y 1.
+- Fases 0 y 1 del piloto: Inicio y dashboards administrativo y operativo.
+  Comparación navegable y auditoría en evidencias/fases-0-1/. Se actualizaron
+  esas vistas en las réplicas usando la exportación parcial por ruta.
 - sitio_web: filtros de materiales en drawer superpuesto móvil, héroes/parallax
   adaptables, contenidos de proceso y aplicaciones; estados claros/oscuros en
   checkout, seguimiento, blog y páginas informativas.

@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rename, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -138,6 +138,10 @@ async function readView(page, view) {
     await page.getByRole('button', { name: 'Explorar modelo 3D' }).click();
     await page.locator('#proceso-canvas').waitFor();
     await page.locator('.proceso-carga').waitFor({ state: 'hidden' });
+    const model = page.locator('#proceso-modelo');
+    await model.getByRole('button', { name: /4\. Fijaciones/ }).click();
+    await model.getByRole('button', { name: 'Separar capas' }).click();
+    await page.waitForTimeout(650);
     const image = await page.locator('#proceso-canvas').screenshot({ type: 'png', timeout: 20000, animations: 'disabled' });
     return readDom(page, 'data:image/png;base64,' + image.toString('base64'));
   }
@@ -258,6 +262,10 @@ try {
   await browser.close();
 }
 
+if (previous) {
+  const positions = new Map(previous.entries.map((entry, index) => [entry.id + ' ' + entry.mode, index]));
+  entries.sort((a, b) => (positions.get(a.id + ' ' + a.mode) ?? Infinity) - (positions.get(b.id + ' ' + b.mode) ?? Infinity));
+}
 const data = JSON.stringify({ entries, styles, assets }).replace(/</g, '\\u003c');
 const pageTitle = erp ? 'Policalum ERP' : 'Policalum sitio web';
 const viewer = await read('prototipos/visor.js');
@@ -271,7 +279,10 @@ const output = `<!doctype html>
 if (only ? entries.filter(entry => only.includes(entry.id)).length !== views.length * themes.length : entries.length < views.length) {
   throw Error('Captura incompleta: ' + issues.join(' | '));
 }
-await writeFile(resolve(root, 'prototipos/mvp-' + name + '.html'), output);
+const htmlPath = resolve(root, 'prototipos/mvp-' + name + '.html');
+const temporaryHtml = htmlPath + '.' + process.pid + '.tmp';
+await writeFile(temporaryHtml, output);
+await rename(temporaryHtml, htmlPath);
 const description = entries.filter(entry => entry.mode === themes[0]).map(entry => [
   entry.id + '  |  ' + entry.title,
   'Encabezados y secciones visibles — ' + (entry.headings.join(' · ') || 'Sin encabezado visible.'),

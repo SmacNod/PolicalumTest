@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, OnInit, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, OnInit, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type * as Three from 'three';
 
@@ -48,7 +48,7 @@ const PASOS = [
   styleUrl: './proceso.component.css',
 })
 export class ProcesoComponent implements OnInit {
-  readonly paso = signal(PASOS.length - 1);
+  readonly paso = signal(0);
   readonly pasos = PASOS;
   readonly luces = [
     { valor: 'dia', nombre: 'Día' },
@@ -61,14 +61,19 @@ export class ProcesoComponent implements OnInit {
   readonly modeloAbierto = signal(false);
   readonly modeloListo = signal(false);
   readonly modeloNoDisponible = signal(false);
+  private readonly orientacion = signal(0);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
+  private readonly abrirModelo = viewChild<ElementRef<HTMLButtonElement>>('abrirModelo');
+  private readonly tituloModelo = viewChild<ElementRef<HTMLElement>>('tituloModelo');
+  private readonly etapasIlustradas = viewChild<ElementRef<HTMLElement>>('etapasIlustradas');
   private renderer?: Three.WebGLRenderer;
   private scene?: Three.Scene;
   private camera?: Three.PerspectiveCamera;
   private assembly?: Three.Group;
+  private luzPrincipal?: Three.DirectionalLight;
   private layers: Three.Group[] = [];
-  private renderedProgress = 1;
   private frame = 0;
   private resizeObserver?: ResizeObserver;
 
@@ -77,8 +82,11 @@ export class ProcesoComponent implements OnInit {
       const canvas = this.canvas()?.nativeElement;
       if (!canvas) return;
       let activo = true;
+      const alPerderContexto = () => this.mostrarIlustraciones();
+      canvas.addEventListener('webglcontextlost', alPerderContexto, { once: true });
       onCleanup(() => {
         activo = false;
+        canvas.removeEventListener('webglcontextlost', alPerderContexto);
         this.liberarModelo();
       });
       void import('three').then((three) => {
@@ -87,9 +95,15 @@ export class ProcesoComponent implements OnInit {
         this.modeloListo.set(true);
       }).catch(() => {
         if (!activo) return;
-        this.modeloNoDisponible.set(true);
-        this.modeloAbierto.set(false);
+        this.mostrarIlustraciones();
       });
+    });
+    effect(() => {
+      this.paso();
+      this.despiece();
+      this.orientacion();
+      this.iluminacion();
+      this.solicitarRender();
     });
   }
 
@@ -106,33 +120,62 @@ export class ProcesoComponent implements OnInit {
   }
 
   alternarModelo(): void {
+    const abre = !this.modeloAbierto();
+    if (abre && !this.puedeVerModelo()) return;
     this.modeloNoDisponible.set(false);
     this.modeloListo.set(false);
-    this.modeloAbierto.update((abierto) => !abierto);
+    this.modeloAbierto.set(abre);
+    afterNextRender(() => {
+      if (this.modeloAbierto() !== abre) return;
+      (abre ? this.tituloModelo() : this.abrirModelo())?.nativeElement.focus();
+    }, { injector: this.injector });
+  }
+
+  girar(sentido: -1 | 1): void {
+    this.orientacion.update(angulo => Math.max(-Math.PI / 2, Math.min(Math.PI / 2, angulo + sentido * Math.PI / 6)));
+  }
+
+  restablecerVista(): void {
+    this.orientacion.set(0);
+    this.despiece.set(false);
+    this.iluminacion.set('dia');
+  }
+
+  private mostrarIlustraciones(): void {
+    this.modeloNoDisponible.set(true);
+    this.modeloListo.set(false);
+    this.modeloAbierto.set(false);
+    afterNextRender(() => this.etapasIlustradas()?.nativeElement.focus(), { injector: this.injector });
   }
 
   private liberarModelo(): void {
     cancelAnimationFrame(this.frame);
+    this.frame = 0;
     this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
+    const geometrias = new Set<Three.BufferGeometry>();
+    const materiales = new Set<Three.Material>();
     this.scene?.traverse((object) => {
       const mesh = object as Three.Mesh;
       if (!mesh.isMesh) return;
-      mesh.geometry.dispose();
+      geometrias.add(mesh.geometry);
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      materials.forEach((material) => material.dispose());
+      materials.forEach(material => materiales.add(material));
     });
+    geometrias.forEach(geometria => geometria.dispose());
+    materiales.forEach(material => material.dispose());
     this.renderer?.dispose();
     this.renderer?.forceContextLoss();
     this.renderer = undefined;
     this.scene = undefined;
     this.camera = undefined;
     this.assembly = undefined;
+    this.luzPrincipal = undefined;
     this.layers = [];
   }
 
   private iniciarModelo(canvas: HTMLCanvasElement, THREE: typeof Three): void {
-    this.renderedProgress = this.paso() / (this.pasos.length - 1);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -140,10 +183,11 @@ export class ProcesoComponent implements OnInit {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(34, 1, .1, 50);
-    this.camera.position.set(6.8, 5.2, 8.2);
-    this.camera.lookAt(0, 0, 0);
+    this.camera.position.set(6.8, 5.7, 8.6);
+    this.camera.lookAt(0, .55, 0);
     this.scene.add(new THREE.HemisphereLight(0xdff6ff, 0x102334, 2.2));
     const key = new THREE.DirectionalLight(0xffffff, 3.2);
+    this.luzPrincipal = key;
     key.position.set(5, 8, 5);
     this.scene.add(key);
     const rim = new THREE.DirectionalLight(0x6bd7ef, 1.7);
@@ -157,6 +201,7 @@ export class ProcesoComponent implements OnInit {
     const metal = new THREE.MeshStandardMaterial({ color: 0xb5c5cd, metalness: .82, roughness: .24 });
     const darkMetal = new THREE.MeshStandardMaterial({ color: 0x425b69, metalness: .76, roughness: .3 });
     const sheet = new THREE.MeshPhysicalMaterial({ color: 0x78d8f0, metalness: .02, roughness: .2, transmission: .18, transparent: true, opacity: .72, side: THREE.DoubleSide });
+    const canal = new THREE.MeshBasicMaterial({ color: 0xc8f4ff, transparent: true, opacity: .5 });
     const box = (x: number, y: number, z: number, material: Three.Material) => new THREE.Mesh(new THREE.BoxGeometry(x, y, z), material);
 
     const estructura = new THREE.Group();
@@ -177,7 +222,7 @@ export class ProcesoComponent implements OnInit {
       plane.position.set(x, .04, 0);
       planchas.add(plane);
       for (let z = -2.1; z <= 2.1; z += .18) {
-        const cell = box(2.25, .018, .015, new THREE.MeshBasicMaterial({ color: 0xc8f4ff, transparent: true, opacity: .5 }));
+        const cell = box(2.25, .018, .015, canal);
         cell.position.set(x, .09, z);
         planchas.add(cell);
       }
@@ -207,7 +252,6 @@ export class ProcesoComponent implements OnInit {
     this.resizeObserver = new ResizeObserver(() => this.redimensionar(area));
     this.resizeObserver.observe(area);
     this.redimensionar(area);
-    this.renderLoop();
   }
 
   private redimensionar(area: HTMLElement): void {
@@ -217,28 +261,37 @@ export class ProcesoComponent implements OnInit {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.solicitarRender();
   }
 
-  private renderLoop(): void {
-    this.frame = requestAnimationFrame(() => this.renderLoop());
+  private solicitarRender(): void {
+    if (!this.renderer || this.frame) return;
+    this.frame = requestAnimationFrame(() => this.render());
+  }
+
+  private render(): void {
+    this.frame = 0;
     if (!this.renderer || !this.scene || !this.camera || !this.assembly) return;
-    if (document.hidden) return;
     const step = this.paso();
-    const progress = step / (this.pasos.length - 1);
-    this.renderedProgress += (progress - this.renderedProgress) * .085;
-    const explode = this.despiece() ? 1 : 0;
-    const reveal = Math.max(.015, 1 - Math.abs(this.renderedProgress - progress) * 2);
-    this.assembly.rotation.y = -.38 + Math.sin(this.renderedProgress * Math.PI * 2) * .055;
+    let enMovimiento = false;
+    const acercar = (actual: number, objetivo: number): number => {
+      if (Math.abs(actual - objetivo) < .006) return objetivo;
+      enMovimiento = true;
+      return actual + (objetivo - actual) * .17;
+    };
+    this.assembly.rotation.y = acercar(this.assembly.rotation.y, -.38 + this.orientacion());
     this.layers.forEach((layer, index) => {
       const visible = index <= step;
+      const targetY = this.despiece() ? index * .69 : 0;
+      if (!layer.visible && visible) layer.position.y = targetY + .46;
       layer.visible = visible;
-      const targetY = explode * (index - 1.25) * .55;
-      layer.position.y += (targetY - layer.position.y) * .12;
+      layer.position.y = visible ? acercar(layer.position.y, targetY) : targetY;
     });
     const light = this.iluminacion();
     const exposure = light === 'noche' ? .58 : light === 'calida' ? .93 : 1.08;
-    this.renderer.toneMappingExposure += (exposure - this.renderer.toneMappingExposure) * .08;
-    this.assembly.scale.setScalar(.94 + reveal * .04);
+    this.luzPrincipal?.color.setHex(light === 'calida' ? 0xffc698 : light === 'noche' ? 0xa4c8ff : 0xffffff);
+    this.renderer.toneMappingExposure = acercar(this.renderer.toneMappingExposure, exposure);
     this.renderer.render(this.scene, this.camera);
+    if (enMovimiento) this.solicitarRender();
   }
 }

@@ -99,6 +99,7 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private solicitud?: Subscription;
+  private solicitudVista = 0;
   private readonly panelFiltros = viewChild<ElementRef<HTMLDialogElement>>('panelFiltros');
   readonly categorias = signal<CategoriaPublica[]>([]);
   readonly productos = signal<ProductoPublico[]>([]);
@@ -273,18 +274,23 @@ export class CatalogoComponent implements OnInit, OnDestroy {
   }
 
   cambiarVista(lista: boolean): void {
+    const solicitud = ++this.solicitudVista;
+    if (this.vistaLista() === lista) return;
     const aplicar = () => {
+      if (solicitud !== this.solicitudVista || this.destroyRef.destroyed) return;
       this.vistaLista.set(lista);
       localStorage.setItem('policalum-vista', lista ? 'lista' : 'cuadros');
     };
-    const documento = document as Document & {
-      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
-    };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !documento.startViewTransition) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.dataset['connection'] === 'constrained' ||
+        !document.startViewTransition) {
       aplicar();
       return;
     }
-    void documento.startViewTransition(aplicar).finished.catch(() => undefined);
+    const transition = document.startViewTransition(aplicar);
+    // Una pulsación posterior puede interrumpir la instantánea anterior.
+    void transition.ready.catch(() => undefined);
+    void transition.finished.catch(() => undefined);
   }
 
   ordenar(valor: string): void {

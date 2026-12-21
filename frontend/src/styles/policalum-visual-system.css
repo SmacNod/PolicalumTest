@@ -17,6 +17,12 @@ html[data-theme="light"] {
   --color-primary: #2d55ad;
   --color-primary-soft: #eaf0fc;
   --color-primary-contrast: #ffffff;
+  --erp-bronze: #8a4b2a;
+  --erp-bronze-surface: #f5e7db;
+  --erp-bronze-fill: #874929;
+  --erp-bronze-ink: #ffffff;
+  --erp-motion-feedback: 150ms;
+  --erp-motion-ease: cubic-bezier(.2, .75, .2, 1);
   --color-info: #2877c7;
   --color-info-bg: #eaf3fc;
   --color-success: #16794f;
@@ -92,6 +98,10 @@ html[data-theme="light"] {
 
 html[data-theme="dark"] {
   color-scheme: dark;
+  --erp-bronze: #f0b083;
+  --erp-bronze-surface: #392a27;
+  --erp-bronze-fill: #f0b083;
+  --erp-bronze-ink: #2a170f;
   --color-bg: #111a27;
   --color-bg-subtle: #182536;
   --color-surface: #1b2a3d;
@@ -1699,7 +1709,7 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   .app-content .page-header-main { flex: 0 1 auto; }
 }
 
-.app-content :where(.dashboard-eyebrow, .page-eyebrow, .kicker, .workspace .kicker) {
+.app-content :where(.page-eyebrow, .kicker, .workspace .kicker) {
   color: var(--color-primary) !important;
 }
 

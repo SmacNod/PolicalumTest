@@ -1,0 +1,130 @@
+[
+  {
+    "view": "inicio",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "materiales",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "producto",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "movil",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "inicio",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  },
+  {
+    "view": "materiales",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  },
+  {
+    "view": "producto",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "movil",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  },
+  {
+    "view": "inicio",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "materiales",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "producto",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "escritorio",
+    "mode": "claro",
+    "horizontalOverflow": 0,
+    "theme": "dia",
+    "errors": []
+  },
+  {
+    "view": "inicio",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  },
+  {
+    "view": "materiales",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  },
+  {
+    "view": "producto",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  },
+  {
+    "view": "cotizacion",
+    "device": "escritorio",
+    "mode": "oscuro",
+    "horizontalOverflow": 0,
+    "theme": "noche",
+    "errors": []
+  }
+]

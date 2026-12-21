@@ -1,0 +1,57 @@
+.quote-hero,
+.quote-aside {
+  --eyebrow-on-dark: var(--material-copper-on-dark);
+}
+
+.quote-hero {
+  padding-block: clamp(2rem, 6vw, 5.5rem);
+  border-block-end-color: var(--material-copper-on-dark);
+}
+
+:host .quote-hero h1 em,
+.quote-aside h2 span,
+.quote-benefit span {
+  color: var(--material-copper-on-dark);
+}
+
+.quote-aside {
+  border-block-start: 3px solid var(--material-copper-on-dark);
+  background: linear-gradient(145deg, #3a2929, var(--navy) 63%);
+}
+
+.quote-form { border-block-start: 3px solid var(--material-copper); }
+.quote-section { padding-block: clamp(1.5rem, 4.8vw, 4.25rem); }
+.quote-steps { border-block-end: 1px solid var(--line); padding-block-end: .8rem; }
+.quote-connector { background: var(--line); }
+.quote-step:disabled { opacity: 1; color: var(--muted); }
+
+.quote-grid :is(input, select, textarea) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .65rem .75rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 75%, var(--line));
+  border-radius: .4rem;
+}
+.quote-grid textarea { min-height: 5rem; resize: vertical; }
+.quote-grid :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--material-copper);
+  outline-offset: 1px;
+}
+.quote-nav-actions { border-block-start-color: var(--line); }
+
+.quote-pane.active, .quote-review { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .quote-step b {
+    transition: background-color var(--material-feedback-duration) var(--material-feedback-ease),
+      color var(--material-feedback-duration) var(--material-feedback-ease);
+  }
+  .quote-pane.active, .quote-review { animation: quote-stage-in 180ms var(--material-feedback-ease) both; }
+}
+
+@keyframes quote-stage-in {
+  from { transform: translateY(4px); }
+  to { transform: none; }
+}

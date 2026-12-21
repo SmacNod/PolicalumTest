@@ -13,6 +13,7 @@ import { FieldFeedbackComponent } from '../shared/field-feedback.component';
   selector: 'app-cotizar',
   imports: [ReactiveFormsModule, RouterLink, FieldFeedbackComponent],
   templateUrl: './cotizar.component.html',
+  styleUrl: './cotizar.component.css',
 })
 export class CotizarComponent implements OnInit {
   private readonly api = inject(PortalApi);

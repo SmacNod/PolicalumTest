@@ -13,7 +13,7 @@ registerLocaleData(localeEsPe);
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }), withViewTransitions({
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }), withViewTransitions({
       skipInitialTransition: true,
       onViewTransitionCreated: ({ transition, from, to }) => {
         const leaf = (snapshot: typeof from) => {

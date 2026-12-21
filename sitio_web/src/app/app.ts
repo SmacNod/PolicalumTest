@@ -98,6 +98,7 @@ export class App implements OnDestroy {
   readonly vozAviso = signal('');
   private espera = 0;
   private timerDesplazamiento = 0;
+  private timerVista = 0;
   private readonly alConectar = (): void => this.enLinea.set(true);
   private readonly alDesconectar = (): void => this.enLinea.set(false);
   @ViewChild('caja') caja?: ElementRef<HTMLInputElement>;
@@ -116,7 +117,9 @@ export class App implements OnDestroy {
       let snapshot = this.router.routerState.snapshot.root;
       while (snapshot.firstChild) snapshot = snapshot.firstChild;
       this.seo.route(evento.urlAfterRedirects, String(snapshot.title || 'POLICALUM'));
-      window.setTimeout(() => {
+      window.clearTimeout(this.timerVista);
+      this.timerVista = window.setTimeout(() => {
+        this.timerVista = 0;
         const stage = document.getElementById('contenido');
         if (stage) {
           this.zona.runOutsideAngular(() => this.motion.start(stage, evento.urlAfterRedirects));
@@ -156,6 +159,7 @@ export class App implements OnDestroy {
     this.navegacion.unsubscribe();
     this.consultaAncho.removeEventListener('change', this.alCambiarAncho);
     window.clearTimeout(this.timerDesplazamiento);
+    window.clearTimeout(this.timerVista);
     window.removeEventListener('online', this.alConectar);
     window.removeEventListener('offline', this.alDesconectar);
     this.motion.dispose();

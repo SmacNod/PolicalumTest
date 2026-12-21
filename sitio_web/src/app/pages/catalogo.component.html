@@ -5,7 +5,7 @@
     <h1>Materiales que definen el espacio.</h1>
     <p class="deck">Policarbonatos, aluminio y accesorios publicados desde el ERP.</p>
     <div class="viewport-hero-actions">
-      <a class="btn btn-primary" routerLink="." fragment="catalogo-productos" queryParamsHandling="preserve">Explorar catálogo</a>
+      <a class="btn btn-primary material-action" routerLink="." fragment="catalogo-productos" queryParamsHandling="preserve">Explorar catálogo</a>
       <button type="button" class="btn btn-outline" (click)="descargarCatalogo()" [disabled]="descargandoCatalogo()">
         {{ descargandoCatalogo() ? 'Preparando catálogo…' : 'Descargar catálogo PDF' }}
       </button>
@@ -57,7 +57,7 @@
       <ng-container [ngTemplateOutlet]="opcionesFiltros"></ng-container>
     </div>
     <footer class="mobile-filter-footer">
-      <button type="button" class="btn btn-primary" (click)="cerrarFiltros()">Ver {{ entradas().length }} {{ entradas().length === 1 ? 'resultado' : 'resultados' }}</button>
+      <button type="button" class="btn btn-primary material-action" (click)="cerrarFiltros()">Ver {{ entradas().length }} {{ entradas().length === 1 ? 'resultado' : 'resultados' }}</button>
     </footer>
   </dialog>
 }

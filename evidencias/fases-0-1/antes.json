@@ -1,0 +1,205 @@
+{
+  "visits": [
+    {
+      "screen": "dashboard-admin",
+      "device": "escritorio",
+      "mode": "claro",
+      "title": "Dashboard",
+      "horizontalOverflow": 0,
+      "loadMs": 770,
+      "theme": "light",
+      "errors": []
+    },
+    {
+      "screen": "dashboard-operativo",
+      "device": "escritorio",
+      "mode": "claro",
+      "title": "Buenos días, Operador E2E 👋",
+      "horizontalOverflow": 0,
+      "loadMs": 852,
+      "theme": "light",
+      "errors": []
+    },
+    {
+      "screen": "inicio",
+      "device": "escritorio",
+      "mode": "claro",
+      "title": "Luz, estructura y precisión.",
+      "horizontalOverflow": 0,
+      "loadMs": 786,
+      "theme": "dia",
+      "errors": []
+    },
+    {
+      "screen": "dashboard-admin",
+      "device": "escritorio",
+      "mode": "oscuro",
+      "title": "Dashboard",
+      "horizontalOverflow": 0,
+      "loadMs": 679,
+      "theme": "dark",
+      "errors": []
+    },
+    {
+      "screen": "dashboard-operativo",
+      "device": "escritorio",
+      "mode": "oscuro",
+      "title": "Buenos días, Operador E2E 👋",
+      "horizontalOverflow": 0,
+      "loadMs": 772,
+      "theme": "dark",
+      "errors": []
+    },
+    {
+      "screen": "inicio",
+      "device": "escritorio",
+      "mode": "oscuro",
+      "title": "Luz, estructura y precisión.",
+      "horizontalOverflow": 0,
+      "loadMs": 881,
+      "theme": "noche",
+      "errors": []
+    },
+    {
+      "screen": "dashboard-admin",
+      "device": "movil",
+      "mode": "claro",
+      "title": "Dashboard",
+      "horizontalOverflow": 0,
+      "loadMs": 676,
+      "theme": "light",
+      "errors": []
+    },
+    {
+      "screen": "dashboard-operativo",
+      "device": "movil",
+      "mode": "claro",
+      "title": "Buenos días, Operador E2E 👋",
+      "horizontalOverflow": 0,
+      "loadMs": 879,
+      "theme": "light",
+      "errors": []
+    },
+    {
+      "screen": "inicio",
+      "device": "movil",
+      "mode": "claro",
+      "title": "Luz, estructura y precisión.",
+      "horizontalOverflow": 0,
+      "loadMs": 1200,
+      "theme": "dia",
+      "errors": []
+    },
+    {
+      "screen": "dashboard-admin",
+      "device": "movil",
+      "mode": "oscuro",
+      "title": "Dashboard",
+      "horizontalOverflow": 0,
+      "loadMs": 1015,
+      "theme": "dark",
+      "errors": []
+    },
+    {
+      "screen": "inicio",
+      "device": "movil",
+      "mode": "oscuro",
+      "title": "Luz, estructura y precisión.",
+      "horizontalOverflow": 0,
+      "loadMs": 1025,
+      "theme": "noche",
+      "errors": []
+    },
+    {
+      "screen": "dashboard-operativo",
+      "device": "movil",
+      "mode": "oscuro",
+      "title": "Buenos días, Operador E2E 👋",
+      "horizontalOverflow": 0,
+      "loadMs": 1083,
+      "theme": "dark",
+      "errors": []
+    }
+  ],
+  "checks": [
+    {
+      "path": "/",
+      "device": "escritorio",
+      "reached": "/"
+    },
+    {
+      "path": "/",
+      "device": "movil",
+      "reached": "/"
+    },
+    {
+      "path": "/inicio",
+      "device": "escritorio",
+      "reached": "/inicio"
+    },
+    {
+      "path": "/materiales",
+      "device": "escritorio",
+      "reached": "/materiales"
+    },
+    {
+      "path": "/materiales",
+      "device": "movil",
+      "reached": "/materiales"
+    },
+    {
+      "path": "/ventas/pos",
+      "device": "escritorio",
+      "reached": "/ventas/pos"
+    },
+    {
+      "path": "/catalogo/mock-alv-06",
+      "device": "escritorio",
+      "reached": "/catalogo/mock-alv-06"
+    },
+    {
+      "path": "/catalogo/mock-alv-06",
+      "device": "movil",
+      "reached": "/catalogo/mock-alv-06"
+    },
+    {
+      "path": "/cotizar",
+      "device": "escritorio",
+      "reached": "/cuenta"
+    },
+    {
+      "path": "/cotizar",
+      "device": "movil",
+      "reached": "/cuenta"
+    },
+    {
+      "path": "/modules/stock",
+      "device": "escritorio",
+      "reached": "/modules/stock"
+    },
+    {
+      "screen": "dashboard-admin",
+      "device": "escritorio",
+      "errors": []
+    },
+    {
+      "navigation": "Inicio → Materiales → Atrás",
+      "passed": true
+    },
+    {
+      "screen": "inicio",
+      "device": "escritorio",
+      "errors": []
+    },
+    {
+      "filterCycles": 3,
+      "device": "movil",
+      "passed": true
+    },
+    {
+      "screen": "inicio",
+      "device": "movil",
+      "errors": []
+    }
+  ]
+}

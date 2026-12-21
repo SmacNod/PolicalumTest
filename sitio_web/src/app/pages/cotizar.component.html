@@ -1,4 +1,4 @@
-<section class="mvp-page-hero">
+<section class="mvp-page-hero quote-hero" data-tone="dark">
   <div class="wrap">
     <span class="eyebrow">Cotización conectada al ERP</span>
     <h1>Demos forma<br>a tu <em>proyecto.</em></h1>
@@ -17,7 +17,7 @@
     <div class="wrap quote-shell">
       <aside class="quote-aside">
         <span class="eyebrow">Solicitud registrada</span>
-        <h2>Tu cotización ya está <span style="color:#86dcef">en Ventas.</span></h2>
+        <h2>Tu cotización ya está <span>en Ventas.</span></h2>
         <p>Descarga el documento, contacta a la empresa o consulta el estado con el equipo comercial.</p>
       </aside>
       <article class="sheet quote-form">
@@ -57,7 +57,7 @@
     <div class="wrap quote-shell">
       <aside class="quote-aside">
         <span class="eyebrow">Atención de proyectos</span>
-        <h2>Cuéntanos qué quieres <span style="color:#86dcef">construir.</span></h2>
+        <h2>Cuéntanos qué quieres <span>construir.</span></h2>
         <p>Prepara tu solicitud con los materiales, el distrito y los datos de tu empresa.</p>
         <div class="quote-benefits">
           <div class="quote-benefit"><span>✓</span> Sin pago en línea</div>
@@ -66,15 +66,15 @@
           <div class="quote-benefit"><span>✓</span> Revisión comercial</div>
         </div>
       </aside>
-      <div class="quote-form">
+      <div class="quote-form" data-motion-ignore>
         <div class="quote-steps">
-          <div class="quote-step" [class.active]="paso() === 1"><b>1</b> Datos</div><div class="quote-connector"></div>
-          <button type="button" class="quote-step step-button" [class.active]="paso() === 2" [disabled]="!vista()" (click)="revisarResumen()"><b>2</b> Revisión</button><div class="quote-connector"></div>
-          <div class="quote-step" [class.active]="paso() === 3"><b>3</b> Confirmación</div>
+          <div class="quote-step" [class.active]="paso() === 1" [attr.aria-current]="paso() === 1 ? 'step' : null"><b>1</b> Datos</div><div class="quote-connector"></div>
+          <button type="button" class="quote-step step-button" [class.active]="paso() === 2" [attr.aria-current]="paso() === 2 ? 'step' : null" [disabled]="!vista()" (click)="revisarResumen()"><b>2</b> Revisión</button><div class="quote-connector"></div>
+          <div class="quote-step" [class.active]="paso() === 3" [attr.aria-current]="paso() === 3 ? 'step' : null"><b>3</b> Confirmación</div>
         </div>
         @if (paso() === 1) {
         <form [formGroup]="form" (ngSubmit)="realizar()">
-          <div class="quote-pane active" data-motion-reveal>
+          <div class="quote-pane active" data-motion-ignore>
             <h3>Datos de la cotización</h3>
             <p>El total se calcula con el formato vigente publicado desde el ERP.</p>
             <div class="quote-grid">
@@ -87,12 +87,12 @@
               <div class="field-group span-2"><label for="quote-observaciones">Qué necesitas</label><textarea id="quote-observaciones" formControlName="observaciones" placeholder="Medidas, obra o fecha de entrega"></textarea></div>
             </div>
             @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
-            <div class="quote-nav-actions"><a class="btn" routerLink="/carrito">← Revisar carrito</a><button type="submit" class="btn btn-primary" [disabled]="calculando()">{{ calculando() ? 'Calculando…' : 'Calcular cotización' }}</button></div>
+            <div class="quote-nav-actions"><a class="btn" routerLink="/carrito">← Revisar carrito</a><button type="submit" class="btn btn-primary material-action" [disabled]="calculando()">{{ calculando() ? 'Calculando…' : 'Calcular cotización' }}</button></div>
           </div>
         </form>
         }
         @if (paso() === 2 && vista(); as previa) {
-          <article class="sheet" data-motion-reveal>
+          <article class="sheet quote-review" data-motion-ignore>
             <p class="kicker">{{ marca.empresa().nombreComercial }}</p>
             <h2>{{ form.controls.razonSocial.value }}</h2>
             <p class="muted">RUC {{ form.controls.ruc.value }} · {{ previa.cargos.distrito }}</p>
@@ -106,7 +106,7 @@
             <div class="hero-actions no-print">
               <button type="button" class="btn" (click)="revisarDatos()">Volver a datos</button>
               <button type="button" class="btn" (click)="imprimir()">Imprimir</button>
-              <button type="button" class="btn btn-primary" (click)="enviar()" [disabled]="enviando()">{{ enviando() ? 'Enviando…' : 'Enviar cotización' }}</button>
+              <button type="button" class="btn btn-primary material-action" (click)="enviar()" [disabled]="enviando()">{{ enviando() ? 'Enviando…' : 'Enviar cotización' }}</button>
             </div>
           </article>
         }

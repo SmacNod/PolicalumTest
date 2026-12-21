@@ -684,6 +684,12 @@ DASHBOARD ADMINISTRATIVO
 ~~~~~~~~~~~~~~~~~~~~~~~~
 Fuente: dashboard-admin-page.component.*
 
+- Piloto visual 21/12/2026: encabezado con superficie cálida y borde bronce,
+  período activo en bronce y Ventas totales como tarjeta principal. Las tarjetas
+  secundarias mantienen una superficie neutra y aparecen en dos columnas a
+  390 px. Por debajo de 360 px se usa una columna.
+- Fase 2 de movimiento: los KPI usan borde y sombra de 150 ms con énfasis al
+  apuntar o enfocar por teclado. Movimiento reducido elimina la transición.
 - Refuerza tarjetas financieras y operativas.
 - Incluye gráficos de evolución, ventas y distribución.
 - Muestra alertas y actividad.
@@ -694,6 +700,11 @@ DASHBOARD MULTIFUNCIONAL
 ~~~~~~~~~~~~~~~~~~~~~~~~
 Fuente: multifuncional-dashboard.component.*
 
+- Piloto visual 21/12/2026: saludo con superficie cálida y borde bronce,
+  fecha y sede en segundo nivel, estado de turno junto al saludo y etiqueta
+  de caja con colores semánticos de texto y superficie.
+- Fase 2: el indicador de turno conserva su texto y limita el pulso a dos
+  ciclos. Movimiento reducido suprime el pulso.
 - Prioriza ventas, caja, tareas y pendientes.
 - Reduce la exposición financiera.
 - Accesos rápidos a POS, caja, clientes y asistencia.
@@ -2013,11 +2024,6 @@ ANEXO DE VISTAS RENDERIZADAS
 Inventario generado a partir del DOM visible en el entorno local de prueba.
 Prototipo HTML con los estilos y recursos de las propias vistas.
 
-/inicio  |  Dashboard · POLICALUM ERP
-Encabezados y secciones visibles — Dashboard · Ventas por periodo · Productos más vendidos
-Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / pending-strip · section / dashboard-main-grid / Ventas por periodo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
-Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizar · Línea · Barras
-
 /modules/notificaciones  |  Notificaciones · POLICALUM ERP
 Encabezados y secciones visibles — Notificaciones
 Composición y piezas renderizadas — section / module-page / Notificaciones
@@ -2477,6 +2483,11 @@ Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · 
 Encabezados y secciones visibles — Reporte de Actividad de Usuarios · Registros del reporte
 Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Actividad de Usuarios · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
 Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · USUARIO ↕ · MÓDULO ↕ · ACCIÓN ↕ · DETALLE ↕
+
+/inicio  |  Dashboard · POLICALUM ERP
+Encabezados y secciones visibles — Dashboard · Ventas por periodo · Productos más vendidos
+Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / pending-strip · section / dashboard-main-grid / Ventas por periodo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
+Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizar · Línea · Barras
 
 /inicio-operativo  |  Dashboard · POLICALUM ERP
 Encabezados y secciones visibles — Buenos días, Operador E2E 👋 · Mis asistencias de hoy · Mis ventas de hoy · Mi turno de caja · Mi desempeño del mes · Tareas pendientes · Mi información · Accesos rápidos

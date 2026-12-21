@@ -81,6 +81,7 @@ export class MotionService {
         this.scheduled = requestAnimationFrame(() => {
           this.scheduled = 0;
           context.add(() => {
+            this.pruneTriggers();
             this.heroParallax(recorrido);
             this.scan(desktop);
           });
@@ -100,7 +101,7 @@ export class MotionService {
       };
     }, root);
     void document.fonts?.ready.then(() => {
-      if (this.root === root && this.context) ScrollTrigger.refresh();
+      if (this.root === root && this.page === page && this.context) ScrollTrigger.refresh();
     });
   }
 
@@ -367,5 +368,14 @@ export class MotionService {
     for (const trigger of this.triggers) trigger.kill();
     this.triggers.clear();
     if (this.root) this.root.dataset['motionTriggers'] = '0';
+  }
+
+  private pruneTriggers(): void {
+    const activos = new Set(ScrollTrigger.getAll());
+    for (const trigger of this.triggers) {
+      if (activos.has(trigger) && trigger.trigger?.isConnected !== false) continue;
+      if (activos.has(trigger)) trigger.kill();
+      this.triggers.delete(trigger);
+    }
   }
 }

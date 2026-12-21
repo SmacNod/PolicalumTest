@@ -12,6 +12,9 @@
   --material-copper-soft: #f4e8df;
   --material-copper-ink: #ffffff;
   --material-copper-on-dark: #f0b083;
+  --material-copper-on-dark-ink: #2a170f;
+  --material-feedback-duration: 160ms;
+  --material-feedback-ease: cubic-bezier(.2, .75, .2, 1);
   --bg: #f3f6fb;
   --paper: #ffffff;
   --paper-2: #eaf1f7;

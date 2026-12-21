@@ -19,6 +19,7 @@
   min-height: 0;
   padding: 0;
   border: 1px solid var(--line);
+  border-block-start: 3px solid var(--material-copper);
   background: var(--surface, var(--paper));
 }
 
@@ -53,10 +54,17 @@
   background: var(--surface-soft, var(--bg));
 }
 
-.product-thumbs button[aria-pressed="true"] { border-color: var(--interactive, var(--action)); box-shadow: inset 0 0 0 1px var(--interactive, var(--action)); }
+.product-thumbs button[aria-pressed="true"] { border-color: var(--material-copper); box-shadow: inset 0 0 0 1px var(--material-copper); }
 .product-thumbs img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .product-reference { margin: 0 0 .65rem; color: var(--muted); font-size: .85rem; }
-.product-detail-copy .product-price-label { color: var(--text-strong, var(--ink)); }
+:host .product-detail-copy .product-commercial {
+  padding: clamp(.9rem, 2vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--material-copper);
+  border-radius: .4rem;
+  background: color-mix(in srgb, var(--material-copper-soft) 62%, var(--surface));
+}
+.product-detail-copy .product-price-label { color: var(--material-copper); }
 .product-detail-copy .product-actions a { color: var(--text-strong, var(--ink)); text-decoration: underline; }
 .product-config { margin-block: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .product-config h2 { margin: 0 0 .6rem; font-size: clamp(1rem, 3vw, 1.25rem); }
@@ -77,9 +85,10 @@
 }
 
 .product-options-list button[aria-pressed="true"] {
-  color: var(--interactive-ink, #fff);
-  border-color: var(--interactive, var(--action));
-  background: var(--interactive, var(--action));
+  color: var(--material-copper);
+  border-color: var(--material-copper);
+  background: var(--material-copper-soft);
+  box-shadow: inset 0 0 0 1px var(--material-copper);
 }
 
 .product-options-list button { display: inline-flex; align-items: center; gap: .4rem; }
@@ -102,8 +111,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .product-gallery-stage app-visor { animation: foto-producto .22s ease-out; }
+  .product-options-list button {
+    transition: background-color var(--material-feedback-duration) var(--material-feedback-ease),
+      border-color var(--material-feedback-duration) var(--material-feedback-ease);
+  }
 }
 
 @keyframes foto-producto {
-  from { opacity: .6; }
+  from { opacity: .86; }
 }
