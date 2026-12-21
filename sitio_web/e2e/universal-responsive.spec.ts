@@ -367,12 +367,17 @@ test.describe('universally responsive public site', () => {
     const heroBounds = await page.locator('.hero-live-card').boundingBox();
     const dockBounds = await page.locator('.dock').boundingBox();
     const launcherBounds = await page.locator('.launcher-wrap').boundingBox();
+    const whatsappBounds = await page.locator('.whatsapp-wrap').boundingBox();
     const whatsappDisplay = await page.locator('.whatsapp-wrap').evaluate((element) => getComputedStyle(element).display);
     const clearOfDock = !!heroBounds && !!dockBounds && heroBounds.y + heroBounds.height <= dockBounds.y;
     const clearOfLauncher = !!heroBounds && !!launcherBounds && (heroBounds.x + heroBounds.width <= launcherBounds.x || launcherBounds.x + launcherBounds.width <= heroBounds.x);
-    expect(whatsappDisplay).toBe('none');
+    const clearOfWhatsapp = !!heroBounds && !!whatsappBounds && (heroBounds.x + heroBounds.width <= whatsappBounds.x || whatsappBounds.x + whatsappBounds.width <= heroBounds.x || heroBounds.y + heroBounds.height <= whatsappBounds.y || whatsappBounds.y + whatsappBounds.height <= heroBounds.y);
+    const whatsappAboveDock = !!whatsappBounds && !!dockBounds && whatsappBounds.y + whatsappBounds.height <= dockBounds.y;
+    expect(whatsappDisplay).toBe('block');
     expect(clearOfDock).toBeTruthy();
     expect(clearOfLauncher).toBeTruthy();
+    expect(clearOfWhatsapp).toBeTruthy();
+    expect(whatsappAboveDock).toBeTruthy();
   });
 
   test('desktop product detail keeps floating contacts clear of the purchase controls', async ({ page }) => {
@@ -381,9 +386,9 @@ test.describe('universally responsive public site', () => {
     await page.locator('.buy').scrollIntoViewIfNeeded();
     const whatsappDisplay = await page.locator('.whatsapp-wrap').evaluate((element) => getComputedStyle(element).display);
     const buy = await page.locator('.buy .btn-primary').boundingBox();
-    const launcher = await page.locator('.launcher-wrap').boundingBox();
-    expect(whatsappDisplay).toBe('none');
-    expect(buy && launcher ? buy.y + buy.height <= launcher.y || launcher.y + launcher.height <= buy.y : false).toBeTruthy();
+    const whatsapp = await page.locator('.whatsapp-wrap').boundingBox();
+    expect(whatsappDisplay).toBe('block');
+    expect(buy && whatsapp ? buy.x + buy.width <= whatsapp.x || whatsapp.x + whatsapp.width <= buy.x || buy.y + buy.height <= whatsapp.y || whatsapp.y + whatsapp.height <= buy.y : false).toBeTruthy();
   });
 
   test('project gallery dialog fits touch and desktop screens with the original Pali assets available', async ({ page }) => {

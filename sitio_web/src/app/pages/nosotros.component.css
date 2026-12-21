@@ -79,6 +79,9 @@
   .value-grid article + article { border-left:0; border-top:1px solid var(--border-strong,#c9d7de); }
 }
 @media(max-width:620px) {
+  .value-grid article { min-height:0; padding:20px; }
+  .value-grid h3 { margin:22px 0 8px; }
+  .value-grid p { margin-bottom:0; }
   .about-hero-inner { padding-block:80px; }
   .about-hero h1 { font-size:clamp(3rem,15vw,5rem); }
   .about-coordinate { display:none; }

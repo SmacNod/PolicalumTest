@@ -150,8 +150,7 @@
   .pwa-install-banner { gap:8px; padding:6px 10px; font-size:10px; }
   .pwa-install-banner > span { min-width:0; }
   .pwa-install-banner .btn { min-height:36px; padding-inline:10px; white-space:normal; }
-  .flotantes { gap:0; }
-  .whatsapp-wrap,.whatsapp-restore { display:none; }
+  .flotantes { bottom:calc(5.25rem + env(safe-area-inset-bottom)); gap:8px; }
   .launcher-wrap,.flotante.chat.launcher { width:48px; height:48px; }
   .launcher-mascota { width:42px; height:42px; }
   .mvp-stage .home-premium-hero[data-viewport-hero] .hero-live-card { margin-inline-end:3.75rem; }
