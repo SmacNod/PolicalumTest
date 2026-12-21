@@ -136,37 +136,28 @@
 .project-open-label b { display:grid; width:34px; height:34px; place-items:center; border:1px solid rgb(255 255 255 / 55%); font-size:15px; transition:transform .3s,background .3s; }
 .portfolio-asymmetric .obra:hover .project-open-label b { transform:rotate(45deg); background:#8eddeb; color:#092536; }
 .portfolio-asymmetric .pills span { border-radius:0; border-color:rgb(193 235 243 / 45%); color:#e7f7fa; }
-.visor-obra {
-  padding:0 !important;
-  background:rgb(2 12 19 / 94%) !important;
+.visor-obra { padding:0; background:rgb(2 12 19 / 94%); }
+.visor-obra::backdrop { background:rgb(2 12 19 / 88%); backdrop-filter:blur(12px); }
+:host .visor-obra .obra-panel {
+  width:100%; max-height:100dvh; margin:0; padding:0; border-radius:0;
+  background:#071d2b; color:#fff;
+  grid-template-columns:minmax(0,1.55fr) minmax(340px,.65fr); overflow:hidden;
 }
-.visor-obra::backdrop { background:rgb(2 12 19 / 88%) !important; backdrop-filter:blur(12px); }
-.visor-obra .obra-panel {
-  width:100% !important;
-  max-height:100dvh !important;
-  margin:0 !important;
-  padding:0 !important;
-  border-radius:0 !important;
-  background:#071d2b !important;
-  color:#fff !important;
-  grid-template-columns:minmax(0,1.55fr) minmax(340px,.65fr) !important;
-  overflow:hidden !important;
-}
-.visor-obra .x { top:18px !important; right:18px !important; width:44px !important; height:44px !important; border:1px solid rgb(255 255 255 / 55%) !important; border-radius:0 !important; background:rgb(4 24 35 / 74%) !important; color:#fff !important; }
+:host .visor-obra .x { top:18px; right:18px; width:44px; height:44px; border:1px solid rgb(255 255 255 / 55%); border-radius:0; background:rgb(4 24 35 / 74%); color:#fff; }
 .visor-obra .escena { min-height:100dvh; }
 .visor-obra .escena>img,.visor-obra .hueco { width:100%; height:100dvh; object-fit:cover; border-radius:0; background:#071d2b; }
-.visor-obra .lado { width:46px !important; height:58px !important; border-radius:0 !important; border:1px solid rgb(255 255 255 / 48%) !important; background:rgb(4 24 35 / 68%) !important; color:#fff !important; }
+:host .visor-obra .lado { width:46px; height:58px; border-radius:0; border:1px solid rgb(255 255 255 / 48%); background:rgb(4 24 35 / 68%); color:#fff; }
 .visor-obra .conteo { left:22px; bottom:20px; color:#fff; padding:8px 10px; background:rgb(3 20 30 / 68%); }
-.ficha-obra { align-content:center !important; gap:18px !important; padding:90px clamp(24px,4vw,60px) 40px !important; color:#f0f8fa !important; overflow-y:auto; }
-.ficha-obra h2,.ficha-obra p,.ficha-obra .obra-meta { color:#eef7fa !important; }
+.ficha-obra { align-content:center; gap:18px; padding:90px clamp(24px,4vw,60px) 40px; color:#f0f8fa; overflow-y:auto; }
+.ficha-obra h2,.ficha-obra p,.ficha-obra .obra-meta { color:#eef7fa; }
 .ficha-obra h2 { font-size:clamp(2.5rem,4vw,4.8rem); line-height:.95; letter-spacing:-.06em; }
-.ficha-obra .kicker { color:#9be3f0 !important; }
-.ficha-obra .cita { border-color:#8eddeb !important; background:rgb(142 221 235 / 9%) !important; color:#e9f8fb !important; }
+.ficha-obra .kicker { color:#9be3f0; }
+.ficha-obra .cita { border-color:#8eddeb; background:rgb(142 221 235 / 9%); color:#e9f8fb; }
 .ficha-obra .pills li { border-radius:0; border-color:#55798b; color:#cbe0e8; }
 .project-modal-index { color:#8eddeb; font-size:10px; letter-spacing:.12em; }
 .project-quote { display:inline-flex; width:max-content; margin-top:10px; padding:13px 16px; border:1px solid #8eddeb; background:#8eddeb; color:#082638; font-size:12px; font-weight:800; }
 .thumbs { padding-top:14px; }
-.thumbs button { width:72px; height:55px; border-radius:0 !important; border-color:#45697a; }
+.thumbs button { width:72px; height:55px; border-radius:0; border-color:#45697a; }
 .thumbs button.activa { border-color:#9be3f0; }
 
 @media (max-width: 640px) {
@@ -184,10 +175,10 @@
   .portfolio-asymmetric { display:grid; gap:14px; padding-bottom:50px; }
   .portfolio-asymmetric .obra,.portfolio-asymmetric .obra.hero,.portfolio-asymmetric .obra.lado,.portfolio-asymmetric .obra.media,.portfolio-asymmetric .obra.alta,.portfolio-asymmetric .obra.baja,.portfolio-asymmetric .obra.ancha { grid-column:1/-1; min-height:420px; margin-top:0; }
   .portfolio-asymmetric .obra-copy { padding:75px 20px 22px; }
-  .visor-obra .obra-panel { grid-template-columns:1fr !important; overflow-y:auto !important; }
+  :host .visor-obra .obra-panel { grid-template-columns:1fr; overflow-y:auto; }
   .visor-obra .escena { min-height:55dvh; }
   .visor-obra .escena>img,.visor-obra .hueco { height:55dvh; }
-  .ficha-obra { padding:35px 22px 45px !important; overflow:visible; }
+  .ficha-obra { padding:35px 22px 45px; overflow:visible; }
 }
 @media (min-width:1200px) {
   .portfolio-asymmetric[data-many="true"] {

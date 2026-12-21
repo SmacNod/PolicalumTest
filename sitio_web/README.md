@@ -48,6 +48,14 @@ La agrupación usa `familia.id` en los resultados de la página. Para publicar f
 
 Cuenta de cliente, checkout, Izipay, seguimiento, comprobantes y notificaciones quedan como fases posteriores. No se deben presentar como implementados.
 
+## Sistema visual y accesibilidad
+
+Los tokens compartidos de color y tema viven en `src/styles.css`. Incluyen aliases para los componentes existentes mientras se migra su consumo a nombres semánticos. El modo claro y oscuro comparten estructura y mantienen superficies, texto, bordes, estados, controles y foco adaptados a cada tema. La preferencia manual se conserva y, si no existe, se respeta el tema del dispositivo.
+
+El acento cobre se reserva para la etapa activa del flujo de cotización. El azul institucional sigue identificando navegación y acciones principales. Las cinco poses originales de Pali se conservan en PNG dentro de `public/mascota/`, junto con versiones WebP optimizadas. El lanzador y la bienvenida del chat, la guía de atención y el estado de confirmación usan cuatro contextos con poses originales.
+
+Las pruebas de responsive y accesibilidad se describen en [`AUDITORIA-INTEGRAL.md`](AUDITORIA-INTEGRAL.md). Incluyen barrido de rutas con viewports de 160 px a 5120 px y axe en los recorridos clave. Esas simulaciones no reemplazan validación en dispositivos físicos ni una auditoría manual con lector de pantalla.
+
 ## Verificación de seguridad local
 
 Antes de declarar una entrega, comprobar que:

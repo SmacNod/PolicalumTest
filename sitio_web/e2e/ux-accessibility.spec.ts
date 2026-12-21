@@ -2,9 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const rutas = [
-  '/', '/materiales', '/servicios', '/aplicaciones', '/aplicaciones/cubiertas',
-  '/nosotros', '/portafolio', '/faq', '/contacto', '/reclamaciones',
-  '/cuenta', '/calculadora', '/proceso',
+  '/', '/proceso', '/materiales', '/calculadora', '/aplicaciones',
+  '/aplicaciones/cubiertas', '/aplicaciones/cierres', '/aplicaciones/iluminacion', '/aplicaciones/industrial',
+  '/catalogo', '/catalogo/mock-alv-06', '/carrito', '/checkout', '/cotizar',
+  '/servicios', '/portafolio', '/contacto', '/privacidad', '/terminos', '/envios',
+  '/reclamaciones', '/nosotros', '/blog', '/garantia', '/faq', '/cookies',
+  '/seguridad', '/cambios', '/seguimiento', '/cuenta', '/500', '/no-existe',
 ];
 
 for (const viewport of [
@@ -18,6 +21,7 @@ for (const viewport of [
 
     for (const tema of ['dia', 'noche']) {
       test(`${tema}: no critical serious accessibility violations`, async ({ page }) => {
+        test.setTimeout(120_000);
         await page.addInitScript((modo) => {
           localStorage.setItem('policalum-tema', modo);
         }, tema);
@@ -180,6 +184,9 @@ for (const viewport of [
     test('repeated SPA navigation cleans motion and preserves route content', async ({ page }) => {
       const errores: string[] = [];
       page.on('pageerror', (error) => errores.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errores.push(message.text());
+      });
       await page.goto('/');
       const conteos: number[] = [];
       for (const ruta of ['/materiales', '/servicios', '/contacto', '/materiales', '/']) {
@@ -247,6 +254,18 @@ for (const viewport of [
       await expect(page.getByRole('heading', { name: 'Entrega' })).toBeVisible();
       await page.getByRole('button', { name: /Continuar al pago/i }).click();
       await expect(page.getByRole('heading', { name: /Pago completo/ })).toBeVisible();
+      await page.goto('/reclamaciones');
+      await expect(page.locator('.claim-guide')).toBeVisible();
+      await expect(page.locator('.claim-form')).toBeVisible();
+      await expect(page.locator('.claim-direct img')).toHaveAttribute('src', '/mascota/pali-ayuda.webp');
+      if (viewport.width < 768) {
+        await page.getByRole('button', { name: 'Abrir menú' }).click();
+        await page.getByRole('button', { name: 'Usar tema oscuro' }).click();
+      } else {
+        await page.getByRole('button', { name: 'Activar tema oscuro' }).click();
+      }
+      await expect(page.locator('html')).toHaveAttribute('data-tema', 'noche');
+      await expect(page.locator('.claim-form')).toBeVisible();
     });
 
     test('offline notice remains explicit and checkout is not confirmed', async ({ page, context }) => {

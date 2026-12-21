@@ -81,7 +81,7 @@
       <a routerLink="/materiales" [queryParams]="{q:'alveolar'}" class="family-card family-primary" data-clip="left">
         <picture>
           <source type="image/webp" srcset="/images/premium-2027/material-alveolar-small.webp 640w, /images/premium-2027/material-alveolar-medium.webp 1200w, /images/premium-2027/material-alveolar-large.webp 1800w" sizes="(max-width: 760px) 100vw, 25vw" />
-          <img class="family-visual" src="/images/premium-2027/material-alveolar-large.webp" width="1800" height="1200" loading="lazy" decoding="async" alt="Estructura geométrica de cubierta transparente" />
+          <img class="family-visual" src="/images/premium-2027/material-alveolar-large.webp" width="1800" height="1200" loading="eager" fetchpriority="high" decoding="async" alt="Estructura geométrica de cubierta transparente" />
         </picture>
         <div class="family-copy"><span class="family-number">01 / LUZ</span><h3>Policarbonato alveolar</h3><p>Ligereza, color y control de luz para cubiertas residenciales y comerciales.</p><span class="collection-link">Explorar planchas ↗</span></div>
       </a>

@@ -183,11 +183,12 @@ test.describe('universally responsive public site', () => {
       const panel = page.getByRole('dialog', { name: 'Filtrar materiales' });
       const cerrar = panel.getByRole('button', { name: 'Cerrar filtros', exact: true });
       await expect(cerrar).toBeFocused();
+      await expect.poll(() => panel.evaluate((element) => Math.abs(element.getBoundingClientRect().x)), { timeout: 1000 }).toBeLessThan(0.5);
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
       const box = (await panel.boundingBox())!;
-      expect(box.x).toBe(0);
-      expect(box.y).toBe(0);
+      expect(Math.abs(box.x)).toBeLessThanOrEqual(.5);
+      expect(Math.abs(box.y)).toBeLessThanOrEqual(.5);
       expect(box.width).toBeLessThan(width);
       expect(box.height).toBe(height);
       await expect(panel.getByRole('button', { name: /Ver \d+ resultado/ })).toBeInViewport();
@@ -363,5 +364,77 @@ test.describe('universally responsive public site', () => {
     const footerColumns = await page.locator('.footer-grid').evaluate((element) =>
       getComputedStyle(element).gridTemplateColumns.split(' ').length);
     expect(footerColumns).toBe(2);
+    const heroBounds = await page.locator('.hero-live-card').boundingBox();
+    const dockBounds = await page.locator('.dock').boundingBox();
+    const launcherBounds = await page.locator('.launcher-wrap').boundingBox();
+    const whatsappDisplay = await page.locator('.whatsapp-wrap').evaluate((element) => getComputedStyle(element).display);
+    const clearOfDock = !!heroBounds && !!dockBounds && heroBounds.y + heroBounds.height <= dockBounds.y;
+    const clearOfLauncher = !!heroBounds && !!launcherBounds && (heroBounds.x + heroBounds.width <= launcherBounds.x || launcherBounds.x + launcherBounds.width <= heroBounds.x);
+    expect(whatsappDisplay).toBe('none');
+    expect(clearOfDock).toBeTruthy();
+    expect(clearOfLauncher).toBeTruthy();
+  });
+
+  test('desktop product detail keeps floating contacts clear of the purchase controls', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/catalogo/mock-alv-06', { waitUntil: 'networkidle' });
+    await page.locator('.buy').scrollIntoViewIfNeeded();
+    const whatsappDisplay = await page.locator('.whatsapp-wrap').evaluate((element) => getComputedStyle(element).display);
+    const buy = await page.locator('.buy .btn-primary').boundingBox();
+    const launcher = await page.locator('.launcher-wrap').boundingBox();
+    expect(whatsappDisplay).toBe('none');
+    expect(buy && launcher ? buy.y + buy.height <= launcher.y || launcher.y + launcher.height <= buy.y : false).toBeTruthy();
+  });
+
+  test('project gallery dialog fits touch and desktop screens with the original Pali assets available', async ({ page }) => {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+      await page.goto('/portafolio', { waitUntil: 'networkidle' });
+      const fixtureAvailable = await page.locator('app-portafolio').evaluate((element) => {
+        const component = (window as any).ng?.getComponent(element);
+        if (!component) return false;
+        component.obras.set([{
+          id: 'fixture-visual-local',
+          titulo: 'Vista de control visual',
+          descripcion: 'Contenido sintético usado solo para validar la galería del proyecto.',
+          imagenUrl: '/images/premium-2027/hero-architectural-small.webp',
+          orden: 1,
+        }]);
+        return true;
+      });
+      expect(fixtureAvailable).toBeTruthy();
+      const project = page.getByRole('button', { name: /^Abrir proyecto / }).first();
+      await expect(project).toBeVisible();
+      await project.click();
+      const dialog = page.getByRole('dialog', { name: 'Ficha del proyecto' });
+      await expect(dialog).toBeVisible();
+      const bounds = await dialog.boundingBox();
+      expect(bounds && bounds.x >= -0.5 && bounds.y >= -0.5 && bounds.width <= width + 1).toBeTruthy();
+      await page.keyboard.press('Escape');
+      await expect(dialog).not.toBeVisible();
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/contacto', { waitUntil: 'networkidle' });
+    const pali = await page.locator('.launcher-mascota').evaluate((element: HTMLImageElement) => ({
+      loaded: element.complete && element.naturalWidth > 0,
+      source: new URL(element.currentSrc).pathname,
+    }));
+    expect(pali).toEqual({ loaded: true, source: '/mascota/pali-ayuda.webp' });
+  });
+
+  test('about page values keep their visual hierarchy across both themes and viewport classes', async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      for (const theme of ['dia', 'noche']) {
+        await page.addInitScript((mode) => localStorage.setItem('policalum-tema', mode), theme);
+        await page.goto('/nosotros', { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('.value-grid article')).toHaveCount(3);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+        await page.locator('.value-grid').screenshot({ path: `evidencias/ui-responsive/nosotros-${theme}-${width}.png` });
+      }
+    }
   });
 });

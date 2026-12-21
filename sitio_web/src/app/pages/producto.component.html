@@ -11,7 +11,7 @@
   <article class="product product-detail section">
     <div class="product-photo product-detail-media" style="view-transition-name: product-media">
       <div class="product-gallery-stage">
-        <app-visor [src]="foto()" [alt]="item.nombre" [nombre]="item.nombre" />
+        <app-visor [src]="foto()" [alt]="item.nombre" [nombre]="item.nombre" [prioridad]="true" />
         @if (item.oferta && item.precioVisible !== false) {
           <div class="product-media-label"><span class="product-offer">Oferta vigente</span></div>
         }

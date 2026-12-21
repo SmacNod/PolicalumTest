@@ -34,6 +34,11 @@ button, a, .btn, .input, .select, .textarea { max-inline-size: 100%; }
 .mvp-stage .catalogo > .filtros { max-height:calc(100dvh - 116px); overflow-y:auto; }
 
 html:has(.catalog-filter-dialog:modal) { overflow:hidden; overscroll-behavior:none; }
+@media (min-width: 768px) {
+  body:has(app-producto) .flotantes:not(:has(.chat-panel)) { bottom:6rem; }
+  body:has(app-producto) .whatsapp-wrap,
+  body:has(app-producto) .whatsapp-restore { display:none; }
+}
 .filtros.catalog-filter-dialog {
   position:fixed;
   inset:0 auto auto 0;
@@ -43,6 +48,7 @@ html:has(.catalog-filter-dialog:modal) { overflow:hidden; overscroll-behavior:no
   max-height:none;
   margin:0;
   border:0;
+  background:var(--surface, var(--paper));
   color:var(--ink);
   overflow:hidden;
   gap:0;

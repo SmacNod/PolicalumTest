@@ -9,7 +9,7 @@ El sitio conserva navegación Angular con componentes cargados por ruta y un lay
 
 El inventario incluye `src/styles.css` (948 líneas), `src/mvp.css` (2.874), `src/universal-responsive.css` (409), `src/viewport-heroes.css` (203), `src/architectural.css` (159) y hojas locales para catálogo, producto, ficha, legales, aplicación, contacto, FAQ, nosotros, portafolio y proceso. `angular.json` las concatena en cascada global, además de la importación de `architectural.css` al final de `styles.css`. La hoja `mvp.css` mezcla layout, componentes, responsive, temas y reglas específicas de varias páginas.
 
-Componentes transversales observados: cabecera y menú móvil, pie, avisos PWA, cookies, búsqueda, filtros de catálogo, tarjeta de material, galería/visor, selección de variantes, carrito, formularios y chat. La mascota actual del lanzador, chat y reclamos apunta a `public/mascota-policalum.svg`. Se recibieron cinco imágenes PNG de la mascota en esta sesión. Aún no están integradas al proyecto.
+Componentes transversales observados: cabecera y menú móvil, pie, avisos PWA, cookies, búsqueda, filtros de catálogo, tarjeta de material, galería/visor, selección de variantes, carrito, formularios y chat. La revisión inicial encontró que el lanzador y el chat apuntaban a `public/mascota-policalum.svg`. Se recibieron cinco imágenes PNG de la mascota en esta sesión y se añadieron a `public/mascota/`. El lanzador y la bienvenida del chat ya usan dos de ellas. Las otras tres se conservan publicadas para integrar en estados que correspondan a sus poses.
 
 ## Hallazgos priorizados
 
@@ -42,6 +42,43 @@ La prioridad visual es jerarquía, producto y claridad comercial. El hero editor
 
 Los cambios en backend, conexión real al ERP, autenticación comercial, pago real y políticas operativas quedan fuera de esta auditoría visual. El catálogo conserva sus contratos y datos mock actuales.
 
-## Estado de validación
+## Cambios y verificación de esta pasada
 
-Este documento recoge la inspección estática inicial previa a los cambios de esta solicitud. No declara el sitio completo ni todos los viewports aprobados. Los resultados de build, pruebas de ruta, accesibilidad, contraste y capturas se añadirán después de ejecutar cada verificación. La suite existente ya contiene pruebas de responsive/parallax, accesibilidad y flujos seleccionados, pero su existencia por sí sola no demuestra cobertura de todas las combinaciones.
+- Los tokens semánticos para superficies, texto, bordes, foco, acciones y estados se centralizaron en `src/styles.css`. Se retiraron del inicio de `src/mvp.css` las definiciones paralelas de tema y variables de tipografía/layout. Las reglas antiguas siguen usando aliases semánticos para conservar compatibilidad.
+- El chat usa superficies semánticas en claro y oscuro. Sus opciones y cierre tienen áreas de al menos 44 px. La auditoría axe detectó inicialmente 4.15:1 en la etiqueta de bienvenida, que se corrigió usando el azul de acción de mayor contraste.
+- Se incorporó el acento cobre a los pasos activos de cotización, manteniendo los botones principales en azul y sus pares de texto contrastantes por tema.
+- Se retiró el espacio de barra reservado que estrechaba los heroes y desplazaba la zona táctil del fondo de filtros. Los scrollbars ya no se ocultan globalmente.
+- La foto principal del detalle de producto ahora se solicita con prioridad alta. Las imágenes secundarias siguen con carga diferida.
+- Se conservaron los cinco PNG originales de Pali y se añadieron versiones WebP. El total pasó de aproximadamente 3,4 MB a 371 kB. Se usan cuatro poses en el lanzador/chat y en la guía/confirmación del formulario de atención.
+- En móvil se compactó el aviso de notificaciones PWA y el hero de inicio para que su tarjeta informativa termine antes del dock. En escritorio, la ficha de producto oculta el acceso flotante de WhatsApp y eleva a Pali para despejar el botón de compra; el contacto de WhatsApp en el pie permanece disponible.
+- En la barra móvil se conserva espacio de marca y acciones. El menú lleva un control accesible de tema, por lo que el cambio claro/oscuro sigue disponible también en anchos de 320 px.
+- En “Nosotros”, los fondos, texto, bordes y cifras de los valores usan tokens que contrastan en ambos temas. La etiqueta de cifras usa cobre semántico porque el color del CMS puede ser demasiado claro en superficies claras.
+- El visor de proyectos conservó el diseño de pantalla completa y se retiraron sus overrides `!important` mediante especificidad local. La prueba visual usa un proyecto de fixture aislado en E2E porque el mock local no publica proyectos.
+- Se difirió a `requestAnimationFrame` la medición de alto del hero después de cambios de layout para evitar ciclos de `ResizeObserver`.
+
+Resultados:
+
+| Prueba | Resultado |
+| --- | --- |
+| `npm run build` | Aprobado al cierre. El bundle inicial fue 632.87 kB sin comprimir y la transferencia estimada 152.12 kB. Persisten avisos de presupuesto de CSS para portafolio, nosotros y contacto. |
+| `npm run e2e` | 100 pruebas aprobadas en la corrida completa posterior a los ajustes. Incluye matriz de 26 rutas, 23 anchos de 160 a 5120 px, dos temas, teclado, movimiento reducido, filtros, producto, autenticación, reclamos y chat. |
+| `e2e/ux-accessibility.spec.ts` | 54 pruebas aprobadas en móvil y escritorio. En una repetición posterior, axe volvió a pasar en las 13 rutas clave, en ambos temas y viewports. |
+| `e2e/universal-responsive.spec.ts` | El barrido verificó 26 rutas entre 160 y 5120 px. Pasaron parallax, cuatro tamaños del filtro, la geometría del hero móvil, la separación del botón de compra, el visor de proyecto responsive, Pali WebP y la sección de valores de Nosotros en ambos temas. |
+| Flujo autenticado de reclamos | En 320 px y escritorio se verificaron el formulario protegido, la imagen WebP de Pali y el cambio a tema oscuro desde el menú móvil o el control de encabezado. |
+| `npx ng test --watch=false --isolate=false --reporters=dot` | 86 pruebas aprobadas en 27 archivos. |
+| Navegación repetida SPA | Dos pruebas en móvil y escritorio pasaron sin `pageerror` ni errores de consola después de diferir la medición del hero. |
+| Consola durante pruebas | Se observó un aviso NG0913 de carga de la foto principal, corregido con prioridad alta. Las pruebas focalizadas posteriores no reprodujeron el aviso. `git diff --check` terminó limpio. |
+
+Capturas de evidencia disponibles en `evidencias/ui-responsive/`: inicio móvil, filtros, chat de Pali, ficha de producto nocturna y valores de “Nosotros” en ambos temas y viewports. La galería de portafolio se validó con una ficha sintética solo dentro de E2E, pues el mock local no publica proyectos.
+
+La auditoría sigue abierta. No se debe interpretar el resultado como certificación WCAG de todas las rutas, dispositivos y estados. La revisión automatizada no sustituye pruebas con teclado y lector de pantalla reales. No se midieron LCP, INP o CLS en laboratorio ni en producción.
+
+## Pendientes y límites
+
+- `src/mvp.css` conserva una hoja global extensa con reglas de muchas pantallas, varios bloques responsive tardíos y usos de `!important`. `src/universal-responsive.css` también contiene overrides para soportar wearables, TV y aplicaciones previas. Esta pasada consolidó tokens y corrigió causas visuales, pero no reescribió esas hojas por completo.
+- El compilador aún muestra avisos de presupuesto de estilo por componente en `portafolio` (11,63 kB frente a 8 kB), `nosotros` (8,32 kB) y `contacto` (8,05 kB). Son avisos del tamaño de CSS, no errores visuales. Reducirlos por debajo del umbral requeriría dividir componentes o recortar estilos.
+- Una pose original de Pali permanece disponible, pero no se agregó a otro estado para mantener una frecuencia visual moderada.
+- En móvil, el acceso flotante de WhatsApp se oculta para no cubrir controles y se mantiene el enlace de contacto en el pie de página. Pali permanece disponible. En escritorio, WhatsApp se oculta en el detalle de producto para evitar cubrir la compra, también conserva el enlace en el pie y Pali se desplaza hacia arriba en esa ruta.
+- Se generaron WebP con compresión visual moderada para los usos del sitio. Los PNG originales siguen intactos como fuente. La transferencia individual de cada recurso depende de caché y no se midió con métricas de producción.
+- La lista de categorías y el contenido comercial siguen viniendo del contrato/mock actual. Cuenta, pagos reales, ERP y autenticación de producción quedan sin cambios.
+- No se realizó inspección manual en hardware físico. Playwright simuló viewports y navegaciones, incluido zoom aproximado, pero no sustituye iPhone/Android/tablet/TV reales.
