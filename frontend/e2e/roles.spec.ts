@@ -9,7 +9,7 @@ test('multifuncional can reach operational modules', async ({ page }) => {
   await loginAs(page, 'ROLE_MULTIFUNCIONAL');
   await page.goto('/modules/notificaciones');
 
-  await expect(page.getByRole('heading', { name: 'Notificaciones' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Notificaciones' })).toBeVisible({ timeout: 15_000 });
   if (page.viewportSize()!.width <= 1024) {
     await expect(page.getByRole('button', { name: 'Abrir menú principal' })).toBeVisible();
   } else {
@@ -36,4 +36,12 @@ test('admin can reach an admin-only route', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/modules\/finanzas/);
   await expect(page.locator('.app-content')).toBeVisible();
+});
+
+test('multifuncional con permiso de ventas alcanza Facturación SUNAT', async ({ page }) => {
+  await loginAs(page, 'ROLE_MULTIFUNCIONAL');
+  await page.goto('/modules/facturacion-electronica');
+  await expect(page.getByRole('heading', { level: 1, name: 'Facturación electrónica SUNAT' }))
+    .toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/modules\/facturacion-electronica$/);
 });

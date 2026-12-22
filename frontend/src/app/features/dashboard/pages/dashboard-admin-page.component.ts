@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, effect, untracked, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, effect, untracked, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OperatorFunction, Subject, forkJoin, of, takeUntil } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -14,16 +14,19 @@ import { CotizacionesApiService } from '../../cotizaciones/data-access/cotizacio
 import { PreformasApiService } from '../../preformas/data-access/preformas.api';
 import { ReportesApiService } from '../../reportes/data-access/reportes.api';
 import { StockApiService } from '../../stock/data-access/stock.api';
+import { TemporadaErpService } from '../../../shared/services/temporada-erp.service';
+import { AccionDeTrabajo, ColaTrabajoComponent } from './cola-trabajo.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-dashboard-admin-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, PenPipe, IconComponent],
+  imports: [CommonModule, RouterLink, PenPipe, IconComponent, ColaTrabajoComponent],
   templateUrl: './dashboard-admin-page.component.html',
   styleUrls: ['./dashboard-admin-page.component.css'],
 })
 export class DashboardAdminPageComponent implements OnDestroy {
+  readonly temporadas = inject(TemporadaErpService);
   tipoGrafico: 'linea' | 'barras' = 'linea';
   readonly periodos: Array<{ valor: DashboardPeriodo; etiqueta: string }> = [
     { valor: '7D', etiqueta: '7 días' },
@@ -44,6 +47,7 @@ export class DashboardAdminPageComponent implements OnDestroy {
   estrella: Api.RentabilidadItemDTO[] = [];
   pendientes = 0;
   borradoresPos = 0;
+  puntoSeleccionado = 0;
   private readonly destroy$ = new Subject<void>();
   private carga = 0;
 
@@ -83,6 +87,25 @@ export class DashboardAdminPageComponent implements OnDestroy {
   get turnoActivo(): boolean {
     const turno = this.cajaSession.turno();
     return !!turno?.id && turno.estado !== 'CERRADO';
+  }
+
+  get colaTrabajo(): AccionDeTrabajo[] {
+    return [
+      { ruta: '/modules/preformas', icono: 'file', etiqueta: 'Ver borradores',
+        cantidad: this.borradoresPos, detalle: `${this.borradoresPos} ${this.borradoresPos === 1 ? 'borrador POS' : 'borradores POS'}` },
+      { ruta: '/modules/cotizaciones', icono: 'clipboard', etiqueta: 'Revisar cotizaciones',
+        cantidad: this.pendientes, detalle: `${this.pendientes} ${this.pendientes === 1 ? 'cotización abierta' : 'cotizaciones abiertas'}` },
+      { ruta: '/modules/turnos-caja', icono: 'cash', etiqueta: 'Ir a Caja', activo: this.turnoActivo,
+        detalle: this.turnoActivo ? 'Turno activo' : 'Consultar estado de caja' },
+    ];
+  }
+
+  get posicionSeleccionada(): number {
+    if (this.tipoGrafico === 'barras') {
+      const barra = this.barrasGrafico()[this.puntoSeleccionado];
+      return barra ? barra.x + barra.ancho / 2 : 0;
+    }
+    return this.puntos(this.ingresos)[this.puntoSeleccionado]?.[0] ?? 0;
   }
 
   get porcentajeNeto(): number {
@@ -206,6 +229,7 @@ export class DashboardAdminPageComponent implements OnDestroy {
       const periodos = (data.resumen?.periodos ?? []).filter((periodo) => !!periodo);
       this.ingresos = periodos.map((periodo) => Number(periodo.neto ?? periodo.total ?? 0) || 0);
       this.etiquetas = periodos.map((periodo) => this.etiquetaPeriodo(periodo.desde ?? periodo.etiqueta ?? ''));
+      this.puntoSeleccionado = Math.max(0, this.ingresos.length - 1);
       this.clientes = data.clientes?.totalElements ?? 0;
       this.estrella = (data.estrella?.items ?? []).filter((item) => !!item).slice(0, 5);
       this.pendientes = Number(data.pendientes?.['pendientesWeb'] ?? 0);

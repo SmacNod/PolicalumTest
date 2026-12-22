@@ -156,6 +156,29 @@ El shell reúne:
 3. SISTEMA VISUAL: TOKENS Y ESTILO
 ==================================
 
+Fases 5 a 7
+- Los módulos que usan app-page-header comparten encabezado cálido. La
+  navegación lateral marca la ruta activa con bronce sobre azul profundo.
+- Las pestañas compartidas permiten flechas, Inicio y Fin. El foco y la
+  selección avanzan juntos. El paso activo de formularios usa bronce.
+- POS muestra el encabezado y la secuencia de trabajo. Catálogo, carrito y
+  total toman sus superficies del tema. El estado sin turno sigue marcado.
+  En móvil, el texto de cada etapa queda bajo su número y el asistente
+  flota por encima del acceso fijo al carrito.
+- Stock separa la navegación por vistas de las acciones y conserva dos
+  columnas para métricas en el ancho móvil validado.
+- Evidencias en evidencias/fases-5-7/ para Dashboard, POS, Stock,
+  Cotizaciones y Compras.
+
+Temporadas
+- Entrada en Ajustes web > Temporadas, /modules/gestor-web/temporadas.
+- Calendario mensual y anual, selección de evento, editor de fechas, colores,
+  perfiles, medios y puertas, vista previa y publicación en dos pasos.
+- El historial conserva revisiones y controles. Dashboard y acceso muestran
+  un acento fijo cuando el canal ERP tiene una temporada vigente.
+- /login?vista-temporada=navidad permite revisar el acceso con un acento
+  estacional identificado como vista previa, incluso sin iniciar sesión.
+
 Archivos principales:
 - frontend/src/styles.css
 - frontend/src/styles/tokens.css
@@ -2024,6 +2047,11 @@ ANEXO DE VISTAS RENDERIZADAS
 Inventario generado a partir del DOM visible en el entorno local de prueba.
 Prototipo HTML con los estilos y recursos de las propias vistas.
 
+/inicio  |  Dashboard · POLICALUM ERP
+Encabezados y secciones visibles — Dashboard · Ventas por periodo · Productos más vendidos
+Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / pending-strip · section / dashboard-main-grid / Ventas por periodo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
+Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizar · Línea · Barras
+
 /modules/notificaciones  |  Notificaciones · POLICALUM ERP
 Encabezados y secciones visibles — Notificaciones
 Composición y piezas renderizadas — section / module-page / Notificaciones
@@ -2142,7 +2170,7 @@ Controles, etiquetas y columnas visibles — Búsqueda · Buscar por nombre o de
 /modules/categorias  |  Categorías · POLICALUM ERP
 Encabezados y secciones visibles — Categorías
 Composición y piezas renderizadas — section / module-page / Categorías · section / table-wrap · table / table
-Controles, etiquetas y columnas visibles — Nueva categoría · Buscar · Nombre o slug · Estado · Todas Activas Inactivas · Filtrar · Limpiar · CATEGORÍA ↑ · SLUG · PADRE · ACTIVA · ACCIONES
+Controles, etiquetas y columnas visibles — Nueva categoría · Buscar · Nombre o slug · Estado · Todas Activas Inactivas · Filtrar · Limpiar · CATEGORÍA · SLUG · PADRE · ACTIVA · ACCIONES
 
 /modules/catalogo-fracciones  |  Catálogo de Fracciones · POLICALUM ERP
 Encabezados y secciones visibles — Catálogo de Fracciones · Productos · Configura la venta fraccionada
@@ -2156,8 +2184,8 @@ Controles, etiquetas y columnas visibles — Nuevo almacén · Buscar · Nombre 
 
 /modules/stock  |  Stock · POLICALUM ERP
 Encabezados y secciones visibles — Stock
-Composición y piezas renderizadas — section / module-page / Stock · article / card.stat-card · section / table-wrap · table / table
-Controles, etiquetas y columnas visibles — Exportar · Consolidado · Bajo mínimo · Ajustes · Transferencias · Transferir · Ajustar stock · Búsqueda · Nombre o SKU · Sede · Todas · Almacén · Todos · Producto · Filtrar · Limpiar · PRODUCTO · SKU · STOCK · MÍNIMO · ALERTAS · UNIDAD
+Composición y piezas renderizadas — section / module-page / Stock · section / table-wrap · table / table
+Controles, etiquetas y columnas visibles — Exportar · Transferir · Ajustar stock · Consolidado · Bajo mínimo · Ajustes · Transferencias · Búsqueda · Nombre o SKU · Sede · Todas · Almacén · Todos · Producto · Filtrar · Limpiar · PRODUCTO · SKU · STOCK · MÍNIMO · ALERTAS · UNIDAD
 
 /modules/kardex  |  Kardex · POLICALUM ERP
 Encabezados y secciones visibles — Kardex
@@ -2209,10 +2237,10 @@ Encabezados y secciones visibles — Cuentas por pagar
 Composición y piezas renderizadas — section / module-page / Cuentas por pagar · article / card.stat-card · section / table-wrap.is-compact-sheet · table / table
 Controles, etiquetas y columnas visibles — Sede · Todas · Proveedor · Todos · Estado · Todos PENDIENTE PAGADO_PARCIAL PAGADO · Vencidas · Todas Solo vencidas · Filtrar · Limpiar · PROVEEDOR · ORDEN · VENCE · TOTAL · SALDO · ESTADO · VENCIDA · ACCIONES
 
-/modules/facturacion-electronica  |  Error del servidor · POLICALUM ERP
-Encabezados y secciones visibles — Algo no salió bien
-Composición y piezas renderizadas — section / error-card / Algo no salió bien
-Controles, etiquetas y columnas visibles — Reintentar
+/modules/facturacion-electronica  |  Facturación SUNAT · POLICALUM ERP
+Encabezados y secciones visibles — Facturación electrónica SUNAT
+Composición y piezas renderizadas — section / module-page / Facturación electrónica SUNAT · article / sunat-card / Facturación electrónica SUNAT
+Controles, etiquetas y columnas visibles — Actualizar panel
 
 /modules/rrhh  |  Recursos humanos · POLICALUM ERP
 Encabezados y secciones visibles — Recursos humanos
@@ -2289,6 +2317,11 @@ Encabezados y secciones visibles — Roles y accesos
 Composición y piezas renderizadas — section / module-page / Roles y accesos
 Controles, etiquetas y columnas visibles — Sin controles en el área principal.
 
+/modules/gestor-web/temporadas  |  Temporadas · POLICALUM ERP
+Encabezados y secciones visibles — Temporadas · Calendario · Editar temporada · Publicación y diseño · Vista previa · Intensidad por dispositivo · Control temporal · Historial de revisiones
+Composición y piezas renderizadas — section / temporadas-page / Temporadas · section / panel.calendario / Calendario · section / panel / Editar temporada · aside / previsualizacion / Vista previa · section / panel / Control temporal · section / panel / Historial de revisiones
+Controles, etiquetas y columnas visibles — Año · Periodo Todo el año Enero Febrero Marzo Abril Mayo Junio Julio Agosto Setiembre Octubre Noviembre Diciembre · Todo el año Enero Febrero Marzo Abril Mayo Junio Julio Agosto Setiembre Octubre Noviembre Diciembre · 01 dic. – 26 dic. Navidad Publicado · Prioridad 55 · Temporada Navidad · Navidad · Nueva campaña · Nombre · Estado Borrador Publicado Programado Desactivado Archivado · Borrador Publicado Programado Desactivado Archivado · Anuncio · Regla Campaña de una sola vez Anual con fechas fijas Día de semana de un mes Jueves a domingo de Semana Santa Viernes al segundo domingo de  · Campaña de una sola vez Anual con fechas fijas Día de semana de un mes Jueves a domingo de Semana Santa Viernes al segundo domingo de mayo V · Prioridad · Primer día (MM-DD) · 12-01 · Último día (MM-DD) · 12-26 · Efecto Luz cálida Corazones Líneas editoriales Ondas Hojas Flores Cinta Plano arquitectónico Sombras Líneas criollas Barrido de luz Nieve · Luz cálida Corazones Líneas editoriales Ondas Hojas Flores Cinta Plano arquitectónico Sombras Líneas criollas Barrido de luz Nieve · Cuenta regresiva Sin cuenta regresiva Fin de la campaña Navidad y Adviento Año Nuevo · Sin cuenta regresiva Fin de la campaña Navidad y Adviento Año Nuevo · Mostrar como anuncio cuando otra temporada tenga prioridad · Luz primaria · Color secundario · Acento y borde · Fondo de ambientación · Imagen decorativa · Dispositivo ERP Escritorio Tablet Móvil PWA Pantalla amplia TV · ERP Escritorio Tablet Móvil PWA Pantalla amplia TV · Tema oscuro · ERP 15% · Escritorio 75% · Tablet 45% · Móvil 30% · PWA 25% · Pantalla amplia 85% · TV 35% · Contenido de Adviento · Guardar borrador · Revisar publicación · Acción Restaurar calendario automático Mostrar Policalum estándar Activar una temporada publicada Suspender animaciones · Restaurar calendario automático Mostrar Policalum estándar Activar una temporada publicada Suspender animaciones · Aplicar control
+
 /login  |  POLICALUM ERP
 Encabezados y secciones visibles — Iniciar sesión
 Composición y piezas renderizadas — section / login-card / Iniciar sesión · form / ng-untouched.ng-pristine.ng-invalid
@@ -2320,19 +2353,19 @@ Composición y piezas renderizadas — section / module-page.perfil / Editar per
 Controles, etiquetas y columnas visibles — Subir foto · Nombres * · Apellidos * · Correo electrónico * · Teléfono * · Número de celular, Perú +51 · Documento (DNI/RUC) · Sede asignada · Sin sede · Biografía / observaciones · Sueldo base · Día de cobro · Tipo de contrato · Sistema de pensión · Cancelar · Guardar cambios · Contraseña actual * · Nueva contraseña * · Confirmar contraseña * · Actualizar contraseña · Doble factor de autenticación · Cerrar otras sesiones
 
 /ventas/pos  |  POLICALUM ERP
-Encabezados y secciones visibles — Carrito
+Encabezados y secciones visibles — Punto de venta · Carrito
 Composición y piezas renderizadas — section / pos / Punto de venta · section / contexto · section / catalogo · aside / ticket / Carrito
-Controles, etiquetas y columnas visibles — Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Todas las categorías · Tarjetas · Tabla · Finalizar compra S/ 0.00
+Controles, etiquetas y columnas visibles — Usar selección del asistente · 1 Sede y almacén · 2 Medida del producto · 3 Comprobante y pago · Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Todas las categorías · Tarjetas · Tabla · Finalizar compra S/ 0.00
 
 /ventas/pos/vista-2  |  POLICALUM ERP
-Encabezados y secciones visibles — Carrito
+Encabezados y secciones visibles — Punto de venta · Carrito
 Composición y piezas renderizadas — section / pos / Punto de venta · section / contexto · section / catalogo · aside / ticket / Carrito
-Controles, etiquetas y columnas visibles — Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Tarjetas · Tabla · Finalizar compra S/ 0.00
+Controles, etiquetas y columnas visibles — Usar selección del asistente · 1 Sede y almacén · 2 Medida del producto · 3 Comprobante y pago · Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Tarjetas · Tabla · Finalizar compra S/ 0.00
 
 /ventas/pos/vista-3  |  POLICALUM ERP
-Encabezados y secciones visibles — Carrito
+Encabezados y secciones visibles — Punto de venta · Carrito
 Composición y piezas renderizadas — section / pos / Punto de venta · section / contexto · section / catalogo · aside / ticket / Carrito
-Controles, etiquetas y columnas visibles — Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Todas las categorías · Tarjetas · Tabla · Finalizar compra S/ 0.00
+Controles, etiquetas y columnas visibles — Usar selección del asistente · 1 Sede y almacén · 2 Medida del producto · 3 Comprobante y pago · Sede Seleccione sede · Seleccione sede · Almacén Seleccione almacén · Seleccione almacén · Cliente Cliente ocasional · Cliente ocasional · Buscar productos o servicios por nombre, código o medida · Productos 0 · Servicios 0 · Favoritos 0 · Todas las categorías · Tarjetas · Tabla · Finalizar compra S/ 0.00
 
 /error/404  |  Página no encontrada · POLICALUM ERP
 Encabezados y secciones visibles — Esta dirección no existe
@@ -2348,6 +2381,11 @@ Controles, etiquetas y columnas visibles — Reintentar
 Encabezados y secciones visibles — No puedes entrar a esta sección
 Composición y piezas renderizadas — section / error-card / No puedes entrar a esta sección
 Controles, etiquetas y columnas visibles — Reintentar
+
+/login-temporada  |  POLICALUM ERP
+Encabezados y secciones visibles — Iniciar sesión
+Composición y piezas renderizadas — section / login-card / Iniciar sesión · form / ng-untouched.ng-pristine.ng-invalid
+Controles, etiquetas y columnas visibles — Activar tema oscuro · Correo electrónico · usuario@policalum.com · Contraseña · Ingresa tu contraseña · Mostrar contraseña · Recordar mi correo en este equipo · Ingresar al sistema · ¿Problemas para ingresar?
 
 /modules/reportes/ventas  |  Detalle del reporte · POLICALUM ERP
 Encabezados y secciones visibles — Reporte de Ventas · Registros del reporte
@@ -2484,15 +2522,10 @@ Encabezados y secciones visibles — Reporte de Actividad de Usuarios · Registr
 Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Actividad de Usuarios · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
 Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · USUARIO ↕ · MÓDULO ↕ · ACCIÓN ↕ · DETALLE ↕
 
-/inicio  |  Dashboard · POLICALUM ERP
-Encabezados y secciones visibles — Dashboard · Ventas por periodo · Productos más vendidos
-Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / pending-strip · section / dashboard-main-grid / Ventas por periodo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
-Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizar · Línea · Barras
-
 /inicio-operativo  |  Dashboard · POLICALUM ERP
 Encabezados y secciones visibles — Buenos días, Operador E2E 👋 · Mis asistencias de hoy · Mis ventas de hoy · Mi turno de caja · Mi desempeño del mes · Tareas pendientes · Mi información · Accesos rápidos
 Composición y piezas renderizadas — section / mi-dia / Buenos días, Operador E2E 👋 · article / tarjeta.tarjeta-asistencias / Mis asistencias de hoy · article / tarjeta.tarjeta-ventas / Mis ventas de hoy · article / tarjeta.tarjeta-turno / Mi turno de caja · article / tarjeta.tarjeta-desempeno / Mi desempeño del mes · article / tarjeta.tarjeta-tareas / Tareas pendientes · article / tarjeta.tarjeta-info / Mi información · article / tarjeta.tarjeta-atajos / Accesos rápidos
 Controles, etiquetas y columnas visibles — Sin controles en el área principal.
 
-Variantes capturadas: 188
+Variantes capturadas: 192
 Rutas o estados sin captura: ninguno en el manifiesto

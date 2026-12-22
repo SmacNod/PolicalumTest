@@ -17,6 +17,7 @@ import { NotificacionesService } from './core/notificaciones.service';
 import { ClienteCuentaService } from './core/cliente-cuenta.service';
 import { MotionService } from './core/motion.service';
 import { ResponsiveExperienceService } from './core/responsive-experience.service';
+import { TemporadasStore } from './core/temporadas.store';
 
 interface FraseVoz { transcript: string; }
 interface ResultadoVoz extends ArrayLike<FraseVoz> { isFinal: boolean; }
@@ -36,11 +37,16 @@ interface Reconocimiento extends EventTarget {
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, AsyncPipe, AsistenteComponent],
   templateUrl: './app.html',
+  styles: `
+    .temporada-anuncio { box-shadow: inset 0 -2px var(--season-accent); }
+    .footer-temporada { box-shadow: inset 0 2px var(--season-accent); }
+  `,
 })
 export class App implements OnDestroy {
   readonly carrito = inject(CarritoService);
   readonly marca = inject(EmpresaStore);
   readonly cms = inject(CmsStore);
+  readonly temporadas = inject(TemporadasStore);
   readonly navegacionCms = computed(() =>
     (this.cms.paquete()?.navegacion ?? []).filter((item) => item.visible).sort((a, b) => a.orden - b.orden));
   readonly footerCms = computed(() =>

@@ -1509,11 +1509,11 @@
 
 @media (max-width: 768px) {
   .pos {
-    padding-bottom: calc(170px + env(safe-area-inset-bottom));
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 
   .ticket-mini {
-    bottom: calc(96px + max(8px, env(safe-area-inset-bottom)));
+    bottom: max(12px, env(safe-area-inset-bottom));
     min-height: 52px;
   }
 }

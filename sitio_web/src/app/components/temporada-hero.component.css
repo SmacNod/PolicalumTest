@@ -1,0 +1,55 @@
+:host { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ambiente, img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ambiente {
+  --tinta: color-mix(in srgb, var(--season-accent) 48%, transparent);
+  background: radial-gradient(ellipse at 93% 15%, var(--tinta), transparent 49%),
+    linear-gradient(132deg, transparent 60%, color-mix(in srgb, var(--season-background) 48%, transparent));
+  mask-image: linear-gradient(100deg, transparent 20%, #000 77%);
+}
+img { object-fit: cover; opacity: .22; }
+canvas { mask-image: radial-gradient(ellipse at 85% 15%, #000 25%, transparent 75%); }
+.formas { position: absolute; inset: 0; opacity: calc(var(--intensidad) * .64); }
+.formas i { position: absolute; inline-size: 20px; block-size: 20px; background: var(--season-accent); }
+.formas i:nth-child(1) { inset: 18% 17% auto auto; }
+.formas i:nth-child(2) { inset: 35% 7% auto auto; scale: .6; }
+.formas i:nth-child(3) { inset: 52% 24% auto auto; scale: .78; }
+.formas i:nth-child(4) { inset: 13% 32% auto auto; scale: .55; }
+[data-efecto="CORAZONES"] i { clip-path: path('M10 18C3 14 0 10 1 6C2 2 7 0 10 5C13 0 18 2 19 6C20 10 17 14 10 18Z'); }
+[data-efecto="HOJAS"] i { clip-path: path('M2 18C0 7 7 3 19 1C18 13 14 20 2 18Z'); }
+[data-efecto="FLORES"] i { clip-path: path('M10 4C13 -3 19 0 16 7C23 7 23 15 15 14C17 22 9 23 8 15C0 19 -4 12 4 10C-2 4 4 -1 10 4Z'); }
+.ambiente.animando .formas { animation: temporada-deriva 11s ease-in-out infinite alternate; }
+.ambiente::after {
+  content: '';
+  position: absolute;
+  inset: -14%;
+  opacity: calc(var(--intensidad) * .66);
+}
+.ambiente.animando::after { animation: temporada-deriva 14s ease-in-out infinite alternate; }
+[data-efecto="PLANO"]::after {
+  background: repeating-linear-gradient(90deg, var(--tinta) 0 1px, transparent 1px 3rem),
+    repeating-linear-gradient(var(--tinta) 0 1px, transparent 1px 3rem);
+  mask-image: linear-gradient(155deg, transparent 28%, #000 70%);
+}
+[data-efecto="CINTA"]::after {
+  background: linear-gradient(145deg, transparent 66%, var(--season-secondary) 66% 68%, #fff 68% 69%, var(--season-secondary) 69% 71%, transparent 71%);
+}
+[data-efecto="ONDAS"]::after, [data-efecto="CRIOLLA"]::after {
+  background: repeating-radial-gradient(ellipse at 98% 50%, transparent 0 2.7rem, var(--tinta) 2.75rem 2.84rem, transparent 2.9rem 3.3rem);
+}
+[data-efecto="LINEAS"]::after, [data-efecto="BARRIDO"]::after {
+  background: repeating-linear-gradient(145deg, transparent 0 6rem, var(--tinta) 6.05rem 6.15rem, transparent 6.3rem 7rem);
+}
+[data-efecto="FLORES"]::after, [data-efecto="HOJAS"]::after, [data-efecto="CORAZONES"]::after,
+[data-efecto="LUZ"]::after, [data-efecto="SOMBRAS"]::after {
+  background: radial-gradient(ellipse at 71% 26%, var(--tinta) 1px, transparent 11px),
+    radial-gradient(ellipse at 86% 42%, var(--season-primary) 1px, transparent 4px),
+    radial-gradient(ellipse at 82% 16%, var(--tinta) 2px, transparent 9px),
+    radial-gradient(ellipse at 65% 61%, var(--tinta) 2px, transparent 8px),
+    radial-gradient(ellipse at 92% 58%, var(--tinta) 3px, transparent 16px);
+}
+[data-efecto="NIEVE"]::after { content: none; }
+@keyframes temporada-deriva { to { transform: translate3d(1.1%, -1.8%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ambiente.animando::after, .ambiente.animando .formas { animation: none; }
+  canvas { display: none; }
+}

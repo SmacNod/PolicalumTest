@@ -61,7 +61,7 @@ body {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  scrollbar-gutter: stable both-edges;
 }
 
 .app-sidebar {
@@ -257,11 +257,10 @@ body {
 .app-content {
   width: min(100%, var(--content-reading-width));
   max-width: var(--content-reading-width);
-  padding:
-    clamp(12px, 1.5vw, 28px)
-    max(clamp(12px, 1.5vw, 28px), env(safe-area-inset-right))
-    max(clamp(16px, 2vw, 32px), env(safe-area-inset-bottom))
-    max(clamp(12px, 1.5vw, 28px), env(safe-area-inset-left));
+  margin-inline: auto;
+  --module-gutter: clamp(12px, 3.5vw, 28px);
+  padding-block: clamp(12px, 1.5vw, 28px) max(clamp(16px, 2vw, 32px), env(safe-area-inset-bottom));
+  padding-inline: max(var(--module-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
 }
 
 .app-sidebar {
@@ -286,7 +285,8 @@ body {
 
 @media (max-width: 767px) {
   .app-content {
-    padding-bottom: calc(var(--mobile-nav-height) + 28px + env(safe-area-inset-bottom));
+    scrollbar-gutter: auto;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 
   .modal-backdrop {
@@ -376,7 +376,7 @@ body {
   }
 
   .app-content {
-    padding-inline: 10px;
+    --module-gutter: 12px;
   }
 
   .app-navbar {
@@ -407,7 +407,7 @@ body {
   }
 
   .app-content {
-    padding-inline: clamp(24px, 2vw, 48px);
+    --module-gutter: clamp(24px, 2vw, 48px);
   }
 
   .stat-card {

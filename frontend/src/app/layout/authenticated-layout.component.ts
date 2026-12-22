@@ -1,5 +1,5 @@
 import { ConversacionService } from '../shared/components/asistente/conversacion.service';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 import { BreadcrumbsComponent } from '../shared/components/breadcrumbs/breadcrumbs.component';
@@ -11,6 +11,7 @@ import { SidebarComponent } from './components/sidebar/sidebar';
 import { AsistenteComponent } from '../shared/components/asistente/asistente.component';
 import { NetworkStatusComponent } from '../shared/components/network-status/network-status.component';
 import { RoleAccessService } from '../shared/services/role-access.service';
+import { TemporadaErpService } from '../shared/services/temporada-erp.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -22,7 +23,9 @@ import { RoleAccessService } from '../shared/services/role-access.service';
       <app-sidebar></app-sidebar>
       <app-network-status></app-network-status>
       <div class="app-main">
-        <app-header></app-header>
+        <app-header [asistenteEnPagina]="enPaginaAsistente()" (abrirAsistente)="abrirAsistente($event)"
+          [class.temporada-activa]="temporadas.tema()" [style.--season-accent]="temporadas.acento()"
+          [style.--season-weight]="temporadas.intensidad()"></app-header>
         <main class="app-content" tabindex="-1">
           <app-breadcrumbs></app-breadcrumbs>
           <router-outlet></router-outlet>
@@ -36,10 +39,14 @@ import { RoleAccessService } from '../shared/services/role-access.service';
   styleUrls: ['./authenticated-layout.component.css'],
 })
 export class AuthenticatedLayoutComponent implements OnInit {
+  private readonly asistente = viewChild(AsistenteComponent);
   readonly conversacion = inject(ConversacionService);
+  readonly temporadas = inject(TemporadaErpService);
   constructor(readonly layout: LayoutService, private readonly caja: CajaGateService, private readonly avatar: AvatarService, private readonly router: Router, private readonly acceso: RoleAccessService) {}
 
   enPaginaAsistente(): boolean { return this.router.url.split('?')[0] === '/asistente'; }
+
+  abrirAsistente(origen: HTMLElement): void { this.asistente()?.cambiarAbierto(true, origen); }
 
   ngOnInit(): void {
     this.caja.vigilar();

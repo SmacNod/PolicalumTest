@@ -1,0 +1,142 @@
+[
+  {
+    "id": "dashboard",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "pos",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "stock",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "compras",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "dashboard",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "pos",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "stock",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "compras",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "dashboard",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "pos",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "stock",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "compras",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "dashboard",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "pos",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "stock",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "id": "compras",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "errors": []
+  }
+]

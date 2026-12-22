@@ -234,8 +234,12 @@ test.describe('universally responsive public site', () => {
       const etapas = page.getByRole('region', { name: 'Etapas del montaje' }).getByRole('listitem');
       await expect(etapas).toHaveCount(4);
       const imagenes = etapas.getByRole('img');
-      await expect.poll(() => imagenes.evaluateAll((items: HTMLImageElement[]) =>
-        items.filter((item) => item.complete && item.naturalWidth > 0).length)).toBe(4);
+      await expect(imagenes).toHaveCount(4);
+      for (const imagen of await imagenes.all()) {
+        await imagen.scrollIntoViewIfNeeded();
+        await expect.poll(() => imagen.evaluate((item: HTMLImageElement) =>
+          item.complete && item.naturalWidth > 0)).toBe(true);
+      }
       const titulos = await etapas.getByRole('heading').allTextContents();
       await etapas.last().scrollIntoViewIfNeeded();
       await expect(etapas.last().getByRole('heading')).toBeInViewport();
@@ -378,6 +382,21 @@ test.describe('universally responsive public site', () => {
     expect(clearOfLauncher).toBeTruthy();
     expect(clearOfWhatsapp).toBeTruthy();
     expect(whatsappAboveDock).toBeTruthy();
+  });
+
+  test('mobile services keep equally sized and centered actions', async ({ page }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/servicios');
+      const actions = page.locator('.services-hero-actions > a');
+      await expect(actions).toHaveCount(2);
+      const boxes = await actions.evaluateAll(items => items.map(element => element.getBoundingClientRect().toJSON()));
+      for (const box of boxes) {
+        expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+      expect(boxes[0].width).toBeCloseTo(boxes[1].width);
+    }
   });
 
   test('desktop product detail keeps floating contacts clear of the purchase controls', async ({ page }) => {

@@ -1380,8 +1380,17 @@ app-inicio .product-card:hover .product-image img {
 @keyframes service-truck { to { transform: translateX(42px); } }
 @media(max-width:760px){
   .services-hero{min-height:620px}
+  .services-hero > .wrap{text-align:center}
   .services-hero h1{font-size:clamp(3.4rem,14vw,5.4rem)}
-  .services-hero-actions{flex-direction:column;align-items:flex-start}
+  .services-hero p{margin-inline:auto}
+  .services-hero-actions{
+    display:grid;
+    gap:.65rem;
+    inline-size:min(100%,19rem);
+    margin-inline:auto;
+    padding-inline:clamp(.5rem,4vw,1.5rem);
+  }
+  .services-hero-actions .btn{min-block-size:44px;justify-content:center}
   .services-premium-grid{grid-template-columns:1fr}
   .service-premium-card{border-right:0;min-height:360px}
 }

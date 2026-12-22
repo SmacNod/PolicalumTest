@@ -1,9 +1,11 @@
 <section class="dashboard-page" aria-labelledby="dashboard-title">
   <header class="dashboard-heading">
     <div class="dashboard-heading-copy">
-      <p class="dashboard-eyebrow">POLICALUM ERP · RESUMEN EJECUTIVO</p>
       <h1 id="dashboard-title">Dashboard</h1>
       <p class="dashboard-subtitle">{{ sedeNombre }} · Últimos {{ periodo === '7D' ? '7' : periodo === '30D' ? '30' : periodo === '90D' ? '90' : '210' }} días</p>
+      @if (temporadas.tema(); as temporada) {
+        <p class="dashboard-subtitle"><span class="temporada-indicador" [style.--season-accent]="temporada.colores.acento">{{ temporada.nombre }}</span></p>
+      }
     </div>
 
     <div class="dashboard-toolbar">
@@ -52,26 +54,13 @@
     </a>
   </section>
 
-  <section class="pending-strip" aria-label="Tareas pendientes">
-    <p class="pending-message">
-      <strong>Pendientes por continuar</strong>
-      <span>
-        {{ borradoresPos }} {{ borradoresPos === 1 ? 'borrador POS' : 'borradores POS' }}
-        <span aria-hidden="true"> · </span>
-        {{ pendientes }} {{ pendientes === 1 ? 'cotización abierta' : 'cotizaciones abiertas' }}
-        <ng-container *ngIf="turnoActivo">
-          <span aria-hidden="true"> · </span>
-          <span class="turno-status"><i aria-hidden="true"></i>Turno activo</span>
-        </ng-container>
-      </span>
-    </p>
-    <div class="pending-actions">
-      <a class="btn btn-ghost" routerLink="/modules/preformas">Ver borradores</a>
-      <a class="btn btn-primary" routerLink="/modules/turnos-caja">Ir a Caja</a>
-    </div>
-  </section>
-
-  <section class="dashboard-main-grid" aria-label="Análisis comercial">
+  <section class="dashboard-main-grid" aria-label="Seguimiento comercial">
+    <article class="dashboard-panel pending-strip" aria-labelledby="cola-titulo">
+      <header class="tile-head">
+        <h2 id="cola-titulo">Cola de trabajo</h2>
+      </header>
+      <app-cola-trabajo class="pending-message" [acciones]="colaTrabajo" />
+    </article>
     <article class="dashboard-panel sales-panel">
       <header class="tile-head">
         <div>
@@ -87,6 +76,14 @@
         </div>
       </header>
 
+      <div class="chart-reading" *ngIf="ingresos.length">
+        <label for="periodo-lectura">Consultar periodo</label>
+        <select id="periodo-lectura" #periodoLectura
+          (change)="puntoSeleccionado = periodoLectura.selectedIndex">
+          <option *ngFor="let etiqueta of etiquetas; let i = index" [value]="i" [selected]="puntoSeleccionado === i">{{ etiqueta }}</option>
+        </select>
+        <output for="periodo-lectura" class="tv-sensitive">{{ ingresos[puntoSeleccionado] | pen }}</output>
+      </div>
       <div class="chart-frame" *ngIf="ingresos.length; else sinEvolucion">
         <div class="chart-axis" aria-hidden="true">
           <span *ngFor="let tick of ticks(ingresos)">{{ tick | pen }}</span>
@@ -95,15 +92,17 @@
           <line class="chart-gridline" x1="0" x2="100" y1="14" y2="14"></line>
           <line class="chart-gridline" x1="0" x2="100" y1="53" y2="53"></line>
           <line class="chart-gridline" x1="0" x2="100" y1="92" y2="92"></line>
+          <line class="chart-marker" [attr.x1]="posicionSeleccionada" [attr.x2]="posicionSeleccionada" y1="5" y2="92"></line>
           <ng-container *ngIf="tipoGrafico === 'linea'; else barrasVentas">
             <polygon class="chart-area" [attr.points]="area(ingresos)"></polygon>
             <polyline class="chart-line ingreso" [attr.points]="polilinea(ingresos)"></polyline>
-            <circle *ngFor="let punto of puntos(ingresos); let i = index" class="chart-point" [attr.cx]="punto[0]" [attr.cy]="punto[1]" r="1.25">
+            <circle *ngFor="let punto of puntos(ingresos); let i = index" class="chart-point"
+              [class.chart-seleccion]="puntoSeleccionado === i" [attr.cx]="punto[0]" [attr.cy]="punto[1]" r="1.25">
               <title>{{ etiquetas[i] }}: {{ ingresos[i] | pen }}</title>
             </circle>
           </ng-container>
           <ng-template #barrasVentas>
-            <rect *ngFor="let barra of barrasGrafico(); let i = index" class="chart-bar" [attr.x]="barra.x" [attr.y]="barra.y" [attr.width]="barra.ancho" [attr.height]="barra.alto" rx="1">
+            <rect *ngFor="let barra of barrasGrafico(); let i = index" class="chart-bar" [class.chart-seleccion]="puntoSeleccionado === i" [attr.x]="barra.x" [attr.y]="barra.y" [attr.width]="barra.ancho" [attr.height]="barra.alto" rx="1">
               <title>{{ etiquetas[i] }}: {{ ingresos[i] | pen }}</title>
             </rect>
           </ng-template>

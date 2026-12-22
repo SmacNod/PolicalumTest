@@ -1,27 +1,33 @@
 // src/app/components/login/login.component.ts
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ApiProblem } from '../../core/api/openapi.types';
 import { LoginResponse } from '../../models/user.model';
 import { AuthService } from '../../services/auth.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { MarcaService } from '../../shared/services/marca.service';
 import { ThemeService } from '../../shared/services/theme.service';
+import { TemporadaErpService } from '../../shared/services/temporada-erp.service';
 import { Roof3dComponent } from './roof-3d.component';
 import { finalize, takeUntil } from 'rxjs/operators';
-import { Subject, Subscription } from 'rxjs';
+import { Subject, Subscription, map } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent, Roof3dComponent],
+  imports: [CommonModule, FormsModule, IconComponent, Roof3dComponent, RouterLink],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
 })
 export class LoginComponent implements OnInit, OnDestroy {
+  readonly temporadas = inject(TemporadaErpService);
+  readonly vistaPreviaNavidad = toSignal(inject(ActivatedRoute).queryParamMap.pipe(
+    map(parametros => parametros.get('vista-temporada') === 'navidad'),
+  ), { initialValue: false });
   email: string = '';
   password: string = '';
   isLoading: boolean = false;

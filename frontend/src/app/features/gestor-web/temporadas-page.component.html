@@ -1,0 +1,229 @@
+<section class="temporadas-page">
+  <app-page-header title="Temporadas" subtitle="Calendario y publicación para ERP, sitio web y PWA. Las fechas se resuelven en hora de Perú.">
+    <a routerLink="/login" [queryParams]="{ 'vista-temporada': 'navidad' }" target="_blank" rel="noopener" class="btn btn-ghost">Vista previa del acceso</a>
+    @if (enlaceVistaPrevia) {
+      <a [href]="enlaceVistaPrevia" target="_blank" rel="noopener" class="btn btn-ghost">Ver Navidad en el sitio</a>
+    }
+    <a routerLink="/modules/gestor-web" class="btn btn-ghost">Volver al Gestor Web</a>
+  </app-page-header>
+
+  @if (error) { <p class="mensaje error" role="alert">{{ error }}</p> }
+  @if (aviso) { <p class="mensaje" role="status">{{ aviso }}</p> }
+  @if (!datos && ocupado) { <p role="status">Cargando temporadas…</p> }
+  @if (!datos && !ocupado) { <button type="button" class="btn" (click)="cargar()">Volver a cargar</button> }
+
+  @if (datos; as calendario) {
+    <div class="resumen" aria-label="Estado de publicación">
+      <div><span>Web y PWA</span><strong>{{ nombreVigente(calendario.activa) }}</strong></div>
+      <div><span>ERP</span><strong>{{ nombreVigente(calendario.activaErp) }}</strong></div>
+      <div><span>Publicación</span><strong>{{ calendario.publicacion || 'Calendario inicial' }}</strong></div>
+      <div><span>Control temporal</span><strong>{{ calendario.control?.modo || 'Automático' }}</strong></div>
+    </div>
+
+    <section class="panel calendario" aria-labelledby="calendario-titulo">
+      <header class="encabezado">
+        <h2 id="calendario-titulo">Calendario</h2>
+        <div class="acciones">
+          <label>Año <input type="number" min="1900" max="2200" [(ngModel)]="anio" (change)="cargar()" [disabled]="sucio || ocupado" /></label>
+          <label>Periodo
+            <select [(ngModel)]="mes">
+              <option [ngValue]="-1">Todo el año</option>
+              @for (nombre of meses; track nombre; let indice = $index) { <option [ngValue]="indice">{{ nombre }}</option> }
+            </select>
+          </label>
+        </div>
+      </header>
+      @if (mes >= 0) {
+        <div class="calendario-mes" [attr.aria-label]="meses[mes] + ' de ' + anio" role="group">
+          @for (nombre of semana; track nombre) { <strong class="semana">{{ nombre }}</strong> }
+          @for (dia of diasMes; track $index) {
+            <div class="fecha">
+              @if (dia !== null) {
+                @let programadas = delDia(dia);
+                @if (programadas[0]; as primera) {
+                  <button type="button" [attr.aria-label]="dia + ' de ' + meses[mes] + ', ' + programadas.length + ' eventos'"
+                    (click)="elegir(primera.evento.id)">{{ dia }} <small aria-hidden="true">{{ programadas.length }}</small></button>
+                } @else { <span>{{ dia }}</span> }
+              }
+            </div>
+          }
+        </div>
+      }
+      <div class="agenda">
+        @for (tramo of tramos; track tramo.evento.id + tramo.inicio) {
+          <button type="button" class="evento" [class.seleccionado]="evento?.id === tramo.evento.id"
+            [attr.aria-pressed]="evento?.id === tramo.evento.id" (click)="elegir(tramo.evento.id)">
+            <span>{{ tramo.inicio | date:'dd MMM':'+0000' }} – {{ tramo.fin | date:'dd MMM':'+0000' }}</span>
+            <strong>{{ tramo.evento.nombre }}</strong>
+            <small>{{ estado(tramo.evento.estado) }} · Prioridad {{ tramo.evento.prioridad }} @if (solapa(tramo)) { · Coincide con otro evento }</small>
+          </button>
+        } @empty { <p>Este periodo conserva el tema estándar.</p> }
+      </div>
+      @if (mes < 0 && proximos.length) {
+        <div class="proximos">
+          <h3>Próximas fechas del año</h3>
+          <ul>
+            @for (item of proximos; track item.evento.id + item.inicio) {
+              <li>{{ item.inicio | date:'dd MMM':'+0000' }} · {{ item.evento.nombre }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="editor-titulo">
+      <header class="encabezado">
+        <h2 id="editor-titulo">Editar temporada</h2>
+        <div class="acciones">
+          <label>Temporada
+            <select [ngModel]="seleccionado" (ngModelChange)="elegir(calendario.eventos[$event].id)">
+              @for (item of calendario.eventos; track item.id; let i = $index) { <option [ngValue]="i">{{ item.nombre || 'Nueva campaña' }}</option> }
+            </select>
+          </label>
+          @if (editar) { <button type="button" class="btn" [disabled]="ocupado" (click)="nuevo()">Nueva campaña</button> }
+        </div>
+      </header>
+      @if (evento; as item) {
+        <div class="editor">
+          <fieldset class="campos" [disabled]="!editar || ocupado" (input)="sucio = true" (change)="sucio = true">
+            <legend>Publicación y diseño</legend>
+            <label>Nombre<input maxlength="90" [(ngModel)]="item.nombre" /></label>
+            <label>Estado<select [(ngModel)]="item.estado">@for (opcion of estados; track opcion[0]) { <option [value]="opcion[0]">{{ opcion[1] }}</option> }</select></label>
+            <label class="ancho">Anuncio<textarea maxlength="240" rows="2" [(ngModel)]="item.mensaje"></textarea></label>
+            <label>Regla<select aria-label="Regla" [ngModel]="item.regla" (ngModelChange)="cambiarRegla(item, $event)">@for (regla of reglas; track regla[0]) { <option [value]="regla[0]">{{ regla[1] }}</option> }</select></label>
+            <label>Prioridad<input type="number" min="0" max="999" [(ngModel)]="item.prioridad" /></label>
+            @if (item.regla === 'MANUAL') {
+              <label>Primer día<input type="date" [(ngModel)]="item.desde" /></label>
+              <label>Último día<input type="date" [(ngModel)]="item.hasta" /></label>
+            } @else if (item.regla === 'FIJA') {
+              <label>Primer día (MM-DD)<input placeholder="12-01" maxlength="5" [(ngModel)]="item.desde" /></label>
+              <label>Último día (MM-DD)<input placeholder="12-26" maxlength="5" [(ngModel)]="item.hasta" /></label>
+            } @else if (item.regla === 'DIA_SEMANA') {
+              <label>Mes<select [ngModel]="item.desde.split('-')[0]" (ngModelChange)="cambiarOcurrencia(item, 0, $event)">
+                @for (nombre of meses; track nombre; let i = $index) { <option [value]="(i < 9 ? '0' : '') + (i + 1)">{{ nombre }}</option> }
+              </select></label>
+              <label>Ocurrencia<select [ngModel]="item.desde.split('-')[1]" (ngModelChange)="cambiarOcurrencia(item, 1, $event)">
+                @for (orden of ['1', '2', '3', '4', '5']; track orden) { <option [value]="orden">{{ orden }}.ª del mes</option> }
+              </select></label>
+              <label>Día<select aria-label="Día" [ngModel]="item.desde.split('-')[2]" (ngModelChange)="cambiarOcurrencia(item, 2, $event)">
+                @for (dia of semanaRegla; track dia; let i = $index) { <option [value]="dia">{{ semana[i] }}</option> }
+              </select></label>
+              <label>Días de anticipación<input inputmode="numeric" maxlength="2" [(ngModel)]="item.hasta" /></label>
+            }
+            <label>Efecto<select [(ngModel)]="item.efecto">@for (efecto of efectos; track efecto[0]) { <option [value]="efecto[0]">{{ efecto[1] }}</option> }</select></label>
+            <label>Cuenta regresiva<select [(ngModel)]="item.cuenta">@for (cuenta of cuentas; track cuenta[0]) { <option [value]="cuenta[0]">{{ cuenta[1] }}</option> }</select></label>
+            <label class="ancho check"><input type="checkbox" [(ngModel)]="item.secundario" /> Mostrar como anuncio cuando otra temporada tenga prioridad</label>
+            <div class="colores ancho">
+              @for (color of colores; track color.id) { <label>{{ color.nombre }} <input type="color" [(ngModel)]="item.colores[color.id]" /></label> }
+            </div>
+            <label class="ancho">Imagen decorativa <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" #archivo (change)="subir(item, archivo)" /></label>
+            @if (item.imagen) { <button type="button" class="btn btn-ghost ancho" (click)="item.imagen = ''; sucio = true">Desactivar imagen</button> }
+          </fieldset>
+
+          <aside class="previsualizacion" aria-labelledby="preview-titulo">
+            <h3 id="preview-titulo">Vista previa</h3>
+            <div class="acciones">
+              <label>Dispositivo<select [(ngModel)]="dispositivo">
+                @for (perfil of perfiles; track perfil.id) { <option [value]="perfil.id">{{ perfil.nombre }}</option> }
+              </select></label>
+              <label class="check"><input type="checkbox" [(ngModel)]="oscuro" /> Tema oscuro</label>
+            </div>
+            <div class="muestra" [class.oscura]="oscuro" [attr.data-dispositivo]="dispositivo"
+              [style.--season-accent]="item.colores.acento" [style.--season-gradient]="item.colores.secundario"
+              [style.--season-fondo]="item.colores.fondo" [style.--intensidad]="item.perfiles[dispositivo] / 100">
+              <header>POLICALUM {{ dispositivo === 'ERP' ? 'ERP' : '' }}</header>
+              @if (dispositivo !== 'ERP' && item.imagen && item.perfiles[dispositivo]) { <img [src]="imagen(item.imagen)" alt="" /> }
+              <div>
+                <strong>{{ dispositivo === 'ERP' ? 'Dashboard' : 'Luz, estructura y precisión.' }}</strong>
+                @if (item.perfiles[dispositivo]) {
+                  <p>{{ item.nombre || 'Temporada sin nombre' }}</p>
+                  @if (dispositivo !== 'ERP' && item.mensaje) { <p>{{ item.mensaje }}</p> }
+                } @else { <p>Policalum estándar</p> }
+              </div>
+            </div>
+            <fieldset class="intensidades" [disabled]="!editar || ocupado" (input)="sucio = true">
+              <legend>Intensidad por dispositivo</legend>
+              <p>El valor 0 desactiva la temporada en ese dispositivo. El ERP usa un acento fijo.</p>
+              @for (perfil of perfiles; track perfil.id) {
+                <label>{{ perfil.nombre }} <input type="range" min="0" max="100" [(ngModel)]="item.perfiles[perfil.id]" /> <output>{{ item.perfiles[perfil.id] }}%</output></label>
+              }
+            </fieldset>
+          </aside>
+        </div>
+        @if (item.cuenta === 'NAVIDAD') {
+          <details class="adviento">
+            <summary>Contenido de Adviento</summary>
+            <div class="dias">
+              @for (dia of dias; track dia) {
+                <button class="btn" type="button" [attr.aria-pressed]="puertaElegida?.dia === dia" (click)="puerta(item, dia)">{{ dia }}</button>
+              }
+            </div>
+            @if (puertaElegida; as puerta) {
+              <fieldset class="campos" [disabled]="!editar || ocupado" (input)="sucio = true">
+                <legend>Día {{ puerta.dia }}</legend>
+                <label class="ancho">Mensaje<textarea maxlength="320" [(ngModel)]="puerta.mensaje"></textarea></label>
+                <label>Enlace al catálogo o a la guía<input maxlength="120" placeholder="/catalogo" [(ngModel)]="puerta.ruta" /></label>
+                <label>Código publicado<input maxlength="50" [(ngModel)]="puerta.codigo" /></label>
+                <label>Último día del código<input type="date" [(ngModel)]="puerta.vence" /></label>
+              </fieldset>
+            }
+          </details>
+        }
+      }
+      @if (editar) {
+        <div class="acciones guardado">
+          <button type="button" class="btn" [disabled]="ocupado" (click)="guardar()">Guardar borrador</button>
+          <button type="button" class="btn btn-primary" [disabled]="ocupado || sucio || !calendario.borrador"
+            (click)="revisionParaPublicar = calendario.borrador">Revisar publicación</button>
+        </div>
+        @if (revisionParaPublicar) {
+          <div class="mensaje">
+            <p>Publicar la revisión {{ revisionParaPublicar }} actualizará el calendario de ERP, sitio y PWA.</p>
+            <div class="acciones">
+              <button type="button" class="btn btn-primary" [disabled]="ocupado || sucio" (click)="publicar()">Publicar revisión</button>
+              <button type="button" class="btn" (click)="revisionParaPublicar = 0">Cancelar</button>
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+    @if (editar) {
+      <section class="panel" aria-labelledby="control-titulo">
+        <h2 id="control-titulo">Control temporal</h2>
+        @if (calendario.control?.vence; as vence) { <p>Vence el {{ vence | date:'dd/MM/yyyy HH:mm':'-0500' }} en Perú.</p> }
+        <div class="acciones control">
+          <label>Acción<select [(ngModel)]="modo">
+            <option value="AUTOMATICO">Restaurar calendario automático</option>
+            <option value="ESTANDAR">Mostrar Policalum estándar</option>
+            <option value="FORZAR">Activar una temporada publicada</option>
+            <option value="SIN_MOVIMIENTO">Suspender animaciones</option>
+          </select></label>
+          @if (modo === 'FORZAR') {
+            <label>Temporada<select [(ngModel)]="forzada">
+              <option value="">Selecciona una temporada</option>
+              @for (item of calendario.eventos; track item.id) {
+                @if (item.estado === 'PUBLICADO' || item.estado === 'PROGRAMADO') { <option [value]="item.id">{{ item.nombre }}</option> }
+              }
+            </select></label>
+          }
+          @if (modo !== 'AUTOMATICO') { <label>Vence en Perú<input type="datetime-local" [(ngModel)]="expira" /></label> }
+          <button type="button" class="btn" [disabled]="ocupado || sucio" (click)="guardarControl()">Aplicar control</button>
+        </div>
+      </section>
+    }
+
+    <section class="panel" aria-labelledby="historial-titulo">
+      <h2 id="historial-titulo">Historial de revisiones</h2>
+      <ul class="historial">
+        @for (item of calendario.historial; track item.version) {
+          <li><strong>{{ item.tipo }} {{ item.version }}</strong><span>{{ item.autor }} · {{ item.fecha | date:'dd/MM/yyyy HH:mm':'-0500' }}</span>
+            @if (editar && (item.tipo === 'PUBLICADO' || item.tipo === 'INICIAL') && item.version !== calendario.publicacion) {
+              <button class="btn" type="button" [disabled]="sucio || ocupado" (click)="revisionParaPublicar = item.version">Revisar restauración</button>
+            }
+          </li>
+        } @empty { <li>El calendario inicial aún no tiene revisiones administrativas.</li> }
+      </ul>
+    </section>
+  }
+</section>

@@ -8,6 +8,9 @@ import { AvatarService } from '../shared/services/avatar.service';
 import { CajaGateService } from '../shared/services/caja-gate.service';
 import { LayoutService } from '../shared/services/layout.service';
 import { AuthenticatedLayoutComponent } from './authenticated-layout.component';
+import { TemporadaErpService } from '../shared/services/temporada-erp.service';
+import { RoleAccessService } from '../shared/services/role-access.service';
+import { of } from 'rxjs';
 
 describe('AuthenticatedLayoutComponent', () => {
   let fixture: ComponentFixture<AuthenticatedLayoutComponent>;
@@ -25,6 +28,8 @@ describe('AuthenticatedLayoutComponent', () => {
         { provide: LayoutService, useValue: { collapsed: () => false, mobileOpen: () => false } },
         { provide: CajaGateService, useValue: { vigilar: () => undefined } },
         { provide: AvatarService, useValue: { cargar: () => undefined } },
+        { provide: TemporadaErpService, useValue: { tema: () => null, acento: () => null, intensidad: () => '0%' } },
+        { provide: RoleAccessService, useValue: { cargar: () => of({}) } },
       ],
     }).compileComponents();
 

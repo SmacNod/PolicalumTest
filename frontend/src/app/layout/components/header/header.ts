@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -34,6 +34,8 @@ import { NAV_SECTIONS, NavItem } from '../../navigation';
   styleUrls: ['./header.css'],
 })
 export class HeaderComponent implements OnInit, OnDestroy {
+  readonly asistenteEnPagina = input(false);
+  readonly abrirAsistente = output<HTMLElement>();
   readonly sitioWeb = environment.sitioWebUrl;
   readonly theme = inject(ThemeService);
   readonly cajaSession = inject(CajaSessionService);

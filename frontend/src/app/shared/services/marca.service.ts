@@ -35,11 +35,10 @@ export class MarcaService {
     this.favicon(this.logoSrc());
   }
 
-  logoSrc(): string {
+  logoSrc(respaldo = '/POLICALUM.png'): string {
     const marca = this.revision();
-    if (this.logoRota()) return '/POLICALUM.png';
     const logo = this.logoUrl();
-    if (!logo) return '/POLICALUM.png';
+    if (this.logoRota() || !logo) return respaldo;
     if (/^https?:\/\//i.test(logo)) return logo;
     return `${environment.apiUrl}/api/v1/configuracion/logo?v=${marca}`;
   }

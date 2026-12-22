@@ -2,7 +2,7 @@ import { ConversacionService } from './conversacion.service';
 import { SelectorIaComponent } from './selector-ia.component';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewChecked, Component, ElementRef, HostBinding, Input, ViewChild, inject } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, HostBinding, Injector, Input, ViewChild, afterNextRender, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, from, of } from 'rxjs';
 import { catchError, map, switchMap, mergeMap, toArray } from 'rxjs/operators';
@@ -31,7 +31,8 @@ interface Reconocimiento {
         <button class="launcher-restore" type="button" aria-label="Mostrar el botón de IA; arrástralo hacia la izquierda o activa este botón" title="Arrastra hacia la izquierda o pulsa para mostrar el asistente" (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrarLanzador($event)" (pointerup)="finalizarArrastre()" (pointercancel)="finalizarArrastre()" (lostpointercapture)="finalizarArrastre()" (click)="mostrarLanzador()"><span aria-hidden="true">‹</span></button>
       </ng-template>
     </div>
-    <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" [class.panel-popup]="!pagina" [class.panel-expanded]="ampliado && !pagina" role="dialog" aria-label="Asistente del ERP">
+    <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" [class.panel-popup]="!pagina" [class.panel-expanded]="ampliado && !pagina" role="dialog" aria-label="Asistente del ERP"
+      (keydown.escape)="!pagina && cerrarConEscape($event)">
       <header>
         <div class="brand-icon assistant-mascot" aria-hidden="true"><img src="/mascota-policalum.svg" alt="" /></div>
         <div><span class="eyebrow">POLICALUM · ASISTENTE IA</span><strong>¿En qué puedo ayudarte?</strong><small>Tu apoyo para inventario y gestión comercial</small></div>
@@ -90,7 +91,9 @@ export class AsistenteComponent implements AfterViewChecked {
   private readonly http = inject(HttpClient);
   readonly tokens = inject(TokenService);
   private readonly conversaciones = inject(ConversacionService);
-  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
+  private controlDeApertura?: HTMLElement;
   readonly chat = this.conversaciones.actual().chat;
   get sesionVigente() { return this.chat === this.conversaciones.actual().chat; }
   get texto() { return this.conversaciones.actual().chat.texto; }
@@ -117,9 +120,21 @@ export class AsistenteComponent implements AfterViewChecked {
     }
   }
 
-  cambiarAbierto(valor: boolean): void {
+  cambiarAbierto(valor: boolean, origen?: HTMLElement): void {
+    if (valor) this.controlDeApertura = origen;
     this.abierto = valor;
     if (!valor) this.ampliado = false;
+    afterNextRender(() => {
+      if (this.abierto !== valor) return;
+      const control = this.host.nativeElement.querySelector<HTMLElement>(valor ? '.panel-popup .close' : '.launcher');
+      const retorno = this.controlDeApertura;
+      (valor || !retorno?.isConnected ? control : retorno)?.focus();
+    }, { injector: this.injector });
+  }
+
+  cerrarConEscape(evento: Event): void {
+    evento.stopPropagation();
+    this.cambiarAbierto(false);
   }
 
   alternarAmpliado(): void {

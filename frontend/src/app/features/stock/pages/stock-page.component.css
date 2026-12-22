@@ -1,7 +1,7 @@
 :host { display: block; min-width: 0; }
 
 /* Inventario: densidad empresarial con lectura rápida */
-.module-page { display: grid; gap: clamp(1rem, 1.8vw, 1.5rem); }
+.module-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 1.8vw, 1.5rem); }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .85rem; }
 .stats-grid app-stat-card { min-width: 0; border-radius: var(--radius-lg); }
 .cluster { flex-wrap: wrap; gap: .6rem; }
@@ -11,4 +11,8 @@ app-data-table { display: block; min-width: 0; border: 1px solid var(--color-bor
   .filter-actions { width: 100%; }
   .filter-actions .btn { flex: 1 1 8rem; }
   .cluster > .btn { flex: 1 1 10rem; }
+}
+
+@media (min-width: 360px) and (max-width: 640px) {
+  .stock-indicators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -850,8 +850,24 @@ app-stat-card .card {
 }
 
 .tab.active {
-  background: var(--color-primary);
-  color: var(--color-primary-contrast);
+  background: var(--erp-signal-soft);
+  color: var(--erp-signal);
+  box-shadow: inset 0 -2px var(--erp-signal);
+}
+
+@media (max-width: 575px) {
+  .stock-page .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .stock-page .tab {
+    min-block-size: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* ===================== 14. BREADCRUMBS ===================== */

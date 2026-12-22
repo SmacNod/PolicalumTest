@@ -2,7 +2,8 @@
   <!-- ═══════════════ SECCIÓN 1: ENCABEZADO PERSONAL ═══════════════ -->
   <header class="mi-dia-header">
     <div class="saludo">
-      <h1>Buenos días, {{ nombre }} 👋</h1>
+      <h1>Mi jornada</h1>
+      <p class="nombre-turno">{{ nombre }}</p>
       <p class="subtitulo">{{ fechaHoy }}<span *ngIf="sede"> · {{ sede }}</span></p>
     </div>
     <div class="estado-dia" [class.en-turno]="estadoDia === 'En turno'">
@@ -43,6 +44,10 @@
   <p *ngIf="cargando && datosCargados" class="estado-carga">Actualizando información…</p>
 
   <div *ngIf="datosCargados" class="mi-dia-grid" [attr.aria-busy]="cargando">
+    <article class="tarjeta tarjeta-tareas">
+      <header class="tarjeta-head"><h2>Tareas pendientes</h2></header>
+      <app-cola-trabajo [acciones]="colaTrabajo" />
+    </article>
 
     <!-- ═══════════════ SECCIÓN 2: ASISTENCIAS HOY ═══════════════ -->
     <article class="tarjeta tarjeta-asistencias">
@@ -145,33 +150,6 @@
           <strong>{{ desempenoMes.sueldoBase | pen }}</strong>
         </div>
       </div>
-    </article>
-
-    <!-- ═══════════════ SECCIÓN 6: TAREAS PENDIENTES ═══════════════ -->
-    <article class="tarjeta tarjeta-tareas">
-      <header class="tarjeta-head">
-        <h2>Tareas pendientes</h2>
-      </header>
-      <ul class="tareas-lista">
-        <li>
-          <a routerLink="/modules/preformas">
-            <span>Borradores POS</span>
-            <strong [class.destacado]="tareas.preformasAbiertas > 0">{{ tareas.preformasAbiertas }}</strong>
-          </a>
-        </li>
-        <li>
-          <a routerLink="/modules/cotizaciones">
-            <span>Cotizaciones por convertir</span>
-            <strong [class.destacado]="tareas.cotizacionesPendientes > 0">{{ tareas.cotizacionesPendientes }}</strong>
-          </a>
-        </li>
-        <li>
-          <a routerLink="/modules/despachos">
-            <span>Despachos pendientes</span>
-            <strong [class.destacado]="tareas.despachosPendientes > 0">{{ tareas.despachosPendientes }}</strong>
-          </a>
-        </li>
-      </ul>
     </article>
 
     <!-- ═══════════════ SECCIÓN 7: MI INFORMACIÓN ═══════════════ -->

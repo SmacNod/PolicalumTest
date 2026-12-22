@@ -7,10 +7,22 @@ import { entradasCatalogo } from '../core/catalogo-publico';
 import { EmpresaStore } from '../core/empresa.store';
 import { PortalApi, cortePalabras, media, mensajeError, pen, ritmoObra } from '../core/portal.api';
 import { CategoriaPublica, ProductoPublico, ProyectoPublico, SedePublica, ServicioPublico } from '../core/models';
+import { TemporadaArteComponent, TemporadaAvisoComponent } from '../components/temporada-hero.component';
+import { TemporadaAdvientoComponent } from '../components/temporada-adviento.component';
+import { TemporadasStore } from '../core/temporadas.store';
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink],
+  imports: [RouterLink, TemporadaArteComponent, TemporadaAvisoComponent, TemporadaAdvientoComponent],
+  styles: `
+    .hero-layout.temporada { z-index: 1; }
+    .regalo { margin-block: .75rem; max-inline-size: 26rem; }
+    .regalo summary { cursor: pointer; padding: .7rem .9rem; min-height: 44px; border-inline-start: 3px solid var(--material-bronze, #bc805e); background: var(--paper); color: var(--ink); }
+    .regalo.animado[open] summary { animation: tapa .34s ease-out; transform-origin: top; }
+    .regalo img { display: block; max-height: 14rem; width: 100%; object-fit: contain; background: var(--paper); }
+    @keyframes tapa { 50% { transform: perspective(30rem) rotateX(20deg); } }
+    @media (prefers-reduced-motion: reduce) { .regalo.animado[open] summary { animation: none; } }
+  `,
   templateUrl: './inicio.component.html',
 })
 export class InicioComponent implements OnInit, OnDestroy {
@@ -23,6 +35,7 @@ export class InicioComponent implements OnInit, OnDestroy {
   readonly catalogoCache = signal(false);
   readonly marca = inject(EmpresaStore);
   readonly cms = inject(CmsStore);
+  readonly temporadas = inject(TemporadasStore);
   readonly pen = pen;
   readonly media = media;
   heroImagen(): string {

@@ -3,11 +3,15 @@ import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { AuthService } from '../../services/auth.service';
 import { MarcaService } from '../../shared/services/marca.service';
+import { TemporadaErpService } from '../../shared/services/temporada-erp.service';
 import { LoginComponent } from './login.component';
 import { ApiProblem } from '../../core/api/openapi.types';
 import { Subject } from 'rxjs';
 
 describe('LoginComponent', () => {
+  beforeEach(() => TestBed.configureTestingModule({
+    providers: [{ provide: TemporadaErpService, useValue: { acento: () => null } }],
+  }));
   it('renders the configured brand, interactive 3D roof, and no demo inspector', async () => {
     await TestBed.configureTestingModule({
       imports: [LoginComponent],

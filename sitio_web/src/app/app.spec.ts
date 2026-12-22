@@ -17,6 +17,7 @@ import { App } from './app';
 import { MaterialLabComponent } from './components/material-lab.component';
 import { NotificacionesService } from './core/notificaciones.service';
 import { ClienteCuentaService } from './core/cliente-cuenta.service';
+import { TemporadasStore } from './core/temporadas.store';
 
 describe('sitio', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.unstubAllGlobals(); });
@@ -45,6 +46,7 @@ describe('sitio', () => {
         provideRouter([]),
         { provide: PortalApi, useValue: api },
         { provide: CmsStore, useValue: { paquete, cambiosPublicos, invalidacion } },
+        { provide: TemporadasStore, useValue: { tema: () => null } },
         { provide: EmpresaStore, useValue: { empresa: signal({ nombreComercial: 'POLICALUM' }) } },
       ],
     });
@@ -84,6 +86,7 @@ describe('sitio', () => {
         provideRouter([]),
         { provide: PortalApi, useValue: api },
         { provide: CmsStore, useValue: { paquete, cambiosPublicos } },
+        { provide: TemporadasStore, useValue: { tema: () => null } },
         { provide: EmpresaStore, useValue: { empresa: signal({ nombreComercial: 'POLICALUM' }), logo: () => null } },
         { provide: CarritoService, useValue: carrito },
         { provide: AvisoService, useValue: { texto: signal(''), cerrar: vi.fn() } },

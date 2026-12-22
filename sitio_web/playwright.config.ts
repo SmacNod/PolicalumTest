@@ -8,6 +8,7 @@ const windowsChrome = process.platform === 'win32'
   : '';
 const executablePath = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE']
   || (windowsChrome && existsSync(windowsChrome) ? windowsChrome : undefined);
+const externalBaseUrl = process.env['E2E_BASE_URL'];
 
 export default defineConfig({
   testDir: './e2e',
@@ -15,12 +16,12 @@ export default defineConfig({
   workers: 1,
   timeout: 45_000,
   use: {
-    baseURL: 'http://127.0.0.1:4301',
+    baseURL: externalBaseUrl ?? 'http://127.0.0.1:4301',
     launchOptions: executablePath ? { executablePath } : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  webServer: {
+  webServer: externalBaseUrl ? undefined : {
     command: 'npm start -- --configuration development --host 127.0.0.1 --port 4301',
     url: 'http://127.0.0.1:4301',
     reuseExistingServer: false,

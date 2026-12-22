@@ -10,6 +10,7 @@ import { StockApiService } from '../../stock/data-access/stock.api';
 import { VentasApiService } from '../../ventas/data-access/ventas.api';
 import { DashboardAdminPageComponent } from './dashboard-admin-page.component';
 import { CajaSessionService } from '../../../shared/services/caja-session.service';
+import { TemporadaErpService } from '../../../shared/services/temporada-erp.service';
 
 describe('DashboardAdminPageComponent', () => {
   it('renders only the requested executive dashboard and real pending summary', async () => {
@@ -18,6 +19,7 @@ describe('DashboardAdminPageComponent', () => {
       imports: [DashboardAdminPageComponent],
       providers: [
         provideRouter([]),
+        { provide: TemporadaErpService, useValue: { tema: () => null } },
         { provide: ReportesApiService, useValue: { GetApiV1ReportesVentasResumen: () => of({ total: 541.53, cantidad: 3, periodos: [] }), GetApiV1ReportesProductosEstrella: () => of({ items: [] }) } },
         { provide: StockApiService, useValue: { GetApiV1StockDashboard: () => of({ productosConStock: 8, alertasBajoMinimo: 1 }) } },
         { provide: VentasApiService, useValue: { GetApiV1Ventas: () => of({ content: [] }) } },

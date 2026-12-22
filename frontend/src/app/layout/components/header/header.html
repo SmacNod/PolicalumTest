@@ -97,6 +97,7 @@
 
     <a
       class="btn btn-ghost assistant-link"
+      [class.assistant-desktop]="!asistenteEnPagina()"
       data-header-action="assistant"
       routerLink="/asistente"
       aria-label="Abrir Asistente IA"
@@ -104,6 +105,12 @@
       <app-icon name="star" aria-hidden="true"></app-icon>
       <span>IA</span>
     </a>
+    @if (!asistenteEnPagina()) {
+      <button #asistenteCompacto type="button" class="btn btn-ghost assistant-link assistant-compacto"
+        (click)="abrirAsistente.emit(asistenteCompacto)" aria-label="Abrir asistente del ERP" aria-haspopup="dialog">
+        <app-icon name="star" aria-hidden="true"></app-icon>
+      </button>
+    }
 
 
     <!-- ==================================================

@@ -1,0 +1,422 @@
+[
+  {
+    "id": "ejecutivo",
+    "width": 320,
+    "height": 700,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 31,
+    "rect": [
+      11,
+      309
+    ]
+  },
+  {
+    "id": "operacion",
+    "width": 320,
+    "height": 700,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 34,
+    "rect": [
+      11,
+      309
+    ]
+  },
+  {
+    "id": "stock",
+    "width": 320,
+    "height": 700,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 28,
+    "rect": [
+      11,
+      309
+    ]
+  },
+  {
+    "id": "cotizaciones",
+    "width": 320,
+    "height": 700,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 28,
+    "rect": [
+      11,
+      309
+    ]
+  },
+  {
+    "id": "pos",
+    "width": 320,
+    "height": 700,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 92,
+    "rect": [
+      11,
+      309
+    ]
+  },
+  {
+    "id": "compras",
+    "width": 320,
+    "height": 700,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 28,
+    "rect": [
+      11,
+      309
+    ]
+  },
+  {
+    "id": "ejecutivo",
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 31,
+    "rect": [
+      11,
+      379
+    ]
+  },
+  {
+    "id": "operacion",
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 34,
+    "rect": [
+      11,
+      379
+    ]
+  },
+  {
+    "id": "stock",
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 28,
+    "rect": [
+      11,
+      379
+    ]
+  },
+  {
+    "id": "cotizaciones",
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 28,
+    "rect": [
+      11,
+      379
+    ]
+  },
+  {
+    "id": "pos",
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 92,
+    "rect": [
+      11,
+      379
+    ]
+  },
+  {
+    "id": "compras",
+    "width": 390,
+    "height": 844,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 28,
+    "rect": [
+      11,
+      379
+    ]
+  },
+  {
+    "id": "ejecutivo",
+    "width": 768,
+    "height": 1024,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 36,
+    "rect": [
+      16,
+      752
+    ]
+  },
+  {
+    "id": "operacion",
+    "width": 768,
+    "height": 1024,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 44,
+    "rect": [
+      16,
+      752
+    ]
+  },
+  {
+    "id": "stock",
+    "width": 768,
+    "height": 1024,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 176,
+    "rect": [
+      16,
+      752
+    ]
+  },
+  {
+    "id": "cotizaciones",
+    "width": 768,
+    "height": 1024,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 34,
+    "rect": [
+      16,
+      752
+    ]
+  },
+  {
+    "id": "pos",
+    "width": 768,
+    "height": 1024,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 106,
+    "rect": [
+      16,
+      752
+    ]
+  },
+  {
+    "id": "compras",
+    "width": 768,
+    "height": 1024,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 86,
+    "rect": [
+      16,
+      752
+    ]
+  },
+  {
+    "id": "ejecutivo",
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 54,
+    "rect": [
+      282,
+      1418
+    ]
+  },
+  {
+    "id": "operacion",
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 50,
+    "rect": [
+      282,
+      1418
+    ]
+  },
+  {
+    "id": "stock",
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 47,
+    "rect": [
+      282,
+      1418
+    ]
+  },
+  {
+    "id": "cotizaciones",
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 47,
+    "rect": [
+      282,
+      1418
+    ]
+  },
+  {
+    "id": "pos",
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 126,
+    "rect": [
+      282,
+      1418
+    ]
+  },
+  {
+    "id": "compras",
+    "width": 1440,
+    "height": 900,
+    "theme": "light",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 47,
+    "rect": [
+      282,
+      1418
+    ]
+  },
+  {
+    "id": "ejecutivo",
+    "width": 2560,
+    "height": 1440,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 108,
+    "rect": [
+      332,
+      2488
+    ]
+  },
+  {
+    "id": "operacion",
+    "width": 2560,
+    "height": 1440,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 104,
+    "rect": [
+      332,
+      2488
+    ]
+  },
+  {
+    "id": "stock",
+    "width": 2560,
+    "height": 1440,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 339,
+    "rect": [
+      570,
+      2250
+    ]
+  },
+  {
+    "id": "cotizaciones",
+    "width": 2560,
+    "height": 1440,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 339,
+    "rect": [
+      570,
+      2250
+    ]
+  },
+  {
+    "id": "pos",
+    "width": 2560,
+    "height": 1440,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 305,
+    "rect": [
+      450,
+      2370
+    ]
+  },
+  {
+    "id": "compras",
+    "width": 2560,
+    "height": 1440,
+    "theme": "dark",
+    "documento": 0,
+    "contenido": 0,
+    "centro": 0,
+    "tituloIzquierda": 339,
+    "rect": [
+      570,
+      2250
+    ]
+  }
+]

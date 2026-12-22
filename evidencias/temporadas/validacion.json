@@ -1,0 +1,74 @@
+[
+  {
+    "dispositivo": "movil",
+    "width": 390,
+    "height": 844,
+    "tema": "dia",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  },
+  {
+    "dispositivo": "movil",
+    "width": 390,
+    "height": 844,
+    "tema": "noche",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  },
+  {
+    "dispositivo": "escritorio",
+    "width": 1440,
+    "height": 900,
+    "tema": "dia",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  },
+  {
+    "dispositivo": "escritorio",
+    "width": 1440,
+    "height": 900,
+    "tema": "noche",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  },
+  {
+    "dispositivo": "tablet",
+    "width": 768,
+    "height": 1024,
+    "tema": "dia",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  },
+  {
+    "dispositivo": "tablet",
+    "width": 768,
+    "height": 1024,
+    "tema": "noche",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  },
+  {
+    "dispositivo": "amplia",
+    "width": 2560,
+    "height": 1440,
+    "tema": "dia",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  },
+  {
+    "dispositivo": "amplia",
+    "width": 2560,
+    "height": 1440,
+    "tema": "noche",
+    "contraste": [],
+    "errores": [],
+    "desbordamiento": 0
+  }
+]

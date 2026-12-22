@@ -7,7 +7,8 @@
       <img src="/images/premium-2027/hero-architectural-4k.webp" width="3840" height="2560" fetchpriority="high" alt="" />
     }
   </picture>
-  <div class="wrap hero-layout">
+  @if (temporadas.tema()) { <app-temporada-arte /> }
+  <div class="wrap hero-layout" [class.temporada]="temporadas.tema()">
     <div class="hero-content">
       <div class="hero-kicker"><i></i> {{ cms.paquete()?.heroKicker || 'Materiales para arquitectura luminosa' }}</div>
       <h1>{{ cms.paquete()?.heroTitulo || 'Luz, estructura y precisión.' }}</h1>
@@ -18,6 +19,7 @@
         <a class="btn btn-primary material-action hero-material-action" [routerLink]="cms.paquete()?.heroRutaPrincipal || '/materiales'">{{ cms.paquete()?.heroCtaPrincipal || 'Explorar materiales' }} <span aria-hidden="true">↗</span></a>
         <a class="btn btn-outline" [routerLink]="cms.paquete()?.heroRutaSecundaria || '/cotizar'">{{ cms.paquete()?.heroCtaSecundaria || 'Cotizar mi proyecto' }} <span aria-hidden="true">→</span></a>
       </div>
+      @if (temporadas.tema()) { <app-temporada-aviso /> }
     </div>
     <aside class="hero-live-card">
       <span class="live-dot"></span>
@@ -42,6 +44,8 @@
     </div>
   </div>
 </section>
+
+@if (temporadas.tema()?.diaAdviento) { <app-temporada-adviento /> }
 
 <section class="capability-marquee" aria-label="Lo que hacemos">
   <p class="sr">Lo que hacemos: policarbonato, aluminio, accesorios, soluciones a medida, corte y fraccionamiento, asesoría de materiales.</p>
@@ -110,6 +114,16 @@
     <p class="visual-reference-note">Las fotografías introductorias son referencias arquitectónicas; especificaciones y disponibilidad provienen del catálogo ERP.</p>
 
     @if (catalogo().length) {
+      @if (temporadas.tema()?.diaAdviento && entradasCatalogo()[0]; as regalo) {
+        @if (regalo.familia?.imagenUrl || regalo.producto.imagenUrl; as imagen) {
+          <details class="regalo" [class.animado]="temporadas.intensidad() > 0">
+            <summary>Descubrir un material de temporada</summary>
+            <a [routerLink]="['/catalogo', regalo.producto.id]">
+              <img [src]="media(imagen)" [alt]="regalo.familia?.nombre || regalo.producto.nombre" loading="lazy" />
+            </a>
+          </details>
+        }
+      }
       <div class="section-head compact" data-reveal>
         <div><span class="eyebrow">Publicado desde el ERP</span><h2>Stock, medidas y <em>precio.</em></h2></div>
         <a class="btn" routerLink="/materiales">Ver los {{ catalogoTotal() }} productos ↗</a>

@@ -83,7 +83,7 @@
         </section>
       }
       @if (item.precioVisible !== false) {
-      <form class="buy" [formGroup]="form" (ngSubmit)="agregar(item)">
+      <form class="buy" [formGroup]="form" (ngSubmit)="agregar(item, $any($event).submitter)">
         @if (item.esFraccionable) {
           <label class="field">
             <span>Selecciona el corte</span>
@@ -133,7 +133,7 @@
   @if (item.precioVisible !== false) {
     <div class="product-sticky-cta" aria-label="Compra rápida">
       <div><strong>{{ precioVisible(item) }}</strong><span>{{ item.disponible ? 'Disponible' : 'Sin stock' }}</span></div>
-      <button type="button" class="btn btn-primary material-action" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)" (click)="agregar(item)">Agregar</button>
+      <button type="button" class="btn btn-primary material-action" [disabled]="form.invalid || !item.disponible || (item.esFraccionable && !form.controls.fraccionId.value)" (click)="agregar(item, $event.currentTarget)">Agregar</button>
     </div>
   }
   @if (relacionados().length) {

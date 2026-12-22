@@ -111,8 +111,8 @@ button:focus-visible,summary:focus-visible,.file-picker:focus-within,input:focus
   :host(.pagina) .composer{padding:10px 12px}
 }
 
-@media(max-width:767px){
-  .launcher-dock{right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 92px)}
+@media(max-width:768px){
+  .launcher-dock{display:none}
 }
 
 .panel.panel-popup {

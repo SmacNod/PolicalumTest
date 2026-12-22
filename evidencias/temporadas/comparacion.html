@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporadas de Policalum · Comparación de Inicio</title>
+<style>
+  body { margin: auto; max-width: 96rem; padding: 1.25rem; font: 1rem system-ui; color: #17283a; background: #f3f6fb; }
+  h1 { font-size: clamp(1.7rem, 4vw, 3rem); }
+  header { border-inline-start: 4px solid #9b5b37; padding-inline-start: 1rem; }
+  form, main { display: grid; gap: 1rem; margin-block: 1.25rem; }
+  form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); max-width: 27rem; }
+  label { display: grid; gap: .3rem; font-weight: 700; }
+  select { min-height: 44px; padding: .5rem; font: inherit; }
+  main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  figure { margin: 0; min-width: 0; background: #fff; padding: .7rem; }
+  figcaption { font-weight: 700; padding-block-end: .5rem; }
+  img { display: block; width: 100%; height: auto; margin: auto; }
+  [data-dispositivo=movil] img { max-width: 390px; }
+  :focus-visible { outline: 3px solid #9b5b37; outline-offset: 2px; }
+  @media (max-width: 600px) { main { grid-template-columns: 1fr; } }
+</style>
+<header>
+  <h1>Inicio de Policalum en temporada</h1>
+  <p>Compara el diseño estándar con la activación de Navidad.</p>
+</header>
+<form aria-label="Seleccionar comparación">
+  <label>Pantalla <select id="dispositivo"><option value="movil">Móvil</option><option value="escritorio">Escritorio</option></select></label>
+  <label>Tema <select id="tema"><option value="dia">Claro</option><option value="noche">Oscuro</option></select></label>
+</form>
+<main aria-label="Capturas comparadas">
+  <figure><figcaption>Diseño estándar</figcaption><a><img alt="Inicio estándar"></a></figure>
+  <figure><figcaption>Navidad activa</figcaption><a><img alt="Inicio con Navidad activa"></a></figure>
+</main>
+<script>
+  const dispositivo = document.querySelector('#dispositivo');
+  const tema = document.querySelector('#tema');
+  const main = document.querySelector('main');
+  function mostrar() {
+    main.dataset.dispositivo = dispositivo.value;
+    [...main.querySelectorAll('a')].forEach((link, indice) => {
+      link.href = ['inicio', indice ? 'navidad' : 'estandar', dispositivo.value, tema.value].join('-') + '.jpg';
+      link.querySelector('img').src = link.href;
+    });
+  }
+  document.querySelector('form').addEventListener('change', mostrar);
+  mostrar();
+</script>
+</html>

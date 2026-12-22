@@ -130,7 +130,7 @@ export class CmsStore {
     this.invalidacionPendiente = undefined;
     this.invalidacion.set({ tipo, secuencia: this.invalidacion()?.secuencia ? this.invalidacion()!.secuencia + 1 : 1 });
     this.cambiosPublicos.update((valor) => valor + 1);
-    this.cargar();
+    if (tipo !== 'temporadas') this.cargar();
   }
 
   afecta(tipo: string): boolean {

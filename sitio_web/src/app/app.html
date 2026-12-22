@@ -1,6 +1,6 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <div class="top-progress" aria-hidden="true"><span></span></div>
-<div class="announcement">
+<div class="announcement" [class.temporada-anuncio]="temporadas.tema()" [style.--season-accent]="temporadas.tema()?.colores?.acento">
   SOLUCIONES EN POLICARBONATO Y ALUMINIO <b>·</b>
   {{ bannerVisible() || 'ATENCIÓN COMERCIAL DESDE TRUJILLO, PERÚ' }}
 </div>
@@ -169,7 +169,7 @@
   <router-outlet></router-outlet>
 </main>
 
-<footer class="footer">
+<footer class="footer" [class.footer-temporada]="temporadas.tema()" [style.--season-accent]="temporadas.tema()?.colores?.acento">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">

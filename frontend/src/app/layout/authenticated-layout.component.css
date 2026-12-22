@@ -32,6 +32,11 @@
   flex-direction: column;
 }
 
+app-header.temporada-activa {
+  border-block-end: 2px solid color-mix(in srgb, var(--season-accent) var(--season-weight), transparent);
+  margin-block-end: -2px;
+}
+
 .app-content {
   flex: 1 1 auto;
   min-width: 0;

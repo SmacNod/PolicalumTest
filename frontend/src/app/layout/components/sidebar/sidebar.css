@@ -838,12 +838,13 @@
 
 :host .nav-link.active {
   color: #ffffff !important;
-  background: #4c70ca !important;
+  background: #24354b !important;
+  box-shadow: inset 3px 0 var(--erp-signal-on-navy) !important;
   overflow: hidden !important;
 }
 
 :host .nav-link.active app-icon {
-  color: #ffffff !important;
+  color: var(--erp-signal-on-navy) !important;
   background: transparent !important;
 }
 

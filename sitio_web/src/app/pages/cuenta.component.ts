@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClienteCuentaService } from '../core/cliente-cuenta.service';
@@ -13,6 +13,7 @@ import { EmpresaStore } from '../core/empresa.store';
   templateUrl: './cuenta.component.html',
 })
 export class CuentaComponent {
+  private readonly injector = inject(Injector);
   private readonly fb = inject(FormBuilder);
   private readonly cuenta = inject(ClienteCuentaService);
   private readonly router = inject(Router);
@@ -127,9 +128,10 @@ export class CuentaComponent {
     this.recuperando.set(false);
     this.intentado.set(false);
     this.error.set('');
-    window.setTimeout(() => {
+    afterNextRender(() => {
+      if (this.registro() !== registrar || this.recuperando() || this.sesion()) return;
       document.querySelector<HTMLElement>(registrar ? '#alta-nombre' : '#login-email')?.focus();
-    }, 280);
+    }, { injector: this.injector });
   }
 
   private enviar(solicitud: () => ReturnType<ClienteCuentaService['login']>): void {

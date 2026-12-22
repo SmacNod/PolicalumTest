@@ -7,6 +7,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TarjetaCatalogoComponent } from '../components/tarjeta-catalogo.component';
 import { VisorProductoComponent } from '../components/visor-producto.component';
 import { CarritoService } from '../core/carrito.service';
+import { TemporadasStore } from '../core/temporadas.store';
 import { atributosDe, EntradaCatalogo, entradasCatalogo, opcionesConfiguracion, seleccionarAtributo, variantesDe } from '../core/catalogo-publico';
 import { CmsStore } from '../core/cms.store';
 import { PortalApi, cortePalabras, media, mensajeError, pen } from '../core/portal.api';
@@ -31,6 +32,7 @@ export class ProductoComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   readonly carrito = inject(CarritoService);
+  private readonly temporadas = inject(TemporadasStore);
   readonly catalogoDemostracion = environment.apiMode === 'mock';
   private cercanos?: Subscription;
   readonly producto = signal<ProductoPublico | null>(null);
@@ -203,7 +205,7 @@ export class ProductoComponent implements OnInit {
     return producto.fracciones.map((fraccion) => fraccion.nombre).join(' · ');
   }
 
-  agregar(producto: ProductoPublico): void {
+  agregar(producto: ProductoPublico, origen?: EventTarget | null): void {
     if (this.form.invalid || !producto.disponible || producto.precioVisible === false || this.producto()?.id !== producto.id) return;
     const fraccion = producto.fracciones.find((item) => item.id === this.form.controls.fraccionId.value);
     if (producto.esFraccionable && !fraccion) {
@@ -221,5 +223,6 @@ export class ProductoComponent implements OnInit {
       unidad: producto.unidad || 'UNID',
     });
     this.aviso.set('Agregado al carrito.');
+    this.temporadas.celebrar(origen);
   }
 }

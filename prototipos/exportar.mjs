@@ -1,6 +1,7 @@
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname, resolve, sep } from 'node:path';
+import { setTimeout as esperar } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -28,7 +29,9 @@ if (erp) {
   const reports = await read('frontend/src/app/features/reportes/data-access/report-catalog.ts');
   views = [
     ...routePaths(modules).map(path => ({ path: '/' + path })),
+    { path: '/modules/gestor-web/temporadas' },
     ...routePaths(routeSource).filter(path => /^(login|continuidad|elegir-sede|asistente|asistencias|cuenta\/perfil|ventas\/pos|error\/)/.test(path)).map(path => ({ path: '/' + path, guest: ['login', 'continuidad'].includes(path) })),
+    { path: '/login', id: '/login-temporada', guest: true, action: 'previa-navidad' },
     ...[...reports.matchAll(/\{ id: '([^']+)', name:/g)].map(match => ({ path: '/modules/reportes/' + match[1] })),
     { path: '/inicio', id: '/inicio-operativo', role: 'ROLE_MULTIFUNCIONAL' },
   ];
@@ -46,9 +49,13 @@ if (erp) {
     { path: '/checkout', id: '/checkout-entrega', action: 'delivery' },
     { path: '/checkout', id: '/checkout-pago', action: 'payment' },
     { path: '/proceso', id: '/proceso-3d', action: 'model' },
+    { path: '/', id: '/inicio-temporada', action: 'temporada' },
+    { path: '/', id: '/inicio-temporada-movil', action: 'temporada-movil' },
+    { path: '/', id: '/inicio-vista-previa', action: 'previa-navidad' },
   ];
 }
 
+const positions = new Map(views.map((view, index) => [view.id || view.path, index]));
 const only = process.argv.find(argument => argument.startsWith('--view='))?.slice(7).split(',');
 if (only) views = views.filter(view => only.includes(view.id || view.path));
 if (!views.length) throw Error('No hay vistas para exportar');
@@ -95,6 +102,12 @@ async function session(context, theme, guest, role) {
   const page = await context.newPage();
   if (erp) {
     await auth.exports.mockBackend(page);
+    await page.route('**/api/v1/cms/temporadas?*', async route => {
+      const calendario = JSON.parse(await read('frontend/e2e/helpers/temporadas-fixture.json'));
+      const anio = new URL(route.request().url()).searchParams.get('anio');
+      calendario.tramos = [{ evento: calendario.eventos[0], inicio: anio + '-12-01', fin: anio + '-12-26' }];
+      await route.fulfill({ json: calendario });
+    });
     if (!guest) await auth.exports.loginAs(page, role);
     await page.addInitScript(value => localStorage.setItem('erp-theme', value), theme);
   } else {
@@ -119,12 +132,18 @@ async function session(context, theme, guest, role) {
 }
 
 async function readView(page, view) {
-  if (['filters', 'compact'].includes(view.action)) await page.setViewportSize({ width: 390, height: 844 });
+  if (['filters', 'compact', 'temporada-movil'].includes(view.action)) await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: view.action === 'model' ? 'no-preference' : 'reduce' });
-  await page.goto(origin + view.path);
-  await page.waitForLoadState('domcontentloaded');
-  const actual = new URL(page.url()).pathname;
-  if (actual !== view.path && view.path !== '/continuidad') throw Error('Redirigió a ' + actual);
+  const consulta = view.action === 'previa-navidad' ? '?vista-temporada=navidad' : '';
+  await page.goto(origin + view.path + consulta, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => {
+    const area = document.querySelector('main') || document.body;
+    return [...area.querySelectorAll('h1,h2,h3,h4,legend')]
+      .some(element => element.getClientRects().length && element.textContent.trim());
+  }, null, { timeout: 20000 });
+  if (view.path === '/modules/gestor-web/temporadas') {
+    await page.getByRole('heading', { name: 'Calendario', exact: true }).waitFor({ timeout: 20000 });
+  }
   if (view.action === 'filters') {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('.mobile-filter-actions button').first().click();
@@ -145,9 +164,32 @@ async function readView(page, view) {
     const image = await page.locator('#proceso-canvas').screenshot({ type: 'png', timeout: 20000, animations: 'disabled' });
     return readDom(page, 'data:image/png;base64,' + image.toString('base64'));
   }
-  await page.locator('main, h1, app-root').first().waitFor({ state: 'attached' });
   await page.waitForTimeout(240);
+  const actual = new URL(page.url()).pathname;
+  if (actual !== view.path && view.path !== '/continuidad') throw Error('Redirigió a ' + actual);
   return readDom(page);
+}
+
+async function capturarVista(page, view) {
+  if (!view.action?.startsWith('temporada')) return readView(page, view);
+  const temporada = '**/api/v1/public/temporadas*';
+  const calendario = JSON.parse(await read('frontend/e2e/helpers/temporadas-fixture.json'));
+  const evento = calendario.eventos[0];
+  const servidor = Date.parse('2027-12-06T12:00:00Z');
+  const responder = route => route.fulfill({ json: {
+    version: 'muestra-visual', servidor, proximoCambio: null, secundarios: [],
+    tema: { ...evento, cuentaHasta: Date.parse('2027-12-25T05:00:00Z'),
+      fin: Date.parse('2027-12-27T05:00:00Z'), diaAdviento: 6 },
+  } });
+  await page.route(temporada, responder);
+  try {
+    await readView(page, view);
+    await page.getByRole('region', { name: 'Calendario de Adviento' }).waitFor();
+    return await readDom(page);
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('policalum-temporada-v1'));
+    await page.unroute(temporada, responder);
+  }
 }
 
 function readDom(page, modelImage) {
@@ -203,7 +245,8 @@ function readDom(page, modelImage) {
 
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 const styles = previous?.styles ?? [];
-const entries = previous?.entries.filter(entry => !only.includes(entry.id)) ?? [];
+const entries = previous?.entries.filter(entry => !only.some(id =>
+  entry.id === id || entry.id.startsWith(id + '/vista-'))) ?? [];
 const issues = [];
 const themes = erp ? ['light', 'dark'] : ['dia', 'noche'];
 function saveSnapshot(snapshot, view, theme) {
@@ -221,7 +264,7 @@ function saveSnapshot(snapshot, view, theme) {
 }
 
 try {
-  for (const theme of themes) {
+  await Promise.all(themes.map(async theme => {
     const contexts = [];
     const pages = new Map();
     for (const view of views) {
@@ -235,11 +278,13 @@ try {
           pages.set(group, await session(context, theme, view.guest, role));
         }
         const page = pages.get(group);
-        page.setDefaultTimeout(4500);
+        page.setDefaultTimeout(10000);
+        page.setDefaultNavigationTimeout(20000);
         await page.setViewportSize({ width: 1440, height: 900 });
-        const snapshot = await readView(page, view);
+        const snapshot = await capturarVista(page, view);
         saveSnapshot(snapshot, view, theme);
         if (erp && ['/ventas/pos','/modules/finanzas','/modules/rrhh','/modules/configuracion','/modules/gestor-web'].includes(view.path)) {
+          await page.getByRole('tab').first().waitFor({ timeout: 20000 });
           const tabs = await page.getByRole('tab').allTextContents();
           for (const [position, label] of tabs.entries()) {
             const tab = page.getByRole('tab').nth(position);
@@ -256,16 +301,23 @@ try {
     }
     console.log(project, theme, entries.length, 'capturas acumuladas');
     await Promise.all(contexts.map(context => context.close()));
-  }
+  }));
   await Promise.all(resourceJobs.values());
 } finally {
   await browser.close();
 }
 
-if (previous) {
-  const positions = new Map(previous.entries.map((entry, index) => [entry.id + ' ' + entry.mode, index]));
-  entries.sort((a, b) => (positions.get(a.id + ' ' + a.mode) ?? Infinity) - (positions.get(b.id + ' ' + b.mode) ?? Infinity));
+const place = entry => positions.get(entry.id) ?? (positions.get(entry.path) ?? positions.size) + .5;
+entries.sort((a, b) => themes.indexOf(a.mode) - themes.indexOf(b.mode) || place(a) - place(b));
+for (const view of views) {
+  const id = view.id || view.path;
+  for (const theme of themes) {
+    if (!entries.some(entry => entry.id === id && entry.mode === theme)) {
+      issues.push(`Falta ${id} en ${theme}`);
+    }
+  }
 }
+if (issues.length) throw Error('Captura incompleta: ' + issues.join(' | '));
 const data = JSON.stringify({ entries, styles, assets }).replace(/</g, '\\u003c');
 const pageTitle = erp ? 'Policalum ERP' : 'Policalum sitio web';
 const viewer = await read('prototipos/visor.js');
@@ -276,13 +328,18 @@ const output = `<!doctype html>
 <iframe title="${pageTitle}" sandbox="allow-same-origin allow-forms"></iframe>
 <nav aria-label="Índice de la réplica"><details><summary>Índice de vistas</summary><p>Capturas de la aplicación local con datos de prueba.</p><button type="button" id="theme">Cambiar tema</button><div id="routes"></div></details></nav>
 <script id="data" type="application/json">${data}</script><script>${viewer}</script></html>`;
-if (only ? entries.filter(entry => only.includes(entry.id)).length !== views.length * themes.length : entries.length < views.length) {
-  throw Error('Captura incompleta: ' + issues.join(' | '));
-}
 const htmlPath = resolve(root, 'prototipos/mvp-' + name + '.html');
 const temporaryHtml = htmlPath + '.' + process.pid + '.tmp';
 await writeFile(temporaryHtml, output);
-await rename(temporaryHtml, htmlPath);
+for (let intento = 0; ; intento++) {
+  try {
+    await rename(temporaryHtml, htmlPath);
+    break;
+  } catch (error) {
+    if (intento >= 4 || !['EPERM', 'EBUSY'].includes(error.code)) throw error;
+    await esperar(250 * (intento + 1));
+  }
+}
 const description = entries.filter(entry => entry.mode === themes[0]).map(entry => [
   entry.id + '  |  ' + entry.title,
   'Encabezados y secciones visibles — ' + (entry.headings.join(' · ') || 'Sin encabezado visible.'),

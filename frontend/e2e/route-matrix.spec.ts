@@ -29,13 +29,13 @@ const OPERATIONAL_ROUTES = [
   '/modules/compras',
   '/modules/proveedores',
   '/modules/reportes',
+  '/modules/facturacion-electronica',
 ];
 
 const ADMIN_ROUTES = [
   '/modules/gestor-web',
   '/modules/finanzas',
   '/modules/cuentas-por-pagar',
-  '/modules/facturacion-electronica',
   '/modules/rrhh',
   '/modules/auditoria',
   '/modules/configuracion',

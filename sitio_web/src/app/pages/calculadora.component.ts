@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CarritoService } from '../core/carrito.service';
+import { TemporadasStore } from '../core/temporadas.store';
 import { CoberturaResponse, ProductoPublico } from '../core/models';
 import { PortalApi, mensajeError, pen } from '../core/portal.api';
 import { FieldFeedbackComponent } from '../shared/field-feedback.component';
@@ -16,6 +17,7 @@ import { DestroyRef } from '@angular/core';
 export class CalculadoraComponent implements OnInit {
   private readonly api = inject(PortalApi);
   private readonly carrito = inject(CarritoService);
+  private readonly temporadas = inject(TemporadasStore);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   readonly pen = pen;
@@ -93,7 +95,7 @@ export class CalculadoraComponent implements OnInit {
     });
   }
 
-  agregar(): void {
+  agregar(origen?: EventTarget | null): void {
     const resultado = this.resultado();
     const producto = this.productos().find((item) => item.id === resultado?.productoId);
     if (!resultado || !producto) return;
@@ -101,5 +103,6 @@ export class CalculadoraComponent implements OnInit {
       productoId: producto.id, nombre: producto.nombre, precio: producto.precioPublico,
       cantidad: resultado.planchas, imagenUrl: producto.imagenUrl, unidad: producto.unidad || 'plancha',
     });
+    this.temporadas.celebrar(origen);
   }
 }

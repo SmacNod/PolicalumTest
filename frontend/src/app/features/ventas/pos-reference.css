@@ -1,21 +1,21 @@
 /* POS final · catálogo 3 columnas + carrito lateral */
 .pos {
-  --pos-bg: #eef2f8;
-  --pos-surface: #ffffff;
-  --pos-surface-2: #f8fbfd;
-  --pos-surface-3: #f5f8fb;
-  --pos-border: #dde5ef;
-  --pos-border-strong: #cbd8e6;
-  --pos-text: #17324d;
-  --pos-muted: #637387;
-  --pos-primary: #1fa2d6;
-  --pos-primary-hover: #178ab8;
-  --pos-primary-soft: #e5f5fa;
-  --pos-success: #16a76a;
-  --pos-success-soft: #e8f8f1;
-  --pos-danger: #c63d4d;
-  --pos-surface-solid: #ffffff;
-  --pos-warning: #df8e00;
+  --pos-bg: var(--color-bg);
+  --pos-surface: var(--color-surface-solid);
+  --pos-surface-2: var(--color-surface-raised);
+  --pos-surface-3: var(--color-bg-subtle);
+  --pos-border: var(--color-border);
+  --pos-border-strong: var(--color-border-strong);
+  --pos-text: var(--color-text);
+  --pos-muted: var(--color-text-muted);
+  --pos-primary: var(--color-primary);
+  --pos-primary-hover: var(--color-primary);
+  --pos-primary-soft: var(--color-primary-soft);
+  --pos-success: var(--color-success);
+  --pos-success-soft: var(--color-success-bg);
+  --pos-danger: var(--color-danger);
+  --pos-surface-solid: var(--color-surface-solid);
+  --pos-warning: var(--color-warning);
   --pos-radius: 14px;
   --pos-radius-sm: 10px;
   width: 100%;
@@ -25,13 +25,19 @@
   padding: 22px;
   gap: 16px;
   color: var(--pos-text);
-  background-color: #eef2f8 !important;
+  background-color: var(--pos-bg) !important;
   background-image: none !important;
   animation: none;
 }
 
 .pos .pos-head {
-  display: none;
+  display: grid;
+  gap: .75rem;
+  padding: clamp(.75rem, 1.8vw, 1.25rem);
+  background: var(--pos-surface);
+  border: 1px solid var(--pos-border);
+  border-block-end: 2px solid var(--erp-signal);
+  border-radius: var(--radius-lg);
 }
 
 .contexto {
@@ -193,9 +199,9 @@
 }
 
 .tabs button.activo {
-  color: #ffffff;
-  background: var(--pos-primary);
-  border-color: var(--pos-primary);
+  color: var(--erp-signal-ink);
+  background: var(--erp-signal-fill);
+  border-color: var(--erp-signal-fill);
 }
 
 .tabs button em {
@@ -263,9 +269,9 @@
   font-size: 0.75rem;
 }
 
-.vista-catalogo button.activo {
-  color: var(--pos-primary);
-  background: var(--pos-primary-soft);
+.pos .vista-catalogo button.activo {
+  color: var(--erp-signal);
+  background: var(--erp-signal-soft);
 }
 
 .guia,
@@ -453,8 +459,8 @@
   min-height: 28px;
   align-items: center;
   padding: 0 10px;
-  color: var(--pos-primary);
-  background: var(--pos-primary-soft);
+  color: var(--erp-signal);
+  background: var(--erp-signal-soft);
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 700;
@@ -499,10 +505,11 @@
 }
 
 .pos .caja-pendiente {
-  color: #8a5a00;
-  background: #fff8e6;
-  border-color: #f1d38a;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border-color: var(--color-border-strong);
 }
+.pos .pos-acciones .caja-pendiente a { color: inherit; text-decoration: underline; }
 
 .pos .ticket-bloque,
 .pos .ficha,
@@ -695,10 +702,10 @@
 
   .ticket-mini {
     right: 12px;
-    bottom: calc(92px + env(safe-area-inset-bottom));
+    bottom: max(12px, env(safe-area-inset-bottom));
     left: 12px;
     background: var(--pos-primary);
-    color: #ffffff;
+    color: var(--color-primary-contrast);
   }
 }
 
@@ -711,20 +718,6 @@
   position: sticky;
   top: 18px;
   isolation: isolate;
-}
-
-.pos .ticket::before {
-  position: absolute;
-  z-index: -1;
-  top: -26px;
-  right: -24px;
-  width: 190px;
-  height: 190px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(83,185,226,.18), transparent 68%);
-  content: '';
-  pointer-events: none;
-  animation: cartAmbient 9s ease-in-out infinite alternate;
 }
 
 .pos .ticket-bloque {
@@ -885,8 +878,8 @@
 .pos .totales { margin: 6px 22px 0; padding: 16px 0 19px; border-top: 1px solid rgba(125,194,226,.16); }
 .pos .totales > div { color: var(--pos-muted); font-size: .78rem; }
 .pos .totales > div strong { color: var(--pos-text); font-variant-numeric: tabular-nums; }
-.pos .totales .gran-total { margin-top: 11px; padding: 15px 0 0; color: var(--pos-text); border-top: 1px solid rgba(125,194,226,.22); }
-.pos .totales .gran-total strong { color: #bcecff; font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -.035em; text-shadow: 0 0 22px rgba(83,185,226,.24); }
+.pos .totales .gran-total { margin-top: 11px; padding: .65rem; color: var(--pos-text); background: var(--erp-signal-soft); border-top: 1px solid var(--erp-signal); }
+.pos .totales .gran-total strong { color: var(--erp-signal); font-size: clamp(1.35rem, 2vw, 1.75rem); letter-spacing: -.035em; }
 .pos .totales > p { margin: 10px 0 0; color: var(--pos-muted); font-size: .65rem; }
 
 .pos .finalizar-compra {
@@ -898,35 +891,20 @@
   align-items: center;
   justify-content: space-between;
   overflow: hidden;
-  color: #061522;
-  background: linear-gradient(105deg, #a9e8fa 0%, #58bddf 48%, #8cdcf2 100%);
+  color: var(--erp-signal-ink);
+  background: var(--erp-signal-fill);
   border: 0;
   border-radius: 18px;
-  box-shadow: 0 15px 30px rgba(42,157,197,.24), inset 0 1px 0 rgba(255,255,255,.7);
+  box-shadow: var(--shadow-sm);
   font-size: .86rem;
   font-weight: 800;
-  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+  transition: filter var(--erp-motion-feedback) var(--erp-motion-ease);
 }
 
-.pos .finalizar-compra::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -38%;
-  width: 28%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
-  content: '';
-  transform: skewX(-20deg);
-  transition: left .5s ease;
-}
-
-.pos .finalizar-compra:hover:not(:disabled) { filter: saturate(1.08); box-shadow: 0 20px 36px rgba(42,157,197,.34), inset 0 1px 0 rgba(255,255,255,.75); transform: translateY(-2px); }
-.pos .finalizar-compra:hover:not(:disabled)::before { left: 120%; }
-.pos .finalizar-compra:active:not(:disabled) { transform: translateY(0) scale(.985); }
+.pos .finalizar-compra:hover:not(:disabled) { filter: brightness(1.08); }
 .pos .finalizar-compra:disabled { color: var(--pos-muted); background: var(--pos-surface-3); border: 1px solid var(--pos-border); box-shadow: none; opacity: .72; }
 
 @keyframes cartLineIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes cartAmbient { from { transform: translate3d(0,0,0) scale(.92); opacity: .65; } to { transform: translate3d(-12px,15px,0) scale(1.08); opacity: 1; } }
 
 @media (max-width: 900px) { .pos .ticket { position: relative; top: auto; } }
 
@@ -945,7 +923,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pos .ticket::before,
   .pos .linea { animation: none; }
   .pos .finalizar-compra,
   .pos .stepper button,

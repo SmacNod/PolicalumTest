@@ -242,8 +242,8 @@
   .pos .pos-intro { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
   .pos .pos-acciones { flex: 1 1 100%; justify-content: flex-start; }
   .pos .pos-head .pasos { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pos .pos-head .pasos li button { min-height: 36px; padding: 4px; flex-direction: row; justify-content: flex-start; gap: 5px; }
-  .pos .pos-head .pasos .paso-texto { font-size: 0.6875rem; text-align: left; }
+  .pos .pos-head .pasos li button { padding: 6px 2px; flex-direction: column; justify-content: flex-start; gap: 5px; }
+  .pos .pos-head .pasos .paso-texto { font-size: 0.6875rem; overflow-wrap: normal; text-align: center; }
 }
 
 @media (max-width: 520px) {

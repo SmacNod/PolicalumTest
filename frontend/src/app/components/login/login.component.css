@@ -253,6 +253,26 @@
   line-height: 1.5;
 }
 
+.login-temporada-previa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+  margin-block-start: 1rem;
+  padding: .45rem .7rem;
+  border-inline-start: 3px solid var(--erp-bronze);
+  color: var(--color-text);
+  background: var(--erp-bronze-surface);
+}
+
+.login-temporada-previa a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+}
+
 .login-card form {
   display: grid;
   gap: 24px;

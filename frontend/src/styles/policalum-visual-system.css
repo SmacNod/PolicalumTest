@@ -19,8 +19,12 @@ html[data-theme="light"] {
   --color-primary-contrast: #ffffff;
   --erp-bronze: #8a4b2a;
   --erp-bronze-surface: #f5e7db;
-  --erp-bronze-fill: #874929;
-  --erp-bronze-ink: #ffffff;
+  --erp-signal: #075e6b;
+  --erp-signal-soft: #e1f2f5;
+  --erp-signal-fill: #075e6b;
+  --erp-signal-ink: #fff;
+  --erp-signal-on-navy: #9af4e9;
+  --erp-data: #4b4c9e;
   --erp-motion-feedback: 150ms;
   --erp-motion-ease: cubic-bezier(.2, .75, .2, 1);
   --color-info: #2877c7;
@@ -100,8 +104,11 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --erp-bronze: #f0b083;
   --erp-bronze-surface: #392a27;
-  --erp-bronze-fill: #f0b083;
-  --erp-bronze-ink: #2a170f;
+  --erp-signal: #9af4e9;
+  --erp-signal-soft: #16363e;
+  --erp-signal-fill: #92e6dc;
+  --erp-signal-ink: #102d34;
+  --erp-data: #b5beff;
   --color-bg: #111a27;
   --color-bg-subtle: #182536;
   --color-surface: #1b2a3d;
@@ -1633,17 +1640,6 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
 }
 
 
-/* WCAG/tacto: el header conserva objetivos mínimos incluso bajo 360px. */
-@media (max-width: 720px) {
-  .app-header .header-actions :is(.web-link, .theme-toggle, .sede-btn, .bell, .profile-trigger) {
-    width: 48px !important;
-    min-width: 48px !important;
-    min-height: 48px !important;
-    height: 48px !important;
-  }
-}
-
-
 /* Sidebar de marca estable en tema claro y oscuro; el modo de página no cambia esta paleta. */
 .app-sidebar {
   --sidebar-background: #1b3552;
@@ -1703,7 +1699,7 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   --page-title-size: clamp(1.5rem, 1.4rem + 0.25vw, 1.75rem);
 }
 
-.app-content h1 { font-size: var(--page-title-size) !important; line-height: var(--leading-tight) !important; font-weight: 700; letter-spacing: -0.025em; text-align: left; margin-inline: 0; }
+.app-content h1 { font-size: var(--page-title-size) !important; line-height: var(--leading-tight) !important; font-weight: 700; letter-spacing: -0.025em; margin-inline: 0; }
 .app-content .page-header-main { flex: 1 1 20rem; min-width: 0; text-align: left; }
 @media (max-width: 1023px) {
   .app-content .page-header-main { flex: 0 1 auto; }
@@ -1996,8 +1992,8 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
 
 .app-sidebar .nav-link.active {
   color: #ffffff !important;
-  background: #4c70ca !important;
-  box-shadow: 0 5px 14px rgb(38 70 145 / 20%) !important;
+  background: #24354b !important;
+  box-shadow: inset 3px 0 var(--erp-signal-on-navy) !important;
 }
 
 .app-sidebar .nav-link app-icon,
@@ -2015,7 +2011,7 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
 }
 
 .app-sidebar .nav-link.active app-icon {
-  color: #ffffff !important;
+  color: var(--erp-signal-on-navy) !important;
 }
 
 .app-sidebar .nav-link app-icon svg {
@@ -2199,7 +2195,10 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   align-items: end;
   gap: 0.55rem;
-  padding: 0.55rem 0.65rem;
+  padding: .8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
 }
 
 .app-content app-filter-bar .filter-bar > * {
@@ -2608,6 +2607,27 @@ html[data-theme="dark"] .confirm-danger .confirm-icon {
   margin-bottom: 32px;
 }
 
+.app-content app-page-header > .page-header {
+  padding: clamp(.85rem, 2vw, 1.4rem);
+  margin-block-end: clamp(.85rem, 1.7vw, 1.4rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-solid);
+  box-shadow: inset 0 -2px var(--erp-signal);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 575px) {
+  .app-content app-page-header > .page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+  .app-content app-page-header .page-header-actions {
+    justify-content: center;
+  }
+}
+
 .app-content :where(app-filter-bar + *) {
   margin-top: 24px;
 }
@@ -2689,14 +2709,14 @@ html[data-theme="dark"] .confirm-danger .confirm-icon {
 }
 
 .wizard-step.is-active {
-  color: var(--color-primary);
+  color: var(--erp-signal);
   font-weight: 600;
 }
 
 .wizard-step.is-active .wizard-step-marker {
-  color: var(--color-primary-contrast);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--erp-signal-ink);
+  background: var(--erp-signal-fill);
+  border-color: var(--erp-signal-fill);
 }
 
 .wizard-step.is-complete .wizard-step-marker {

@@ -293,7 +293,9 @@ const SEMANA = [
   imports: [ReactiveFormsModule, PageHeaderComponent, RouterLink, DatePipe],
   template: `
     <section class="stack">
-      <app-page-header title="Sitio web" subtitle="El nombre, el RUC, el teléfono y la dirección se copian de Parámetros globales. Si los cambias aquí, solo cambia el sitio web." />
+      <app-page-header title="Sitio web" subtitle="El nombre, el RUC, el teléfono y la dirección se copian de Parámetros globales. Si los cambias aquí, solo cambia el sitio web.">
+        <a class="btn btn-ghost" routerLink="/modules/gestor-web/temporadas">Temporadas</a>
+      </app-page-header>
       <form [formGroup]="forma" (ngSubmit)="guardar()">
         <div class="tabs" role="tablist" aria-label="Secciones del sitio">
           @for (item of secciones; track item.id) {
@@ -1635,4 +1637,6 @@ export class GestorWebPageComponent implements OnInit {
 
 export const GESTOR_WEB_ROUTES: Routes = [
   { path: '', component: GestorWebPageComponent, canActivate: [RoleGuard], title: 'Sitio web', data: { section: 'Configuración', breadcrumb: 'Sitio web', expectedRoles: ['ROLE_ADMIN'] } },
+  { path: 'temporadas', loadComponent: () => import('./temporadas-page.component').then(m => m.TemporadasPageComponent),
+    canActivate: [RoleGuard], title: 'Temporadas', data: { section: 'Marketing y experiencia', breadcrumb: 'Temporadas', expectedRoles: ['ROLE_ADMIN'] } },
 ];

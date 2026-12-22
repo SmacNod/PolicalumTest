@@ -15,6 +15,10 @@ vistas, estados, animaciones, responsive y conexión real con el ERP.
 SISTEMA DE MOVIMIENTO CENTRALIZADO (2027)
 =========================================
 
+Validación final
+- El selector de acceso o registro mueve el foco después de renderizar
+  el formulario. El foco ya no se difiere hasta terminar la animación.
+
 Fase 3 del recorrido público
 - Inicio, Materiales, ficha y Cotización usan la clase material-action para
   la acción principal. El relleno se adapta al tema y a superficies oscuras.
@@ -67,8 +71,8 @@ Auditoría por fases:
   inicializan una sola vez.
 - gsap.context(), MatchMedia, ScrollTrigger y MutationObserver se limpian al
   cambiar de ruta.
-- `/proceso` conserva su controlador único de sticky/ScrollTrigger; está
-  excluido del motor genérico para evitar pinning duplicado.
+- `/proceso` conserva un visor 3D independiente del desplazamiento y una
+  guía SVG que comparte su etapa seleccionada.
 - Producto tarjeta→detalle usa View Transition compartida.
 - `prefers-reduced-motion` muestra contenido final, elimina parallax/zoom,
   pinning prolongado y transiciones, sin ocultar funcionalidades.
@@ -559,10 +563,11 @@ Objetivo:
 
 Layout:
 
-- Visual izquierda.
-- Panel narrativo derecha.
-- Scroll story/pinned section.
-- Footer de CTA.
+- Portada fotográfica con acceso bronce a las cuatro etapas.
+- Visor opcional en escritorio compatible con escena a la izquierda y
+  controles a la derecha.
+- Guía acumulativa SVG en móvil, movimiento reducido y ausencia de WebGL.
+- Cuatro fotografías de referencia y acciones para materiales y cotización.
 
 Pasos:
 
@@ -573,20 +578,20 @@ Pasos:
 
 Widgets:
 
-- Modelo CSS 3D.
-- Número de capa.
-- Barra de progreso.
-- Botones de paso.
-- Botón siguiente.
+- Modelo Three.js cargado al abrir el visor.
+- Selección de capa, despiece, giro, iluminación y restablecimiento.
+- Al cerrar, la ilustración conserva la etapa y se restaura el foco.
 - CTAs:
   - materiales;
   - cotización.
 
 Animación:
 
-- Scroll actualiza la capa.
-- GSAP en cambios de paso.
-- Capas aparecen gradualmente.
+- Los botones seleccionan la etapa. La escena renderiza al cambiar el
+  estado o redimensionar y se detiene al asentarse.
+- El diagrama permanece estático y suma capas. Bronce identifica la etapa
+  activa en el esquema y en los controles.
+- Comparación de escritorio y móvil en evidencias/fase-4/.
 
 
 `/materiales` — CATÁLOGO INMERSIVO
@@ -1264,6 +1269,21 @@ Control de mantenimiento:
 - Antes de declarar contraste/responsive completo, ejecutar pruebas sobre las
   vistas afectadas y registrar el alcance real, incluyendo lo que no se probó.
 
+TEMPORADAS · SITIO Y PWA
+======================
+- Inicio añade la ambientación detrás de la portada y un aviso secundario.
+  Navidad ofrece cuenta regresiva, nieve, Adviento y revelación de un material.
+- El encabezado y pie conservan el texto y el diseño base con un acento visual.
+  Ficha y calculadora mantienen su flujo de carrito y añaden confeti opcional
+  como respuesta visual de Navidad.
+- El estado publicado se recupera al reconectar y caduca con la expiración.
+  Una copia local válida permanece disponible en una recarga PWA sin conexión.
+- Las réplicas /inicio-temporada e /inicio-temporada-movil muestran una fecha de
+  Navidad de demostración, en los dos temas.
+- Inicio con ?vista-temporada=navidad muestra una previa señalizada aunque
+  falle la API, independiente del calendario publicado. El enlace de salida
+  retira la consulta y devuelve la configuración habitual.
+
 ANEXO DE VISTAS RENDERIZADAS
 ============================
 
@@ -1460,6 +1480,16 @@ Encabezados y secciones visibles — Todo tu proyecto, en un solo lugar. · Clie
 Composición y piezas renderizadas — section / account-page / Todo tu proyecto, en un solo lugar. · aside / account-session-visual / Todo tu proyecto, en un solo lugar. · article / account-session-card / Cliente Demostración
 Controles, etiquetas y columnas visibles — Cerrar sesión
 
+/materiales-movil  |  Materiales | POLICALUM
+Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+
+/catalogo-movil  |  Catálogo | POLICALUM
+Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
+Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
+Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+
 /materiales-filtros  |  Materiales | POLICALUM
 Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
 Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · dialog / filtros.catalog-filter-dialog · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
@@ -1480,15 +1510,20 @@ Encabezados y secciones visibles — Cómo se construye una cubierta · Capas de
 Composición y piezas renderizadas — section / proceso-hero / Cómo se construye una cubierta · section / proceso-modelo / Capas de la cubierta · section / proceso-etapas / Etapas del montaje
 Controles, etiquetas y columnas visibles — Ocultar modelo 3D · × · 1. Estructura de soporte · 2. Planchas de policarbonato · 3. Perfiles de unión y cierre · 4. Fijaciones y terminación · Separar capas · ↶ · ↷ · Vista inicial · Día · Cálida · Noche
 
-/materiales-movil  |  Materiales | POLICALUM
-Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
-Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
-Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+/inicio-temporada  |  POLICALUM | Policarbonatos y cubiertas
+Encabezados y secciones visibles — Luz, estructura y precisión. · Calendario de Adviento · Una solución completa, pieza por pieza. · Policarbonato alveolar · Policarbonato sólido · Aluminios y perfiles · Accesorios · Stock, medidas y precio. · Policarbonato alveolar 6 mm · Perfil H de aluminio · Arandela de neopreno · Una misma materia, muchas formas de habitar. · Estructura de soporte · Luz que transforma · Conectar con el exterior · Diseño con propósito · La precisión se nota · Tu proyecto empieza con una medida clara. · Define lo que necesitas. Nosotros conectamos el resto.
+Composición y piezas renderizadas — section / hero.home-premium-hero / Luz, estructura y precisión. · aside / aviso · aside / hero-live-card · section / adviento.wrap / Calendario de Adviento · section / capability-marquee · section / section.materials-section.home-materials / Una solución completa, pieza por pieza. · article / product-card.erp-product-card / Policarbonato alveolar 6 mm · article / product-card.erp-product-card / Policarbonato sólido · article / product-card.erp-product-card / Perfil H de aluminio · article / product-card.erp-product-card / Arandela de neopreno · section / section.app-section.home-applications / Una misma materia, muchas formas de habitar. · section / section.project-panorama / Luz que transforma · article / panorama-card / Luz que transforma · article / panorama-card / Conectar con el exterior · article / panorama-card / Diseño con propósito · article / panorama-card / La precisión se nota · section / section.quote-section.home-quote / Tu proyecto empieza con una medida clara. · aside / quote-aside / Tu proyecto empieza con una medida clara.
+Controles, etiquetas y columnas visibles — 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 13 · 14 · 15 · 16 · 17 · 18 · 19 · 20 · 21 · 22 · 23 · 24 · Descubrir un material de temporada · 01 Estructura de soporte La base que define estabilidad y geometría. · 02 Plancha de policarbonato La superficie que deja pasar la luz y protege. · 03 Perfiles de unión y cierre Las piezas que ordenan el sistema. · 04 Fijaciones y terminación El detalle final para terminar con precisión. · ← · →
 
-/catalogo-movil  |  Catálogo | POLICALUM
-Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
-Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
-Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
+/inicio-temporada-movil  |  POLICALUM | Policarbonatos y cubiertas
+Encabezados y secciones visibles — Luz, estructura y precisión. · Calendario de Adviento · Una solución completa, pieza por pieza. · Policarbonato alveolar · Policarbonato sólido · Aluminios y perfiles · Accesorios · Stock, medidas y precio. · Policarbonato alveolar 6 mm · Perfil H de aluminio · Arandela de neopreno · Una misma materia, muchas formas de habitar. · Estructura de soporte · Luz que transforma · Conectar con el exterior · Diseño con propósito · La precisión se nota · Tu proyecto empieza con una medida clara. · Define lo que necesitas. Nosotros conectamos el resto.
+Composición y piezas renderizadas — section / hero.home-premium-hero / Luz, estructura y precisión. · aside / aviso · aside / hero-live-card · section / adviento.wrap / Calendario de Adviento · section / capability-marquee · section / section.materials-section.home-materials / Una solución completa, pieza por pieza. · article / product-card.erp-product-card / Policarbonato alveolar 6 mm · article / product-card.erp-product-card / Policarbonato sólido · article / product-card.erp-product-card / Perfil H de aluminio · article / product-card.erp-product-card / Arandela de neopreno · section / section.app-section.home-applications / Una misma materia, muchas formas de habitar. · section / section.project-panorama / Luz que transforma · article / panorama-card / Luz que transforma · article / panorama-card / Conectar con el exterior · article / panorama-card / Diseño con propósito · article / panorama-card / La precisión se nota · section / section.quote-section.home-quote / Tu proyecto empieza con una medida clara. · aside / quote-aside / Tu proyecto empieza con una medida clara.
+Controles, etiquetas y columnas visibles — 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 13 · 14 · 15 · 16 · 17 · 18 · 19 · 20 · 21 · 22 · 23 · 24 · Descubrir un material de temporada · 01 Estructura de soporte · 02 Plancha de policarbonato · 03 Perfiles de unión y cierre · 04 Fijaciones y terminación · ← · →
 
-Variantes capturadas: 88
+/inicio-vista-previa  |  POLICALUM | Policarbonatos y cubiertas
+Encabezados y secciones visibles — Luz, estructura y precisión. · Una solución completa, pieza por pieza. · Policarbonato alveolar · Policarbonato sólido · Aluminios y perfiles · Accesorios · Stock, medidas y precio. · Policarbonato alveolar 6 mm · Perfil H de aluminio · Arandela de neopreno · Una misma materia, muchas formas de habitar. · Estructura de soporte · Luz que transforma · Conectar con el exterior · Diseño con propósito · La precisión se nota · Tu proyecto empieza con una medida clara. · Define lo que necesitas. Nosotros conectamos el resto.
+Composición y piezas renderizadas — section / hero.home-premium-hero / Luz, estructura y precisión. · aside / aviso · aside / hero-live-card · section / capability-marquee · section / section.materials-section.home-materials / Una solución completa, pieza por pieza. · article / product-card.erp-product-card / Policarbonato alveolar 6 mm · article / product-card.erp-product-card / Policarbonato sólido · article / product-card.erp-product-card / Perfil H de aluminio · article / product-card.erp-product-card / Arandela de neopreno · section / section.app-section.home-applications / Una misma materia, muchas formas de habitar. · section / section.project-panorama / Luz que transforma · article / panorama-card / Luz que transforma · article / panorama-card / Conectar con el exterior · article / panorama-card / Diseño con propósito · article / panorama-card / La precisión se nota · section / section.quote-section.home-quote / Tu proyecto empieza con una medida clara. · aside / quote-aside / Tu proyecto empieza con una medida clara.
+Controles, etiquetas y columnas visibles — 01 Estructura de soporte La base que define estabilidad y geometría. · 02 Plancha de policarbonato La superficie que deja pasar la luz y protege. · 03 Perfiles de unión y cierre Las piezas que ordenan el sistema. · 04 Fijaciones y terminación El detalle final para terminar con precisión. · ← · →
+
+Variantes capturadas: 94
 Rutas o estados sin captura: ninguno en el manifiesto

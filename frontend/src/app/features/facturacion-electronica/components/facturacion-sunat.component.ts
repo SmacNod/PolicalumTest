@@ -111,6 +111,11 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
       takeUntil(this.recarga$), takeUntil(this.destroy$), finalize(() => this.cargando = false),
     ).subscribe({
       next: panel => {
+        if (!panel?.totales || !panel.resumenLocal || !Array.isArray(panel.historial)) {
+          this.panel = null;
+          this.error = 'No se pudo cargar el resumen de facturación. Vuelve a intentarlo.';
+          return;
+        }
         this.panel = panel;
         if (!sede) this.sedes = panel.emisores ?? [];
         if (!panel.ventas?.some(venta => venta.id === this.ventaId && !venta.requiereAnticipos && !this.plazoBloqueado(venta.plazo))) this.ventaId = '';

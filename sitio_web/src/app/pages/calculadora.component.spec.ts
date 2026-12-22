@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CarritoService } from '../core/carrito.service';
 import { PortalApi } from '../core/portal.api';
+import { TemporadasStore } from '../core/temporadas.store';
 import { CalculadoraComponent } from './calculadora.component';
 
 describe('CalculadoraComponent', () => {
@@ -17,6 +18,7 @@ describe('CalculadoraComponent', () => {
       providers: [
         provideRouter([]),
         { provide: CarritoService, useValue: carrito },
+        { provide: TemporadasStore, useValue: { celebrar: vi.fn() } },
         { provide: PortalApi, useValue: {
           productos: () => of({ content: [{
             id: 'p1', nombre: 'Policarbonato alveolar 6 mm', unidad: 'PLANCHA',

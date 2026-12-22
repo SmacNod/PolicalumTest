@@ -1,5 +1,6 @@
 <div class="login-shell">
-  <aside class="brand-panel" aria-label="Sistema de gestión POLICALUM">
+  <aside class="brand-panel" aria-label="Sistema de gestión POLICALUM"
+    [style.box-shadow]="vistaPreviaNavidad() ? 'inset 0 3px #F2C680' : (temporadas.acento() ? 'inset 0 3px ' + temporadas.acento() : null)">
     <header class="brand-header">
       <div class="brand-lockup">
         <span class="brand-logo-frame">
@@ -50,6 +51,13 @@
         <h2>Iniciar sesión</h2>
         <p>Usa el correo que te asignó el administrador.</p>
       </header>
+
+      @if (vistaPreviaNavidad()) {
+        <div class="login-temporada-previa" aria-label="Vista previa de Navidad">
+          <strong>Navidad · Vista previa</strong>
+          <a routerLink="/login" [queryParams]="{ 'vista-temporada': null }" queryParamsHandling="merge">Salir de la vista previa</a>
+        </div>
+      }
 
       <div *ngIf="!online" class="login-banner warning" role="status">
         <app-icon name="alert" aria-hidden="true"></app-icon>

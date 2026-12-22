@@ -63,6 +63,7 @@
       "name": "medios-publicos",
       "urls": [
         "*/api/v1/public/archivos/**",
+        "*/api/v1/public/medios",
         "*/api/v1/public/medios/**",
         "*/uploads/**"
       ],

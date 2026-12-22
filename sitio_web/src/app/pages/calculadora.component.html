@@ -101,7 +101,7 @@
           <div><small>Total referencial</small><strong>{{ pen(calculo.subtotalReferencial) }}</strong></div>
         </div>
         <div class="calculator-result-actions">
-          <button type="button" class="btn btn-primary" (click)="agregar()">Añadir {{ calculo.planchas }} planchas</button>
+          <button type="button" class="btn btn-primary" (click)="agregar($event.currentTarget)">Añadir {{ calculo.planchas }} planchas</button>
           <a class="btn btn-line" routerLink="/cotizar">Continuar a cotización</a>
         </div>
       } @else {

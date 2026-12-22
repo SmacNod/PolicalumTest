@@ -1,0 +1,14 @@
+{
+  "eventos": [
+    {
+      "id": "navidad", "nombre": "Navidad", "mensaje": "Felices fiestas de parte de Policalum.",
+      "regla": "FIJA", "desde": "12-01", "hasta": "12-26", "prioridad": 55, "estado": "PUBLICADO",
+      "efecto": "NIEVE", "cuenta": "NAVIDAD", "secundario": false, "imagen": "",
+      "colores": { "primario": "#1fa2d6", "secundario": "#af4652", "acento": "#f2c680", "fondo": "#102538" },
+      "perfiles": { "ERP": 15, "ESCRITORIO": 75, "TABLET": 45, "MOVIL": 30, "PWA": 25, "AMPLIA": 85, "TV": 35 },
+      "puertas": []
+    }
+  ],
+  "borrador": 0, "publicacion": 1, "tramos": [], "historial": [],
+  "activa": "navidad", "activaErp": "navidad", "control": null, "servidor": 1820318400000
+}

@@ -2,6 +2,8 @@ package com.policalum.erp.application.service.serviceImpl;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import com.policalum.erp.infrastructure.config.SoltarConexion;
 import com.policalum.erp.domain.model.CmsEvento;
@@ -27,6 +29,7 @@ public class CmsPublicador {
     private final SoltarConexion soltarConexion;
     private final CmsEventoRepository eventos;
     private final CopyOnWriteArrayList<SseEmitter> emisores = new CopyOnWriteArrayList<>();
+    private final Set<Long> emitidosLocalmente = ConcurrentHashMap.newKeySet();
     private volatile long ultimoEventoLeido;
 
     @PostConstruct
@@ -50,23 +53,31 @@ public class CmsPublicador {
     }
 
     public void publicar(String tipo) {
+        CmsEvento guardado = eventos.save(CmsEvento.builder().tipo(tipo).createdAt(LocalDateTime.now()).build());
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    emitir(tipo);
+                    emitirLocal(tipo, guardado);
                 }
             });
             return;
         }
-        emitir(tipo);
+        emitirLocal(tipo, guardado);
     }
 
-    private void emitir(String tipo) {
-        Cache cache = cacheManager.getCache("cms-publico");
-        if (cache != null) cache.clear();
-        CmsEvento guardado = eventos.save(CmsEvento.builder().tipo(tipo).createdAt(LocalDateTime.now()).build());
-        if (guardado != null && guardado.getId() != null) ultimoEventoLeido = Math.max(ultimoEventoLeido, guardado.getId());
+    private void emitirLocal(String tipo, CmsEvento guardado) {
+        if (guardado != null && guardado.getId() != null && guardado.getId() > ultimoEventoLeido) {
+            emitidosLocalmente.add(guardado.getId());
+        }
+        notificar(tipo);
+    }
+
+    private void notificar(String tipo) {
+        if (!"temporadas".equals(tipo)) {
+            Cache cache = cacheManager.getCache("cms-publico");
+            if (cache != null) cache.clear();
+        }
         emitirSse(tipo);
     }
 
@@ -84,7 +95,7 @@ public class CmsPublicador {
     @Scheduled(fixedDelay = 2000, initialDelay = 5000)
     public void propagarEventosCompartidos() {
         for (CmsEvento evento : eventos.findByIdGreaterThanOrderByIdAsc(ultimoEventoLeido)) {
-            emitirSse(evento.getTipo());
+            if (!emitidosLocalmente.remove(evento.getId())) notificar(evento.getTipo());
             ultimoEventoLeido = evento.getId();
         }
     }

@@ -8,6 +8,7 @@ import { CmsStore } from '../core/cms.store';
 import { CarritoService } from '../core/carrito.service';
 import { PortalApi } from '../core/portal.api';
 import { SeoService } from '../core/seo.service';
+import { TemporadasStore } from '../core/temporadas.store';
 import { ProductoComponent } from './producto.component';
 
 describe('ProductoComponent', () => {
@@ -37,6 +38,7 @@ describe('ProductoComponent', () => {
         { provide: PortalApi, useValue: api },
         { provide: CmsStore, useValue: { cambiosPublicos } },
         { provide: CarritoService, useValue: { agregar: vi.fn() } },
+        { provide: TemporadasStore, useValue: { celebrar: vi.fn() } },
         { provide: SeoService, useValue: { product: vi.fn() } },
         { provide: ActivatedRoute, useValue: route },
         { provide: Meta, useValue: { updateTag: vi.fn() } },

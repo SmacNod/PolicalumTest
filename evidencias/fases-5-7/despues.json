@@ -1,0 +1,182 @@
+[
+  {
+    "id": "dashboard",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "pos",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "stock",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "compras",
+    "device": "movil",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "dashboard",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "pos",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "stock",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "compras",
+    "device": "movil",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "dashboard",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "pos",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "stock",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "compras",
+    "device": "escritorio",
+    "theme": "light",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "dashboard",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "pos",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "stock",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "cotizaciones",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "id": "compras",
+    "device": "escritorio",
+    "theme": "dark",
+    "overflow": 0,
+    "clipped": [],
+    "errors": [],
+    "violations": []
+  }
+]

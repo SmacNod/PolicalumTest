@@ -17,6 +17,7 @@ import { TokenService } from '../../../services/token.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { fechaLocal } from '../../../shared/utils/fecha-local';
 import { problemText } from '../../../shared/utils/feedback';
+import { AccionDeTrabajo, ColaTrabajoComponent } from './cola-trabajo.component';
 
 interface MarcaHoy {
   tipo: string;
@@ -60,11 +61,22 @@ interface TurnoCaja {
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-multifuncional-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, PenPipe],
+  imports: [CommonModule, RouterLink, PenPipe, ColaTrabajoComponent],
   templateUrl: './multifuncional-dashboard.component.html',
   styleUrls: ['./multifuncional-dashboard.component.css'],
 })
 export class MultifuncionalDashboardComponent implements OnInit, OnDestroy {
+  get colaTrabajo(): AccionDeTrabajo[] {
+    return [
+      { etiqueta: 'Borradores POS', ruta: '/modules/preformas', icono: 'file', cantidad: this.tareas.preformasAbiertas,
+        detalle: `${this.tareas.preformasAbiertas} por continuar` },
+      { etiqueta: 'Cotizaciones por convertir', ruta: '/modules/cotizaciones', icono: 'clipboard', cantidad: this.tareas.cotizacionesPendientes,
+        detalle: `${this.tareas.cotizacionesPendientes} pendientes` },
+      { etiqueta: 'Despachos pendientes', ruta: '/modules/despachos', icono: 'truck', cantidad: this.tareas.despachosPendientes,
+        detalle: `${this.tareas.despachosPendientes} por revisar` },
+    ];
+  }
+
   private readonly http = inject(HttpClient);
   private readonly tokens = inject(TokenService);
   private readonly toast = inject(ToastService);
