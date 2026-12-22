@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { AsistenciaComponent } from './components/asistencia/asistencia';
 import { LoginComponent } from './components/login/login.component';
-import { PosComponent } from './features/ventas/pos.component';
 import { ErrorPageComponent } from './features/errores/error-page.component';
 import { AuthGuard } from './guards/auth.guard';
 import { RoleGuard } from './guards/role.guard';
@@ -43,9 +42,9 @@ export const routes: Routes = [
       },
       {
         path: 'ventas/pos',
-        component: PosComponent,
+        loadComponent: () => import('./features/ventas/pos.component').then(m => m.PosComponent),
         canActivate: [RoleGuard],
-        data: { expectedRoles: operacion },
+        data: { expectedRoles: operacion, preload: false },
       },
       { path: 'workspace/:module', redirectTo: ({ params }) => `/modules/${params['module']}` },
       ...MODULE_ROUTES,

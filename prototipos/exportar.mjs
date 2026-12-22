@@ -36,6 +36,10 @@ if (erp) {
     { path: '/login', id: '/login-temporada', guest: true, action: 'previa-navidad' },
     ...[...reports.matchAll(/\{ id: '([^']+)', name:/g)].map(match => ({ path: '/modules/reportes/' + match[1] })),
     { path: '/inicio', id: '/inicio-operativo', role: 'ROLE_MULTIFUNCIONAL' },
+    { path: '/modules/stock', id: '/modules/stock/ajustar', dialogo: ['Ajustar stock', 'Ajuste de stock'] },
+    { path: '/modules/stock', id: '/modules/stock/transferir', dialogo: ['Transferir', 'Transferir stock'] },
+    { path: '/modules/cotizaciones', id: '/modules/cotizaciones/nueva', dialogo: ['Nueva cotización', 'Nueva cotización'] },
+    { path: '/modules/compras', id: '/modules/compras/nueva', dialogo: ['Nueva compra', 'Nueva compra'] },
   ];
 } else {
   const products = await read('sitio_web/src/app/core/portal.mock.ts');
@@ -146,6 +150,11 @@ async function readView(page, view) {
   }, null, { timeout: 20000 });
   if (view.path === '/modules/gestor-web/temporadas') {
     await page.getByRole('heading', { name: 'Calendario', exact: true }).waitFor({ timeout: 20000 });
+  }
+  if (view.dialogo) {
+    const [accion, titulo] = view.dialogo;
+    await page.getByRole('button', { name: accion, exact: true }).first().click();
+    await page.getByRole('dialog', { name: titulo, exact: true }).waitFor();
   }
   if (view.action === 'filters') {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -276,12 +285,13 @@ function saveSnapshot(snapshot, view, theme) {
   entry.tab = view.tab;
   entry.grupo = view.grupo;
   entry.internas = view.internas;
+  entry.dialogo = view.dialogo;
   entry.mode = theme;
   entries.push(entry);
   for (const raw of (entry.html + css.join('\n')).match(absoluteAsset) || []) rememberAsset(raw);
 }
 
-async function capturarGrupo(page, group, selector, atributo, guardar) {
+async function capturarGrupo(group, selector, atributo, guardar) {
   const botones = group.locator(selector);
   const items = await botones.evaluateAll((elements, seleccionado) => elements.map(el => ({
     nombre: el.textContent.trim().replace(/\s+/g, ' '),
@@ -321,19 +331,19 @@ try {
           return capturarVista(page, view);
         });
         saveSnapshot(snapshot, view, theme);
-        if (!erp) continue;
+        if (!erp || view.dialogo) continue;
         const base = entries.at(-1);
         if (modulosConPestanas.has(view.path)) {
           const pestanas = page.locator('main').getByRole('tablist').first();
           await pestanas.waitFor();
           base.grupo = 'pestanas';
-          base.tab = await capturarGrupo(page, pestanas, '[role="tab"]', 'aria-selected', async (tab, indice) => {
+          base.tab = await capturarGrupo(pestanas, '[role="tab"]', 'aria-selected', async (tab, indice) => {
             const madre = { ...view, id: `${view.path}/vista-${indice}`, grupo: 'pestanas', tab };
             saveSnapshot(await readDom(page), madre, theme);
             const entrada = entries.at(-1);
             const nested = page.locator('main [data-subviews="marcacion"]');
             if (await nested.count()) {
-              const activa = await capturarGrupo(page, nested, 'button[aria-pressed]', 'aria-pressed', async (nombre, posicion) => {
+              const activa = await capturarGrupo(nested, 'button[aria-pressed]', 'aria-pressed', async (nombre, posicion) => {
                 saveSnapshot(await readDom(page), {
                   ...madre, id: `${madre.id}/modo-${posicion}`, internas: { marcacion: nombre },
                 }, theme);
@@ -346,7 +356,7 @@ try {
           const controles = page.locator(`main [data-subviews="${grupo}"]`);
           if (await controles.count()) {
             base.grupo = grupo;
-            base.tab = await capturarGrupo(page, controles, 'button[aria-pressed]', 'aria-pressed', async (tab, indice) => {
+            base.tab = await capturarGrupo(controles, 'button[aria-pressed]', 'aria-pressed', async (tab, indice) => {
               saveSnapshot(await readDom(page), { ...view, id: `${view.path}/vista-${indice}`, grupo, tab }, theme);
             });
           }
@@ -380,9 +390,21 @@ const viewer = await read('prototipos/visor.js');
 const output = `<!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${pageTitle}</title>
-<style>body{margin:0;font:1rem system-ui;color:#122a3c}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}nav{position:fixed;z-index:1;right:0;bottom:0;padding:.2rem;background:#fff;border:1px solid #9d6a50}nav[open]{top:0;max-width:min(30rem,95vw);overflow:auto;padding:1rem}details{max-height:65vh;overflow:auto}summary,button{cursor:pointer}a{display:block;padding:.3rem;color:#075078}</style>
+<style>
+  html{color-scheme:light;--panel:#fff;--text:#14252d;--line:#9aaeb7;--link:#13566d}
+  html:is([data-viewer-theme="dark"],[data-viewer-theme="noche"]){color-scheme:dark;--panel:#18242e;--text:#edf6fb;--line:#708997;--link:#9fe7ed}
+  body{margin:0;font:1rem system-ui;color:var(--text)}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+  nav{position:fixed;z-index:1;right:.5rem;bottom:.5rem;padding:.3rem .5rem;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;max-width:calc(100vw - 1rem);box-sizing:border-box}
+  details[open]{width:min(24rem,calc(100vw - 2.1rem));max-height:68vh;overflow:auto;padding:.3rem}
+  summary,button{cursor:pointer;min-height:2.75rem}
+  summary{align-content:center}
+  label{display:grid;gap:.3rem;margin-block:.6rem}
+  input{min-width:0;min-height:2.5rem;box-sizing:border-box}
+  a{display:block;padding:.65rem .25rem;color:var(--link);overflow-wrap:anywhere}
+</style>
 <iframe title="${pageTitle}" sandbox="allow-same-origin allow-forms"></iframe>
-<nav aria-label="Índice de la réplica"><details><summary>Índice de vistas</summary><p>Capturas de la aplicación local con datos de prueba.</p><button type="button" id="theme">Cambiar tema</button><div id="routes"></div></details></nav>
+<nav aria-label="Índice de la réplica"><details><summary>Índice de vistas</summary><p>Capturas de la aplicación local con datos de prueba.</p><button type="button" id="theme">Cambiar tema</button><label>Buscar una vista <input id="route-search" type="search"></label><div id="routes"></div></details></nav>
 <script id="data" type="application/json">${data}</script><script>${viewer}</script></html>`;
 const htmlPath = resolve(root, 'prototipos/mvp-' + name + '.html');
 const temporaryHtml = htmlPath + '.' + process.pid + '.tmp';
@@ -399,7 +421,7 @@ for (let intento = 0; ; intento++) {
 const description = entries.filter(entry => entry.mode === themes[0]).map(entry => [
   entry.id + '  |  ' + entry.title,
   ...(entry.identidad ? ['Tratamiento visual — ' + [entry.identidad.modulo, entry.identidad.composicion,
-    entry.internas?.marcacion || entry.tab || entry.identidad.vista, entry.identidad.acento].filter(Boolean).join(' · ')] : []),
+    entry.dialogo?.[1] || entry.internas?.marcacion || entry.tab || entry.identidad.vista, entry.identidad.acento].filter(Boolean).join(' · ')] : []),
   'Encabezados y secciones visibles — ' + (entry.headings.join(' · ') || 'Sin encabezado visible.'),
   'Composición y piezas renderizadas — ' + (entry.blocks.join(' · ') || 'Consultar la captura de la ruta.'),
   'Controles, etiquetas y columnas visibles — ' + (entry.controls.join(' · ') || 'Sin controles en el área principal.'),

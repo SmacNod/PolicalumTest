@@ -19,6 +19,7 @@ function embedAsset(raw) {
 }
 
 function render() {
+  document.documentElement.dataset.viewerTheme = mode;
   const id = decodeURIComponent(location.hash.slice(1)) || entries[0].id;
   const compact = matchMedia('(max-width: 767px), (max-width: 1023px) and (max-height: 500px)').matches;
   const alternate = compact && ['/materiales', '/catalogo'].includes(id) ? id + '-movil' : id;
@@ -36,12 +37,21 @@ function go(id) {
   location.hash = encodeURI(id);
 }
 
-document.querySelector('#routes').replaceChildren(...[...new Map(entries.map(entry => [entry.id, entry])).values()].map(entry => {
+const enlaces = [...new Map(entries.map(entry => [entry.id, entry])).values()].map(entry => {
   const link = document.createElement('a');
   link.href = '#' + encodeURI(entry.id);
-  link.textContent = entry.id + ' · ' + (entry.tab || entry.title.split('|')[0].trim());
-  return link;
-}));
+  const titulo = entry.title.split(/\s+[|·]\s+/)[0].trim();
+  link.textContent = [titulo, entry.tab, entry.internas?.marcacion, entry.dialogo?.[1]].filter(Boolean).join(' · ');
+  return { link, busqueda: (link.textContent + ' ' + entry.id).toLocaleLowerCase() };
+});
+const buscarVista = document.querySelector('#route-search');
+const listaVistas = document.querySelector('#routes');
+function mostrarEnlaces() {
+  const consulta = buscarVista?.value.trim().toLocaleLowerCase() || '';
+  listaVistas.replaceChildren(...enlaces.filter(item => item.busqueda.includes(consulta)).map(item => item.link));
+}
+buscarVista?.addEventListener('input', mostrarEnlaces);
+mostrarEnlaces();
 
 function toggleTheme() {
   mode = modes[(modes.indexOf(mode) + 1) % modes.length];
@@ -91,6 +101,16 @@ frame.addEventListener('load', () => {
     }
     const clicked = event.target.closest('a,button');
     if (!clicked) return;
+    if (current.dialogo && clicked.closest('[role="dialog"]') &&
+        /^(cancelar|cerrar)(\s|$)/i.test(clicked.getAttribute('aria-label') || clicked.textContent.trim())) {
+      go(current.path);
+      return;
+    }
+    const dialogo = entries.find(entry => entry.path === current.path && entry.dialogo?.[0] === clicked.textContent.trim());
+    if (!current.dialogo && dialogo) {
+      go(dialogo.id);
+      return;
+    }
     if (clicked.matches('.mobile-toggle')) {
       const menu = doc.querySelector('#mobileMenu');
       if (menu) {
@@ -127,6 +147,9 @@ frame.addEventListener('load', () => {
     if (!href.startsWith('/') || href.startsWith('//')) return;
     const path = new URL(href, 'http://localhost').pathname;
     if (entries.some(entry => entry.id === path)) go(path);
+  });
+  doc.addEventListener('keydown', event => {
+    if (current.dialogo && event.key === 'Escape') go(current.path);
   });
   if (current.id === '/materiales-filtros') {
     const dialog = doc.querySelector('#catalogo-filtros');
