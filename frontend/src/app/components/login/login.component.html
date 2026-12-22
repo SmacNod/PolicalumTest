@@ -4,7 +4,7 @@
     <header class="brand-header">
       <div class="brand-lockup">
         <span class="brand-logo-frame">
-          <img class="brand-logo" [src]="marca.logoSrc()" [alt]="marca.nombre()" (error)="marca.usarRespaldo()" />
+          <img class="brand-logo" [src]="marca.logoSrc('/marca/policalum-isotipo.svg')" [alt]="marca.nombre()" (error)="marca.usarRespaldo()" />
         </span>
         <span class="brand-copy">
           <small>Sistema de gestión</small>
@@ -17,7 +17,7 @@
     </header>
 
     <div class="brand-content">
-      <h1>Ventas, inventario, compras y finanzas en un solo acceso.</h1>
+      <p class="brand-title">El centro de<br>tu operación.</p>
       <div class="roof-experience">
         <app-roof-3d [finish]="roofFinish" [exploded]="roofMode === 'exploded'"></app-roof-3d>
         <div class="roof-controls">
@@ -31,24 +31,20 @@
             <button type="button" class="roof-finish-btn" [class.active]="roofFinish === 'bronce'" [attr.aria-pressed]="roofFinish === 'bronce'" (click)="roofFinish = 'bronce'">Bronce</button>
           </div>
         </div>
-        <p class="roof-hint">Arrastra para rotar 3D · Policarbonato + aluminio anodizado</p>
+        <p class="roof-hint">Cubierta de policarbonato y aluminio</p>
       </div>
     </div>
 
-    <footer class="brand-status">
-      <span><i aria-hidden="true"></i>Sistema en línea · Acceso seguro</span>
-      <span>POS · Inventario · Caja · Finanzas</span>
-    </footer>
   </aside>
 
-  <main class="login-panel" aria-label="Acceso al ERP">
+  <main #panelAcceso class="login-panel" aria-label="Acceso al ERP">
     <button type="button" class="theme-button theme-button-desktop" (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'">
       <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" aria-hidden="true"></app-icon>
     </button>
 
-    <section class="login-card">
+    <section class="login-card" [attr.aria-busy]="isLoading || entrando">
       <header class="login-card-header">
-        <h2>Iniciar sesión</h2>
+        <h1>Iniciar sesión</h1>
         <p>Usa el correo que te asignó el administrador.</p>
       </header>
 
@@ -59,6 +55,9 @@
         </div>
       }
 
+      <div *ngIf="notice" class="login-banner warning" role="status">
+        <app-icon name="alert" aria-hidden="true"></app-icon><span>{{ notice }}</span>
+      </div>
       <div *ngIf="!online" class="login-banner warning" role="status">
         <app-icon name="alert" aria-hidden="true"></app-icon>
         <span>Sin conexión a internet. Conéctate para verificar tu acceso.</span>
@@ -66,26 +65,6 @@
       <div *ngIf="error" class="login-banner error" role="alert">
         <app-icon name="alert" aria-hidden="true"></app-icon>
         <span>{{ error }}</span>
-      </div>
-
-      <div class="login-connect-progress" *ngIf="isLoading || puedeReintentar" aria-live="polite">
-        <div class="login-connect-copy">
-          <span>{{ isLoading ? 'Conectando con el servidor…' : 'Conexión pendiente' }}</span>
-          <strong>{{ progresoConexion }}%</strong>
-        </div>
-        <div
-          class="login-progress-track"
-          role="progressbar"
-          [attr.aria-valuenow]="progresoConexion"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-label="Progreso de conexión">
-          <span [style.width.%]="progresoConexion"></span>
-        </div>
-        <div class="login-connect-actions">
-          <button *ngIf="puedeReintentar" type="button" (click)="reintentarAhora()">Reintentar ahora</button>
-          <button *ngIf="isLoading" type="button" (click)="cancelarConexion()">Cancelar espera</button>
-        </div>
       </div>
 
       <form (ngSubmit)="onSubmit()" novalidate>
@@ -104,7 +83,7 @@
               autocapitalize="none"
               spellcheck="false"
               placeholder="usuario@policalum.com"
-              [disabled]="isLoading"
+              [disabled]="isLoading || entrando"
               (blur)="emailTouched = true"
               [attr.aria-invalid]="emailTouched && !!emailError"
               [attr.aria-describedby]="emailTouched && emailError ? 'email-error' : null" />
@@ -125,7 +104,7 @@
               required
               autocomplete="current-password"
               placeholder="Ingresa tu contraseña"
-              [disabled]="isLoading"
+              [disabled]="isLoading || entrando"
               (keydown)="updateCapsLock($event)"
               (keyup)="updateCapsLock($event)"
               (blur)="passwordTouched = true; clearCapsLock()"
@@ -147,23 +126,26 @@
           <span>Recordar mi correo en este equipo</span>
         </label>
 
-        <button type="submit" class="login-submit" [disabled]="!online">
-          {{ isLoading ? 'Conectando… (puedes cancelar)' : 'Ingresar al sistema' }}
+        <button type="submit" class="login-submit flex items-center justify-center gap-2" [disabled]="!online || isLoading || entrando">
+          @if (isLoading) { <span class="acceso-spinner" aria-hidden="true"></span> }
+          {{ entrando ? 'Acceso confirmado' : isLoading ? 'Verificando acceso…' : 'Ingresar al sistema' }}
+          @if (!isLoading && !entrando) { <app-icon name="chevron" aria-hidden="true"></app-icon> }
         </button>
+        @if (isLoading) {
+          <button type="button" class="cancelar-acceso" (click)="cancelarConexion()">Cancelar intento</button>
+        }
       </form>
 
       <footer class="login-footer">
-        <p>Acceso protegido por rol.</p>
         <button type="button" (click)="openHelp()">¿Problemas para ingresar?</button>
       </footer>
     </section>
   </main>
 
-  <div *ngIf="helpOpen" class="help-backdrop" role="presentation" (click)="closeHelp()">
-    <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" (click)="$event.stopPropagation()">
+    <dialog #ayuda class="help-dialog" aria-labelledby="help-title" (close)="restablecerAyuda()">
       <header>
         <h2 id="help-title">Ayuda para ingresar</h2>
-        <button type="button" aria-label="Cerrar ayuda" (click)="closeHelp()"><app-icon name="x" aria-hidden="true"></app-icon></button>
+        <button type="button" autofocus aria-label="Cerrar ayuda" (click)="closeHelp()"><app-icon name="x" aria-hidden="true"></app-icon></button>
       </header>
       <p>Verifica el correo, activa el acceso asignado por tu administrador o solicita restablecer la contraseña.</p>
       <dl>
@@ -171,6 +153,6 @@
         <div><dt>Horario</dt><dd>Lunes a sábado</dd></div>
       </dl>
       <button type="button" class="login-submit" (click)="copyHelpPhone()">{{ copied ? 'Número copiado' : 'Copiar número' }}</button>
-    </section>
-  </div>
+      <p *ngIf="errorAyuda" role="status">{{ errorAyuda }}</p>
+    </dialog>
 </div>

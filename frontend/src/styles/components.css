@@ -856,14 +856,14 @@ app-stat-card .card {
 }
 
 @media (max-width: 575px) {
-  .stock-page .tabs {
+  .stock-tabs .tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: visible;
     padding-bottom: 0;
   }
 
-  .stock-page .tab {
+  .stock-tabs .tab {
     min-block-size: 44px;
     white-space: normal;
     overflow-wrap: anywhere;

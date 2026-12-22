@@ -1,0 +1,177 @@
+/* Workspaces share the controls and semantics of the ERP. Each workflow owns its accent and header geometry. */
+.app-shell[data-workspace] {
+  --workspace-day: #075e6b;
+  --workspace-night: #a2f0e7;
+  --workspace-accent: var(--module-day, var(--workspace-day));
+  --workspace-panel: color-mix(in srgb, var(--workspace-accent) 7%, var(--color-surface-solid));
+  --workspace-strike: color-mix(in srgb, var(--workspace-accent) 20%, transparent);
+  --workspace-pattern: none;
+  --erp-signal-on-navy: var(--module-night, var(--workspace-night));
+}
+
+html[data-theme="dark"] .app-shell[data-workspace] { --workspace-accent: var(--module-night, var(--workspace-night)); }
+
+.app-shell[data-workspace="transaccion"] {
+  --workspace-day: #254d9e;
+  --workspace-night: #a9c5ff;
+  --workspace-pattern: linear-gradient(120deg, transparent 72%, var(--workspace-strike) 72% 73%, transparent 73% 80%, var(--workspace-strike) 80% 81%, transparent 81%);
+}
+.app-shell[data-workspace="relacion"] {
+  --workspace-day: #784579;
+  --workspace-night: #ecc2f0;
+  --workspace-pattern: radial-gradient(ellipse at 100% 0, var(--workspace-strike), transparent 58%);
+}
+.app-shell[data-workspace="inventario"] {
+  --workspace-day: #186349;
+  --workspace-night: #9eebcc;
+  --workspace-pattern: repeating-linear-gradient(90deg, transparent 0 11px, var(--workspace-strike) 11px 12px, transparent 12px 17px);
+}
+.app-shell[data-workspace="logistica"] {
+  --workspace-day: #175d80;
+  --workspace-night: #a8def6;
+  --workspace-pattern: repeating-linear-gradient(-35deg, transparent 0 22px, var(--workspace-strike) 22px 24px);
+}
+.app-shell[data-workspace="analisis"] {
+  --workspace-day: #4b489d;
+  --workspace-night: #c1c1ff;
+  --workspace-pattern: repeating-linear-gradient(0deg, transparent 0 13px, var(--workspace-strike) 13px 14px);
+}
+.app-shell[data-workspace="equipo"] {
+  --workspace-day: #526223;
+  --workspace-night: #d8ea9d;
+  --workspace-pattern: radial-gradient(circle at 86% 15%, var(--workspace-strike) 0 12%, transparent 12.5% 23%, var(--workspace-strike) 23.5% 24%, transparent 24.5%);
+}
+.app-shell[data-workspace="gobierno"] {
+  --workspace-day: #425973;
+  --workspace-night: #c2d7f1;
+  --workspace-pattern: linear-gradient(135deg, transparent 48%, var(--workspace-strike) 49% 50%, transparent 51%);
+}
+
+.app-shell[data-workspace] .app-content {
+  --erp-signal: var(--workspace-accent);
+  --erp-signal-soft: color-mix(in srgb, var(--workspace-accent) 13%, var(--color-surface-solid));
+}
+
+.app-content .erp-breadcrumbs {
+  min-height: 2.25rem;
+  margin-block-end: .55rem;
+  column-gap: .55rem;
+}
+
+.erp-breadcrumbs .erp-breadcrumb-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  flex: 0 0 1.85rem;
+  padding: .36rem;
+  border-radius: .4rem;
+  color: var(--workspace-accent);
+  background: var(--workspace-panel);
+}
+.erp-breadcrumbs [aria-current="page"] { color: var(--color-text); font-weight: 650; }
+
+.app-shell[data-workspace] .app-content app-page-header > .page-header {
+  background-color: var(--workspace-panel);
+  background-image: linear-gradient(90deg, var(--workspace-panel) 28%, transparent), var(--workspace-pattern);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, clamp(120px, 34%, 480px) 100%;
+  background-position: left, right;
+}
+
+.app-shell[data-composition="flujo"] .app-content app-page-header > .page-header {
+  border-inline-start: 4px solid var(--workspace-accent);
+  box-shadow: none;
+}
+.app-shell[data-composition="panel"] .app-content app-page-header > .page-header {
+  border-block-start: 3px solid var(--workspace-accent);
+  box-shadow: none;
+}
+.app-shell[data-composition="registro"] .app-content app-page-header > .page-header {
+  box-shadow: none;
+  border-block-end: 2px solid var(--workspace-accent);
+  border-end-start-radius: .35rem;
+  border-end-end-radius: .35rem;
+}
+.app-shell[data-composition="catalogo"] .app-content app-page-header > .page-header {
+  border-radius: 1rem;
+  background-size: 100% 100%, clamp(100px, 27%, 420px) 100%;
+}
+.app-shell[data-composition="editor"] .app-content app-page-header > .page-header {
+  background-color: var(--color-surface-solid);
+  box-shadow: inset 0 3px var(--workspace-accent);
+  border-radius: .4rem;
+}
+.app-shell[data-composition="cronologia"] .app-content app-page-header > .page-header {
+  border-inline-start: 3px double var(--workspace-accent);
+  border-radius: .45rem;
+}
+.app-shell[data-composition="mapa"] .app-content app-page-header > .page-header {
+  background-image: repeating-linear-gradient(0deg, transparent 0 15px, var(--workspace-strike) 15px 16px),
+    repeating-linear-gradient(90deg, transparent 0 15px, var(--workspace-strike) 15px 16px);
+  background-size: 23% 100%;
+}
+.app-shell[data-composition="bandeja"] .app-content app-page-header > .page-header {
+  background-image: none;
+  border-block-end: 1px solid var(--workspace-strike);
+  box-shadow: none;
+}
+
+.app-shell[data-module="pos"] .app-content .pos-head { border-block-end-color: var(--workspace-accent); }
+.app-shell[data-subview="temporadas"] .temporadas-page { border-block-start: 2px solid var(--workspace-accent); }
+
+.erp-tab-context {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-block-size: 2.75rem;
+  margin-block-start: .35rem;
+  padding: .55rem .75rem;
+  background-color: var(--workspace-panel, var(--color-bg-subtle));
+  border-inline-start: 2px solid var(--workspace-accent, var(--erp-signal));
+  color: var(--color-text-muted);
+}
+.erp-tab-context app-icon { flex: 0 0 1.05rem; block-size: 1.05rem; color: var(--workspace-accent, var(--erp-signal)); }
+.erp-tab-context p { margin: 0; font-size: .8125rem; overflow-wrap: anywhere; }
+app-tabs[data-view-kind="historial"] .erp-tab-context { border-inline-start-style: dashed; }
+app-tabs[data-view-kind="indicadores"] .erp-tab-context { border-inline-start: 0; border-block-end: 2px solid var(--workspace-accent); }
+app-tabs[data-view-kind="edicion"] .erp-tab-context { border-inline-start: 0; border-block-start: 1px solid var(--workspace-strike); }
+app-tabs[data-view-kind="revision"] .erp-tab-context { border-inline-start: 4px double var(--workspace-accent); }
+
+.app-content .module-page:has(app-tabs[data-view-kind="historial"]) .desktop-table { border-radius: .45rem; }
+.app-content .module-page:has(app-tabs[data-view-kind="indicadores"]) .stats-grid { gap: .65rem; }
+.app-content .module-page:has(app-tabs[data-view-kind="revision"]) .filter-bar { border-inline-start: 2px solid var(--workspace-strike); }
+.app-content .pos[data-view="servicios"] .pos-head { border-block-end-style: dashed; }
+.app-content .pos[data-view="favoritos"] .pos-head { background-color: var(--workspace-panel); }
+.app-content [data-subviews="bandeja"][data-view="eliminadas"] { border-block-end-style: dashed; }
+.app-content .asistencia-admin:has([data-view="manual"]) .bloque {
+  border-inline-start: 3px solid var(--workspace-accent);
+}
+.app-content .asistencia-admin:has(:is([data-view="escanear"], [data-view="kiosco"])) .bloque {
+  background-color: var(--workspace-panel);
+}
+
+[data-report-area="comercial"] { --report-accent: #254d9e; --report-accent-dark: #acd0ff; }
+[data-report-area="financiera"] { --report-accent: #4b489d; --report-accent-dark: #c1c1ff; }
+[data-report-area="inventario"] { --report-accent: #186349; --report-accent-dark: #9eebcc; }
+[data-report-area="abastecimiento"] { --report-accent: #175d80; --report-accent-dark: #a8def6; }
+[data-report-area="personal"] { --report-accent: #526223; --report-accent-dark: #d8ea9d; }
+[data-report-area="auditoria"] { --report-accent: #425973; --report-accent-dark: #c2d7f1; }
+[data-report-area] { --report-ink: var(--report-accent); }
+html[data-theme="dark"] [data-report-area] { --report-ink: var(--report-accent-dark); }
+.app-content .report-detail[data-report-area] app-page-header > .page-header {
+  --workspace-accent: var(--report-ink);
+  --workspace-panel: color-mix(in srgb, var(--report-ink) 7%, var(--color-surface-solid));
+  border-block-start: 3px solid var(--report-ink);
+  box-shadow: none;
+}
+
+@media (max-width: 575px) {
+  .app-shell[data-workspace] .app-content app-page-header > .page-header {
+    background-image: linear-gradient(0deg, var(--workspace-panel) 48%, transparent), var(--workspace-pattern);
+    background-size: 100% 100%, 100% 55%;
+    background-position: center, top;
+  }
+  .app-content app-tabs[data-view] .tabs { flex-wrap: wrap; padding-block-end: 0; }
+  .app-content app-tabs[data-view] .tab { min-block-size: 44px; white-space: normal; overflow-wrap: anywhere; }
+}

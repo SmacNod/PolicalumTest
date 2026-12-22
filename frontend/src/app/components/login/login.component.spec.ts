@@ -62,13 +62,14 @@ describe('LoginComponent', () => {
     expect(fixture.nativeElement.querySelector('#email')?.getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('retries transient login failures without leaving the submit locked', async () => {
-    const login = new Subject<any>();
+  it('keeps the form editable and waits for an explicit retry after an outage', async () => {
+    const respuesta = new Subject<never>();
+    const login = vi.fn(() => respuesta);
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
       providers: [
         provideRouter([]),
-        { provide: AuthService, useValue: { login: vi.fn(() => login) } },
+        { provide: AuthService, useValue: { login } },
         { provide: MarcaService, useValue: { logoSrc: () => '/POLICALUM.png', nombre: () => 'POLICALUM', usarRespaldo: vi.fn() } },
       ],
     }).compileComponents();
@@ -78,14 +79,19 @@ describe('LoginComponent', () => {
     component.password = '12345678';
 
     component.onSubmit();
-    login.error({ status: 0, message: 'Backend unavailable' } as ApiProblem);
+    respuesta.error({ status: 0, message: 'Backend unavailable' } as ApiProblem);
+    component.onOffline();
+    component.onOnline();
 
     expect(component.isLoading).toBe(false);
-    expect(component.reintentoAutomatico).toBeGreaterThan(0);
-    expect(component.puedeReintentar).toBe(true);
+    expect(login).toHaveBeenCalledTimes(1);
+    expect(component.email).toBe('admin@example.test');
+    expect(component.error).toContain('Pulsa Ingresar');
+    component.onSubmit();
+    expect(login).toHaveBeenCalledTimes(2);
   });
 
-  it('replaces the pending login request when the user presses submit again', async () => {
+  it('ignores duplicate submissions until the user cancels the current attempt', async () => {
     const login = vi.fn(() => new Subject<any>());
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
@@ -100,6 +106,9 @@ describe('LoginComponent', () => {
     component.password = '12345678';
 
     component.onSubmit();
+    component.onSubmit();
+    expect(login).toHaveBeenCalledTimes(1);
+    component.cancelarConexion();
     component.onSubmit();
 
     expect(login).toHaveBeenCalledTimes(2);

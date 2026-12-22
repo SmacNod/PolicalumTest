@@ -2030,6 +2030,7 @@
   .app-header .header-actions > * {
     flex: 0 0 auto;
     align-self: center;
+    margin-inline: 0;
   }
 
   .app-header .profile-dropdown,
@@ -2060,6 +2061,7 @@
     width: 44px !important;
     min-width: 44px !important;
     max-width: 44px !important;
+    min-height: 44px !important;
     padding: 0 !important;
   }
 }

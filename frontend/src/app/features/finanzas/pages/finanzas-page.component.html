@@ -1,8 +1,8 @@
 ﻿<section class="module-page">
   <app-page-header [title]="tab === 'cuentas' ? 'Cuentas financieras' : tab === 'retiros' ? 'Retiros de socios' : tab === 'gastos' ? 'Gastos empresariales' : 'Finanzas'" [subtitle]="'La utilidad resta nómina y gastos de local: alquiler, agua, luz y personal.'" [actionLabel]="tab === 'cuentas' ? 'Nueva cuenta' : tab === 'retiros' ? 'Registrar retiro' : tab === 'gastos' ? 'Registrar gasto' : ''" (action)="accionCabecera()">
-    <app-tabs [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
     <app-export-buttons modulo="gastos" [filtros]="textoFiltros"></app-export-buttons>
   </app-page-header>
+  <app-tabs label="Vistas financieras" [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
 
   <ng-container *ngIf="tab === 'resumen'">
     <app-filter-bar>
@@ -13,14 +13,24 @@
     </app-filter-bar>
     <div *ngIf="resumenError" class="alert alert-error"><div><strong>No se pudieron cargar los indicadores</strong><p>{{ resumenError }}</p></div><button type="button" class="btn btn-ghost btn-sm" (click)="cargarResumen()">Reintentar</button></div>
     <p *ngIf="cargandoResumen" class="text-muted">Cargando indicadores…</p>
-    <div class="stats-grid">
-      <app-stat-card label="Ventas netas" [value]="(kpis?.ventasNetasReales ?? 0) | pen" icon="cart"></app-stat-card>
-      <app-stat-card label="Utilidad neta" [value]="(kpis?.utilidadNeta ?? 0) | pen" icon="chart"></app-stat-card>
-      <app-stat-card label="CxP vencidas" [value]="(kpis?.cuentasPorPagarVencidas ?? 0) | pen" icon="alert"></app-stat-card>
-      <app-stat-card label="Patrimonio" [value]="(patrimonio?.patrimonioNeto ?? 0) | pen" icon="building"></app-stat-card>
-      <app-stat-card label="Inventario" [value]="(patrimonio?.inventarioValorizado ?? 0) | pen" icon="box"></app-stat-card>
-      <app-stat-card label="Disponible" [value]="(patrimonio?.disponible ?? 0) | pen" icon="cash"></app-stat-card>
-      <app-stat-card label="Gastos empresariales" [value]="(utilidad?.gastosEmpresariales ?? 0) | pen" icon="building"></app-stat-card>
+    <div class="balance-finanzas">
+      <section aria-labelledby="resultado-finanzas">
+        <h2 id="resultado-finanzas">Resultados del periodo</h2>
+        <div class="stats-grid">
+          <app-stat-card label="Ventas netas" [value]="(kpis?.ventasNetasReales ?? 0) | pen" icon="cart"></app-stat-card>
+          <app-stat-card label="Utilidad neta" [value]="(kpis?.utilidadNeta ?? 0) | pen" icon="chart"></app-stat-card>
+          <app-stat-card label="Gastos empresariales" [value]="(utilidad?.gastosEmpresariales ?? 0) | pen" icon="building"></app-stat-card>
+        </div>
+      </section>
+      <section aria-labelledby="saldos-finanzas">
+        <h2 id="saldos-finanzas">Saldos y obligaciones</h2>
+        <div class="stats-grid">
+          <app-stat-card label="Disponible" [value]="(patrimonio?.disponible ?? 0) | pen" icon="cash"></app-stat-card>
+          <app-stat-card label="CxP vencidas" [value]="(kpis?.cuentasPorPagarVencidas ?? 0) | pen" icon="alert"></app-stat-card>
+          <app-stat-card label="Patrimonio" [value]="(patrimonio?.patrimonioNeto ?? 0) | pen" icon="building"></app-stat-card>
+          <app-stat-card label="Inventario" [value]="(patrimonio?.inventarioValorizado ?? 0) | pen" icon="box"></app-stat-card>
+        </div>
+      </section>
     </div>
     <article class="card card-body">
       <h2>Utilidad mensual</h2>

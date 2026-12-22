@@ -12,7 +12,9 @@ const ts = require('typescript');
 const erp = process.argv.includes('erp');
 const project = erp ? 'frontend' : 'sitio_web';
 const name = erp ? 'erp' : 'sitio';
-const origin = 'http://127.0.0.1:' + (erp ? 4320 : 4331);
+const port = process.argv.find(argument => argument.startsWith('--puerto='))?.slice(9) ?? (erp ? '4320' : '4331');
+if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) throw Error('Puerto local inválido');
+const origin = 'http://127.0.0.1:' + port;
 const routePaths = (source) => [...source.matchAll(/path:\s*'([^']*)'/g)].map((match) => match[1]);
 const routeSource = await read(project + '/src/app/app.routes.ts');
 let views;
@@ -45,6 +47,7 @@ if (erp) {
     { path: '/404' }, { path: '/cuenta', id: '/cuenta-activa' },
     { path: '/materiales', id: '/materiales-movil', action: 'compact' },
     { path: '/catalogo', id: '/catalogo-movil', action: 'compact' },
+    { path: '/servicios', id: '/servicios-movil', action: 'compact' },
     { path: '/materiales', id: '/materiales-filtros', action: 'filters' },
     { path: '/checkout', id: '/checkout-entrega', action: 'delivery' },
     { path: '/checkout', id: '/checkout-pago', action: 'payment' },
@@ -235,10 +238,17 @@ function readDom(page, modelImage) {
       .filter(visible).map(el => (el.innerText || el.getAttribute('aria-label') || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 140)).filter(Boolean))];
     const blocks = [...main.querySelectorAll('section, article, aside, form, table, dialog[open]')].filter(visible)
       .map(el => [el.localName, [...el.classList].slice(0, 3).join('.'), el.querySelector('h1,h2,h3,legend,caption')?.innerText?.trim().replace(/\s+/g, ' ')].filter(Boolean).join(' / '));
+    const shell = document.querySelector('[data-app-shell]');
+    const identidad = shell ? {
+      modulo: shell.dataset.module, composicion: shell.dataset.composition,
+      vista: main.querySelector('[data-view]')?.getAttribute('data-view'),
+      acento: getComputedStyle(shell).getPropertyValue('--workspace-accent').trim(),
+    } : null;
     return {
       title: document.title, html: clone.outerHTML.replace(/<!--[\s\S]*?-->/g, ''), css,
       headings: labels('h1,h2,h3,h4,legend'), controls: labels('button, label, summary, th, input, select'),
       blocks: [...new Set(blocks)], theme: document.documentElement.getAttribute('data-tema') || document.documentElement.getAttribute('data-theme'),
+      identidad,
     };
   }, modelImage);
 }
@@ -249,6 +259,12 @@ const entries = previous?.entries.filter(entry => !only.some(id =>
   entry.id === id || entry.id.startsWith(id + '/vista-'))) ?? [];
 const issues = [];
 const themes = erp ? ['light', 'dark'] : ['dia', 'noche'];
+const modulosConPestanas = new Set([
+  '/ventas/pos', '/modules/cotizaciones', '/modules/preformas', '/modules/devoluciones',
+  '/modules/stock', '/modules/kardex', '/modules/finanzas', '/modules/rrhh',
+  '/modules/configuracion', '/modules/gestor-web',
+]);
+
 function saveSnapshot(snapshot, view, theme) {
   const { css, ...entry } = snapshot;
   entry.styles = css.map(sheet => {
@@ -258,9 +274,28 @@ function saveSnapshot(snapshot, view, theme) {
   entry.id = view.id || view.path;
   entry.path = view.path;
   entry.tab = view.tab;
+  entry.grupo = view.grupo;
+  entry.internas = view.internas;
   entry.mode = theme;
   entries.push(entry);
   for (const raw of (entry.html + css.join('\n')).match(absoluteAsset) || []) rememberAsset(raw);
+}
+
+async function capturarGrupo(page, group, selector, atributo, guardar) {
+  const botones = group.locator(selector);
+  const items = await botones.evaluateAll((elements, seleccionado) => elements.map(el => ({
+    nombre: el.textContent.trim().replace(/\s+/g, ' '),
+    activo: el.getAttribute(seleccionado) === 'true',
+    inhabilitado: el.disabled,
+  })), atributo);
+  for (const [indice, item] of items.entries()) {
+    if (item.activo || item.inhabilitado) continue;
+    const boton = botones.nth(indice);
+    await boton.click();
+    await boton.and(group.locator(`[${atributo}="true"]`)).waitFor();
+    await guardar(item.nombre, indice + 1);
+  }
+  return items.find(item => item.activo)?.nombre;
 }
 
 try {
@@ -281,18 +316,39 @@ try {
         page.setDefaultTimeout(10000);
         page.setDefaultNavigationTimeout(20000);
         await page.setViewportSize({ width: 1440, height: 900 });
-        const snapshot = await capturarVista(page, view);
+        const snapshot = await capturarVista(page, view).catch(error => {
+          if (error.name !== 'TimeoutError') throw error;
+          return capturarVista(page, view);
+        });
         saveSnapshot(snapshot, view, theme);
-        if (erp && ['/ventas/pos','/modules/finanzas','/modules/rrhh','/modules/configuracion','/modules/gestor-web'].includes(view.path)) {
-          await page.getByRole('tab').first().waitFor({ timeout: 20000 });
-          const tabs = await page.getByRole('tab').allTextContents();
-          for (const [position, label] of tabs.entries()) {
-            const tab = page.getByRole('tab').nth(position);
-            if (await tab.getAttribute('aria-selected') === 'true') continue;
-            await tab.click();
-            await page.waitForTimeout(180);
-            const tabView = { ...view, id: view.path + '/vista-' + (position + 1), tab: label.trim() };
-            saveSnapshot(await readDom(page), tabView, theme);
+        if (!erp) continue;
+        const base = entries.at(-1);
+        if (modulosConPestanas.has(view.path)) {
+          const pestanas = page.locator('main').getByRole('tablist').first();
+          await pestanas.waitFor();
+          base.grupo = 'pestanas';
+          base.tab = await capturarGrupo(page, pestanas, '[role="tab"]', 'aria-selected', async (tab, indice) => {
+            const madre = { ...view, id: `${view.path}/vista-${indice}`, grupo: 'pestanas', tab };
+            saveSnapshot(await readDom(page), madre, theme);
+            const entrada = entries.at(-1);
+            const nested = page.locator('main [data-subviews="marcacion"]');
+            if (await nested.count()) {
+              const activa = await capturarGrupo(page, nested, 'button[aria-pressed]', 'aria-pressed', async (nombre, posicion) => {
+                saveSnapshot(await readDom(page), {
+                  ...madre, id: `${madre.id}/modo-${posicion}`, internas: { marcacion: nombre },
+                }, theme);
+              });
+              entrada.internas = { marcacion: activa };
+            }
+          });
+        } else if (['/modules/notificaciones', '/modules/productos'].includes(view.path)) {
+          const grupo = view.path.endsWith('/productos') ? 'catalogo' : 'bandeja';
+          const controles = page.locator(`main [data-subviews="${grupo}"]`);
+          if (await controles.count()) {
+            base.grupo = grupo;
+            base.tab = await capturarGrupo(page, controles, 'button[aria-pressed]', 'aria-pressed', async (tab, indice) => {
+              saveSnapshot(await readDom(page), { ...view, id: `${view.path}/vista-${indice}`, grupo, tab }, theme);
+            });
           }
         }
       } catch (error) {
@@ -342,6 +398,8 @@ for (let intento = 0; ; intento++) {
 }
 const description = entries.filter(entry => entry.mode === themes[0]).map(entry => [
   entry.id + '  |  ' + entry.title,
+  ...(entry.identidad ? ['Tratamiento visual — ' + [entry.identidad.modulo, entry.identidad.composicion,
+    entry.internas?.marcacion || entry.tab || entry.identidad.vista, entry.identidad.acento].filter(Boolean).join(' · ')] : []),
   'Encabezados y secciones visibles — ' + (entry.headings.join(' · ') || 'Sin encabezado visible.'),
   'Composición y piezas renderizadas — ' + (entry.blocks.join(' · ') || 'Consultar la captura de la ruta.'),
   'Controles, etiquetas y columnas visibles — ' + (entry.controls.join(' · ') || 'Sin controles en el área principal.'),

@@ -1,4 +1,6 @@
 ﻿/* POLICALUM · Sistema visual compartido para el ERP */
+@import "./espacios-erp.css";
+
 :root,
 html[data-theme="light"] {
   color-scheme: light;
@@ -1197,6 +1199,7 @@ table,
 /* Las páginas ocupan el área útil; los contenedores interiores definen la jerarquía. */
 .app-content :where(.module-page) {
   display: grid;
+  grid-auto-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 16px;
   padding: 0;
@@ -1700,7 +1703,7 @@ html[data-theme="dark"] .app-content .pos .emitir:hover:not(:disabled) {
 }
 
 .app-content h1 { font-size: var(--page-title-size) !important; line-height: var(--leading-tight) !important; font-weight: 700; letter-spacing: -0.025em; margin-inline: 0; }
-.app-content .page-header-main { flex: 1 1 20rem; min-width: 0; text-align: left; }
+.app-content .page-header-main { flex: 1 1 20rem; min-width: 0; }
 @media (max-width: 1023px) {
   .app-content .page-header-main { flex: 0 1 auto; }
 }

@@ -1,1 +1,17 @@
 :host { display: block; min-width: 0; }
+
+.balance-finanzas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.balance-finanzas section {
+  display: grid;
+  align-content: start;
+  gap: .7rem;
+  min-width: 0;
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--color-border);
+  border-block-start: 2px solid var(--workspace-accent);
+  border-radius: .55rem;
+  background: var(--workspace-panel);
+}
+.balance-finanzas h2 { margin: 0; font-size: 1rem; }
+.balance-finanzas .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 800px) { .balance-finanzas { grid-template-columns: minmax(0, 1fr); } }

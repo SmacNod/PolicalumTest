@@ -158,10 +158,9 @@ export class DashboardAdminPageComponent implements OnDestroy {
     return new Intl.DateTimeFormat('es-PE', { month: 'short' }).format(fecha).replace('.', '');
   }
 
-  ticks(valores: number[]): string[] {
-    const max = Math.max(...valores, 0);
-    const tope = max > 0 ? max : 0;
-    return [1, 0.5, 0].map((factor) => new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 }).format(tope * factor));
+  ticks(valores: number[]): number[] {
+    const maximo = Math.max(0, ...valores);
+    return [maximo, maximo / 2, 0];
   }
 
   cambiarPeriodo(periodo: DashboardPeriodo): void {

@@ -13,7 +13,7 @@ describe('Roof3dComponent performance', () => {
 
     expect(fixture.componentInstance.webglReady).toBe(false);
     expect(fixture.nativeElement.querySelector('.roof-fallback')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('.roof-status')?.textContent).toContain('estática');
+    expect(fixture.nativeElement.querySelector('.roof-status')?.textContent).toContain('Ilustración de la cubierta');
     fixture.destroy();
   });
 });

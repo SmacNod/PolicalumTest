@@ -1,5 +1,5 @@
 ﻿import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild, inject } from '@angular/core';
 import type * as Three from 'three';
 
 const FINISHES = {
@@ -16,7 +16,9 @@ type RoofFinish = keyof typeof FINISHES;
   imports: [CommonModule],
   template: `
     <div class="roof-stage" [class.has-fallback]="!webglReady">
-      <canvas #canvas class="roof-canvas" aria-label="Cubierta 3D interactiva de policarbonato y aluminio"></canvas>
+      <canvas #canvas class="roof-canvas" [attr.tabindex]="webglReady ? 0 : null"
+        [attr.aria-hidden]="!webglReady ? 'true' : null" (keydown)="rotarConTeclado($event)"
+        aria-label="Cubierta 3D. Usa las flechas para rotar y la tecla Inicio para volver a la vista original."></canvas>
       <div class="roof-fallback" *ngIf="!webglReady" aria-hidden="true">
         <svg viewBox="0 0 460 270" focusable="false">
           <ellipse cx="230" cy="236" rx="168" ry="18" fill="#071524" />
@@ -37,12 +39,14 @@ type RoofFinish = keyof typeof FINISHES;
             stroke-width="2" />
         </svg>
       </div>
-      <p class="roof-status" *ngIf="!webglReady">Vista 3D estática: dispositivo con WebGL limitado.</p>
+      <p class="roof-status" *ngIf="!webglReady">Ilustración de la cubierta</p>
     </div>
   `,
   styles: [`
     :host { display: block; width: 100%; min-width: 0; }
-    .roof-stage { position: relative; width: 100%; height: 310px; min-height: 210px; cursor: grab; touch-action: none; }
+    .roof-stage { position: relative; width: 100%; height: clamp(210px, 34vh, 390px); min-height: 210px; cursor: grab; touch-action: none; }
+    .roof-canvas:focus-visible { outline: 2px solid #9beadf; outline-offset: -3px; }
+    .roof-stage.has-fallback { cursor: default; touch-action: auto; }
     .roof-stage:active { cursor: grabbing; }
     .roof-canvas, .roof-fallback { display: block; width: 100%; height: 100%; }
     .roof-stage.has-fallback .roof-canvas { opacity: 0; }
@@ -83,7 +87,7 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   private targetX = 0.06;
   private targetY = -0.45;
   private explodeCurrent = 0;
-  private elapsed = 0;
+  private readonly cambios = inject(ChangeDetectorRef);
   private disposables: Array<{ dispose: () => void }> = [];
   private destroyed = false;
   private initTimer = 0;
@@ -98,13 +102,14 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (typeof window === 'undefined' || window.innerWidth < 640) return;
+    if (typeof window === 'undefined' || window.innerWidth < 820) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     this.initTimer = window.setTimeout(() => void this.init(), 1500);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['finish']) this.applyFinish();
+    this.solicitarCuadro();
   }
 
   ngOnDestroy(): void {
@@ -135,7 +140,7 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
         canvas,
         antialias: true,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: 'low-power',
       });
     } catch {
       this.webglReady = false;
@@ -177,7 +182,8 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
       }
       this.resize();
       this.webglReady = true;
-      this.animate();
+      this.cambios.markForCheck();
+      this.solicitarCuadro();
     } catch {
       this.webglReady = false;
       cancelAnimationFrame(this.frameId);
@@ -305,36 +311,56 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.solicitarCuadro();
   }
 
-  private animate = (now = performance.now()): void => {
+  private solicitarCuadro(): void {
+    if (this.webglReady && !this.frameId) this.frameId = requestAnimationFrame(this.animate);
+  }
+
+  private animate = (now: number): void => {
+    this.frameId = 0;
     if (!this.renderer || !this.scene || !this.camera || !this.root) return;
-    if (this.lastFrameAt && now - this.lastFrameAt < 33) {
-      this.frameId = requestAnimationFrame(this.animate);
+    if (this.lastFrameAt && now - this.lastFrameAt < 25) {
+      this.solicitarCuadro();
       return;
     }
     this.lastFrameAt = now;
-    const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-    if (!this.dragging && !reduced) {
-      this.elapsed += 0.008;
-      this.targetY += 0.0016;
-    }
-    this.root.rotation.y += (this.targetY - this.root.rotation.y) * 0.08;
-    this.root.rotation.x += (this.targetX - this.root.rotation.x) * 0.08;
-    this.root.position.y = reduced ? 0 : Math.sin(this.elapsed * 1.4) * 0.04;
-    this.explodeCurrent += ((this.exploded ? 1 : 0) - this.explodeCurrent) * 0.09;
+    const destino = this.exploded ? 1 : 0;
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const acercar = (actual: number, objetivo: number) =>
+      reducido || Math.abs(objetivo - actual) < .002 ? objetivo : actual + (objetivo - actual) * .16;
+
+    this.root.rotation.y = acercar(this.root.rotation.y, this.targetY);
+    this.root.rotation.x = acercar(this.root.rotation.x, this.targetX);
+    this.explodeCurrent = acercar(this.explodeCurrent, destino);
     if (this.beams) this.beams.position.y = 0.88 + this.explodeCurrent * 0.25;
     if (this.profiles) this.profiles.position.y = 0.96 + this.explodeCurrent * 0.72;
     if (this.sheets) this.sheets.position.y = 1.03 + this.explodeCurrent * 1.25;
     try {
       this.renderer.render(this.scene, this.camera);
-      if (!reduced || this.dragging || this.explodeCurrent > 0.002) this.frameId = requestAnimationFrame(this.animate);
+      if (this.root.rotation.y !== this.targetY || this.root.rotation.x !== this.targetX || this.explodeCurrent !== destino) {
+        this.solicitarCuadro();
+      }
     } catch {
       this.webglReady = false;
-      cancelAnimationFrame(this.frameId);
-      this.renderer?.dispose();
+      this.renderer.dispose();
+      this.cambios.markForCheck();
     }
   };
+
+  rotarConTeclado(evento: KeyboardEvent): void {
+    switch (evento.key) {
+      case 'ArrowLeft': this.targetY -= .16; break;
+      case 'ArrowRight': this.targetY += .16; break;
+      case 'ArrowUp': this.targetX = Math.max(-.22, this.targetX - .08); break;
+      case 'ArrowDown': this.targetX = Math.min(.42, this.targetX + .08); break;
+      case 'Home': this.targetX = .06; this.targetY = -.45; break;
+      default: return;
+    }
+    evento.preventDefault();
+    this.solicitarCuadro();
+  }
 
   private onPointerDown = (event: PointerEvent): void => {
     this.dragging = true;
@@ -349,18 +375,7 @@ export class Roof3dComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.targetX = Math.max(-0.22, Math.min(0.42, this.targetX + (event.clientY - this.lastY) * 0.006));
     this.lastX = event.clientX;
     this.lastY = event.clientY;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && this.renderer && this.scene && this.camera) {
-      if (this.root) {
-        this.root.rotation.y = this.targetY;
-        this.root.rotation.x = this.targetX;
-      }
-      try {
-        this.renderer.render(this.scene, this.camera);
-      } catch {
-        this.webglReady = false;
-        this.renderer.dispose();
-      }
-    }
+    this.solicitarCuadro();
   };
 
   private onPointerUp = (event: PointerEvent): void => {

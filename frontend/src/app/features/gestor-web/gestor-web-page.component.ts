@@ -6,6 +6,7 @@ import { RouterLink, Routes } from '@angular/router';
 import { RoleGuard } from '../../guards/role.guard';
 import { environment } from '../../../environments/environment';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { TabsComponent } from '../../shared/components/tabs/tabs.component';
 import { ToastService } from '../../shared/services/toast.service';
 import { problemText } from '../../shared/utils/feedback';
 import { coincideBusqueda } from '../../shared/utils/search-text';
@@ -290,18 +291,14 @@ const SEMANA = [
 @Component({
   selector: 'app-gestor-web-page',
   standalone: true,
-  imports: [ReactiveFormsModule, PageHeaderComponent, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, PageHeaderComponent, RouterLink, DatePipe, TabsComponent],
   template: `
     <section class="stack">
       <app-page-header title="Sitio web" subtitle="El nombre, el RUC, el teléfono y la dirección se copian de Parámetros globales. Si los cambias aquí, solo cambia el sitio web.">
         <a class="btn btn-ghost" routerLink="/modules/gestor-web/temporadas">Temporadas</a>
       </app-page-header>
       <form [formGroup]="forma" (ngSubmit)="guardar()">
-        <div class="tabs" role="tablist" aria-label="Secciones del sitio">
-          @for (item of secciones; track item.id) {
-            <button type="button" class="tab" role="tab" [class.active]="seccion === item.id" [attr.aria-selected]="seccion === item.id" (click)="seccion = item.id">{{ item.label }}</button>
-          }
-        </div>
+        <app-tabs label="Secciones del sitio" [tabs]="secciones" [active]="seccion" (activeChange)="seccion = $event"></app-tabs>
         @if (seccion === 'datos') {
             <div class="panel form-grid">
               <p class="nota span-2">Estos campos salen de <a routerLink="/modules/configuracion">Parámetros globales</a>. Guardar el sitio no modifica el ERP. Si allá cambia un dato, aquí te pregunta si quieres usarlo.</p>

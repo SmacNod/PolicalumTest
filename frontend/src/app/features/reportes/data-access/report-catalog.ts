@@ -8,6 +8,14 @@ export const REPORT_AREAS = [
 ] as const;
 
 export type ReportArea = (typeof REPORT_AREAS)[number];
+export const DISENO_REPORTE: Record<ReportArea, string> = {
+  'Área Comercial': 'comercial',
+  'Área Financiera': 'financiera',
+  'Área de Inventario y Logística': 'inventario',
+  'Área de Abastecimiento': 'abastecimiento',
+  'Área de Talento Humano': 'personal',
+  'Área de Control y Auditoría': 'auditoria',
+};
 export type ReportSource =
   | 'ventas'
   | 'productos-mas-vendidos'

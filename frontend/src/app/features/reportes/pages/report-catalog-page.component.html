@@ -1,11 +1,10 @@
 <section class="module-page report-catalog">
   <header class="report-catalog-heading">
     <div>
-      <p class="eyebrow">Centro de Reportes</p>
       <h1>Reportes Gerenciales</h1>
       <p>Consulta, analiza y exporta información comercial, financiera, operativa y administrativa de tu empresa.</p>
     </div>
-    <span class="report-count">{{ totalReports }} reportes</span>
+    <span class="report-count" role="status">{{ filteredReports.length }} de {{ totalReports }} reportes</span>
   </header>
 
   <section class="report-catalog-filters card" aria-label="Filtros de reportes">
@@ -33,7 +32,7 @@
   </section>
 
   <div class="report-grid" *ngIf="filteredReports.length; else emptyReports">
-    <article class="card report-card" *ngFor="let report of filteredReports; let index = index">
+    <article class="card report-card" *ngFor="let report of filteredReports">
       <div class="report-card-top">
         <span class="report-icon"><app-icon [name]="report.icon"></app-icon></span>
         <button
@@ -46,7 +45,6 @@
           <app-icon name="star"></app-icon>
         </button>
       </div>
-      <p class="report-number">REPORTE #{{ index + 1 }}</p>
       <h2>{{ report.name }}</h2>
       <p class="report-description">{{ report.description }}</p>
       <div class="report-card-footer">

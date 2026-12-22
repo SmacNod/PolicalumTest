@@ -2,7 +2,7 @@ import { ConversacionService } from './conversacion.service';
 import { SelectorIaComponent } from './selector-ia.component';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewChecked, Component, ElementRef, HostBinding, Injector, Input, ViewChild, afterNextRender, inject } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, HostBinding, Injector, Input, ViewChild, afterNextRender, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, from, of } from 'rxjs';
 import { catchError, map, switchMap, mergeMap, toArray } from 'rxjs/operators';
@@ -20,9 +20,9 @@ interface Reconocimiento {
 @Component({
   selector: 'app-asistente', standalone: true, imports: [CommonModule, FormsModule, RespuestaIaComponent, SelectorIaComponent],
   template: `
-    <div *ngIf="!pagina && !abierto" class="launcher-dock" [class.launcher-collapsed]="lanzadorOculto">
+    <div *ngIf="!pagina && !abierto()" class="launcher-dock" [class.launcher-collapsed]="lanzadorOculto">
       <ng-container *ngIf="!lanzadorOculto; else restaurarLanzador">
-        <button class="launcher" type="button" (click)="cambiarAbierto(true)" [attr.aria-expanded]="abierto" aria-controls="asistente-panel" aria-label="Abrir Asistente IA">
+        <button class="launcher" type="button" (click)="cambiarAbierto(true)" [attr.aria-expanded]="abierto()" aria-controls="asistente-panel" aria-label="Abrir Asistente IA">
           <img class="launcher-mascota" src="/mascota-policalum.svg" alt="" />
         </button>
         <button class="launcher-dismiss" type="button" (click)="ocultarLanzador()" aria-label="Ocultar el botón flotante de IA"><span aria-hidden="true">×</span></button>
@@ -31,7 +31,7 @@ interface Reconocimiento {
         <button class="launcher-restore" type="button" aria-label="Mostrar el botón de IA; arrástralo hacia la izquierda o activa este botón" title="Arrastra hacia la izquierda o pulsa para mostrar el asistente" (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrarLanzador($event)" (pointerup)="finalizarArrastre()" (pointercancel)="finalizarArrastre()" (lostpointercapture)="finalizarArrastre()" (click)="mostrarLanzador()"><span aria-hidden="true">‹</span></button>
       </ng-template>
     </div>
-    <section *ngIf="sesionVigente && (pagina || abierto)" id="asistente-panel" class="panel" [class.panel-popup]="!pagina" [class.panel-expanded]="ampliado && !pagina" role="dialog" aria-label="Asistente del ERP"
+    <section *ngIf="sesionVigente && (pagina || abierto())" id="asistente-panel" class="panel" [class.panel-popup]="!pagina" [class.panel-expanded]="ampliado && !pagina" role="dialog" aria-label="Asistente del ERP"
       (keydown.escape)="!pagina && cerrarConEscape($event)">
       <header>
         <div class="brand-icon assistant-mascot" aria-hidden="true"><img src="/mascota-policalum.svg" alt="" /></div>
@@ -44,7 +44,7 @@ interface Reconocimiento {
           <button class="close" type="button" (click)="cambiarAbierto(false)" aria-label="Cerrar asistente">×</button>
         </div>
       </header>
-      <div #mensajesViewport class="messages" [scrollTop]="desfasado ? mensajesViewport.scrollTop : mensajesViewport.scrollHeight" (scroll)="actualizarSeguimiento(mensajesViewport)" role="log" aria-label="Historial de conversación" aria-live="polite" aria-relevant="additions">
+      <div #mensajesViewport class="messages" [scrollTop]="!mensajes.length || desfasado ? mensajesViewport.scrollTop : mensajesViewport.scrollHeight" (scroll)="actualizarSeguimiento(mensajesViewport)" role="log" aria-label="Historial de conversación" aria-live="polite" aria-relevant="additions">
         <div *ngIf="!mensajes.length" class="welcome"><img class="welcome-mascot" src="/mascota-policalum.svg" alt="" /><h2>Hola, soy Pali</h2><p>Consulta tu información comercial, productos o documentos y prepara una cotización con datos del ERP.</p><div class="suggestions"><button type="button" (click)="texto = 'Muéstrame las cotizaciones pendientes'">Cotizaciones pendientes <span>↗</span></button><button type="button" (click)="texto = 'Consulta el stock del producto ' ">Consultar stock <span>↗</span></button><button type="button" (click)="texto = 'Ayúdame a preparar una cotización'">Preparar cotización <span>↗</span></button><button type="button" (click)="texto='Biblioteca '">Buscar en documentos internos <span>↗</span></button></div></div>
         <div *ngFor="let item of mensajes" class="message-row" [class.user-row]="item.usuario" [class.assistant-row]="!item.usuario"><span class="avatar"><ng-container *ngIf="item.usuario; else paliAvatar">TÚ</ng-container><ng-template #paliAvatar><img src="/mascota-policalum.svg" alt="" /></ng-template></span><div class="bubble"><strong>{{ item.usuario ? 'Tú' : 'Pali' }}</strong><app-respuesta-ia [texto]="item.texto"></app-respuesta-ia></div></div>
         <div *ngIf="cargando" class="thinking" role="status" aria-label="El asistente está escribiendo">
@@ -101,7 +101,8 @@ export class AsistenteComponent implements AfterViewChecked {
   get cargando() { return this.chat.cargando(); }
   set cargando(v:boolean) { this.chat.cargando.set(v); }
   get mensajes() { return this.conversaciones.actual().chat.mensajes(); }
-  abierto = false; ampliado = false; lanzadorOculto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
+  readonly abierto = signal(false);
+  ampliado = false; lanzadorOculto = false; escuchando = false; leerEnVoz = false; imagen: File | null = null;
   desfasado = false;
   @ViewChild('mensajesViewport') private mensajesViewport?: ElementRef<HTMLElement>;
   private arrastreInicioX: number | null = null;
@@ -122,10 +123,10 @@ export class AsistenteComponent implements AfterViewChecked {
 
   cambiarAbierto(valor: boolean, origen?: HTMLElement): void {
     if (valor) this.controlDeApertura = origen;
-    this.abierto = valor;
+    this.abierto.set(valor);
     if (!valor) this.ampliado = false;
     afterNextRender(() => {
-      if (this.abierto !== valor) return;
+      if (this.abierto() !== valor) return;
       const control = this.host.nativeElement.querySelector<HTMLElement>(valor ? '.panel-popup .close' : '.launcher');
       const retorno = this.controlDeApertura;
       (valor || !retorno?.isConnected ? control : retorno)?.focus();

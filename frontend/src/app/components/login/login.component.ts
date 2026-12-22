@@ -1,6 +1,6 @@
 // src/app/components/login/login.component.ts
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, OnDestroy, ChangeDetectionStrategy, ElementRef, inject, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -13,7 +13,7 @@ import { ThemeService } from '../../shared/services/theme.service';
 import { TemporadaErpService } from '../../shared/services/temporada-erp.service';
 import { Roof3dComponent } from './roof-3d.component';
 import { finalize, takeUntil } from 'rxjs/operators';
-import { Subject, Subscription, map } from 'rxjs';
+import { Subject, Subscription, map, timeout, TimeoutError } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
@@ -38,17 +38,18 @@ export class LoginComponent implements OnInit, OnDestroy {
   passwordTouched = false;
   rememberEmail = false;
   capsLock = false;
-  helpOpen = false;
   copied = false;
+  errorAyuda = '';
   roofMode: 'assembled' | 'exploded' = 'assembled';
   roofFinish: 'alveolar' | 'solido' | 'bronce' = 'alveolar';
   online = typeof navigator === 'undefined' ? true : navigator.onLine;
-  reintentoAutomatico = 0;
-  progresoConexion = 0;
-  puedeReintentar = false;
+  entrando = false;
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panelAcceso');
+  private readonly cambios = inject(ChangeDetectorRef);
+  private readonly ayuda = viewChild<ElementRef<HTMLDialogElement>>('ayuda');
+  private barrido?: Animation;
+  private destruido = false;
   private intentoActual?: Subscription;
-  private timerReintento?: ReturnType<typeof setTimeout>;
-  private timerProgreso?: ReturnType<typeof setInterval>;
   private readonly destroy$ = new Subject<void>();
 
   constructor(
@@ -71,12 +72,15 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destruido = true;
+    this.barrido?.cancel();
     this.detenerIntento();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   onSubmit(): void {
+    if (!this.online || this.isLoading || this.entrando) return;
     this.emailTouched = true;
     this.passwordTouched = true;
     if (this.emailError || this.passwordError) {
@@ -84,86 +88,67 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.isLoading) this.detenerIntento();
     this.intentarAcceso();
   }
 
   private intentarAcceso(): void {
-    if (this.isLoading) return;
-    this.detenerIntento();
     this.isLoading = true;
-    this.puedeReintentar = false;
     this.error = null;
-    this.progresoConexion = 4;
     if (typeof localStorage !== 'undefined') {
       if (this.rememberEmail) localStorage.setItem('policalum_remembered_email', this.email.trim());
       else localStorage.removeItem('policalum_remembered_email');
     }
 
-    this.timerProgreso = setInterval(() => {
-      if (this.progresoConexion < 88) this.progresoConexion += Math.max(1, Math.round((90 - this.progresoConexion) / 8));
-    }, 900);
     this.intentoActual = this.authService.login({ email: this.email.trim(), password: this.password }).pipe(
+      timeout({ first: 12_000 }),
       takeUntil(this.destroy$),
       finalize(() => {
-        clearInterval(this.timerProgreso);
-        this.timerProgreso = undefined;
         this.isLoading = false;
+        if (!this.destruido) this.cambios.markForCheck();
       }),
     ).subscribe({
-      next: (_response: LoginResponse) => {
-        this.progresoConexion = 100;
-        this.isLoading = false;
-        this.detenerProgramacion();
-        void this.router.navigate(['/elegir-sede']);
-      },
-      error: (err: ApiProblem) => {
-        this.isLoading = false;
-        this.error = err?.message || 'Error al iniciar sesión. Verifica tus credenciales.';
-        if (this.esFalloTransitorio(err)) {
-          this.puedeReintentar = true;
-          this.programarReintento();
-        }
+      next: (_response: LoginResponse) => void this.abrirSede(),
+      error: (err: ApiProblem | TimeoutError) => {
+        const status = err instanceof TimeoutError ? 408 : err?.status ?? 0;
+        this.error = status === 0 || status === 408 || status >= 500
+          ? 'No pudimos conectar con el servidor. Tu correo sigue aquí. Pulsa Ingresar para intentarlo otra vez.'
+          : err.message || 'Verifica tu correo y tu contraseña.';
       },
     });
   }
 
-  reintentarAhora(): void {
-    this.detenerProgramacion();
-    this.intentarAcceso();
-  }
-
   cancelarConexion(): void {
     this.detenerIntento();
-    this.error = 'Conexión cancelada. Puedes volver a intentar cuando el servidor esté disponible.';
-    this.puedeReintentar = true;
+    this.error = 'Cancelaste el intento. Puedes volver a ingresar cuando quieras.';
   }
 
-  private programarReintento(): void {
-    this.detenerProgramacion();
-    this.reintentoAutomatico += 1;
-    const demora = Math.min(3000 * this.reintentoAutomatico, 12000);
-    this.error = `El servidor no respondió. Reintentando automáticamente en ${Math.round(demora / 1000)} s.`;
-    this.timerReintento = setTimeout(() => this.intentarAcceso(), demora);
-  }
-
-  private esFalloTransitorio(err: ApiProblem): boolean {
-    const status = err?.status ?? 0;
-    return status === 0 || status === 408 || status >= 500;
-  }
-
-  private detenerProgramacion(): void {
-    clearTimeout(this.timerReintento);
-    this.timerReintento = undefined;
+  private async abrirSede(): Promise<void> {
+    this.entrando = true;
+    this.password = '';
+    const panel = this.panel()?.nativeElement;
+    if (panel?.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.barrido = panel.animate(
+        [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-46%)', opacity: 0 }],
+        { duration: 320, easing: 'cubic-bezier(.36,0,.24,1)', fill: 'forwards' },
+      );
+      await this.barrido.finished.catch(() => undefined);
+    }
+    if (this.destruido) return;
+    try {
+      if (await this.router.navigate(['/elegir-sede'])) return;
+    } catch {
+      // The authenticated destination did not load. Restore the form.
+    }
+    this.barrido?.cancel();
+    this.entrando = false;
+    this.error = 'No se pudo abrir la selección de sede. Intenta ingresar de nuevo.';
+    this.cambios.markForCheck();
   }
 
   private detenerIntento(): void {
     this.intentoActual?.unsubscribe();
     this.intentoActual = undefined;
-    clearInterval(this.timerProgreso);
-    this.timerProgreso = undefined;
     this.isLoading = false;
-    this.detenerProgramacion();
   }
 
   togglePassword(): void {
@@ -196,12 +181,16 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   openHelp(): void {
-    this.helpOpen = true;
+    this.ayuda()?.nativeElement.showModal();
   }
 
   closeHelp(): void {
-    this.helpOpen = false;
+    this.ayuda()?.nativeElement.close();
+  }
+
+  restablecerAyuda(): void {
     this.copied = false;
+    this.errorAyuda = '';
   }
 
   async copyHelpPhone(): Promise<void> {
@@ -209,18 +198,19 @@ export class LoginComponent implements OnInit, OnDestroy {
       await navigator.clipboard.writeText('+51 932 884 516');
       this.copied = true;
     } catch {
-      this.error = 'No se pudo copiar el número. Usa +51 932 884 516.';
+      this.errorAyuda = 'No se pudo copiar el número.';
     }
+    this.cambios.markForCheck();
   }
 
   @HostListener('window:online')
   onOnline(): void {
     this.online = true;
-    if (this.puedeReintentar && this.email.trim() && this.password) this.reintentarAhora();
   }
 
   @HostListener('window:offline')
   onOffline(): void {
     this.online = false;
+    if (this.isLoading) this.detenerIntento();
   }
 }

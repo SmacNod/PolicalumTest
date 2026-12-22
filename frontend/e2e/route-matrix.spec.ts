@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { loginAs, mockBackend } from './helpers/auth';
 
+test.use({ serviceWorkers: 'block' });
+
 const OPERATIONAL_ROUTES = [
   '/inicio',
   '/asistente',
@@ -51,10 +53,18 @@ test.beforeEach(async ({ page }) => {
 test('admin loads every operational and administrative route', async ({ page }, testInfo) => {
   testInfo.setTimeout(240_000);
   await loginAs(page, 'ROLE_ADMIN');
+  const dark = testInfo.project.name.includes('mobile');
+  await page.addInitScript(value => localStorage.setItem('erp-theme', value), dark ? 'dark' : 'light');
 
   for (const route of [...OPERATIONAL_ROUTES, ...ADMIN_ROUTES]) {
     await page.goto(route, { waitUntil: 'domcontentloaded' });
     await expect(page, `La ruta ${route} debe conservarse`).toHaveURL(new RegExp(`${route}$`), { timeout: 15_000 });
+    const shell = page.locator('[data-app-shell]');
+    await expect(shell).toHaveAttribute('data-module', route.split('/').at(-1)!);
+    const accent = await shell.evaluate(el => getComputedStyle(el).getPropertyValue('--workspace-accent').trim());
+    expect(accent, `La ruta ${route} aplica la paleta de su área`).toMatch(/^#[0-9a-f]{6}$/i);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', dark ? 'dark' : 'light');
+    expect(await page.locator('main.app-content').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(page.locator('body'), `La ruta ${route} no debe terminar en 500`).not.toContainText('Error del servidor');
     const capture = await page.screenshot({ fullPage: false });
     await testInfo.attach(`vista-${route.replace(/[^a-z0-9]+/gi, '-')}`, {

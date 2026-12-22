@@ -6,12 +6,16 @@
       <button type="button" class="btn btn-primary" (click)="abrirAjuste()">Ajustar stock</button>
     </div>
   </app-page-header>
-  <app-tabs label="Vistas de stock" [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
-  <div class="stats-grid stock-indicators" *ngIf="dashboard">
+  <app-tabs class="stock-tabs" label="Vistas de stock" [tabs]="tabs" [active]="tab" (activeChange)="cambiarTab($event)"></app-tabs>
+  <div class="stats-grid stock-indicators" *ngIf="dashboard && tab === 'consolidado'">
     <app-stat-card label="Valor de inventario" [value]="(dashboard.valorInventario | pen)" icon="box"></app-stat-card>
     <app-stat-card label="Bajo mínimo" [value]="dashboard.alertasBajoMinimo ?? 0" icon="alert"></app-stat-card>
     <app-stat-card label="Agotados" [value]="dashboard.agotados ?? 0" icon="x"></app-stat-card>
     <app-stat-card label="Movimientos hoy" [value]="dashboard.movimientosHoy ?? 0" icon="layers"></app-stat-card>
+  </div>
+  <div class="stats-grid stock-indicators" *ngIf="dashboard && tab === 'bajo'">
+    <app-stat-card label="Bajo mínimo" [value]="dashboard.alertasBajoMinimo ?? 0" icon="alert"></app-stat-card>
+    <app-stat-card label="Agotados" [value]="dashboard.agotados ?? 0" icon="x"></app-stat-card>
   </div>
   <app-filter-bar>
     @if (tab !== 'ajustes' && tab !== 'transferencias') {

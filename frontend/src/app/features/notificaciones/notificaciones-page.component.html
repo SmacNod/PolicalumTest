@@ -1,18 +1,23 @@
 <section class="module-page">
-  <app-page-header title="Notificaciones" subtitle="Alertas de stock mínimo y crítico. Las pasadas siguen visibles y se borran de forma permanente a los 30 días.">
-    <div class="tabs page-header-context" role="group" aria-label="Filtrar notificaciones">
+  <app-page-header title="Notificaciones" subtitle="Alertas de stock mínimo y crítico. Las pasadas siguen visibles y se borran de forma permanente a los 30 días."></app-page-header>
+  <div class="bandeja-controles">
+    <div class="tabs bandeja-pestanas" role="group" aria-label="Filtrar notificaciones" data-subviews="bandeja" [attr.data-view]="filtro">
       <button type="button" class="tab" [class.active]="filtro === 'hoy'" [attr.aria-pressed]="filtro === 'hoy'" (click)="filtro = 'hoy'">Hoy <span>{{ cantidadHoy }}</span></button>
       <button type="button" class="tab" [class.active]="filtro === 'todas'" [attr.aria-pressed]="filtro === 'todas'" (click)="filtro = 'todas'">Todas</button>
       <button type="button" class="tab" [class.active]="filtro === 'eliminadas'" [attr.aria-pressed]="filtro === 'eliminadas'" (click)="filtro = 'eliminadas'">Eliminadas</button>
       <button type="button" class="tab" [class.active]="filtro === 'pasadas'" [attr.aria-pressed]="filtro === 'pasadas'" (click)="filtro = 'pasadas'">Pasadas</button>
     </div>
-  </app-page-header>
-  <div class="filtros-avisos">
+    <div class="filtros-avisos">
     <button type="button" class="btn btn-danger btn-sm" (click)="archivarVisibles()" [disabled]="!cantidadVisiblesEliminables">Eliminar visibles ({{ cantidadVisiblesEliminables }})</button>
     <button type="button" class="accion" (click)="leerTodas()" [disabled]="!cantidadNoLeidas">Marcar no leídas como leídas</button>
+    </div>
   </div>
-  <p *ngIf="cargando" class="text-muted">Cargando notificaciones…</p>
-  <p *ngIf="!cargando && !visibles.length" class="text-muted">No hay notificaciones en esta vista.</p>
+  <p *ngIf="cargando" role="status" class="text-muted">Cargando notificaciones…</p>
+  <div *ngIf="!cargando && !visibles.length" class="bandeja-vacia" role="status">
+    <app-icon name="bell" aria-hidden="true"></app-icon>
+    <p>No hay notificaciones en esta vista.</p>
+    <button *ngIf="filtro !== 'todas'" type="button" class="btn btn-ghost" (click)="filtro = 'todas'">Ver todas</button>
+  </div>
   <article class="aviso-card" *ngFor="let aviso of visibles" [class.pasada]="aviso.eliminada || aviso.leida">
     <div>
       <p class="tipo">{{ tipo(aviso) }} <span *ngIf="aviso.eliminada">· eliminada</span><span *ngIf="aviso.leida && !aviso.eliminada">· leída</span></p>

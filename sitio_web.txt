@@ -782,6 +782,10 @@ Backend:
 Hero:
 
 - “Cada detalle, a tu medida”.
+- Fotografía con parallax de pantalla completa. En móvil, título y descripción
+  centrados. Las acciones «Cotizar mi proyecto» y «Explorar materiales» comparten
+  el mismo ancho y se apilan en una columna centrada.
+- En la réplica HTML, `/servicios-movil` reproduce la composición de 390 px.
 
 Grid:
 
@@ -1490,6 +1494,11 @@ Encabezados y secciones visibles — Materiales que definen el espacio. · Explo
 Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
 Controles, etiquetas y columnas visibles — Descargar catálogo PDF · Buscar materiales · Buscar · Filtrar materiales 4 · Orden Recientes Precio Nombre · Recientes Precio Nombre · Cuadros · Lista
 
+/servicios-movil  |  Servicios | POLICALUM
+Encabezados y secciones visibles — Cada detalle, a tu medida. · Una visión clara. Soluciones conectadas. · De la idea a la entrega. · Corte a medida · Despacho local
+Composición y piezas renderizadas — section / services-hero / Cada detalle, a tu medida. · section / service-numbers-section / Una visión clara. Soluciones conectadas. · section / section.services-section / De la idea a la entrega. · article / service-premium-card.active / Corte a medida · article / service-premium-card / Despacho local
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
+
 /materiales-filtros  |  Materiales | POLICALUM
 Encabezados y secciones visibles — Materiales que definen el espacio. · Explora los materiales · Policarbonato alveolar 6 mm · Policarbonato sólido · Perfil H de aluminio · Arandela de neopreno
 Composición y piezas renderizadas — section / shop-head.page-intro.catalog-hero / Materiales que definen el espacio. · form / buscar-material · dialog / filtros.catalog-filter-dialog · article / tile.catalogo-tarjeta / Policarbonato alveolar 6 mm · article / tile.catalogo-tarjeta / Policarbonato sólido · article / tile.catalogo-tarjeta / Perfil H de aluminio · article / tile.catalogo-tarjeta / Arandela de neopreno
@@ -1525,5 +1534,5 @@ Encabezados y secciones visibles — Luz, estructura y precisión. · Una soluci
 Composición y piezas renderizadas — section / hero.home-premium-hero / Luz, estructura y precisión. · aside / aviso · aside / hero-live-card · section / capability-marquee · section / section.materials-section.home-materials / Una solución completa, pieza por pieza. · article / product-card.erp-product-card / Policarbonato alveolar 6 mm · article / product-card.erp-product-card / Policarbonato sólido · article / product-card.erp-product-card / Perfil H de aluminio · article / product-card.erp-product-card / Arandela de neopreno · section / section.app-section.home-applications / Una misma materia, muchas formas de habitar. · section / section.project-panorama / Luz que transforma · article / panorama-card / Luz que transforma · article / panorama-card / Conectar con el exterior · article / panorama-card / Diseño con propósito · article / panorama-card / La precisión se nota · section / section.quote-section.home-quote / Tu proyecto empieza con una medida clara. · aside / quote-aside / Tu proyecto empieza con una medida clara.
 Controles, etiquetas y columnas visibles — 01 Estructura de soporte La base que define estabilidad y geometría. · 02 Plancha de policarbonato La superficie que deja pasar la luz y protege. · 03 Perfiles de unión y cierre Las piezas que ordenan el sistema. · 04 Fijaciones y terminación El detalle final para terminar con precisión. · ← · →
 
-Variantes capturadas: 94
+Variantes capturadas: 96
 Rutas o estados sin captura: ninguno en el manifiesto

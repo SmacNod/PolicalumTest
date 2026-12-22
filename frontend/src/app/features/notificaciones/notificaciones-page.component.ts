@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, RouterLink, Routes } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ToastService } from '../../shared/services/toast.service';
 import { problemText } from '../../shared/utils/feedback';
 import { Notificacion, NotificacionesApi } from './notificaciones.api';
@@ -10,7 +11,7 @@ import { Notificacion, NotificacionesApi } from './notificaciones.api';
 @Component({
   selector: 'app-notificaciones-page',
   standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink, PageHeaderComponent],
+  imports: [CommonModule, DatePipe, RouterLink, PageHeaderComponent, IconComponent],
   templateUrl: './notificaciones-page.component.html',
   styleUrls: ['./notificaciones-page.component.css'],
 })

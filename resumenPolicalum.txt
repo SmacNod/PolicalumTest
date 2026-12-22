@@ -1,5 +1,5 @@
 MAPA DE REFERENCIA POLICALUM
-Actualizado: 21/12/2026
+Actualizado: 22/12/2026
 
 OBJETIVO
 Este archivo es el índice rápido para continuar el trabajo. Leerlo primero y abrir
@@ -17,7 +17,8 @@ ERP — ACCESO RÁPIDO
 - Layout: frontend/src/app/layout/ (sidebar, header, accesos rápidos y contenido)
 - Inicio: frontend/src/app/features/dashboard/pages/
 - Módulos: frontend/src/app/features/<módulo>/ (páginas, componentes y data-access)
-- Temas/tokens: revisar styles.css, estilos del layout y estilos propios del módulo.
+- Temas/tokens: frontend/src/styles/policalum-visual-system.css y responsive-foundation.css.
+  La cola de trabajo compartida está en dashboard/pages/cola-trabajo.component.ts.
 - Catálogo de 38 carpetas de módulo y descripción visual: frontend.txt, sección
   “Inventario verificado”.
 - Réplica: prototipos/mvp-erp.html. Contiene pantallas renderizadas con las
@@ -36,15 +37,29 @@ SITIO WEB — ACCESO RÁPIDO
 
 IDENTIDAD VISUAL ACTUAL
 - Marca: azul corporativo, azul profundo, blanco y neutros industriales.
-- Acento cálido: bronce/cobre para estados de selección, líneas, etiquetas y CTA
-  secundarios. Mantener contraste y no recolorear el logotipo.
-- Referencia de composición: 60% superficies/fondos, 30% azul/grafito y 10% acento
-  bronce. La proporción es orientativa y se aplica por composición, no como regla
-  de accesibilidad. Estados semánticos mantienen sus propios colores.
+- Sitio público: bronce y cobre como acento comercial en una composición
+  aproximada 60% superficies, 30% azul/grafito y 10% acento.
+- ERP: pizarra y azul profundo, verde azulado para acciones y estados activos,
+  índigo para visualización de datos. El isotipo oficial conserva sus colores.
+  Los estados semánticos tienen sus propios colores en los dos productos.
 - Soportar los modos claro y oscuro con tokens semánticos y preferencia persistida.
 - Movimiento sutil; respetar prefers-reduced-motion.
 
 CAMBIOS VISUALES RECIENTES
+- ERP: el acceso usa fotografía arquitectónica, cubierta Three.js con ilustración
+  alternativa y barrido al confirmar el ingreso. El servidor se consulta una vez
+  por envío. Si falla, el formulario queda disponible para otro intento manual.
+- ERP: espacios-erp.ts resuelve la identidad de los módulos y subrutas.
+  espacios-erp.css contiene los acentos, fondos y geometrías para control,
+  transacciones, relaciones, inventario, logística, análisis, equipo y gobierno.
+  Reportes y Notificaciones tienen composiciones propias. La barra de conexión
+  se integra bajo el encabezado y la PWA recarga tras una actualización elegida.
+  Capturas y pruebas en evidencias/erp-espacios/.
+- ERP: cola de trabajo compartida por rol, lectura de importes por fecha en
+  Dashboard, navegación compacta con asistente superior, pestañas de Stock en
+  dos columnas y mejor alineación al rotar. Evidencias en evidencias/erp-interfaz/.
+- Web: las acciones de la portada de Servicios tienen ancho uniforme y quedan
+  centradas en móvil; el diseño a pantalla completa continúa en ambas orientaciones.
 - Temporadas: ERP > Ajustes web > Temporadas. El backend resuelve el calendario
   en hora de Lima, guarda revisiones en PostgreSQL y avisa vía SSE del CMS.
   Sitio y PWA consumen /api/v1/public/temporadas. ERP obtiene su variante con
@@ -53,10 +68,8 @@ CAMBIOS VISUALES RECIENTES
   Previa visual disponible con ?vista-temporada=navidad en Inicio del sitio
   y /login del ERP. En sitio_web, angular.json carga vitest-base.config.ts
   para ejecutar la suite unitaria con un solo trabajador.
-- Fases 5 a 7: el ERP usa bronce para la ruta activa, los encabezados de
-  módulo, pestañas y pasos de formularios. POS usa las superficies de tema,
-  y el asistente queda por encima del acceso fijo al carrito en móvil.
-  Stock conserva sus pestañas y métricas dentro del ancho móvil.
+- Fases 5 a 7: base de navegación, POS adaptable y módulos compartidos. Estos
+  estilos evolucionaron a la identidad operativa actual del ERP.
   Comparación e informe en evidencias/fases-5-7/.
 - Fase 4: despiece 3D por etapas en Cómo se construye y guía acumulativa
   sin WebGL para móvil. Capturas en evidencias/fase-4/.

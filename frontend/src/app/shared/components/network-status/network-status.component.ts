@@ -9,28 +9,22 @@ import { IconComponent } from '../icon/icon.component';
   template: `
     <div *ngIf="!online" class="network-status" role="status" aria-live="polite">
       <app-icon name="alert" aria-hidden="true"></app-icon>
-      <span><strong>Sin conexión.</strong> Las operaciones requieren internet; no se confirmarán cambios offline.</span>
+      <span><strong>Sin conexión.</strong> Conéctate antes de guardar o volver a enviar una operación.</span>
     </div>
   `,
   styles: [`
     .network-status {
-      position: fixed;
-      z-index: var(--z-toast);
-      top: max(8px, env(safe-area-inset-top));
-      left: 50%;
       display: flex;
-      width: min(42rem, calc(100vw - 24px));
       min-height: 44px;
       align-items: center;
       gap: 10px;
-      padding: 10px 14px;
-      color: #fff;
-      background: #7a5312;
-      border: 1px solid rgb(255 255 255 / 22%);
-      border-radius: 10px;
-      box-shadow: 0 10px 30px rgb(10 18 28 / 28%);
-      transform: translateX(-50%);
+      padding: .55rem clamp(.8rem, 2vw, 1.5rem);
+      color: var(--color-text);
+      background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface-solid));
+      border-block-end: 1px solid var(--color-warning);
+      font-size: .875rem;
     }
+    :host { display: block; flex: none; }
     app-icon, svg { flex: 0 0 20px; width: 20px; height: 20px; }
   `],
 })

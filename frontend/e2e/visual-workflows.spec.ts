@@ -1,6 +1,61 @@
 import { expect, test } from '@playwright/test';
 import { loginAs, mockBackend } from './helpers/auth';
 
+test.use({ serviceWorkers: 'block' });
+
+test('el acceso puede desplazarse en un móvil de poca altura', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await mockBackend(page);
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+  const ingreso = page.getByRole('button', { name: 'Ingresar al sistema' });
+  await expect(ingreso).not.toBeInViewport();
+  await page.mouse.move(160, 300);
+  await page.mouse.wheel(0, 360);
+  await expect(ingreso).toBeInViewport();
+});
+
+test('el acceso conserva el formulario ante una caída y espera un nuevo envío', async ({ page }) => {
+  await mockBackend(page);
+  let intentos = 0;
+  await page.route('**/api/v1/auth/login', async route => {
+    intentos++;
+    if (intentos === 1) {
+      await route.fulfill({ status: 503, json: { message: 'No disponible' } });
+      return;
+    }
+    await route.fulfill({ json: {
+      token: 'e2e-only-token',
+      usuarioId: 'e2e-admin',
+      nombre: 'Admin E2E',
+      email: 'admin@example.test',
+      rol: 'ROLE_ADMIN',
+    } });
+  });
+  await page.goto('/login');
+  const ayuda = page.getByRole('button', { name: '¿Problemas para ingresar?' });
+  await ayuda.click();
+  await expect(page.getByRole('dialog', { name: 'Ayuda para ingresar' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(ayuda).toBeFocused();
+  const correo = page.getByLabel('Correo electrónico');
+  await correo.fill('admin@example.test');
+  await page.locator('#password').fill('clave-prueba');
+  const ingresar = page.getByRole('button', { name: 'Ingresar al sistema' });
+  await ingresar.click();
+  await expect(page.getByRole('alert')).toContainText('No pudimos conectar');
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+  });
+  await expect(correo).toHaveValue('admin@example.test');
+  expect(intentos).toBe(1);
+  await ingresar.click();
+  await expect(page).toHaveURL(/\/elegir-sede$/);
+  expect(intentos).toBe(2);
+});
+
 test('Dashboard permite consultar importes del gráfico desde una pantalla de 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await mockBackend(page);
@@ -28,6 +83,11 @@ test('Dashboard permite consultar importes del gráfico desde una pantalla de 32
   await expect(amount).toContainText('125');
   const assistant = page.getByRole('button', { name: 'Abrir asistente del ERP' });
   await expect(assistant).toBeInViewport({ ratio: 1 });
+  const chartFits = await page.locator('.chart-frame').evaluate(frame => {
+    const chart = frame.querySelector('svg')!.getBoundingClientRect();
+    return chart.bottom <= frame.getBoundingClientRect().bottom + 1;
+  });
+  expect(chartFits).toBe(true);
 });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -41,6 +101,12 @@ for (const theme of ['light', 'dark'] as const) {
     await page.goto('/modules/stock');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const tabs = page.getByRole('tablist', { name: 'Vistas de stock' });
+    if (page.viewportSize()!.width <= 575) {
+      const transfers = tabs.getByRole('tab', { name: 'Transferencias' });
+      const listBox = (await tabs.boundingBox())!;
+      const tabBox = (await transfers.boundingBox())!;
+      expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(listBox.x + listBox.width + 1);
+    }
     const consolidated = tabs.getByRole('tab', { name: 'Consolidado' });
     await consolidated.focus();
     await page.keyboard.press('ArrowRight');
@@ -84,6 +150,7 @@ for (const theme of ['light', 'dark'] as const) {
       const dialog = page.getByRole('dialog', { name: 'Asistente del ERP' });
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'Cerrar asistente' })).toBeFocused();
+      await expect(dialog.getByRole('heading', { name: 'Hola, soy Pali' })).toBeInViewport();
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
       await expect(assistant).toBeFocused();

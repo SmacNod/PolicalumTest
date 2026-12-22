@@ -1,7 +1,7 @@
 <div class="asistencia-admin">
 
-  <nav class="modos" aria-label="Modos de marcación">
-    <button *ngFor="let m of modos" type="button" class="modo" [class.activo]="modo === m.id" (click)="cambiarModo(m.id)">
+  <nav class="modos" aria-label="Modos de marcación" data-subviews="marcacion" [attr.data-view]="modo">
+    <button *ngFor="let m of modos" type="button" class="modo" [class.activo]="modo === m.id" [attr.aria-pressed]="modo === m.id" (click)="cambiarModo(m.id)">
       <app-icon [name]="m.icono"></app-icon> {{ m.label }}
     </button>
   </nav>

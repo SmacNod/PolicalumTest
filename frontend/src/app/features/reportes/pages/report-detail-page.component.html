@@ -1,4 +1,4 @@
-<section class="module-page report-detail">
+<section class="module-page report-detail" [attr.data-report-area]="report ? disenos[report.area] : null">
   <nav class="report-breadcrumbs" aria-label="Ruta de navegación">
     <a [routerLink]="['/modules/reportes']">Reportes Gerenciales</a>
     <span aria-hidden="true">/</span>
@@ -19,10 +19,9 @@
     </app-page-header>
 
     <section class="bi-status-bar" aria-label="Estado del reporte">
-      <span class="bi-live-dot" aria-hidden="true"></span>
-      <strong>Datos reales del ERP</strong>
-      <span>{{ filtros.controls.desde.value }} — {{ filtros.controls.hasta.value }}</span>
-      <span class="bi-area">{{ item.area.replace('Área de ', '').replace('Área ', '') }}</span>
+      <span class="bi-area"><app-icon [name]="item.icon" aria-hidden="true"></app-icon>{{ item.area }}</span>
+      <span class="bi-dates">{{ filtros.controls.desde.value }} — {{ filtros.controls.hasta.value }}</span>
+      <strong>{{ error ? 'Consulta sin respuesta' : loading ? 'Consultando' : item.source ? 'Datos del ERP' : 'Vista sin conexión de datos' }}</strong>
     </section>
 
     <app-filter-bar>

@@ -533,6 +533,10 @@ button:focus-visible,summary:focus-visible,.file-picker:focus-within,input:focus
 }
 
 @media (max-width: 767px) {
+  .panel.panel-popup .resize-hint {
+    display: none;
+  }
+
   :host(.pagina) .panel {
     height: calc(100dvh - 186px);
     min-height: 470px;

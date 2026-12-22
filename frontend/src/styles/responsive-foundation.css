@@ -21,8 +21,11 @@ app-root {
 
 body {
   min-height: 100dvh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
+
+body:has(.app-shell) { overflow: hidden; }
 
 .app-shell {
   position: relative;
@@ -313,10 +316,6 @@ body {
 }
 
 @media (max-width: 1024px) {
-  body {
-    overflow: hidden;
-  }
-
   .app-shell,
   .app-shell.sidebar-collapsed,
   .app-shell.sidebar-open {

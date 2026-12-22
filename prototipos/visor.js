@@ -99,10 +99,14 @@ frame.addEventListener('load', () => {
       }
       return;
     }
-    if (clicked.getAttribute('role') === 'tab') {
-      const view = entries.find(entry => entry.path === current.path && entry.tab === clicked.textContent.trim());
+    const grupo = clicked.closest('[data-subviews]')?.getAttribute('data-subviews');
+    if (grupo || clicked.getAttribute('role') === 'tab') {
+      const nombre = clicked.textContent.trim().replace(/\s+/g, ' ');
+      const view = entries.find(entry => entry.path === current.path
+        && (grupo === 'marcacion' ? entry.internas?.[grupo] === nombre
+          : entry.grupo === (grupo ?? 'pestanas') && entry.tab === nombre && !entry.id.includes('/modo-')));
       if (view) go(view.id);
-      else if (current.tab && clicked.getAttribute('aria-selected') !== 'true') go(current.path);
+      else if (!grupo && current.tab && clicked.getAttribute('aria-selected') !== 'true') go(current.path);
       return;
     }
     if (clicked.matches('.theme-toggle, .mobile-theme-toggle, [aria-label*="tema" i]')) {

@@ -1,4 +1,4 @@
-﻿
+
 /* ============================================================
    POLICALUM ERP — NOTIFICACIONES
    Diseño profesional | Responsive | Tema claro y oscuro
@@ -23,20 +23,40 @@
 /* 2. FILTROS Y BARRA DE ACCIONES
 ============================================================ */
 
-.filtros-avisos {
+.bandeja-controles {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 9px;
-  width: 100%;
-  min-width: 0;
-  padding: 14px 16px;
-
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  gap: .5rem 1rem;
+  padding: .65rem;
+  background: var(--color-surface-solid);
+  border-block: 1px solid var(--color-border);
 }
 
+.bandeja-pestanas { flex-wrap: wrap; }
+
+.bandeja-pestanas button { min-height: 44px; }
+
+.filtros-avisos { display: flex; flex-wrap: wrap; gap: .45rem; }
+
+.bandeja-vacia {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+  padding: 1.4rem;
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.bandeja-vacia app-icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--workspace-accent);
+}
+
+.bandeja-vacia p { margin: 0; }
 
 /* Botones de filtros */
 
@@ -46,7 +66,7 @@
   justify-content: center;
   gap: 7px;
 
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
 
   background: var(--color-bg-subtle);
@@ -361,7 +381,7 @@
   .filtros-avisos > button {
     width: 100%;
     min-width: 0;
-    min-height: 40px;
+    min-height: 44px;
     padding-inline: 7px;
     font-size: var(--text-xs);
   }

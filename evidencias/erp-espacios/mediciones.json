@@ -1,0 +1,182 @@
+[
+  {
+    "ruta": "/inicio",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "control",
+    "modulo": "inicio",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/notificaciones",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "control",
+    "modulo": "notificaciones",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/cotizaciones",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "transaccion",
+    "modulo": "cotizaciones",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/portafolio-web",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "relacion",
+    "modulo": "portafolio-web",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/stock",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "inventario",
+    "modulo": "stock",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/compras",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "logistica",
+    "modulo": "compras",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/reportes",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "analisis",
+    "modulo": "reportes",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/rrhh",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "equipo",
+    "modulo": "rrhh",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/auditoria",
+    "ancho": 1440,
+    "tema": "light",
+    "area": "gobierno",
+    "modulo": "auditoria",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/inicio",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "control",
+    "modulo": "inicio",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/notificaciones",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "control",
+    "modulo": "notificaciones",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/cotizaciones",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "transaccion",
+    "modulo": "cotizaciones",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/portafolio-web",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "relacion",
+    "modulo": "portafolio-web",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/stock",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "inventario",
+    "modulo": "stock",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/compras",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "logistica",
+    "modulo": "compras",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/reportes",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "analisis",
+    "modulo": "reportes",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/rrhh",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "equipo",
+    "modulo": "rrhh",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  },
+  {
+    "ruta": "/modules/auditoria",
+    "ancho": 390,
+    "tema": "dark",
+    "area": "gobierno",
+    "modulo": "auditoria",
+    "desborde": 0,
+    "total": 0,
+    "contraste": []
+  }
+]

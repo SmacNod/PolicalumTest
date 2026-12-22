@@ -156,19 +156,35 @@ El shell reúne:
 3. SISTEMA VISUAL: TOKENS Y ESTILO
 ==================================
 
-Fases 5 a 7
-- Los módulos que usan app-page-header comparten encabezado cálido. La
-  navegación lateral marca la ruta activa con bronce sobre azul profundo.
-- Las pestañas compartidas permiten flechas, Inicio y Fin. El foco y la
-  selección avanzan juntos. El paso activo de formularios usa bronce.
-- POS muestra el encabezado y la secuencia de trabajo. Catálogo, carrito y
-  total toman sus superficies del tema. El estado sin turno sigue marcado.
-  En móvil, el texto de cada etapa queda bajo su número y el asistente
-  flota por encima del acceso fijo al carrito.
-- Stock separa la navegación por vistas de las acciones y conserva dos
-  columnas para métricas en el ancho móvil validado.
-- Evidencias en evidencias/fases-5-7/ para Dashboard, POS, Stock,
-  Cotizaciones y Compras.
+Identidad operativa y vista adaptable
+- layout/espacios-erp.ts identifica los módulos desde la ruta real y reutiliza
+  iconos de layout/navigation.ts. El layout expone data-workspace y data-module
+  y el componente de migas muestra el icono, la jerarquía y la vista actual.
+- styles/espacios-erp.css aplica ocho tratamientos con acentos y patrones
+  propios en claro y oscuro. Los reportes individuales y Temporadas heredan la
+  familia del módulo. Dashboard, POS y las pantallas con composición propia
+  siguen usando sus estructuras adaptadas a cada tarea.
+- Centro de Reportes: rejilla fluida, contador de resultados filtrados, accesos
+  compactos y favoritos con contraste. Notificaciones: bandeja con filtros y
+  acciones en una franja, estados leídos y vacíos con retorno a la vista general.
+- Login: foto arquitectónica local, modelo Three.js activado en escritorio con
+  giro por puntero o flechas e ilustración inicial o alternativa. Formulario
+  accesible con ayuda modal, cancelación y un único intento de acceso por envío.
+  Barrido hacia la izquierda tras confirmar el acceso, antes del selector de sede.
+- Sin conexión: aviso bajo el encabezado. La PWA permite actualizar a petición
+  del usuario cuando hay conexión. Evidencias en evidencias/erp-espacios/.
+- Azul profundo y pizarra en las superficies, verde azulado para interacción e
+  índigo para datos. Las variables --erp-signal y --erp-data tienen valores propios
+  en claro y oscuro. El bronce permanece disponible para la experiencia estacional.
+- El encabezado compartido usa una superficie neutra con línea inferior verde
+  azulada. El módulo activo, pestañas y pasos de formularios usan el mismo acento.
+  El menú lateral recupera el isotipo oficial si no hay un logotipo configurado.
+- En móvil, el área de trabajo respeta márgenes simétricos y el encabezado separa
+  el buscador de las acciones. El asistente abre desde la barra superior y deja
+  libre el acceso fijo del carrito de POS. Escape cierra el panel y devuelve el foco.
+- Stock presenta las cuatro vistas en dos columnas en móviles compactos, con
+  navegación por flechas, Inicio y Fin. Sus cuatro métricas se conservan en dos columnas.
+- Comparaciones, dispositivos y resultados en evidencias/erp-interfaz/informe.md.
 
 Temporadas
 - Entrada en Ajustes web > Temporadas, /modules/gestor-web/temporadas.
@@ -2025,7 +2041,13 @@ Rutas y arquitectura verificadas contra el código actual:
 Dashboard, archivos observados:
 - dashboard-page.component.ts: entrada/ruteo del dashboard.
 - dashboard-admin-page.component.{ts,html,css}: vista de administración.
+  Selector de fechas, cuatro indicadores, cola de trabajo, ventas consultables
+  por fecha en líneas o barras y lista de productos más vendidos.
 - multifuncional-dashboard.component.{ts,html,css}: vista operativa.
+  Mi jornada, estado del turno, tareas pendientes, asistencia, ventas del día,
+  caja, desempeño mensual, información y accesos rápidos.
+- cola-trabajo.component.ts: filas enlazadas con icono, descripción, contador y
+  estado, compartidas por ambos dashboards.
 - dashboard-date-range.ts: rango de fechas.
 - dashboard/pages/data-access/mi-dia.api.ts: consulta de datos del resumen diario.
 - El contenido, métricas y disponibilidad dependen del rol y API. No documentar
@@ -2048,19 +2070,19 @@ Inventario generado a partir del DOM visible en el entorno local de prueba.
 Prototipo HTML con los estilos y recursos de las propias vistas.
 
 /inicio  |  Dashboard · POLICALUM ERP
-Encabezados y secciones visibles — Dashboard · Ventas por periodo · Productos más vendidos
-Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / pending-strip · section / dashboard-main-grid / Ventas por periodo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
-Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizar · Línea · Barras
+Encabezados y secciones visibles — Dashboard · Cola de trabajo · Ventas por periodo · Productos más vendidos
+Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / dashboard-main-grid / Cola de trabajo · article / dashboard-panel.pending-strip / Cola de trabajo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
+Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizando · Línea · Barras
 
 /modules/notificaciones  |  Notificaciones · POLICALUM ERP
 Encabezados y secciones visibles — Notificaciones
 Composición y piezas renderizadas — section / module-page / Notificaciones
-Controles, etiquetas y columnas visibles — Hoy 0 · Todas · Eliminadas · Pasadas · Eliminar visibles (0) · Marcar no leídas como leídas
+Controles, etiquetas y columnas visibles — Hoy 0 · Todas · Eliminadas · Pasadas · Eliminar visibles (0) · Marcar no leídas como leídas · Ver todas
 
 /modules/ventas  |  Ventas · POLICALUM ERP
 Encabezados y secciones visibles — Historial de ventas
 Composición y piezas renderizadas — section / module-page / Historial de ventas · section / table-wrap · table / table
-Controles, etiquetas y columnas visibles — Exportar · Registrar venta · Sede · Todas · Cliente · Todos · Estado · Todos Completada Anulada · Canal · Todos Local Online · Desde · Hasta · Filtrar · Limpiar · COMPROBANTE ↕ · CLIENTE · TIPO · CANAL · ESTADO · FECHA ↓ · TOTAL · ACCIONES
+Controles, etiquetas y columnas visibles — Exportar · Registrar venta · Sede · Todas · Cliente · Todos · Estado · Todos Completada Anulada · Canal · Todos Local Online · Desde · Hasta · Filtrar · Limpiar · COMPROBANTE · CLIENTE · TIPO · CANAL · ESTADO · FECHA · TOTAL · ACCIONES
 
 /modules/preformas  |  Borradores POS · POLICALUM ERP
 Encabezados y secciones visibles — Borrador POS · No hay borradores POS
@@ -2090,7 +2112,7 @@ Controles, etiquetas y columnas visibles — Sede * · Seleccionar · Monto inic
 /modules/clientes  |  Clientes · POLICALUM ERP
 Encabezados y secciones visibles — Clientes
 Composición y piezas renderizadas — section / module-page / Clientes · section / table-wrap · table / table
-Controles, etiquetas y columnas visibles — Exportar · Nuevo cliente · Buscar · Nombre o documento · Tipo de documento · Todos DNI RUC CE Pasaporte · Filtrar · Limpiar · NOMBRE ↑ · TIPO · DOCUMENTO · CELULAR · CORREO · ACTIVO · REGISTRO ↕ · ACCIONES
+Controles, etiquetas y columnas visibles — Exportar · Nuevo cliente · Buscar · Nombre o documento · Tipo de documento · Todos DNI RUC CE Pasaporte · Filtrar · Limpiar · NOMBRE · TIPO · DOCUMENTO · CELULAR · CORREO · ACTIVO · REGISTRO · ACCIONES
 
 /modules/mensajes-web  |  Mensajes web · POLICALUM ERP
 Encabezados y secciones visibles — Mensajes
@@ -2344,8 +2366,8 @@ Controles, etiquetas y columnas visibles — Nuevo chat · Biblioteca interna ·
 
 /asistencias  |  POLICALUM ERP
 Encabezados y secciones visibles — Asistencia y turnos · Resumen del día · QR de asistencia · POLICALUM · Registro de asistencias
-Composición y piezas renderizadas — table
-Controles, etiquetas y columnas visibles — Actualizar · Manual · Registrar manual · EMPLEADO · Todos los empleados · DESDE · HASTA · TIPO · Todos ENTRADA SALIDA INICIO_RECESO FIN_RECESO · ESTADO · Todos PRESENTE TARDANZA AUSENTE · Limpiar · Filtrar · FECHA/HORA · DISPOSITIVO
+Composición y piezas renderizadas — Consultar la captura de la ruta.
+Controles, etiquetas y columnas visibles — Registrar manual · EMPLEADO · Todos los empleados · DESDE · HASTA · TIPO · Todos ENTRADA SALIDA INICIO_RECESO FIN_RECESO · ESTADO · Todos PRESENTE TARDANZA AUSENTE · Limpiar · Filtrar
 
 /cuenta/perfil  |  Editar perfil · POLICALUM ERP
 Encabezados y secciones visibles — Editar perfil · Datos de la cuenta · Datos laborales · Cambiar contraseña
@@ -2403,9 +2425,9 @@ Composición y piezas renderizadas — section / module-page.report-detail / Rep
 Controles, etiquetas y columnas visibles — Exportar · Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · PRODUCTO ↕ · CÓDIGO ↕ · UNIDADES ↕ · INGRESO NETO ↕ · MARGEN ↕
 
 /modules/reportes/cotizaciones  |  Detalle del reporte · POLICALUM ERP
-Encabezados y secciones visibles — Reporte de Cotizaciones · Registros del reporte
-Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Cotizaciones · section / bi-status-bar · article / card.stat-card · section / bi-data-panel / Registros del reporte · section / table-wrap.is-matrix · table / table
-Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · COTIZACIÓN ↕ · CLIENTE ↕ · FECHA ↕ · ESTADO ↕ · TOTAL ↕
+Encabezados y secciones visibles — Reporte de Cotizaciones
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Cotizaciones · section / bi-status-bar
+Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar
 
 /modules/reportes/devoluciones  |  Detalle del reporte · POLICALUM ERP
 Encabezados y secciones visibles — Reporte de Devoluciones · Registros del reporte
@@ -2523,8 +2545,8 @@ Composición y piezas renderizadas — section / module-page.report-detail / Rep
 Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar · Buscar en resultados cargados · Nombre, código o dato · FECHA ↕ · USUARIO ↕ · MÓDULO ↕ · ACCIÓN ↕ · DETALLE ↕
 
 /inicio-operativo  |  Dashboard · POLICALUM ERP
-Encabezados y secciones visibles — Buenos días, Operador E2E 👋 · Mis asistencias de hoy · Mis ventas de hoy · Mi turno de caja · Mi desempeño del mes · Tareas pendientes · Mi información · Accesos rápidos
-Composición y piezas renderizadas — section / mi-dia / Buenos días, Operador E2E 👋 · article / tarjeta.tarjeta-asistencias / Mis asistencias de hoy · article / tarjeta.tarjeta-ventas / Mis ventas de hoy · article / tarjeta.tarjeta-turno / Mi turno de caja · article / tarjeta.tarjeta-desempeno / Mi desempeño del mes · article / tarjeta.tarjeta-tareas / Tareas pendientes · article / tarjeta.tarjeta-info / Mi información · article / tarjeta.tarjeta-atajos / Accesos rápidos
+Encabezados y secciones visibles — Mi jornada · Tareas pendientes · Mis asistencias de hoy · Mis ventas de hoy · Mi turno de caja · Mi desempeño del mes · Mi información · Accesos rápidos
+Composición y piezas renderizadas — section / mi-dia / Mi jornada · article / tarjeta.tarjeta-tareas / Tareas pendientes · article / tarjeta.tarjeta-asistencias / Mis asistencias de hoy · article / tarjeta.tarjeta-ventas / Mis ventas de hoy · article / tarjeta.tarjeta-turno / Mi turno de caja · article / tarjeta.tarjeta-desempeno / Mi desempeño del mes · article / tarjeta.tarjeta-info / Mi información · article / tarjeta.tarjeta-atajos / Accesos rápidos
 Controles, etiquetas y columnas visibles — Sin controles en el área principal.
 
 Variantes capturadas: 192

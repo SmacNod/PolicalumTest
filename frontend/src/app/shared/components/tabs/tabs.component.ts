@@ -1,13 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { espacioErp } from '../../../layout/espacios-erp';
+import { VISTAS_ERP } from '../../../layout/vistas-erp';
 import { TabItem } from '../../models/ui.models';
+import { IconComponent } from '../icon/icon.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-tabs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, IconComponent],
   styles: ':host { display: block; min-width: 0; max-width: 100%; }',
+  host: { '[attr.data-view]': 'vista ? active : null', '[attr.data-view-kind]': 'vista?.[0] ?? null' },
   template: `
     <div class="tabs" role="tablist" [attr.aria-label]="label" (keydown)="navegar($event)">
       <button
@@ -22,13 +27,24 @@ import { TabItem } from '../../models/ui.models';
         {{ tab.label }}
       </button>
     </div>
+    @if (vista; as orientacion) {
+      <div class="erp-tab-context" aria-live="polite">
+        <app-icon [name]="orientacion[1]" aria-hidden="true"></app-icon>
+        <p>{{ orientacion[2] }}</p>
+      </div>
+    }
   `,
 })
 export class TabsComponent {
+  private readonly router = inject(Router, { optional: true });
   @Input() tabs: TabItem[] = [];
   @Input() active = '';
   @Input() label = 'Vistas del módulo';
   @Output() activeChange = new EventEmitter<string>();
+
+  get vista() {
+    return VISTAS_ERP[espacioErp(this.router?.url ?? '/').modulo]?.[this.active];
+  }
 
   get foco(): string | undefined {
     return this.tabs.some(tab => tab.id === this.active) ? this.active : this.tabs[0]?.id;

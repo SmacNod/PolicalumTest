@@ -61,7 +61,7 @@
         <div class="card-header">
           <h2>Catálogo de productos</h2>
           <div class="catalogo-acciones-vista">
-            <div class="catalogo-vista-selector" role="group" aria-label="Cambiar vista del catálogo">
+            <div class="catalogo-vista-selector" role="group" aria-label="Cambiar vista del catálogo" data-subviews="catalogo" [attr.data-view]="catalogView.view">
               <button type="button" class="catalogo-vista-btn" [class.active]="catalogView.view === 'tarjetas'" [attr.aria-pressed]="catalogView.view === 'tarjetas'" title="Vista de tarjetas" aria-label="Vista de tarjetas" (click)="catalogView.select('tarjetas')"><app-icon name="grid"></app-icon><span>Tarjetas</span></button>
               <button type="button" class="catalogo-vista-btn" [class.active]="catalogView.view === 'tabla'" [attr.aria-pressed]="catalogView.view === 'tabla'" title="Vista de tabla" aria-label="Vista de tabla" (click)="catalogView.select('tabla')"><app-icon name="report"></app-icon><span>Tabla</span></button>
             </div>

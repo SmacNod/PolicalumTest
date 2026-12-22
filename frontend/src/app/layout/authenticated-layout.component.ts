@@ -1,7 +1,10 @@
 import { ConversacionService } from '../shared/components/asistente/conversacion.service';
 import { Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
+import { espacioErp } from './espacios-erp';
 import { BreadcrumbsComponent } from '../shared/components/breadcrumbs/breadcrumbs.component';
 import { AvatarService } from '../shared/services/avatar.service';
 import { CajaGateService } from '../shared/services/caja-gate.service';
@@ -19,15 +22,18 @@ import { TemporadaErpService } from '../shared/services/temporada-erp.service';
   standalone: true,
   imports: [CommonModule, HeaderComponent, SidebarComponent, RouterOutlet, BreadcrumbsComponent, AsistenteComponent, NetworkStatusComponent],
   template: `
-    <div class="app-shell" data-app-shell [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()">
+    <div class="app-shell" data-app-shell [attr.data-workspace]="espacio().area" [attr.data-module]="espacio().modulo"
+      [attr.data-subview]="espacio().subvista" [attr.data-composition]="espacio().composicion"
+      [style.--module-day]="espacio().claro" [style.--module-night]="espacio().oscuro"
+      [class.sidebar-collapsed]="layout.collapsed()" [class.sidebar-open]="layout.mobileOpen()">
       <app-sidebar></app-sidebar>
-      <app-network-status></app-network-status>
       <div class="app-main">
         <app-header [asistenteEnPagina]="enPaginaAsistente()" (abrirAsistente)="abrirAsistente($event)"
           [class.temporada-activa]="temporadas.tema()" [style.--season-accent]="temporadas.acento()"
           [style.--season-weight]="temporadas.intensidad()"></app-header>
+        <app-network-status></app-network-status>
         <main class="app-content" tabindex="-1">
-          <app-breadcrumbs></app-breadcrumbs>
+          <app-breadcrumbs [icono]="espacio().icono" [etiqueta]="espacio().etiqueta"></app-breadcrumbs>
           <router-outlet></router-outlet>
         </main>
       </div>
@@ -39,6 +45,11 @@ import { TemporadaErpService } from '../shared/services/temporada-erp.service';
   styleUrls: ['./authenticated-layout.component.css'],
 })
 export class AuthenticatedLayoutComponent implements OnInit {
+  private readonly ruta = inject(Router);
+  readonly espacio = toSignal(this.ruta.events.pipe(
+    filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
+    map(evento => espacioErp(evento.urlAfterRedirects)),
+  ), { initialValue: espacioErp(this.ruta.url) });
   private readonly asistente = viewChild(AsistenteComponent);
   readonly conversacion = inject(ConversacionService);
   readonly temporadas = inject(TemporadaErpService);

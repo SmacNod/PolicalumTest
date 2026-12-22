@@ -19,7 +19,8 @@ import { problemStatus, problemText } from '../../../shared/utils/feedback';
 import { haceDias, fechaLocal } from '../../../shared/utils/fecha-local';
 import { KardexApiService } from '../../kardex/data-access/kardex.api';
 import { ReportesApiService } from '../data-access/reportes.api';
-import { canViewReport, ReportCatalogItem, REPORT_CATALOG } from '../data-access/report-catalog';
+import { canViewReport, DISENO_REPORTE, ReportCatalogItem, REPORT_CATALOG } from '../data-access/report-catalog';
+import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { StockApiService } from '../../stock/data-access/stock.api';
 import { AuthService } from '../../../services/auth.service';
 import { AuditoriaApiService } from '../../auditoria/data-access/auditoria.api';
@@ -43,6 +44,7 @@ interface ReportStat {
   selector: 'app-report-detail-page',
   standalone: true,
   imports: [
+    IconComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -60,6 +62,7 @@ interface ReportStat {
   styleUrls: ['./report-detail-page.component.css'],
 })
 export class ReportDetailPageComponent implements OnInit, OnDestroy {
+  readonly disenos = DISENO_REPORTE;
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly lookup = inject(LookupService);
