@@ -26,7 +26,7 @@ Ese comando usa el archivo .env local como entrada de configuracion y no lo inco
 
 Para Render con la rama main publicada, configurar el servicio Docker con Root Directory backend, Dockerfile Path ./Dockerfile y Docker Build Context Directory . relativos a esa raiz. Otra configuracion equivalente es dejar Root Directory vacio y utilizar Dockerfile Path ./backend/Dockerfile y Docker Build Context Directory ./backend. No mezclar ambas opciones. Conservar las variables DB_*, JWT_SECRET, TOTP_PUBLIC_SECRET, APP_CORS_ORIGINS y OPENROUTER_API_KEY en Render. AI_BASE_URL, AI_MODEL, AI_VISION_MODEL y AI_TIMEOUT son configurables segun la plantilla de IA. El servidor ya escucha en 0.0.0.0 y en PORT, con 8080 como valor predeterminado.
 
-El contenedor no aplica automaticamente los scripts SQL. Comprobar el esquema de Neon ya migrado antes de desplegar y, si se selecciona el perfil prod, recordar que Hibernate valida el esquema. No ejecutar migraciones de nuevo solo para construir la imagen.
+En el perfil `prod`, Spring Boot ejecuta los scripts aditivos de adelantos (`20261220_adelantos_preforma.sql`) y temporadas (`20261223_cms_temporadas.sql`) antes de que Hibernate valide el esquema. Se incluyen en el JAR y admiten ejecuciones repetidas sobre una base previamente migrada. Si alguno falla, el backend detiene el arranque. Los demás scripts SQL siguen el procedimiento de migración de Neon y deben aplicarse según sus dependencias.
 
 Para el ERP, publicar `frontend/dist/poliFront/browser` como sitio estático. El
 comando portable es `cd frontend && npm ci && npm run build`. La salida incluye

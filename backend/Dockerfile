@@ -5,6 +5,8 @@ WORKDIR /build
 
 COPY pom.xml .
 COPY src ./src
+COPY sql/20261220_adelantos_preforma.sql ./sql/20261220_adelantos_preforma.sql
+COPY migrations/20261223_cms_temporadas.sql ./migrations/20261223_cms_temporadas.sql
 
 RUN mvn --batch-mode --no-transfer-progress clean package -Dmaven.test.skip=true
 

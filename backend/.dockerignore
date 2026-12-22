@@ -2,6 +2,10 @@
 !pom.xml
 !src/
 !src/**
+!sql/
+!sql/20261220_adelantos_preforma.sql
+!migrations/
+!migrations/20261223_cms_temporadas.sql
 
 # No incorporar configuracion de desarrollo al artefacto.
 src/main/resources/application-local.properties
