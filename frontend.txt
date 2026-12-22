@@ -2097,7 +2097,7 @@ Prototipo HTML con los estilos y recursos de las propias vistas.
 Tratamiento visual — inicio · panel · #075e6b
 Encabezados y secciones visibles — Dashboard · Cola de trabajo · Ventas por periodo · Productos más vendidos
 Composición y piezas renderizadas — section / dashboard-page / Dashboard · section / panel-kpis · section / dashboard-main-grid / Cola de trabajo · article / dashboard-panel.pending-strip / Cola de trabajo · article / dashboard-panel.sales-panel / Ventas por periodo · article / dashboard-panel.products-panel / Productos más vendidos
-Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizando · Línea · Barras
+Controles, etiquetas y columnas visibles — 7d · 30d · 90d · 7m · Actualizar · Línea · Barras
 
 /modules/notificaciones  |  Notificaciones · POLICALUM ERP
 Tratamiento visual — notificaciones · cronologia · Hoy 0 · #276859
@@ -2127,13 +2127,13 @@ Controles, etiquetas y columnas visibles — Hoy 0 · Todas · Eliminadas · Pas
 Tratamiento visual — ventas · registro · #254d9e
 Encabezados y secciones visibles — Historial de ventas
 Composición y piezas renderizadas — section / module-page / Historial de ventas · section / table-wrap · table / table
-Controles, etiquetas y columnas visibles — Exportar · Registrar venta · Sede · Todas · Cliente · Todos · Estado · Todos Completada Anulada · Canal · Todos Local Online · Desde · Hasta · Filtrar · Limpiar · COMPROBANTE ↕ · CLIENTE · TIPO · CANAL · ESTADO · FECHA ↓ · TOTAL · ACCIONES
+Controles, etiquetas y columnas visibles — Exportar · Registrar venta · Sede · Todas · Cliente · Todos · Estado · Todos Completada Anulada · Canal · Todos Local Online · Desde · Hasta · Filtrar · Limpiar · COMPROBANTE · CLIENTE · TIPO · CANAL · ESTADO · FECHA · TOTAL · ACCIONES
 
 /modules/preformas  |  Borradores POS · POLICALUM ERP
 Tratamiento visual — preformas · bandeja · Abiertas · #4d5095
-Encabezados y secciones visibles — Borrador POS
-Composición y piezas renderizadas — section / module-page / Borrador POS · section / borradores-seccion
-Controles, etiquetas y columnas visibles — Nuevo borrador · Abiertas · Vencidas · Resumen
+Encabezados y secciones visibles — Borrador POS · No hay borradores POS
+Composición y piezas renderizadas — section / module-page / Borrador POS · section / borradores-seccion / No hay borradores POS
+Controles, etiquetas y columnas visibles — Nuevo borrador · Abiertas · Vencidas · Resumen · Crear borrador
 
 /modules/preformas/vista-2  |  Borradores POS · POLICALUM ERP
 Tratamiento visual — preformas · bandeja · Vencidas · #4d5095
@@ -2175,7 +2175,7 @@ Controles, etiquetas y columnas visibles — Nueva devolución · Devoluciones �
 Tratamiento visual — reembolsos · registro · #704c73
 Encabezados y secciones visibles — Reembolsos
 Composición y piezas renderizadas — section / module-page / Reembolsos · section / table-wrap · table / table
-Controles, etiquetas y columnas visibles — Nuevo reembolso · Sede · Todas · Estado · Todos Pendiente Procesado · Método · Todos Efectivo Yape Plin Tarjeta Transferencia · Desde · Hasta · Filtrar · Limpiar · DEVOLUCIÓN · CLIENTE · MÉTODO · ESTADO · REGISTRO ↕ · MONTO · ACCIONES
+Controles, etiquetas y columnas visibles — Nuevo reembolso · Sede · Todas · Estado · Todos Pendiente Procesado · Método · Todos Efectivo Yape Plin Tarjeta Transferencia · Desde · Hasta · Filtrar · Limpiar · DEVOLUCIÓN · CLIENTE · MÉTODO · ESTADO · REGISTRO · MONTO · ACCIONES
 
 /modules/turnos-caja  |  Caja · POLICALUM ERP
 Tratamiento visual — turnos-caja · panel · #245f58
@@ -2505,7 +2505,7 @@ Controles, etiquetas y columnas visibles — Encender notificaciones aquí · Em
 Tratamiento visual — sedes · mapa · #265e63
 Encabezados y secciones visibles — Sedes · Sedes en el mapa
 Composición y piezas renderizadas — section / module-page / Sedes · article / card.card-body.sede-mapa / Sedes en el mapa · section / table-wrap · table / table
-Controles, etiquetas y columnas visibles — Nueva sede · Buscar · Nombre, ciudad o dirección · Estado · Todas Activas Inactivas · Filtrar · Limpiar · SEDE ↕ · CIUDAD · DIRECCIÓN · CELULAR · MONEDA · ACTIVA · ACCIONES
+Controles, etiquetas y columnas visibles — Nueva sede · Zoom in · Zoom out · Toggle attribution · Buscar · Nombre, ciudad o dirección · Estado · Todas Activas Inactivas · Filtrar · Limpiar · SEDE ↕ · CIUDAD · DIRECCIÓN · CELULAR · MONEDA · ACTIVA · ACCIONES
 
 /modules/users  |  Usuarios · POLICALUM ERP
 Tratamiento visual — users · catalogo · #506249
@@ -2537,8 +2537,8 @@ Controles, etiquetas y columnas visibles — Sin controles en el área principal
 
 /elegir-sede  |  Elige tu sede · POLICALUM ERP
 Encabezados y secciones visibles — Bienvenido, administrador
-Composición y piezas renderizadas — section / rejilla
-Controles, etiquetas y columnas visibles — Ver todas las sedes Gestión general de toda la operación Continuar con vista general → · Crear una nueva sede Agrega un nuevo punto donde se venderá Configurar sede → · Cerrar sesión
+Composición y piezas renderizadas — Consultar la captura de la ruta.
+Controles, etiquetas y columnas visibles — Cerrar sesión
 
 /asistente  |  Asistente IA · POLICALUM ERP
 Tratamiento visual — asistente · bandeja · #16536a
@@ -2554,9 +2554,9 @@ Controles, etiquetas y columnas visibles — Actualizar · Manual · Registrar m
 
 /cuenta/perfil  |  Editar perfil · POLICALUM ERP
 Tratamiento visual — perfil · editor · #536435
-Encabezados y secciones visibles — Editar perfil · Datos de la cuenta · Datos laborales · Cambiar contraseña
-Composición y piezas renderizadas — section / module-page.perfil / Editar perfil · article / card.identidad · form / card.datos.ng-untouched / Datos de la cuenta · aside / seguridad / Cambiar contraseña · form / card.ng-untouched.ng-pristine / Cambiar contraseña · article / card
-Controles, etiquetas y columnas visibles — Subir foto · Nombres * · Apellidos * · Correo electrónico * · Teléfono * · Número de celular, Perú +51 · Documento (DNI/RUC) · Sede asignada · Sin sede · Biografía / observaciones · Sueldo base · Día de cobro · Tipo de contrato · Sistema de pensión · Cancelar · Guardar cambios · Contraseña actual * · Nueva contraseña * · Confirmar contraseña * · Actualizar contraseña · Doble factor de autenticación · Cerrar otras sesiones
+Encabezados y secciones visibles — Editar perfil
+Composición y piezas renderizadas — section / module-page.perfil / Editar perfil
+Controles, etiquetas y columnas visibles — Sin controles en el área principal.
 
 /ventas/pos  |  POLICALUM ERP
 Tratamiento visual — pos · flujo · Productos 0 · #164c8d
@@ -2743,7 +2743,7 @@ Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · 
 /modules/reportes/asistencias  |  Detalle del reporte · POLICALUM ERP
 Tratamiento visual — reportes · catalogo · #514da1
 Encabezados y secciones visibles — Reporte de Asistencias
-Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Asistencias · section / bi-status-bar
+Composición y piezas renderizadas — section / module-page.report-detail / Reporte de Asistencias · section / bi-status-bar · article / card.stat-card
 Controles, etiquetas y columnas visibles — Desde · Hasta · Sede · Todas · Consultar · Limpiar
 
 /modules/reportes/auditoria-sistema  |  Detalle del reporte · POLICALUM ERP

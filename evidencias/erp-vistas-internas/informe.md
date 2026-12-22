@@ -66,3 +66,7 @@ en escritorio claro y móvil oscuro. En ambos temas se comprobaron las pestañas
 de Stock, Kardex, Finanzas, RR. HH. y Gestor Web y el detalle del reporte de
 inventario, también a 320 px. Las comprobaciones de teclado, formularios y
 controles del POS pasaron en escritorio y en móvil.
+
+La exportación desde esta compilación produjo 234 capturas de 117 vistas y
+estados con los 59 recursos detectados. El Punto de venta se abrió desde el
+HTML sin conexión a 390 y 1440 px en ambos temas, sin desbordamiento horizontal.
