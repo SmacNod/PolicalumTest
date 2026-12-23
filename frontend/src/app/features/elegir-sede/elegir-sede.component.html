@@ -11,10 +11,10 @@
     <p class="eyebrow">Espacio de trabajo</p>
     <h1>{{ administrador ? 'Bienvenido, administrador' : 'Bienvenido, ' + nombre }}</h1>
     <p class="pregunta">
-      {{ administrador ? '¿Qué sede quieres visualizar?' : '¿En dónde quieres trabajar el día de hoy?' }}
+      {{ administrador ? '¿Qué sede quieres visualizar?' : 'Tu sede asignada' }}
     </p>
     <p class="subpregunta">
-      {{ administrador ? 'Elige el espacio que quieres gestionar para continuar.' : 'Tu operación se adaptará a la sede que elijas.' }}
+      {{ administrador ? 'Elige el espacio que quieres gestionar para continuar.' : 'Accede a la sede que tienes asignada.' }}
     </p>
   </header>
 
@@ -48,7 +48,7 @@
       <span class="entrar">Entrar a esta sede <span aria-hidden="true">→</span></span>
     </button>
 
-    <button type="button" class="tarjeta general" (click)="todas()" [attr.aria-label]="administrador ? 'Ver todas las sedes' : 'Trabajar en todas las sedes'">
+    <button type="button" class="tarjeta general" *ngIf="administrador" (click)="todas()" [attr.aria-label]="administrador ? 'Ver todas las sedes' : 'Trabajar en todas las sedes'">
       <span class="tarjeta-topline">
         <span class="tipo-sede">Vista consolidada</span>
         <span class="flecha" aria-hidden="true">↗</span>

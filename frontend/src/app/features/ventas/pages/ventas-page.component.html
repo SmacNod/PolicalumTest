@@ -51,7 +51,7 @@
             <app-form-field label="Producto" [inputId]="'ven-prod-' + i"><app-select [inputId]="'ven-prod-' + i" [options]="productos" placeholder="Buscar producto" formControlName="productoId"></app-select></app-form-field>
             <app-form-field label="Fracción" [inputId]="'ven-frac-' + i" hint="Obligatoria si el producto se vende por fracción."><app-select [inputId]="'ven-frac-' + i" [options]="fraccionesLinea[i] || []" placeholder="Sin fracción" formControlName="fraccionId"></app-select></app-form-field>
             <app-form-field label="Servicio" [inputId]="'ven-srv-' + i" hint="Producto o servicio, uno de los dos."><app-select [inputId]="'ven-srv-' + i" [options]="servicios" placeholder="Buscar servicio" formControlName="servicioId"></app-select></app-form-field>
-            <app-form-field label="Cantidad" [inputId]="'ven-cant-' + i" [required]="true"><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+            <app-form-field label="Cantidad" [inputId]="'ven-cant-' + i" [required]="true" hint="Valor mínimo: 0.0001."><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
           </div>
           <p *ngIf="linea.errors?.['linea'] && linea.touched" class="field-error">Indica un producto o un servicio.</p>
         </article>
@@ -62,7 +62,7 @@
           <header><strong>Pago {{ i + 1 }}</strong><button type="button" class="btn btn-ghost btn-sm" (click)="quitarPago(i)" [disabled]="pagos.length === 1">Quitar pago</button></header>
           <div class="form-grid">
             <app-form-field label="Método" [inputId]="'ven-met-' + i" [required]="true"><select class="select" [id]="'ven-met-' + i" formControlName="metodoPago"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option><option value="SIP_AGORA">SIP/Agora</option></select></app-form-field>
-            <app-form-field label="Monto" [inputId]="'ven-mon-' + i" [required]="true"><input [id]="'ven-mon-' + i" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
+            <app-form-field label="Monto" [inputId]="'ven-mon-' + i" [required]="true" hint="Valor mínimo: 0.01."><input [id]="'ven-mon-' + i" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
             <app-form-field class="span-2" label="Referencia" [inputId]="'ven-ref-' + i"><input [id]="'ven-ref-' + i" type="text" class="input" formControlName="referencia" /></app-form-field>
           </div>
         </article>
@@ -97,7 +97,8 @@
       <div><span>Cliente</span><strong>{{ detalle.clienteNombre || 'Cliente ocasional' }}</strong></div>
       <div><span>Documento</span><strong>{{ detalle.clienteDocumento || 'No registrado' }}</strong></div>
       <div><span>Ticket interno</span><strong>{{ detalle.ticketRegistro || 'No disponible' }}</strong></div>
-      <div><span>Estado SUNAT</span><strong>{{ detalle.estadoSunat || 'PENDIENTE' }}</strong></div>
+      <div><span>Estado SUNAT</span><strong>{{ detalle.estadoFiscal || detalle.estadoSunat || 'PENDIENTE' }}</strong></div>
+      <div *ngIf="detalle.id"><span>Id de la venta</span><strong class="venta-id">{{ detalle.id }}</strong><button type="button" class="btn btn-ghost btn-sm" (click)="copiarIdVenta()">Copiar ID</button></div>
     </div>
     <div class="table-scroll resumen-tabla">
       <table class="table table-compact">
@@ -136,6 +137,6 @@
   <app-form-field label="Motivo" inputId="ven-motivo" [required]="true" [error]="errorMotivo()"><textarea id="ven-motivo" class="textarea" [formControl]="anulacion.controls.motivo"></textarea></app-form-field>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="anularAbierto = false">Cancelar</button>
-    <button type="button" class="btn btn-danger" (click)="anular()" [disabled]="anulacion.invalid || guardando">Anular</button>
+    <small *ngIf="anulacion.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-danger" (click)="anular()" [disabled]="anulacion.invalid || guardando">Anular</button>
   </div>
 </app-modal>

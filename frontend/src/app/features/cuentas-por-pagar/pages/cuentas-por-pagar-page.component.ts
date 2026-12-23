@@ -44,7 +44,7 @@ export class CuentasPorPagarPageComponent implements OnInit, OnDestroy {
   readonly pago = this.fb.nonNullable.group({
     monto: [0, [Validators.required, Validators.min(0.01)]],
     metodoPago: ['EFECTIVO' as Api.PagoCxPRequestDTO['metodoPago'], Validators.required],
-    referencia: [''], observaciones: [''],
+    referencia: ['', Validators.maxLength(100)], observaciones: ['', Validators.maxLength(500)],
   });
   resumen: Api.ResumenCxPDashboardDTO | null = null;
   sedes: SelectOption[] = [];
@@ -78,6 +78,8 @@ export class CuentasPorPagarPageComponent implements OnInit, OnDestroy {
     this.seleccionado = cuenta;
     this.errorFormulario = null;
     this.pago.reset({ monto: cuenta.saldoPendiente ?? 0, metodoPago: 'EFECTIVO', referencia: '', observaciones: '' });
+    this.pago.controls.monto.setValidators([Validators.required, Validators.min(0.01), Validators.max(cuenta.saldoPendiente ?? 0)]);
+    this.pago.controls.monto.updateValueAndValidity();
     this.modal = true;
   }
   pagar(): void {

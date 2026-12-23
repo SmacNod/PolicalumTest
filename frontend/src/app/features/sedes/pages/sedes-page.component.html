@@ -34,12 +34,12 @@
   <form class="sede-editor" [formGroup]="form">
     <div class="form-grid">
       <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-      <app-form-field class="span-2" label="Nombre" inputId="sede-nombre" [required]="true" [error]="errorDe('nombre')"><input type="text" id="sede-nombre" class="input" formControlName="nombre" /></app-form-field>
-      <app-form-field label="País" inputId="sede-pais"><input type="text" id="sede-pais" class="input" formControlName="pais" /></app-form-field>
-      <app-form-field label="Ciudad" inputId="sede-ciudad"><input type="text" id="sede-ciudad" class="input" formControlName="ciudad" (blur)="ubicarSiFalta()" /></app-form-field>
-      <app-form-field class="span-2" label="Dirección" inputId="sede-dir"><input type="text" id="sede-dir" class="input" formControlName="direccion" (blur)="ubicarSiFalta()" /></app-form-field>
-      <app-form-field label="Celular" inputId="sede-cel" [error]="errorDe('celularSede')"><app-phone-input inputId="sede-cel" formControlName="celularSede"></app-phone-input></app-form-field>
-      <app-form-field label="Moneda" inputId="sede-moneda"><input type="text" id="sede-moneda" class="input" formControlName="moneda" maxlength="10" /></app-form-field>
+      <app-form-field class="span-2" label="Nombre" inputId="sede-nombre" [required]="true" [error]="errorDe('nombre')" hint="Máximo 100 caracteres."><input type="text" id="sede-nombre" class="input" formControlName="nombre" /></app-form-field>
+      <app-form-field label="País" inputId="sede-pais" hint="Máximo 100 caracteres."><input type="text" id="sede-pais" class="input" formControlName="pais" /></app-form-field>
+      <app-form-field label="Ciudad" inputId="sede-ciudad" hint="Máximo 100 caracteres."><input type="text" id="sede-ciudad" class="input" formControlName="ciudad" (blur)="ubicarSiFalta()" /></app-form-field>
+      <app-form-field class="span-2" label="Dirección" inputId="sede-dir" hint="Máximo 255 caracteres."><input type="text" id="sede-dir" class="input" formControlName="direccion" (blur)="ubicarSiFalta()" /></app-form-field>
+      <app-form-field label="Celular" inputId="sede-cel" [error]="errorDe('celularSede')" hint="Máximo 20 caracteres."><app-phone-input inputId="sede-cel" formControlName="celularSede"></app-phone-input></app-form-field>
+      <app-form-field label="Moneda" inputId="sede-moneda" hint="Máximo 10 caracteres."><input type="text" id="sede-moneda" class="input" formControlName="moneda" maxlength="10" /></app-form-field>
       <app-form-field label="Activa" inputId="sede-act"><input id="sede-act" class="switch" type="checkbox" formControlName="activa" /></app-form-field>
 
       <section class="sede-politicas span-2" aria-labelledby="sede-politicas-titulo">

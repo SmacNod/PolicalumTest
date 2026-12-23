@@ -34,4 +34,11 @@ public final class PlazoEmisionFiscal {
             default -> null;
         };
     }
+
+    public static LocalDate limiteRemisionIndividual(String tipo, LocalDate fechaEmision, String tipoOriginal) {
+        if ("NOTA_CREDITO".equals(tipo) || "NOTA_DEBITO".equals(tipo)) {
+            return limiteRemisionIndividual(tipoOriginal == null ? "" : tipoOriginal, fechaEmision);
+        }
+        return limiteRemisionIndividual(tipo, fechaEmision);
+    }
 }

@@ -173,7 +173,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   updateCapsLock(event: KeyboardEvent): void {
-    this.capsLock = event.getModifierState('CapsLock');
+    this.capsLock = typeof event.getModifierState === 'function' && event.getModifierState('CapsLock');
   }
 
   clearCapsLock(): void {

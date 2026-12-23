@@ -100,14 +100,32 @@ export class PortalApi {
     });
   }
 
-  iniciarIzipay(pedidoId: string, token: string): Observable<{
+  iniciarIzipay(pedidoId: string, token: string, datos: Record<string, string>): Observable<{
     pedidoId: string; transactionId: string; checkoutScript: string;
     authorization: string; keyRsa: string; config: Record<string, unknown>;
   }> {
     return this.http.post<{
       pedidoId: string; transactionId: string; checkoutScript: string;
       authorization: string; keyRsa: string; config: Record<string, unknown>;
-    }>(`${this.base}/pagos/izipay/${pedidoId}/iniciar`, {}, {
+    }>(`${this.base}/pagos/izipay/${pedidoId}/iniciar`, datos, {
+      headers: { 'X-Customer-Token': token },
+    });
+  }
+
+  confirmarRespuestaIzipay(transactionId: string, respuesta: unknown): Observable<void> {
+    return this.http.post<void>(`${this.base}/pagos/izipay/webhook`, respuesta, {
+      headers: { transactionId },
+    });
+  }
+
+  consultarIzipay(pedidoId: string, token: string): Observable<{ estadoPago: string }> {
+    return this.http.post<{ estadoPago: string }>(`${this.base}/pagos/izipay/${pedidoId}/consultar`, {}, {
+      headers: { 'X-Customer-Token': token },
+    });
+  }
+
+  pedidoCliente(pedidoId: string, token: string): Observable<import('./models').PedidoWeb> {
+    return this.http.get<import('./models').PedidoWeb>(`${this.base}/pedidos/${pedidoId}`, {
       headers: { 'X-Customer-Token': token },
     });
   }

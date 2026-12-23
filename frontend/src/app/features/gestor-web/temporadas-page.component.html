@@ -87,14 +87,14 @@
         <div class="editor">
           <fieldset class="campos" [disabled]="!editar || ocupado" (input)="sucio = true" (change)="sucio = true">
             <legend>Publicación y diseño</legend>
-            <label>Nombre<input maxlength="90" [(ngModel)]="item.nombre" /></label>
+            <label>Nombre<input maxlength="90" [(ngModel)]="item.nombre" /><small>Obligatorio, máximo 90 caracteres.</small></label>
             <label>Estado<select [(ngModel)]="item.estado">@for (opcion of estados; track opcion[0]) { <option [value]="opcion[0]">{{ opcion[1] }}</option> }</select></label>
             <label class="ancho">Anuncio<textarea maxlength="240" rows="2" [(ngModel)]="item.mensaje"></textarea></label>
             <label>Regla<select aria-label="Regla" [ngModel]="item.regla" (ngModelChange)="cambiarRegla(item, $event)">@for (regla of reglas; track regla[0]) { <option [value]="regla[0]">{{ regla[1] }}</option> }</select></label>
-            <label>Prioridad<input type="number" min="0" max="999" [(ngModel)]="item.prioridad" /></label>
+            <label>Prioridad<input type="number" min="0" max="999" step="1" [(ngModel)]="item.prioridad" /><small>Entero de 0 a 999. El mayor tiene prioridad.</small></label>
             @if (item.regla === 'MANUAL') {
               <label>Primer día<input type="date" [(ngModel)]="item.desde" /></label>
-              <label>Último día<input type="date" [(ngModel)]="item.hasta" /></label>
+              <label>Último día<input type="date" [min]="item.desde" [(ngModel)]="item.hasta" /><small>El intervalo completo debe durar como máximo un año.</small></label>
             } @else if (item.regla === 'FIJA') {
               <label>Primer día (MM-DD)<input placeholder="12-01" maxlength="5" [(ngModel)]="item.desde" /></label>
               <label>Último día (MM-DD)<input placeholder="12-26" maxlength="5" [(ngModel)]="item.hasta" /></label>
@@ -108,7 +108,7 @@
               <label>Día<select aria-label="Día" [ngModel]="item.desde.split('-')[2]" (ngModelChange)="cambiarOcurrencia(item, 2, $event)">
                 @for (dia of semanaRegla; track dia; let i = $index) { <option [value]="dia">{{ semana[i] }}</option> }
               </select></label>
-              <label>Días de anticipación<input inputmode="numeric" maxlength="2" [(ngModel)]="item.hasta" /></label>
+              <label>Días de anticipación<input inputmode="numeric" maxlength="2" [(ngModel)]="item.hasta" /><small>De 0 a 30 días.</small></label>
             }
             <label>Efecto<select [(ngModel)]="item.efecto">@for (efecto of efectos; track efecto[0]) { <option [value]="efecto[0]">{{ efecto[1] }}</option> }</select></label>
             <label>Cuenta regresiva<select [(ngModel)]="item.cuenta">@for (cuenta of cuentas; track cuenta[0]) { <option [value]="cuenta[0]">{{ cuenta[1] }}</option> }</select></label>
@@ -119,6 +119,9 @@
             <label class="ancho">Imagen decorativa <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" #archivo (change)="subir(item, archivo)" /></label>
             @if (item.imagen) { <button type="button" class="btn btn-ghost ancho" (click)="item.imagen = ''; sucio = true">Desactivar imagen</button> }
           </fieldset>
+          @if (erroresEvento(item).length) {
+            <div class="alert alert-warning" role="status">@for (mensaje of erroresEvento(item); track mensaje) { <p>{{ mensaje }}</p> }</div>
+          }
 
           <aside class="previsualizacion" aria-labelledby="preview-titulo">
             <h3 id="preview-titulo">Vista previa</h3>

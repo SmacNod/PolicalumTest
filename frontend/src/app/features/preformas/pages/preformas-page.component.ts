@@ -1,3 +1,4 @@
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, effect, inject, untracked, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,7 +22,7 @@ import { LookupService } from '../../../shared/services/lookup.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { applyServerErrors, fieldError, problemStatus, problemText } from '../../../shared/utils/feedback';
 import { ignoreStale, PageState } from '../../../shared/utils/page-state';
-import { lineaProductoServicioOFraccion } from '../../../shared/utils/validators';
+import { lineaProductoServicioOFraccion, rucValido } from '../../../shared/utils/validators';
 import { CatalogoFraccionesApiService } from '../../catalogo-fracciones/data-access/catalogo-fracciones.api';
 import { ClientesApiService } from '../../clientes/data-access/clientes.api';
 import { PreformasApiService } from '../data-access/preformas.api';
@@ -35,6 +36,7 @@ import { PreformasApiService } from '../data-access/preformas.api';
   styleUrls: ['./preformas-page.component.css'],
 })
 export class PreformasPageComponent implements OnInit, OnDestroy {
+  readonly acceso = inject(RoleAccessService);
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly caja = inject(CajaSessionService);
@@ -130,7 +132,7 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     const cliente = this.receptorConfirmacion;
     const documento = cliente?.numeroDocumento?.trim() ?? '';
     const factura = this.confirmarForm.controls.tipoComprobante.value === 'FACTURA';
-    if (factura) return cliente?.tipoDocumento === 'RUC' && /^\d{11}$/.test(documento) ? '' : 'Selecciona un cliente con RUC en el borrador para emitir factura.';
+    if (factura) return cliente?.tipoDocumento === 'RUC' && rucValido(documento) ? '' : 'Selecciona un cliente con RUC válido de 11 dígitos en el borrador para emitir factura.';
     if (!documento || !cliente?.nombre || (cliente.tipoDocumento === 'DNI' && documento === '99999999')) {
       return this.modoAdelanto || this.saldoPendiente > 700 ? 'Identifica al cliente del borrador antes de continuar.' : '';
     }
@@ -304,7 +306,9 @@ export class PreformasPageComponent implements OnInit, OnDestroy {
     if (this.guardando || this.cargandoConfirmacion || this.errorReceptor || !this.turnoLocal || !this.seleccionado?.id) return;
     const value = this.confirmarForm.getRawValue();
     if (this.confirmarForm.controls.monto.invalid || value.monto >= this.saldoPendiente) {
-      this.toast.error('El adelanto debe ser mayor a cero y menor al saldo pendiente.');
+      this.toast.error(value.monto === this.saldoPendiente
+        ? 'Para recibir el último pago, utiliza Cobrar saldo y entregar.'
+        : 'El adelanto debe ser mayor a cero y menor al saldo pendiente.');
       return;
     }
     this.guardando = true;

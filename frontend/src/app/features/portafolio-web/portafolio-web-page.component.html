@@ -27,7 +27,7 @@
       label="Título"
       inputId="pf-titulo"
       [required]="true"
-    >
+     hint="Máximo 160 caracteres.">
       <input
         id="pf-titulo"
         class="input"
@@ -59,7 +59,7 @@
       label="Descripción del trabajo"
       inputId="pf-desc"
       class="span-2"
-    >
+     hint="Máximo 800 caracteres.">
       <textarea
         id="pf-desc"
         class="textarea"
@@ -83,7 +83,7 @@
     <app-form-field
       label="Servicio realizado"
       inputId="pf-servicio"
-    >
+     hint="Máximo 60 caracteres.">
       <input
         id="pf-servicio"
         class="input"
@@ -97,7 +97,7 @@
     <app-form-field
       label="Lugar"
       inputId="pf-lugar"
-    >
+     hint="Máximo 80 caracteres.">
       <input
         id="pf-lugar"
         class="input"
@@ -111,7 +111,7 @@
     <app-form-field
       label="Año"
       inputId="pf-anio"
-    >
+     hint="Año de cuatro dígitos, ejemplo 2026.">
       <input
         id="pf-anio"
         class="input"
@@ -128,7 +128,7 @@
     <app-form-field
       label="Cliente"
       inputId="pf-cliente"
-    >
+     hint="Máximo 160 caracteres.">
       <input
         id="pf-cliente"
         class="input"
@@ -145,7 +145,7 @@
       label="Referencia que llama la atención"
       inputId="pf-referencia"
       class="span-2"
-    >
+     hint="Máximo 160 caracteres.">
       <input
         id="pf-referencia"
         class="input"
@@ -185,13 +185,13 @@
     </p>
 
     <!-- VIDEO ADAPTATIVO -->
-    <app-form-field label="Video MP4 (fallback)" inputId="pf-video" class="span-2">
+    <app-form-field label="Video MP4 (fallback)" inputId="pf-video" class="span-2" hint="Máximo 500 caracteres.">
       <input id="pf-video" class="input" type="url" maxlength="500" formControlName="videoUrl" placeholder="https://cdn.example.com/reel.mp4" />
     </app-form-field>
-    <app-form-field label="Manifiesto HLS (.m3u8)" inputId="pf-hls" class="span-2">
+    <app-form-field label="Manifiesto HLS (.m3u8)" inputId="pf-hls" class="span-2" hint="Máximo 500 caracteres.">
       <input id="pf-hls" class="input" type="url" maxlength="500" formControlName="hlsUrl" placeholder="https://cdn.example.com/reel/master.m3u8" />
     </app-form-field>
-    <app-form-field label="Manifiesto DASH (.mpd)" inputId="pf-dash" class="span-2">
+    <app-form-field label="Manifiesto DASH (.mpd)" inputId="pf-dash" class="span-2" hint="Máximo 500 caracteres.">
       <input id="pf-dash" class="input" type="url" maxlength="500" formControlName="dashUrl" placeholder="https://cdn.example.com/reel/manifest.mpd" />
     </app-form-field>
     <p class="ayuda span-2">HLS/DASH se priorizan según soporte del navegador; MP4 funciona como respaldo.</p>

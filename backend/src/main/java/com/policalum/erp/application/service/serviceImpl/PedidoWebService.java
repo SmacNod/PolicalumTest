@@ -44,6 +44,7 @@ public class PedidoWebService {
     public PedidoWebResponse crear(CuentaCliente cuenta, PedidoWebRequest request) {
         Sede sede = sedes.findById(request.sedeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sede no encontrada"));
+        if (!Boolean.TRUE.equals(sede.getActiva())) throw new IllegalArgumentException("La sede no está disponible para pedidos web");
         validarEntrega(request);
         LocalDateTime expira = LocalDateTime.now().plusDays(3);
         PedidoWeb pedido = pedidos.save(PedidoWeb.builder()
@@ -123,6 +124,7 @@ public class PedidoWebService {
                 cotizacion.getFechaVigencia().isBefore(java.time.LocalDate.now())) {
             throw new IllegalStateException("La cotización debe estar aceptada y vigente");
         }
+        if (!Boolean.TRUE.equals(cotizacion.getSede().getActiva())) throw new IllegalArgumentException("La sede no está disponible para pedidos web");
         var solicitud = new PedidoWebRequest(cotizacion.getSede().getId(), request.modalidadEntrega(),
                 request.distrito(), request.direccionEntrega(), request.observaciones(), List.of());
         validarEntrega(solicitud);
@@ -174,6 +176,7 @@ public class PedidoWebService {
     private void reservar(PedidoWeb pedido, DetallePedidoWeb detalle, UUID sedeId, UUID productoId,
                           BigDecimal pendiente, LocalDateTime expira) {
         for (Stock fila : stock.findByProducto_IdAndAlmacen_Sede_Id(productoId, sedeId)) {
+            if (!Boolean.TRUE.equals(fila.getAlmacen().getActivo())) continue;
             Stock bloqueada = stock.findParaActualizar(fila.getAlmacen().getId(), productoId)
                     .orElseThrow(() -> new IllegalStateException("La fila de stock cambió durante la reserva"));
             BigDecimal reservado = reservas.reservado(bloqueada.getId(), LocalDateTime.now());

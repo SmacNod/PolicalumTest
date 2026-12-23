@@ -5,6 +5,10 @@
   {{ bannerVisible() || 'ATENCIÓN COMERCIAL DESDE TRUJILLO, PERÚ' }}
 </div>
 
+@if (cms.paquete()?.avisoActivo && cms.paquete()?.aviso?.trim()) {
+  <div class="pwa-install-banner" role="status">{{ cms.paquete()?.aviso }}</div>
+}
+
 <nav class="wearable-actions" aria-label="Acciones rápidas">
   <a routerLink="/contacto">Contacto</a>
   <a routerLink="/cotizar">Cotizar</a>

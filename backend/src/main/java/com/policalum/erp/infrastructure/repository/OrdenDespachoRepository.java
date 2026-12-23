@@ -114,8 +114,8 @@ public interface OrdenDespachoRepository extends JpaRepository<OrdenDespacho, UU
 
     /** Historial de un vehículo, más recientes primero. */
     @EntityGraph(attributePaths = {"venta", "venta.cliente", "sede", "responsable", "movilidad"})
-    @Query(value = "SELECT o FROM OrdenDespacho o WHERE o.movilidad.id = :movilidadId AND (CAST(:estado AS string) IS NULL OR o.estado = :estado) " +
+    @Query(value = "SELECT o FROM OrdenDespacho o WHERE o.movilidad.id = :movilidadId AND (CAST(:sedeId AS string) IS NULL OR o.sede.id = :sedeId) AND (CAST(:estado AS string) IS NULL OR o.estado = :estado) " +
             "ORDER BY o.createdAt DESC, o.id DESC",
-            countQuery = "SELECT COUNT(o) FROM OrdenDespacho o WHERE o.movilidad.id = :movilidadId AND (CAST(:estado AS string) IS NULL OR o.estado = :estado)")
-    Page<OrdenDespacho> historialMovilidad(@Param("movilidadId") UUID movilidadId, @Param("estado") EstadoDespacho estado, Pageable pageable);
+            countQuery = "SELECT COUNT(o) FROM OrdenDespacho o WHERE o.movilidad.id = :movilidadId AND (CAST(:sedeId AS string) IS NULL OR o.sede.id = :sedeId) AND (CAST(:estado AS string) IS NULL OR o.estado = :estado)")
+    Page<OrdenDespacho> historialMovilidad(@Param("movilidadId") UUID movilidadId, @Param("estado") EstadoDespacho estado, @Param("sedeId") UUID sedeId, Pageable pageable);
 }

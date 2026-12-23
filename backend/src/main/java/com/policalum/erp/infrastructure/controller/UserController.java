@@ -21,6 +21,8 @@ import com.policalum.erp.application.dto.response.UserResponseDTO;
 import com.policalum.erp.application.service.UserService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.groups.Default;
+import org.springframework.validation.annotation.Validated;
 import lombok.RequiredArgsConstructor;
 
 @Tag(name = "Administración")
@@ -34,7 +36,7 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN') and @rolePermissionGuard.permite(authentication, 'usuarios', 'crear')")
-    public ResponseEntity<UserResponseDTO> crearUsuario(@Valid @RequestBody UserRequestDTO request) {
+    public ResponseEntity<UserResponseDTO> crearUsuario(@Validated({Default.class, UserRequestDTO.Crear.class}) @RequestBody UserRequestDTO request) {
         UserResponseDTO response = userService.createUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

@@ -23,13 +23,13 @@
   <p class="text-sm text-muted mb-2">Saldo de {{ seleccionado?.proveedorNombre }}: {{ seleccionado?.saldoPendiente | pen }}</p>
   <form class="form-grid" [formGroup]="pago">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field label="Monto" inputId="cxp-monto" [required]="true"><input id="cxp-monto" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
+    <app-form-field label="Monto" inputId="cxp-monto" [required]="true" [hint]="'Desde S/ 0.01 hasta el saldo pendiente de ' + (seleccionado?.saldoPendiente | pen) + '.'"><input id="cxp-monto" class="input" type="number" min="0.01" [max]="seleccionado?.saldoPendiente ?? 0" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
     <app-form-field label="Método" inputId="cxp-metodo" [required]="true"><select id="cxp-metodo" class="select" formControlName="metodoPago"><option>EFECTIVO</option><option>YAPE</option><option>PLIN</option><option>TARJETA</option><option>TRANSFERENCIA</option><option>SIP_AGORA</option></select></app-form-field>
     <app-form-field label="Referencia" inputId="cxp-ref"><input type="text" id="cxp-ref" class="input" formControlName="referencia" /></app-form-field>
     <app-form-field class="span-2" label="Observaciones" inputId="cxp-obs"><textarea id="cxp-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="modal = false">Cancelar</button>
-    <button type="button" class="btn btn-primary" (click)="pagar()" [disabled]="pago.invalid || guardando">Registrar pago</button>
+    <small *ngIf="pago.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-primary" (click)="pagar()" [disabled]="pago.invalid || guardando">Registrar pago</button>
   </div>
 </app-modal>

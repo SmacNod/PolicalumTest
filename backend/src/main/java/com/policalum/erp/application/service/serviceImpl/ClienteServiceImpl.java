@@ -17,6 +17,7 @@ import com.policalum.erp.application.dto.response.ClienteResponseDTO;
 import com.policalum.erp.application.mapper.ClienteMapper;
 import com.policalum.erp.application.service.ClienteService;
 import com.policalum.erp.domain.model.Cliente;
+import com.policalum.erp.domain.model.DocumentoIdentidad;
 import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.ClienteRepository;
 
@@ -263,6 +264,7 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     private void validateClientCreation(ClienteRequestDTO requestDTO) {
+        DocumentoIdentidad.validar(requestDTO.tipoDocumento().name(), requestDTO.numeroDocumento());
         // Validar documento único
         if (clienteRepository.existsByNumeroDocumento(requestDTO.numeroDocumento())) {
             throw new ValidationException(
@@ -278,6 +280,10 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     private void validateClientUpdate(ClienteRequestDTO requestDTO, Cliente existingCliente) {
+        if (!Objects.equals(existingCliente.getNumeroDocumento(), requestDTO.numeroDocumento())
+                || !Objects.equals(existingCliente.getTipoDocumento(), requestDTO.tipoDocumento().name())) {
+            DocumentoIdentidad.validar(requestDTO.tipoDocumento().name(), requestDTO.numeroDocumento());
+        }
         // Validar que el documento no esté siendo usado por otro cliente
         if (!existingCliente.getNumeroDocumento().equals(requestDTO.numeroDocumento()) &&
                 clienteRepository.existsByNumeroDocumento(requestDTO.numeroDocumento())) {

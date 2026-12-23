@@ -18,6 +18,8 @@ export class SeguimientoComponent implements OnInit {
   readonly cotizaciones = signal<Array<{ id: string; estado: string; total: number; fechaVigencia?: string; createdAt: string }>>([]);
   readonly error = signal('');
   readonly cargando = signal(true);
+  readonly consultandoId = signal<string | null>(null);
+  readonly mensajePago = signal('');
 
   ngOnInit(): void {
     const token = this.cuenta.token();
@@ -44,6 +46,24 @@ export class SeguimientoComponent implements OnInit {
           item.id === cotizacionId ? { ...item, estado: 'ACEPTADA' } : item));
       },
       error: (error: unknown) => this.error.set(mensajeError(error)),
+    });
+  }
+
+  consultarPago(pedidoId: string): void {
+    if (this.consultandoId()) return;
+    this.consultandoId.set(pedidoId);
+    this.error.set('');
+    this.mensajePago.set('');
+    this.api.consultarIzipay(pedidoId, this.cuenta.token()).subscribe({
+      next: () => this.api.pedidoCliente(pedidoId, this.cuenta.token()).subscribe({
+        next: (pedido) => {
+          this.pedidos.update((lista) => lista.map((item) => item.id === pedidoId ? pedido : item));
+          this.mensajePago.set(pedido.estadoPago === 'APROBADO' ? 'Pago confirmado.' : 'El pago sigue pendiente de confirmación o revisión.');
+          this.consultandoId.set(null);
+        },
+        error: (error: unknown) => { this.error.set(mensajeError(error)); this.consultandoId.set(null); },
+      }),
+      error: (error: unknown) => { this.error.set(mensajeError(error)); this.consultandoId.set(null); },
     });
   }
 }

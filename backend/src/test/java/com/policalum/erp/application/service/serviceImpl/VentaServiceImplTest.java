@@ -45,6 +45,7 @@ class VentaServiceImplTest {
     @Mock KardexRepository kardexRepository;
     @Mock DevolucionRepository devolucionRepository;
     @Mock SerieComprobanteRepository serieRepository;
+    @Mock com.policalum.erp.application.service.FacturacionElectronicaService facturacionElectronica;
     @InjectMocks VentaServiceImpl service;
 
     private static final String EMAIL = "vendedor@policalum.com";
@@ -414,6 +415,8 @@ class VentaServiceImplTest {
                 DetalleVenta.builder().id(UUID.randomUUID()).servicio(servicio).cantidad(BigDecimal.ONE).subtotal(new BigDecimal("25.00")).build()));
         when(pagoRepository.findByVenta_Id(v.getId())).thenReturn(List.of(
                 PagoVenta.builder().id(UUID.randomUUID()).metodoPago(MetodoPago.YAPE).monto(new BigDecimal("143.00")).build()));
+        when(facturacionElectronica.resumenVenta(v.getId(), v.getSede().getId())).thenReturn(
+                new com.policalum.erp.application.service.FacturacionElectronicaService.ResumenVentaFiscal("ACEPTADO", "20000000001", "SANDBOX"));
 
         VentaDetalleResponseDTO d = service.obtener(v.getId());
 
@@ -424,6 +427,8 @@ class VentaServiceImplTest {
         assertEquals("Instalación", d.lineas().get(1).servicioNombre());
         assertEquals(1, d.pagos().size());
         assertNull(d.clienteId());
+        assertEquals(EstadoSunat.ACEPTADO, d.estadoSunat());
+        assertEquals("20000000001", d.rucFiscal());
     }
 
     @Test

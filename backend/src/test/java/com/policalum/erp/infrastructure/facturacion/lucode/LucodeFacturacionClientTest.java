@@ -195,27 +195,42 @@ class LucodeFacturacionClientTest {
         HttpClient http = mock(HttpClient.class);
         MockEnvironment prod = entorno().withProperty("app.facturacion.lucode.ambiente", "PRODUCCION");
         prod.setActiveProfiles("prod");
-        String payload = "{\"success\":true,\"payload\":{\"estado\":\"ACEPTADO\",\"xml\":\"https://app.apisunat.pe/documento.xml\"}}";
+        String payload = "{\"success\":true,\"payload\":{\"estado\":\"ACEPTADO\",\"xml\":\"https://app.apisunat.pe/documento.xml\",\"cdr\":\"https://app.apisunat.pe/respuesta.xml\"}}";
         String xml = """
                 <?xml version="1.0"?><Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">
                 <ID>F001-00000001</ID><IssueDate>2026-12-19</IssueDate><InvoiceTypeCode>01</InvoiceTypeCode>
                 <AccountingSupplierParty><Party><PartyIdentification><ID>20000000001</ID></PartyIdentification></Party></AccountingSupplierParty>
                 </Invoice>
                 """;
+        String cdr = """
+                <ApplicationResponse xmlns="urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2">
+                <ReceiverParty><PartyIdentification><ID>20000000001</ID></PartyIdentification></ReceiverParty>
+                <DocumentResponse><Response><ReferenceID>F001-1</ReferenceID><ResponseCode>0</ResponseCode></Response>
+                <DocumentReference><ID>F001-00000001</ID></DocumentReference></DocumentResponse></ApplicationResponse>
+                """;
         var estadoIncorrecto = respuesta(200, payload);
         var xmlIncorrecto = respuesta(200, xml.replace("F001-00000001", "FF01-2742"));
         var estadoCorrecto = respuesta(200, payload);
         var xmlCorrecto = respuesta(200, xml);
+        var cdrPrimero = respuesta(200, cdr);
+        var cdrAjeno = respuesta(200, cdr.replace("F001-1", "F001-2"));
+        var estadoFinal = respuesta(200, payload);
+        var xmlFinal = respuesta(200, xml);
+        var cdrFinal = respuesta(200, cdr);
         when(http.send(any(HttpRequest.class), ArgumentMatchers.<HttpResponse.BodyHandler<InputStream>>any()))
-                .thenReturn(estadoIncorrecto, xmlIncorrecto, estadoCorrecto, xmlCorrecto);
+                .thenReturn(estadoIncorrecto, xmlIncorrecto, cdrPrimero, estadoCorrecto, xmlCorrecto, cdrAjeno,
+                        estadoFinal, xmlFinal, cdrFinal);
         var cliente = new LucodeFacturacionClient(prod, http);
         var solicitud = solicitud("FACTURA", "F001", "1", "RUC", "20000000001");
         var incorrecto = cliente.consultar(solicitud);
         assertThat(incorrecto.estado()).isEqualTo(Estado.INCIERTO);
         assertThat(incorrecto.evidencias()).isEmpty();
+        var cdrIncorrecto = cliente.consultar(solicitud);
+        assertThat(cdrIncorrecto.estado()).isEqualTo(Estado.INCIERTO);
+        assertThat(cdrIncorrecto.evidencias()).extracting(Evidencia::formato).containsExactly("xml");
         var correcto = cliente.consultar(solicitud);
         assertThat(correcto.estado()).isEqualTo(Estado.ACEPTADO);
-        assertThat(correcto.evidencias()).extracting(Evidencia::formato).containsExactly("xml");
+        assertThat(correcto.evidencias()).extracting(Evidencia::formato).containsExactly("xml", "cdr");
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.domain.model.UbigeoCatalogo;
+
 import com.policalum.erp.application.service.PlazoEmisionFiscal;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -24,6 +26,7 @@ import com.policalum.erp.domain.model.DetallePreforma;
 import com.policalum.erp.domain.enums.EstadoPreforma;
 import com.policalum.erp.domain.model.Devolucion;
 import com.policalum.erp.domain.model.OrdenDespacho;
+import com.policalum.erp.domain.model.PlacaVehicular;
 import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.DetalleVentaRepository;
 import com.policalum.erp.infrastructure.repository.DetalleDevolucionRepository;
@@ -97,7 +100,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 : "Emisión electrónica pendiente de configuración del proveedor.";
         if (!esquema) {
             return new FacturacionElectronicaPanelDTO(false, mensaje, emisores, SIN_DOCUMENTOS,
-                    List.of(), List.of(), resumenLocal, List.of(), List.of(), List.of(), false, List.of());
+                    List.of(), List.of(), resumenLocal, List.of(), List.of(), List.of(), false, List.of(), List.of());
         }
         String alcance = filtro == null ? " WHERE ambiente = ?" : " WHERE ambiente = ? AND sede_id = ?";
         Object[] param = filtro == null ? new Object[]{ambienteActual()} : new Object[]{ambienteActual(), filtro};
@@ -122,7 +125,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 FROM ventas v
                 WHERE v.sede_id = ? AND v.estado = 'COMPLETADA' AND v.tipo_comprobante IN ('FACTURA', 'BOLETA')
                   AND NOT EXISTS (SELECT 1 FROM documentos_fiscales f WHERE f.venta_id = v.id AND f.ambiente = ?
-                      AND f.tipo IN ('FACTURA','BOLETA'))
+                      AND f.tipo IN ('FACTURA','BOLETA','NOTA_DEBITO'))
                 ORDER BY v.created_at ASC NULLS LAST, v.id
                 """, (rs, i) -> new VentaCandidata(rs.getObject(1, UUID.class), rs.getString(2),
                         rs.getString(3), rs.getBigDecimal(4), rs.getBoolean(5), PlazoEmisionFiscal.evaluar(rs.getObject(6, java.time.LocalDateTime.class))), ambienteActual(), proveedor.codigo(), filtro, ambienteActual());
@@ -134,8 +137,39 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
         var regularizaciones = puedeRegularizar ? jdbc.query(SELECT_DOCUMENTO + alcance
                         + " AND datos #>> '{regularizacion,estadoContable}' = 'PENDIENTE' ORDER BY creado_en DESC, id",
                 (rs, i) -> registro(rs).vista(), param) : List.<Comprobante>of();
+        var bajas = puedeCorregir && "SANDBOX".equals(ambienteActual()) && esquemaBajasDisponible()
+                ? bajasBoletaCandidatas(filtro) : List.<OperacionFiscalCandidata>of();
         return new FacturacionElectronicaPanelDTO(habilitada, mensaje, emisores, totales, historial, ventas,
-                resumenLocal, notas, guias, anticipos, puedeRegularizar, regularizaciones);
+                resumenLocal, notas, guias, anticipos, puedeRegularizar, regularizaciones, bajas);
+    }
+
+    private boolean esquemaBajasDisponible() {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('uk_baja_fiscal_boleta') IS NOT NULL", Boolean.class));
+    }
+
+    private List<OperacionFiscalCandidata> bajasBoletaCandidatas(UUID sedeId) {
+        var candidatas = new java.util.ArrayList<>(bajasCandidatas(sedeId, "BOLETA"));
+        if (esquemaBajasFacturaDisponible()) candidatas.addAll(bajasCandidatas(sedeId, "FACTURA"));
+        return candidatas;
+    }
+
+    private boolean esquemaBajasFacturaDisponible() {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('uk_baja_fiscal_factura') IS NOT NULL", Boolean.class));
+    }
+
+    private List<OperacionFiscalCandidata> bajasCandidatas(UUID sedeId, String tipo) {
+        LocalDate hoy = LocalDate.now(java.time.ZoneId.of("America/Lima"));
+        return jdbc.query("""
+                SELECT v.id, v.id, f.serie || '-' || f.correlativo, 'BAJA_' || f.tipo
+                FROM ventas v JOIN documentos_fiscales f ON f.venta_id = v.id
+                WHERE v.sede_id = ? AND v.estado = 'ANULADA' AND f.ambiente = ? AND f.proveedor = ?
+                  AND f.tipo = ? AND f.estado IN ('ACEPTADO','CON_OBSERVACION')
+                  AND f.fecha_emision BETWEEN ? AND ?
+                  AND NOT EXISTS (SELECT 1 FROM pagos_venta p WHERE p.venta_id = v.id AND p.preforma_id IS NOT NULL)
+                  AND NOT EXISTS (SELECT 1 FROM documentos_fiscales x WHERE x.venta_id = v.id AND x.ambiente = f.ambiente
+                    AND x.tipo IN ('BAJA_BOLETA','BAJA_FACTURA','NOTA_CREDITO','GUIA_REMISION'))
+                """, (rs, i) -> new OperacionFiscalCandidata(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
+                rs.getString(3), rs.getString(4)), sedeId, ambienteActual(), proveedor.codigo(), tipo, hoy.minusDays(3), hoy);
     }
 
     private List<AnticipoCandidato> anticiposCandidatos(UUID sedeId) {
@@ -158,6 +192,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 FROM ventas v JOIN documentos_fiscales f ON f.venta_id = v.id
                 WHERE f.ambiente = ? AND f.tipo IN ('FACTURA','BOLETA') AND f.estado IN ('ACEPTADO','CON_OBSERVACION')
                   AND v.sede_id = ? AND v.estado = 'ANULADA'
+                  AND NOT EXISTS (SELECT 1 FROM documentos_fiscales b WHERE b.venta_id = v.id AND b.ambiente = f.ambiente AND b.tipo IN ('BAJA_BOLETA','BAJA_FACTURA'))
                   AND (CASE WHEN EXISTS (SELECT 1 FROM pagos_venta p WHERE p.venta_id = v.id AND p.preforma_id IS NOT NULL)
                     THEN COALESCE((SELECT SUM(n.monto) FROM documentos_fiscales n WHERE n.ambiente = f.ambiente
                       AND n.venta_id = v.id AND n.tipo = 'NOTA_CREDITO' AND n.devolucion_id IS NULL
@@ -171,13 +206,14 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 FROM devoluciones d JOIN documentos_fiscales f ON f.venta_id = d.venta_id
                 WHERE f.ambiente = ? AND f.tipo IN ('FACTURA','BOLETA') AND f.estado IN ('ACEPTADO','CON_OBSERVACION')
                   AND d.sede_id = ? AND d.estado = 'APROBADA'
+                  AND NOT EXISTS (SELECT 1 FROM documentos_fiscales b WHERE b.venta_id = d.venta_id AND b.ambiente = f.ambiente AND b.tipo IN ('BAJA_BOLETA','BAJA_FACTURA'))
                   AND (CASE WHEN EXISTS (SELECT 1 FROM pagos_venta p WHERE p.venta_id = d.venta_id AND p.preforma_id IS NOT NULL)
                     THEN COALESCE((SELECT SUM(n.monto) FROM documentos_fiscales n WHERE n.ambiente = f.ambiente
                       AND n.devolucion_id = d.id AND n.estado IN ('ACEPTADO','CON_OBSERVACION')),0) < d.monto_total
                     ELSE NOT EXISTS (SELECT 1 FROM documentos_fiscales n WHERE n.ambiente = f.ambiente
                       AND n.devolucion_id = d.id) END)
                 UNION ALL
-                SELECT p.id, NULL AS venta_id, pf.codigo, 'DEVOLUCION_ANTICIPO'
+                SELECT p.id, NULL AS venta_id, pf.codigo || ' · ' || a.serie || '-' || a.correlativo || ' · S/ ' || p.monto, 'DEVOLUCION_ANTICIPO'
                 FROM pagos_venta p JOIN preformas_venta pf ON pf.id = p.preforma_id
                 JOIN documentos_fiscales a ON a.pago_anticipo_id = p.id
                 WHERE pf.sede_id = ? AND pf.estado = 'CANCELADA' AND p.monto > 0
@@ -194,12 +230,19 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                 SELECT d.id, d.venta_id, COALESCE(d.codigo_seguimiento, d.id::text), 'DESPACHO'
                 FROM ordenes_despacho d JOIN documentos_fiscales f ON f.venta_id = d.venta_id
                 WHERE f.ambiente = ? AND f.tipo IN ('FACTURA','BOLETA') AND f.estado IN ('ACEPTADO','CON_OBSERVACION')
-                  AND d.sede_id = ? AND d.estado = 'PENDIENTE'
-                  AND (SELECT count(*) FROM ordenes_despacho o WHERE o.venta_id = d.venta_id) = 1
+                  AND d.sede_id = ? AND d.estado = 'PENDIENTE' AND f.proveedor = ?
                   AND NOT EXISTS (SELECT 1 FROM documentos_fiscales g WHERE g.ambiente = f.ambiente AND g.despacho_id = d.id)
                 LIMIT 30
                 """, (rs, i) -> new OperacionFiscalCandidata(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
-                rs.getString(3), rs.getString(4)), ambienteActual(), sedeId);
+                rs.getString(3), rs.getString(4)), ambienteActual(), sedeId, proveedor.codigo()).stream().flatMap(candidata -> {
+                    Datos datos = originalFiscal(candidata.ventaId()).datos();
+                    var disponibles = lineasDisponiblesGuia(candidata.ventaId(), datos);
+                    if (disponibles.isEmpty()) return java.util.stream.Stream.empty();
+                    var lineas = disponibles.stream().filter(l -> l.detalleVentaId() != null)
+                            .map(l -> new LineaGuia(l.detalleVentaId(), l.nombre(), l.presentacion(), l.unidad(), l.cantidad())).toList();
+                    return java.util.stream.Stream.of(new OperacionFiscalCandidata(candidata.id(), candidata.ventaId(), candidata.referencia(), candidata.tipo(), lineas,
+                            !destinatarioGuiaValido(datos.receptor(), datos.tipoDocumento(), datos.documento())));
+                }).toList();
     }
 
     @Override
@@ -241,6 +284,25 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
 
     private boolean proveedorDisponible() {
         return configuracion.habilitada() && proveedor.disponible();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResumenVentaFiscal resumenVenta(UUID ventaId, UUID sedeId) {
+        String ambiente = ambienteActual();
+        Emisor emisor = configuracion.emisores().get(sedeId);
+        String ruc = emisor == null ? null : emisor.ruc();
+        if (!esquemaDisponible()) return new ResumenVentaFiscal(null, ruc, ambiente);
+        return jdbc.query("""
+                SELECT CASE WHEN EXISTS (SELECT 1 FROM documentos_fiscales b WHERE b.venta_id = f.venta_id
+                    AND b.ambiente = f.ambiente AND b.tipo IN ('BAJA_BOLETA','BAJA_FACTURA') AND b.estado = 'ACEPTADO') THEN 'ANULADO'
+                    WHEN EXISTS (SELECT 1 FROM documentos_fiscales b WHERE b.venta_id = f.venta_id
+                    AND b.ambiente = f.ambiente AND b.tipo IN ('BAJA_BOLETA','BAJA_FACTURA') AND b.estado = 'INCIERTO') THEN 'BAJA_PENDIENTE'
+                    ELSE f.estado END, f.emisor_ruc, f.ambiente
+                FROM documentos_fiscales f WHERE f.venta_id = ? AND f.sede_id = ? AND f.ambiente = ?
+                    AND f.tipo IN ('FACTURA','BOLETA','NOTA_DEBITO')
+                """, (rs, i) -> new ResumenVentaFiscal(rs.getString(1), rs.getString(2), rs.getString(3)),
+                ventaId, sedeId, ambiente).stream().findFirst().orElse(new ResumenVentaFiscal(null, ruc, ambiente));
     }
 
     private String ambienteActual() {
@@ -291,6 +353,8 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
         Venta venta = entidades.find(Venta.class, ventaId, LockModeType.PESSIMISTIC_WRITE);
         if (venta == null) throw new ResourceNotFoundException("Venta no encontrada");
         UUID sedeId = acceso.filtroSede(venta.getSede().getId());
+        if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM documentos_fiscales WHERE venta_id = ? AND ambiente = ? AND tipo = 'NOTA_DEBITO')",
+                Boolean.class, ventaId, ambienteActual()))) throw conflicto("El cargo ya se documentó mediante una nota de débito.");
         var existentes = jdbc.query(SELECT_DOCUMENTO + " WHERE venta_id = ? AND ambiente = ? AND tipo IN ('FACTURA','BOLETA')",
                 (rs, i) -> registro(rs), ventaId, ambienteActual());
         if (!existentes.isEmpty()) return new Preparacion(existentes.get(0), false);
@@ -465,12 +529,87 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
         return enviar(transaccion.execute(status -> prepararNota(email, ventaId, devolucionId)));
     }
 
+    @Override
+    public Comprobante emitirNotaDebito(String email, UUID ventaOriginalId, UUID ventaCargoId, String motivo) {
+        exigirProveedor();
+        if (ventaOriginalId.equals(ventaCargoId) || motivo == null || motivo.isBlank() || motivo.length() > 500) {
+            throw conflicto("Seleccione una venta de cargo independiente e indique el motivo.");
+        }
+        return enviar(transaccion.execute(status -> {
+            Acceso acceso = acceso(email);
+            if (acceso.sedeId() != null) throw new AccessDeniedException("La nota de débito requiere un administrador.");
+            Venta base = entidades.find(Venta.class, ventaOriginalId, LockModeType.PESSIMISTIC_WRITE);
+            Venta cargo = entidades.find(Venta.class, ventaCargoId, LockModeType.PESSIMISTIC_WRITE);
+            if (base == null || cargo == null) throw new ResourceNotFoundException("Venta no encontrada");
+            Registro original = originalFiscal(ventaOriginalId);
+            exigirSinBaja(ventaOriginalId);
+            var existentes = jdbc.query(SELECT_DOCUMENTO + " WHERE venta_id = ? AND ambiente = ? AND tipo IN ('FACTURA','BOLETA','NOTA_DEBITO')",
+                    (rs, i) -> registro(rs), ventaCargoId, ambienteActual());
+            if (!existentes.isEmpty()) {
+                Registro existente = existentes.get(0);
+                if (!"NOTA_DEBITO".equals(existente.tipo()) || !Objects.equals(existente.datos().nota().serieOriginal(), original.serie())
+                        || !Objects.equals(existente.datos().nota().correlativoOriginal(), original.correlativo())
+                        || !Objects.equals(existente.datos().nota().motivo(), motivo.trim())) {
+                    throw conflicto("El cargo ya tiene otro documento fiscal.");
+                }
+                return new Preparacion(existente, false);
+            }
+            if (base.getEstado() != EstadoVenta.COMPLETADA || cargo.getEstado() != EstadoVenta.COMPLETADA
+                    || !base.getSede().getId().equals(cargo.getSede().getId())
+                    || base.getCliente() == null || cargo.getCliente() == null
+                    || !base.getCliente().getId().equals(cargo.getCliente().getId())
+                    || base.getTipoComprobante() != cargo.getTipoComprobante()
+                    || cargo.getCreatedAt().isBefore(base.getCreatedAt()) || !"PEN".equals(cargo.getSede().getMoneda())
+                    || !original.datos().anticipos().isEmpty()) {
+                throw conflicto("Se requiere un cargo al contado del mismo cliente y sede, asociado a una venta sin anticipos.");
+            }
+            verificarOportunidadEmision(cargo.getCreatedAt(), null);
+            var cobros = pagos.findByVenta_Id(ventaCargoId);
+            var items = detalles.findByVenta_Id(ventaCargoId);
+            if (cobros.isEmpty() || cobros.stream().anyMatch(p -> p.getPreforma() != null || p.getMonto().signum() <= 0)
+                    || cobros.stream().map(PagoVenta::getMonto).reduce(BigDecimal.ZERO, BigDecimal::add).compareTo(cargo.getTotal()) != 0
+                    || items.isEmpty() || items.stream().anyMatch(d -> d.getServicio() == null || d.getProducto() != null)) {
+                throw conflicto("El cargo debe estar íntegramente pagado y contener exclusivamente servicios.");
+            }
+            List<Linea> lineas = conciliarLineas(cargo, items.stream().map(FacturacionElectronicaServiceImpl::linea).toList());
+            Datos inicial = original.datos();
+            var nota = new NotaCredito(original.tipo(), original.serie(), original.correlativo(), "02", motivo.trim());
+            BigDecimal neto = lineas.stream().map(Linea::neto).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal igv = lineas.stream().map(Linea::igv).reduce(BigDecimal.ZERO, BigDecimal::add);
+            Datos datos = new Datos(inicial.emisor(), inicial.sede(), inicial.direccionSede(), inicial.receptor(),
+                    inicial.tipoDocumento(), inicial.documento(), inicial.direccionReceptor(), cargo.getCreatedAt().toString(),
+                    cargo.getTicketRegistro(), inicial.moneda(), neto, igv, cargo.getTotal(), lineas, nota, null);
+            return registrar(acceso, ventaCargoId, cargo.getSede().getId(), "NOTA_DEBITO", datos, null, null, null, original.id());
+        }));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ResumenDiarioLinea> resumenDiario(String email, UUID sedeId, LocalDate fecha) {
+        UUID sede = acceso(email).filtroSede(sedeId);
+        if (sede == null || fecha == null || fecha.isAfter(LocalDate.now(java.time.ZoneId.of("America/Lima")))) {
+            throw conflicto("Seleccione una sede y una fecha no futura.");
+        }
+        return jdbc.query("""
+                SELECT id, tipo, serie, correlativo, estado, datos->>'receptor', datos->>'documento',
+                       (datos->>'neto')::numeric, (datos->>'igv')::numeric, monto, ambiente
+                FROM documentos_fiscales
+                WHERE sede_id = ? AND ambiente = ? AND fecha_emision = ?
+                  AND (tipo IN ('BOLETA','BAJA_BOLETA') OR
+                       (tipo IN ('NOTA_CREDITO','NOTA_DEBITO') AND datos #>> '{nota,tipoOriginal}' = 'BOLETA'))
+                ORDER BY tipo, serie, correlativo
+                """, (rs, i) -> new ResumenDiarioLinea(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3),
+                        rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7), rs.getBigDecimal(8),
+                        rs.getBigDecimal(9), rs.getBigDecimal(10), rs.getString(11)), sede, ambienteActual(), fecha);
+    }
+
     private Preparacion prepararNota(String email, UUID ventaId, UUID devolucionId) {
         Acceso acceso = acceso(email);
         if (acceso.sedeId() != null) throw new AccessDeniedException("La corrección fiscal requiere un administrador.");
         Venta venta = entidades.find(Venta.class, ventaId, LockModeType.PESSIMISTIC_WRITE);
         if (venta == null) throw new ResourceNotFoundException("Venta no encontrada");
         UUID sedeId = venta.getSede().getId();
+        exigirSinBaja(ventaId);
         var existentes = devolucionId == null
                 ? jdbc.query(SELECT_DOCUMENTO + " WHERE ambiente = ? AND venta_id = ? AND tipo = 'NOTA_CREDITO' AND devolucion_id IS NULL",
                         (rs, i) -> registro(rs), ambienteActual(), ventaId)
@@ -708,6 +847,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
         var existentes = jdbc.query(SELECT_DOCUMENTO + " WHERE ambiente = ? AND despacho_id = ?",
                 (rs, i) -> registro(rs), ambienteActual(), despacho.getId());
         if (!existentes.isEmpty()) return new Preparacion(existentes.get(0), false);
+        validarDatosTraslado(solicitud);
         if (venta.getEstado() != EstadoVenta.COMPLETADA || despacho.getEstado() != EstadoDespacho.PENDIENTE
                 || !sedeId.equals(venta.getSede().getId()) || solicitud.fecha() == null
                 || solicitud.fecha().isBefore(LocalDate.now(java.time.ZoneId.of("America/Lima")))) {
@@ -715,16 +855,48 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
         }
         Long cantidadDespachos = jdbc.queryForObject("SELECT count(*) FROM ordenes_despacho WHERE venta_id = ?",
                 Long.class, ventaId);
-        if (cantidadDespachos == null || cantidadDespachos != 1) {
-            throw conflicto("Una venta con varios despachos requiere identificar los bienes de cada traslado.");
-        }
         Registro original = originalFiscal(ventaId);
         Datos inicial = original.datos();
-        var lineas = inicial.lineas().stream().filter(linea -> !"SERVICIO".equals(linea.unidad())).toList();
+        String receptor = inicial.receptor();
+        String tipoDocumento = inicial.tipoDocumento();
+        String documento = inicial.documento();
+        if (!destinatarioGuiaValido(receptor, tipoDocumento, documento)) {
+            var destinatario = solicitud.destinatario();
+            if (destinatario == null || !destinatarioGuiaValido(destinatario.nombre(), destinatario.tipoDocumento(), destinatario.documento())) {
+                throw conflicto("Identifica al destinatario del traslado con nombre y DNI o RUC válido para emitir la guía.");
+            }
+            receptor = destinatario.nombre().trim();
+            tipoDocumento = destinatario.tipoDocumento();
+            documento = destinatario.documento().trim();
+        }
+        var disponibles = lineasDisponiblesGuia(ventaId, inicial);
+        List<Linea> lineas;
+        if (solicitud.lineas() == null) {
+            if (cantidadDespachos == null || cantidadDespachos != 1) {
+                throw conflicto("Una venta con varios despachos requiere indicar las cantidades de cada traslado.");
+            }
+            lineas = disponibles;
+        } else {
+            var seleccionadas = new java.util.ArrayList<Linea>();
+            var ids = new java.util.HashSet<UUID>();
+            for (var seleccion : solicitud.lineas()) {
+                if (seleccion == null || seleccion.detalleVentaId() == null || !ids.add(seleccion.detalleVentaId())
+                        || seleccion.cantidad() == null || seleccion.cantidad().signum() <= 0) {
+                    throw conflicto("Cada bien del traslado requiere una cantidad positiva y una referencia única.");
+                }
+                Linea disponible = disponibles.stream().filter(l -> seleccion.detalleVentaId().equals(l.detalleVentaId()))
+                        .findFirst().orElseThrow(() -> conflicto("El bien no pertenece al comprobante o ya fue asignado a otro traslado."));
+                if (seleccion.cantidad().compareTo(disponible.cantidad()) > 0) {
+                    throw conflicto("La cantidad del bien supera el saldo disponible para traslado.");
+                }
+                seleccionadas.add(cantidadGuia(disponible, seleccion.cantidad()));
+            }
+            lineas = List.copyOf(seleccionadas);
+        }
         if (lineas.isEmpty() || lineas.stream().anyMatch(linea -> linea.unidad() == null)) {
             throw conflicto("El despacho requiere bienes identificados en el comprobante.");
         }
-        if (solicitud.transportista() != null) {
+        if ("01".equals(solicitud.modalidad())) {
             try {
                 ConfiguracionServiceImpl.validarRuc(solicitud.transportista().ruc());
             } catch (IllegalArgumentException ex) {
@@ -734,11 +906,77 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
         NotaCredito referencia = new NotaCredito(original.tipo(), original.serie(), original.correlativo(), null, null);
         Traslado traslado = new Traslado(solicitud.modalidad(), solicitud.fecha().toString(), solicitud.ubigeoPartida(),
                 solicitud.ubigeoLlegada(), despacho.getDireccionEntrega(), solicitud.peso(), solicitud.bultos(),
-                solicitud.transportista(), solicitud.conductor(), solicitud.placa(), referencia);
-        Datos datos = new Datos(inicial.emisor(), inicial.sede(), inicial.direccionSede(), inicial.receptor(),
-                inicial.tipoDocumento(), inicial.documento(), inicial.direccionReceptor(), inicial.fechaVenta(),
+                solicitud.transportista(), solicitud.conductor(), "02".equals(solicitud.modalidad())
+                ? solicitud.placa().trim().toUpperCase(java.util.Locale.ROOT).replaceAll("[- ]", "") : null, referencia);
+        Datos datos = new Datos(inicial.emisor(), inicial.sede(), inicial.direccionSede(), receptor,
+                tipoDocumento, documento, inicial.direccionReceptor(), inicial.fechaVenta(),
                 inicial.ticket(), inicial.moneda(), BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, lineas, null, traslado);
         return registrar(acceso, ventaId, sedeId, "GUIA_REMISION", datos, null, despacho.getId());
+    }
+
+    private static void validarDatosTraslado(GuiaSolicitud solicitud) {
+        if (!UbigeoCatalogo.existe(solicitud.ubigeoPartida())) {
+            throw conflicto("Selecciona un distrito de partida del catálogo INEI.");
+        }
+        if (!UbigeoCatalogo.existe(solicitud.ubigeoLlegada())) {
+            throw conflicto("Selecciona un distrito de llegada del catálogo INEI.");
+        }
+        if (solicitud.peso() == null || solicitud.peso().signum() <= 0) throw conflicto("El peso bruto en kg debe ser mayor que cero.");
+        if (solicitud.bultos() == null || solicitud.bultos() <= 0) throw conflicto("Los bultos deben ser un número entero mayor que cero.");
+        if ("01".equals(solicitud.modalidad())) {
+            var agencia = solicitud.transportista();
+            if (agencia == null || agencia.denominacion() == null || agencia.denominacion().isBlank()) {
+                throw conflicto("Registra el RUC y la razón social de la agencia de transporte.");
+            }
+        } else if ("02".equals(solicitud.modalidad())) {
+            var conductor = solicitud.conductor();
+            if (conductor == null || conductor.dni() == null || !conductor.dni().matches("[0-9]{8}")) {
+                throw conflicto("El DNI del conductor debe tener 8 dígitos.");
+            }
+            if (conductor.nombres() == null || conductor.nombres().isBlank() || conductor.apellidos() == null || conductor.apellidos().isBlank()) {
+                throw conflicto("Completa los nombres y apellidos del conductor.");
+            }
+            if (conductor.licencia() == null || !conductor.licencia().trim().matches("(?i)[A-Z0-9-]*[0-9][A-Z0-9-]*")) {
+                throw conflicto("Ingresa el número de la licencia de conducir; ejemplo Q12345678.");
+            }
+            if (!PlacaVehicular.valida(solicitud.placa())) throw conflicto(PlacaVehicular.MENSAJE);
+        } else {
+            throw conflicto("Selecciona transporte propio o agencia.");
+        }
+    }
+
+    private static boolean destinatarioGuiaValido(String nombre, String tipo, String numero) {
+        if (nombre == null || nombre.isBlank() || nombre.length() > 200 || numero == null) return false;
+        if ("DNI".equals(tipo)) return numero.matches("[0-9]{8}") && !"99999999".equals(numero);
+        if (!"RUC".equals(tipo) || !numero.matches("[0-9]{11}")) return false;
+        try {
+            ConfiguracionServiceImpl.validarRuc(numero);
+            return true;
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
+    private List<Linea> lineasDisponiblesGuia(UUID ventaId, Datos original) {
+        var anteriores = jdbc.query(SELECT_DOCUMENTO + " WHERE ambiente = ? AND venta_id = ? AND tipo = 'GUIA_REMISION'",
+                (rs, i) -> registro(rs), ambienteActual(), ventaId);
+        // Incluso un resultado incierto conserva su reserva hasta que se resuelva fiscalmente.
+        var reservadas = new java.util.HashMap<UUID, BigDecimal>();
+        for (Registro guia : anteriores) {
+            for (Linea linea : guia.datos().lineas()) {
+                if (linea.detalleVentaId() == null) return List.of();
+                reservadas.merge(linea.detalleVentaId(), linea.cantidad(), BigDecimal::add);
+            }
+        }
+        return original.lineas().stream().filter(l -> !"SERVICIO".equals(l.unidad()) && !"ZZ".equals(l.unidad()))
+                .filter(l -> anteriores.isEmpty() || l.detalleVentaId() != null)
+                .map(l -> cantidadGuia(l, l.cantidad().subtract(reservadas.getOrDefault(l.detalleVentaId(), BigDecimal.ZERO))))
+                .filter(l -> l.cantidad().signum() > 0).toList();
+    }
+
+    private static Linea cantidadGuia(Linea linea, BigDecimal cantidad) {
+        return new Linea(linea.nombre(), linea.presentacion(), cantidad, linea.precioConIgv(), linea.neto(),
+                linea.tasaIgv(), linea.igv(), linea.total(), linea.unidad(), linea.codigoInterno(), linea.afectacion(), linea.detalleVentaId());
     }
 
     private Registro originalFiscal(UUID ventaId) {
@@ -747,6 +985,64 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                   AND estado IN ('ACEPTADO','CON_OBSERVACION') AND proveedor = ?
                 """, (rs, i) -> registro(rs), ambienteActual(), ventaId, proveedor.codigo())
                 .stream().findFirst().orElseThrow(() -> conflicto("Se requiere el comprobante fiscal aceptado de la venta."));
+    }
+
+    private void exigirSinBaja(UUID ventaId) {
+        if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM documentos_fiscales WHERE ambiente = ? AND venta_id = ? AND tipo IN ('BAJA_BOLETA','BAJA_FACTURA'))",
+                Boolean.class, ambienteActual(), ventaId))) throw conflicto("El comprobante ya tiene una baja registrada; consulta su resultado.");
+    }
+
+    @Override
+    public Comprobante emitirBajaBoleta(String email, UUID ventaId, String motivo, boolean noOtorgada) {
+        return emitirBaja(email, ventaId, motivo, noOtorgada, "BOLETA");
+    }
+
+    @Override
+    public Comprobante emitirBajaFactura(String email, UUID ventaId, String motivo, boolean noOtorgada) {
+        return emitirBaja(email, ventaId, motivo, noOtorgada, "FACTURA");
+    }
+
+    private Comprobante emitirBaja(String email, UUID ventaId, String motivo, boolean noOtorgada, String tipoOriginal) {
+        exigirProveedor();
+        if (!"SANDBOX".equals(ambienteActual()) || !esquemaBajasDisponible()
+                || ("FACTURA".equals(tipoOriginal) && !esquemaBajasFacturaDisponible())) {
+            throw conflicto("La baja está disponible en Sandbox con la migración fiscal correspondiente.");
+        }
+        String tipoBaja = "BAJA_" + tipoOriginal;
+        if (!noOtorgada) throw conflicto("Confirma que el comprobante no fue otorgado al cliente.");
+        String justificacion = validarMotivoRegularizacion(motivo);
+        return enviar(transaccion.execute(status -> {
+            Acceso acceso = acceso(email);
+            if (acceso.sedeId() != null) throw new AccessDeniedException("La baja fiscal requiere un administrador.");
+            Venta venta = entidades.find(Venta.class, ventaId, LockModeType.PESSIMISTIC_WRITE);
+            if (venta == null) throw new ResourceNotFoundException("Venta no encontrada");
+            UUID sedeId = venta.getSede().getId();
+            var existentes = jdbc.query(SELECT_DOCUMENTO + " WHERE ambiente = ? AND venta_id = ? AND tipo = ?",
+                    (rs, i) -> registro(rs), ambienteActual(), ventaId, tipoBaja);
+            if (!existentes.isEmpty()) return new Preparacion(existentes.get(0), false);
+            if (bajasCandidatas(sedeId, tipoOriginal).stream().noneMatch(baja -> ventaId.equals(baja.ventaId()))) {
+                throw conflicto("Se requiere un comprobante anulado comercialmente, dentro del plazo y sin otras correcciones o guías fiscales.");
+            }
+            Registro origen = originalFiscal(ventaId);
+            Datos base = origen.datos();
+            NotaCredito referencia = new NotaCredito(tipoOriginal, origen.serie(), origen.correlativo(), null, justificacion);
+            Datos datos = new Datos(base.emisor(), base.sede(), base.direccionSede(), base.receptor(), base.tipoDocumento(),
+                    base.documento(), base.direccionReceptor(), base.fechaVenta(), base.ticket(), base.moneda(), base.neto(),
+                    base.igv(), base.total(), base.lineas(), referencia, null);
+            UUID id = UUID.randomUUID();
+            LocalDate fecha = LocalDate.now(java.time.ZoneId.of("America/Lima"));
+            proveedor.validar(new Solicitud(id, sedeId, tipoBaja, datos, null, origen.serie(), origen.correlativo(), fecha, origen.anexo()));
+            String copia;
+            try { copia = JSON.writeValueAsString(datos); }
+            catch (JsonProcessingException e) { throw new IllegalStateException("No se pudo preparar la baja fiscal.", e); }
+            jdbc.update("""
+                    INSERT INTO documentos_fiscales (id, venta_id, sede_id, creado_por, emisor_ruc, tipo, proveedor, monto, datos,
+                        estado, mensaje, ambiente, serie, correlativo, fecha_emision, anexo)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), 'INCIERTO', ?, ?, ?, ?, ?, ?)
+                    """, id, ventaId, sedeId, acceso.usuarioId(), base.emisor().ruc(), tipoBaja, proveedor.codigo(), origen.monto(), copia,
+                    "Baja por verificar.", ambienteActual(), origen.serie(), origen.correlativo(), fecha, origen.anexo());
+            return new Preparacion(buscar(id, sedeId), true);
+        }));
     }
 
     private static ResponseStatusException conflicto(String mensaje) {
@@ -919,7 +1215,17 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
                             """, registro.id(), archivo.formato(), archivo.nombre(), archivo.tipo(), archivo.contenido());
                 }
             }
-            return buscar(registro.id(), registro.sedeId()).vista();
+            Registro actualizado = buscar(registro.id(), registro.sedeId());
+            if (actualizado.ventaId() != null && Set.of("FACTURA", "BOLETA").contains(actualizado.tipo())) {
+                String estadoPedido = switch (actualizado.estado()) {
+                    case ACEPTADO, CON_OBSERVACION -> "ACEPTADO";
+                    case RECHAZADO -> "RECHAZADO";
+                    default -> "ENVIADO";
+                };
+                jdbc.update("UPDATE pedidos_web p SET estado_comprobante = ? FROM ventas v WHERE v.id = ? AND v.referencia_pedido_online = 'pedido:' || CAST(p.id AS text)",
+                        estadoPedido, actualizado.ventaId());
+            }
+            return actualizado.vista();
         });
     }
 
@@ -977,7 +1283,7 @@ public class FacturacionElectronicaServiceImpl implements FacturacionElectronica
             String referencia = serie != null && correlativo != null ? serie + "-" + correlativo : id.toString();
             return new Comprobante(id, ventaId, sedeId, datos.emisor().ruc(), tipo, referencia, estado, mensaje,
                     monto, evidencias, proveedor, idExterno, serie, correlativo, fechaEmision, codigoResultado, ambiente, hashFiscal, pagoAnticipoId,
-                    PlazoEmisionFiscal.limiteRemisionIndividual(tipo, fechaEmision), datos.regularizacion());
+                    PlazoEmisionFiscal.limiteRemisionIndividual(tipo, fechaEmision, datos.nota() == null ? null : datos.nota().tipoOriginal()), datos.regularizacion());
         }
     }
 

@@ -1,3 +1,4 @@
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -33,6 +34,7 @@ import { DevolucionesApiService } from '../data-access/devoluciones.api';
   styleUrls: ['./devoluciones-page.component.css'],
 })
 export class DevolucionesPageComponent implements OnInit, OnDestroy {
+  readonly acceso = inject(RoleAccessService);
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly inventario = inject(InventarioSyncService);
@@ -143,6 +145,7 @@ export class DevolucionesPageComponent implements OnInit, OnDestroy {
     if (!ventaId) return;
     this.ventasApi.GetApiV1VentasId({ id: ventaId }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (venta) => {
+        if (this.form.controls.ventaId.value !== ventaId) return;
         this.ventaDetalle = venta;
         for (const linea of venta.lineas ?? []) {
           if (!linea.id) continue;
@@ -158,8 +161,9 @@ export class DevolucionesPageComponent implements OnInit, OnDestroy {
     this.form.markAllAsTouched();
     const value = this.form.getRawValue();
     const lineas = value.lineas.filter((linea) => Number(linea.cantidad) > 0);
-    if (this.form.controls.ventaId.invalid || this.form.controls.motivo.invalid || !lineas.length) {
-      this.errorFormulario = lineas.length ? null : 'Indica la cantidad a devolver en al menos una línea.';
+    if (this.form.invalid || !lineas.length) {
+      this.errorFormulario = this.form.invalid ? 'Revisa el motivo y las cantidades de la devolución. Ninguna cantidad puede superar la vendida.'
+        : 'Indica la cantidad a devolver en al menos una línea.';
       return;
     }
     const body: Api.DevolucionRequestDTO = {
@@ -230,9 +234,9 @@ export class DevolucionesPageComponent implements OnInit, OnDestroy {
       detalleVentaId: [origen.id ?? '', Validators.required],
       nombre: [origen.productoNombre || origen.servicioNombre || origen.fraccionNombre || 'Ítem'],
       vendida: [vendida],
-      cantidad: [vendida, [Validators.required, Validators.min(0), Validators.max(vendida || 0.0001)]],
+      cantidad: [0, [Validators.required, Validators.min(0), Validators.max(vendida)]],
       estadoProducto: ['BUENO' as Api.DetalleDevolucionRequestDTO['estadoProducto'], Validators.required],
-      observacion: [''],
+      observacion: ['', Validators.maxLength(500)],
     });
   }
 }

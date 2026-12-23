@@ -7,6 +7,7 @@ import com.policalum.erp.application.service.KardexService;
 import com.policalum.erp.application.service.IdentificacionFiscal;
 import com.policalum.erp.application.service.DesgloseIgv;
 import com.policalum.erp.application.service.VentaService;
+import com.policalum.erp.application.service.FacturacionElectronicaService;
 import com.policalum.erp.application.service.support.RangosConsulta;
 import com.policalum.erp.domain.enums.*;
 import com.policalum.erp.domain.model.*;
@@ -42,11 +43,74 @@ public class VentaServiceImpl implements VentaService {
     private final KardexRepository kardexRepository;
     private final com.policalum.erp.infrastructure.repository.DevolucionRepository devolucionRepository; // Módulo 17
     private final SerieComprobanteRepository serieRepository;
+    private final FacturacionElectronicaService facturacionElectronica;
 
     @Override @Transactional(rollbackFor = Exception.class)
     public VentaProcesadaResponseDTO registrar(RegistrarVentaRequestDTO r) {
         if (r.preformaId() != null) throw new IllegalArgumentException("Confirme la preforma desde su operación de cobro");
+        if (r.referenciaPedidoOnline() != null && r.referenciaPedidoOnline().startsWith("pedido:")) throw new IllegalArgumentException("El pedido web se registra desde su módulo");
         return registrarInterno(r, List.of(), List.of());
+    }
+
+    @Override @Transactional(rollbackFor = Exception.class)
+    public UUID registrarPedidoWeb(PedidoWeb pedido, List<DetallePedidoWeb> lineas, PagoPedidoWeb pago,
+                                   TipoComprobante tipo, UUID servicioDespachoId) {
+        User usuario = usuarioActual();
+        com.policalum.erp.application.service.support.AccesoSede.exigir(usuario, pedido.getSede());
+        String referencia = "pedido:" + pedido.getId();
+        var existente = ventaRepository.findByReferenciaPedidoOnline(referencia);
+        if (existente.isPresent()) {
+            if (existente.get().getTipoComprobante() != tipo) throw new IllegalStateException("El pedido ya tiene otro tipo de comprobante");
+            return existente.get().getId();
+        }
+        if (tipo != TipoComprobante.FACTURA && tipo != TipoComprobante.BOLETA) throw new IllegalArgumentException("Selecciona factura o boleta");
+        if (pedido.getEstadoPago() != EstadoPagoPedido.APROBADO || pago.getEstado() != EstadoPagoPedido.APROBADO
+                || !"IZIPAY".equals(pago.getProveedor()) || !pedido.getId().equals(pago.getPedido().getId())
+                || pedido.getTotal().compareTo(pago.getMonto()) != 0 || lineas.isEmpty()) {
+            throw new IllegalStateException("El pedido requiere un único pago Izipay aprobado y conciliado con su total");
+        }
+        if (!"PEN".equals(pedido.getSede().getMoneda())) throw new IllegalStateException("El pedido requiere confirmación de moneda fiscal");
+        Cliente cliente = pedido.getCliente();
+        IdentificacionFiscal.validar(tipo == TipoComprobante.FACTURA, cliente.getNombre(), cliente.getTipoDocumento(), cliente.getNumeroDocumento(), pedido.getTotal());
+        if (tipo == TipoComprobante.FACTURA) ConfiguracionServiceImpl.validarRuc(cliente.getNumeroDocumento());
+        LocalDateTime fechaCobro = pago.getConfirmadoAt();
+        if (fechaCobro == null) throw new IllegalStateException("Falta la fecha confirmada del cobro; el pedido requiere conciliación");
+        Venta venta = Venta.builder().sede(pedido.getSede()).user(usuario).cliente(cliente).canalVenta(CanalVenta.ONLINE)
+                .referenciaPedidoOnline(referencia).tipoComprobante(tipo).estado(EstadoVenta.COMPLETADA)
+                .estadoSunat(EstadoSunat.PENDIENTE).serieCorrelativo(siguienteNumero(pedido.getSede().getId(), tipo))
+                .ticketRegistro(siguienteNumero(pedido.getSede().getId(), TipoComprobante.TICKET))
+                .createdAt(fechaCobro).total(pedido.getTotal()).build();
+        venta = ventaRepository.save(venta);
+        BigDecimal neto = BigDecimal.ZERO, igv = BigDecimal.ZERO, total = BigDecimal.ZERO;
+        for (DetallePedidoWeb linea : lineas) {
+            Producto producto = productoRepository.findById(linea.getProductoId()).orElseThrow(() -> new ResourceNotFoundException("Producto del pedido no encontrado"));
+            if (!"10".equals(producto.getTipoAfectacion())) throw new IllegalStateException("El producto requiere conciliación tributaria");
+            CatalogoFraccion fraccion = linea.getFraccionId() == null ? null : fraccionRepository.findById(linea.getFraccionId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Fracción del pedido no encontrada"));
+            BigDecimal factor = linea.getCantidadStock().divide(linea.getCantidad(), 4, RoundingMode.UNNECESSARY);
+            var desglose = DesgloseIgv.desdeTotal(linea.getSubtotal());
+            detalleRepository.save(DetalleVenta.builder().venta(venta).detallePedidoWebId(linea.getId()).producto(producto).fraccion(fraccion)
+                    .cantidad(linea.getCantidad()).precioUnitarioConIgv(linea.getPrecioUnitario()).factorHistorico(factor)
+                    .presentacionHistorica(linea.getFraccionNombre()).valorUnitarioNeto(desglose.neto()).igvLinea(desglose.igv())
+                    .porcentajeIgv(new BigDecimal("18.00")).subtotal(linea.getSubtotal()).build());
+            neto = neto.add(desglose.neto()); igv = igv.add(desglose.igv()); total = total.add(linea.getSubtotal());
+        }
+        if (pedido.getDespacho().signum() > 0) {
+            if (servicioDespachoId == null) throw new IllegalArgumentException("Selecciona el servicio de despacho para facturar el importe cobrado");
+            Servicio servicio = servicioRepository.findById(servicioDespachoId).filter(s -> Boolean.TRUE.equals(s.getActivo()))
+                    .orElseThrow(() -> new IllegalArgumentException("Servicio de despacho no disponible"));
+            var desglose = DesgloseIgv.desdeTotal(pedido.getDespacho());
+            detalleRepository.save(DetalleVenta.builder().venta(venta).servicio(servicio).cantidad(BigDecimal.ONE)
+                    .precioUnitarioConIgv(pedido.getDespacho()).valorUnitarioNeto(desglose.neto()).igvLinea(desglose.igv())
+                    .porcentajeIgv(new BigDecimal("18.00")).subtotal(pedido.getDespacho()).build());
+            neto = neto.add(desglose.neto()); igv = igv.add(desglose.igv()); total = total.add(pedido.getDespacho());
+        }
+        if (total.compareTo(pedido.getTotal()) != 0) throw new IllegalStateException("Los importes históricos del pedido no concilian");
+        venta.setSubtotalNeto(neto); venta.setTotalIgv(igv); venta.setTotal(total);
+        ventaRepository.save(venta);
+        pagoRepository.save(PagoVenta.builder().venta(venta).metodoPago(MetodoPago.TARJETA).monto(pago.getMonto())
+                .operacionId(pago.getId()).referencia(pago.getTransactionId()).createdAt(fechaCobro).build());
+        return venta.getId();
     }
 
     @Override @Transactional(rollbackFor = Exception.class)
@@ -163,6 +227,8 @@ public class VentaServiceImpl implements VentaService {
     @Override @Transactional(rollbackFor = Exception.class)
     public VentaProcesadaResponseDTO anular(UUID id, AnularVentaRequestDTO request) {
         Venta venta = ventaRepository.findByIdParaActualizar(id).orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada"));
+        if (venta.getReferenciaPedidoOnline() != null && venta.getReferenciaPedidoOnline().startsWith("pedido:"))
+            throw new IllegalStateException("La venta web requiere una devolución del pago Izipay conciliada antes de corregirse");
         if (venta.getEstado() == EstadoVenta.ANULADA) throw new IllegalStateException("La venta ya está anulada");
         // Módulo 17: anular reingresa TODA la salida; con devoluciones vigentes el stock entraría dos veces
         if (devolucionRepository.existsByVenta_IdAndEstadoIn(venta.getId(),
@@ -214,11 +280,20 @@ public class VentaServiceImpl implements VentaService {
                 .map(p -> new PagoVentaDetalleResponseDTO(p.getId(), p.getMetodoPago(), p.getMonto(), p.getReferencia())).toList();
         String nombreCliente = v.getCliente() == null ? null : v.getCliente().getNombre();
         String documentoCliente = v.getCliente() == null ? null : v.getCliente().getNumeroDocumento();
+        var fiscal = facturacionElectronica.resumenVenta(v.getId(), v.getSede().getId());
+        String estadoFiscal = fiscal == null ? null : fiscal.estado();
+        EstadoSunat estadoSunat = estadoFiscal == null ? v.getEstadoSunat() : switch (estadoFiscal) {
+            case "ACEPTADO", "CON_OBSERVACION", "BAJA_PENDIENTE" -> EstadoSunat.ACEPTADO;
+            case "ANULADO" -> EstadoSunat.ANULADO;
+            case "RECHAZADO" -> EstadoSunat.RECHAZADO;
+            default -> EstadoSunat.PENDIENTE;
+        };
         return new VentaDetalleResponseDTO(v.getId(), v.getSede().getId(), v.getUser().getId(), v.getUser().getNombre() + " " + v.getUser().getApellido(),
                 v.getCliente() == null ? null : v.getCliente().getId(), nombreCliente, documentoCliente, v.getSede().getNombre(),
                 v.getTurnoCaja() == null ? null : v.getTurnoCaja().getId(),
-                v.getTipoComprobante(), v.getSerieCorrelativo(), v.getTicketRegistro(), v.getEstado(), v.getCanalVenta(), v.getEstadoSunat(), v.getSubtotalNeto(),
-                v.getTotalIgv(), v.getTotal(), v.getCreatedAt(), lineas, pagos);
+                v.getTipoComprobante(), v.getSerieCorrelativo(), v.getTicketRegistro(), v.getEstado(), v.getCanalVenta(), estadoSunat, v.getSubtotalNeto(),
+                v.getTotalIgv(), v.getTotal(), v.getCreatedAt(), lineas, pagos, estadoFiscal,
+                fiscal == null ? null : fiscal.ruc(), fiscal == null ? null : fiscal.ambiente());
     }
     private LineaCalculada calcularLinea(LineaVentaCommandDTO l) {
         boolean producto = l.productoId() != null, servicio = l.servicioId() != null;

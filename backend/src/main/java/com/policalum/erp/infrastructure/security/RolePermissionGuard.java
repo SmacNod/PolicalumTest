@@ -48,7 +48,7 @@ public class RolePermissionGuard {
                 .findPerfilByEmail(authentication.getName())
                 .orElse(null);
 
-        if (user == null) {
+        if (user == null || !Boolean.TRUE.equals(user.getActivo())) {
             return false;
         }
 

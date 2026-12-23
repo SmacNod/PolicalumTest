@@ -206,13 +206,13 @@ class PreformaServiceImplTest {
     @Test
     void vencidas_multifuncionalVeSoloLasSuyasTrasExpirar() {
         Pageable pageable = Pageable.unpaged();
-        when(preformaRepository.buscarPorEstado(EstadoPreforma.EXPIRADA, null, vendedor.getId(), pageable)).thenReturn(Page.empty());
+        when(preformaRepository.buscarPorEstado(EstadoPreforma.EXPIRADA, sede.getId(), vendedor.getId(), pageable)).thenReturn(Page.empty());
 
         service.vencidas(null, pageable);
 
         InOrder orden = inOrder(preformaRepository);
         orden.verify(preformaRepository).expirarVencidas(any());
-        orden.verify(preformaRepository).buscarPorEstado(EstadoPreforma.EXPIRADA, null, vendedor.getId(), pageable);
+        orden.verify(preformaRepository).buscarPorEstado(EstadoPreforma.EXPIRADA, sede.getId(), vendedor.getId(), pageable);
     }
 
     // ===================== EDITAR / ELIMINAR =====================

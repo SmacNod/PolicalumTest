@@ -1,5 +1,5 @@
-﻿<section class="module-page">
-  <app-page-header title="Despachos" subtitle="Entregas de ventas: programación, repartidor y estado." actionLabel="Nuevo despacho" (action)="abrirCrear()"></app-page-header>
+<section class="module-page">
+  <app-page-header title="Despachos" subtitle="Entregas de ventas: programación, repartidor y estado." [actionLabel]="acceso.permite('despachos', 'crear') ? 'Nuevo despacho' : ''" (action)="abrirCrear()"></app-page-header>
   <div class="stats-grid" *ngIf="dashboard">
     <app-stat-card label="Atrasados" [value]="dashboard.atrasados ?? 0" icon="alert"></app-stat-card>
     <app-stat-card label="Entregados" [value]="dashboard.entregadosEnLaFecha ?? 0" icon="check"></app-stat-card>
@@ -13,7 +13,7 @@
     <app-form-field label="Hasta" inputId="des-hasta"><input id="des-hasta" class="input" type="date" [formControl]="filtros.controls.hasta" /></app-form-field>
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
-  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay despachos" emptyMessage="Crea un despacho a partir de una venta." emptyAction="Nuevo despacho" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
+  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay despachos" emptyMessage="Crea un despacho a partir de una venta." [emptyAction]="acceso.permite('despachos', 'crear') ? 'Nuevo despacho' : ''" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
       <button *ngIf="admin && row.estado === 'PENDIENTE'" type="button" (click)="abrirAsignar(row)" class="table-action-icon primary" title="Asignar" aria-label="Asignar"><app-icon name="users"></app-icon></button>
       <button *ngIf="admin && row.estado !== 'ENTREGADO'" type="button" (click)="abrirEstado(row)" class="table-action-icon info" title="Estado" aria-label="Estado"><app-icon name="refresh"></app-icon></button>
@@ -25,18 +25,19 @@
 <app-modal [closable]="!guardando" [open]="modal" title="Nuevo despacho" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Id de la venta" inputId="des-venta" [required]="true" [error]="errorDe('ventaId')" hint="Cópialo desde el detalle de la venta."><input type="text" id="des-venta" class="input" formControlName="ventaId" /></app-form-field>
-    <app-form-field label="Sede" inputId="des-f-sede"><app-select inputId="des-f-sede" [options]="sedes" placeholder="Opcional" formControlName="sedeId"></app-select></app-form-field>
-    <app-form-field label="Fecha programada" inputId="des-fecha"><input id="des-fecha" class="input" type="date" formControlName="fechaProgramada" /></app-form-field>
-    <app-form-field class="span-2" label="Dirección" inputId="des-dir" [required]="true" [error]="errorDe('direccionEntrega')"><input type="text" id="des-dir" class="input" formControlName="direccionEntrega" /></app-form-field>
-    <app-form-field label="Contacto" inputId="des-nom"><input type="text" id="des-nom" class="input" formControlName="contactoNombre" /></app-form-field>
-    <app-form-field label="Teléfono" inputId="des-tel"><app-phone-input inputId="des-tel" formControlName="contactoTelefono"></app-phone-input></app-form-field>
-    <app-form-field label="Referencia" inputId="des-ref"><input type="text" id="des-ref" class="input" formControlName="referenciaEntrega" /></app-form-field>
-    <app-form-field label="Observaciones" inputId="des-obs"><input type="text" id="des-obs" class="input" formControlName="observaciones" /></app-form-field>
+    <app-form-field class="span-2" label="Id de la venta" inputId="des-venta" [required]="true" [error]="errorDe('ventaId')" hint="En Historial de ventas, abre Ver resumen y pulsa Copiar ID. La venta debe estar completada."><input type="text" id="des-venta" class="input" formControlName="ventaId" maxlength="36" /></app-form-field>
+    <app-form-field label="Sede" inputId="des-f-sede" hint="Si no eliges sede, se utiliza la sede de la venta."><app-select inputId="des-f-sede" [options]="sedes" placeholder="Opcional" formControlName="sedeId"></app-select></app-form-field>
+    <app-form-field label="Fecha programada" inputId="des-fecha" [error]="errorDe('fechaProgramada')" hint="Hoy o fecha posterior. Si la dejas vacía se programa para hoy."><input id="des-fecha" class="input" type="date" [min]="fechaMinima" formControlName="fechaProgramada" /></app-form-field>
+    <app-form-field class="span-2" label="Dirección" inputId="des-dir" [required]="true" [error]="errorDe('direccionEntrega')" hint="Dirección exacta del destino, máximo 255 caracteres."><input type="text" id="des-dir" class="input" formControlName="direccionEntrega" maxlength="255" /></app-form-field>
+    <app-form-field label="Contacto" inputId="des-nom" hint="Nombre de quien recibirá el pedido, máximo 150 caracteres."><input type="text" id="des-nom" class="input" formControlName="contactoNombre" maxlength="150" /></app-form-field>
+    <app-form-field label="Teléfono" inputId="des-tel" [error]="errorDe('contactoTelefono')"><app-phone-input inputId="des-tel" formControlName="contactoTelefono"></app-phone-input></app-form-field>
+    <app-form-field label="Referencia" inputId="des-ref" hint="Punto de referencia para encontrar el destino, máximo 255 caracteres."><input type="text" id="des-ref" class="input" formControlName="referenciaEntrega" maxlength="255" /></app-form-field>
+    <app-form-field label="Observaciones" inputId="des-obs" hint="Indicaciones adicionales de entrega, máximo 1000 caracteres."><input type="text" id="des-obs" class="input" formControlName="observaciones" maxlength="1000" /></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="modal = false">Cancelar</button>
-    <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="guardando">Crear</button>
+    <small *ngIf="form.invalid" class="field-hint" role="status">Completa el ID de una venta y la dirección válida del destino. Revisa los datos opcionales ingresados.</small>
+    <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="form.invalid || guardando">Crear</button>
   </div>
 </app-modal>
 
@@ -45,14 +46,14 @@
     <app-form-field label="Responsable" inputId="des-resp" [required]="true"><app-select inputId="des-resp" [options]="usuarios" placeholder="Usuario" formControlName="responsableId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Movilidad" inputId="des-mov"><app-select inputId="des-mov" [options]="movilidades" placeholder="Opcional" formControlName="movilidadId"></app-select></app-form-field>
   </form>
-  <div modalFooter><button type="button" class="btn btn-ghost" (click)="asignarAbierto = false">Cancelar</button><button type="button" class="btn btn-primary" (click)="asignar()" [disabled]="asignacion.invalid || guardando">Asignar</button></div>
+  <div modalFooter><button type="button" class="btn btn-ghost" (click)="asignarAbierto = false">Cancelar</button><small *ngIf="asignacion.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-primary" (click)="asignar()" [disabled]="asignacion.invalid || guardando">Asignar</button></div>
 </app-modal>
 
 <app-modal [open]="estadoAbierto" title="Cambiar estado" (closed)="estadoAbierto = false">
   <form class="form-grid" [formGroup]="cambio">
-    <app-form-field label="Estado" inputId="des-nuevo"><select id="des-nuevo" class="select" formControlName="estado"><option value="PENDIENTE">Pendiente</option><option value="EN_CAMINO">En camino</option><option value="ENTREGADO" [disabled]="seleccionado?.estado !== 'EN_CAMINO'">Entregado</option><option value="FALLIDO">Fallido</option></select></app-form-field>
-    <app-form-field label="Reprogramar" inputId="des-repro"><input id="des-repro" class="input" type="date" formControlName="fechaProgramada" /></app-form-field>
-    <app-form-field class="span-2" label="Motivo" inputId="des-motivo" [required]="cambio.controls.estado.value === 'FALLIDO'"><textarea id="des-motivo" class="textarea" formControlName="motivo"></textarea></app-form-field>
+    <app-form-field label="Estado" inputId="des-nuevo" hint="Solo se habilitan los estados que permite la situación actual del despacho."><select id="des-nuevo" class="select" formControlName="estado"><option value="PENDIENTE" [disabled]="!estadoPermitido('PENDIENTE')">Pendiente</option><option value="EN_CAMINO" [disabled]="!estadoPermitido('EN_CAMINO')">En camino</option><option value="ENTREGADO" [disabled]="!estadoPermitido('ENTREGADO')">Entregado</option><option value="FALLIDO" [disabled]="!estadoPermitido('FALLIDO')">Fallido</option></select></app-form-field>
+    <app-form-field *ngIf="cambio.controls.estado.value === 'PENDIENTE'" label="Reprogramar" inputId="des-repro" hint="Selecciona hoy o una fecha posterior."><input id="des-repro" class="input" type="date" [min]="fechaMinima" formControlName="fechaProgramada" /></app-form-field>
+    <app-form-field class="span-2" label="Motivo" inputId="des-motivo" [required]="cambio.controls.estado.value === 'FALLIDO'" hint="Obligatorio si la entrega falló; explica la causa real. Máximo 500 caracteres."><textarea id="des-motivo" class="textarea" formControlName="motivo" maxlength="500"></textarea></app-form-field>
     <ng-container *ngIf="cambio.controls.estado.value === 'ENTREGADO'">
       <app-form-field label="Quién recibe" inputId="des-recibe" [required]="true"><input type="text" id="des-recibe" class="input" formControlName="recibidoPorNombre" /></app-form-field>
       <app-form-field label="Documento" inputId="des-doc"><input type="text" id="des-doc" class="input" formControlName="recibidoPorDocumento" inputmode="numeric"></app-form-field>
@@ -61,10 +62,10 @@
         <span>{{ archivoEvidencia ? archivoEvidencia.name : 'Subir foto de la entrega' }}</span>
       </label>
       <img *ngIf="vistaEvidencia" class="vista-evidencia span-2" [src]="vistaEvidencia" alt="Vista previa de la evidencia" />
-      <p class="ayuda span-2">La foto es obligatoria. Se guarda en el servidor y el despacho conserva la ruta.</p>
+      <p class="ayuda span-2">Adjunta una foto real de la entrega. Formatos JPG, PNG o WEBP; máximo 2 MB. Debes indicar quién la recibió.</p>
     </ng-container>
   </form>
-  <div modalFooter><button type="button" class="btn btn-ghost" (click)="estadoAbierto = false">Cancelar</button><button type="button" class="btn btn-primary" (click)="cambiarEstado()" [disabled]="cambio.invalid || guardando">Guardar</button></div>
+  <div modalFooter><button type="button" class="btn btn-ghost" (click)="estadoAbierto = false">Cancelar</button><small *ngIf="cambio.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-primary" (click)="cambiarEstado()" [disabled]="cambio.invalid || guardando">Guardar</button></div>
 </app-modal>
 
 <app-modal [open]="evidenciaAbierta" title="Foto de la entrega" (closed)="evidenciaAbierta = false">

@@ -83,6 +83,7 @@
               <div>
                 <h3>Medidas y precios</h3>
                 <p>El factor indica cuánto stock base se descuenta por unidad vendida.</p>
+              <p>Activa al menos una medida y registra precios iguales o mayores que S/ 0.00.</p>
               </div>
               <button type="button" class="btn btn-ghost btn-sm" (click)="restaurarPreciosSugeridos()" [disabled]="!fraccionable">Usar precios proporcionales</button>
             </div>
@@ -93,6 +94,7 @@
                   <span>{{ nivel.nombreFraccion }}</span>
                   <small>{{ (nivel.factorDescuentoKardex * 100) | number:'1.0-0' }}% del stock</small>
                 </label>
+                <p *ngIf="fraccionable && (nivel.precioVenta == null || nivel.precioVenta < 0)" class="field-error">Ingresa un precio igual o mayor que cero.</p>
                 <label class="precio-control">
                   <span>Precio de venta</span>
                   <span class="precio-input"><span>S/</span><input type="number" min="0" step="0.01" [(ngModel)]="nivel.precioVenta" [name]="'precio-fraccion-' + i" [disabled]="!fraccionable" inputmode="decimal"></span>
@@ -106,7 +108,8 @@
           </section>
 
           <footer class="acciones">
-            <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="guardando || cargandoProducto">
+            <small *ngIf="configuracionInvalida" class="field-hint">Revisa las medidas activas y los precios antes de guardar.</small>
+            <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="guardando || cargandoProducto || configuracionInvalida">
               {{ guardando ? 'Guardando…' : 'Guardar configuración' }}
             </button>
           </footer>

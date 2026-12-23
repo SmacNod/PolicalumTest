@@ -2447,6 +2447,7 @@ html[data-theme="dark"] .modal .btn-danger {
 .app-content .field-error,
 .modal .field-error {
   margin-top: -5px;
+  color: var(--color-danger) !important;
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
@@ -2454,7 +2455,9 @@ html[data-theme="dark"] .modal .btn-danger {
 
 .app-content [aria-invalid="true"],
 .modal [aria-invalid="true"],
-.field-invalid :is(input, select, textarea) {
+.field-invalid :is(input, select, textarea),
+.app-content .field.field-invalid :is(input, select, textarea, button)[aria-invalid="true"],
+.modal .field.field-invalid :is(input, select, textarea, button)[aria-invalid="true"] {
   border-color: var(--color-danger) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 16%, transparent) !important;
 }

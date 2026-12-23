@@ -7,6 +7,7 @@
   <div class="wrap account-grid">
     @if (cargando()) { <p role="status" class="muted">Consultando operaciones del ERP…</p> }
     @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+    @if (mensajePago()) { <p role="status" class="muted">{{ mensajePago() }}</p> }
     @for (pedido of pedidos(); track pedido.id) {
       <article class="quote-form order-card tracking-order-card">
         <div class="section-head compact">
@@ -31,6 +32,12 @@
         }
         @if (pedido.reservaExpira && pedido.estadoPago !== 'APROBADO') {
           <p class="muted">Reserva temporal hasta {{ pedido.reservaExpira }}.</p>
+        }
+        @if (pedido.estadoPago === 'PROCESANDO' || pedido.estadoPago === 'EXPIRADO') {
+          <button type="button" class="btn btn-line btn-sm" [disabled]="!!consultandoId()" (click)="consultarPago(pedido.id)">{{ consultandoId() === pedido.id ? 'Consultando…' : 'Consultar pago' }}</button>
+        }
+        @if (pedido.estadoPedido === 'PENDIENTE_PAGO' && (pedido.estadoPago === 'PENDIENTE' || pedido.estadoPago === 'RECHAZADO')) {
+          <a class="btn btn-primary btn-sm" routerLink="/checkout" [queryParams]="{ pedido: pedido.id }">Continuar pago</a>
         }
       </article>
     }

@@ -1,3 +1,4 @@
+import { UbigeoSelectComponent } from '../../../shared/components/ubigeo-select/ubigeo-select.component';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,6 +19,7 @@ import { MarcaService } from '../../../shared/services/marca.service';
 import { AvisosSistema } from '../../../shared/services/avisos-sistema.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { applyServerErrors, fieldError, problemText } from '../../../shared/utils/feedback';
+import { rucFiscal } from '../../../shared/utils/validators';
 import { ConfiguracionApiService } from '../data-access/configuracion.api';
 import { FormatoCotizacionComponent } from './formato-cotizacion.component';
 
@@ -25,7 +27,7 @@ import { FormatoCotizacionComponent } from './formato-cotizacion.component';
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-configuracion-page',
   standalone: true,
-  imports: [IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, TabsComponent, FormFieldComponent, SelectComponent, DataTableComponent, FormatoCotizacionComponent, PhoneInputComponent],
+  imports: [UbigeoSelectComponent, IconComponent,CommonModule, ReactiveFormsModule, PageHeaderComponent, TabsComponent, FormFieldComponent, SelectComponent, DataTableComponent, FormatoCotizacionComponent, PhoneInputComponent],
   templateUrl: './configuracion-page.component.html',
   styleUrls: ['./configuracion-page.component.css'],
 })
@@ -47,7 +49,7 @@ export class ConfiguracionPageComponent implements OnInit, OnDestroy {
   readonly empresa = this.fb.nonNullable.group({
     razonSocial: ['', [Validators.required, Validators.maxLength(200)]],
     nombreComercial: [''],
-    ruc: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
+    ruc: ['', [Validators.required, rucFiscal]],
     direccionFiscal: ['', Validators.required],
     ubigeo: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     email: ['', Validators.email],

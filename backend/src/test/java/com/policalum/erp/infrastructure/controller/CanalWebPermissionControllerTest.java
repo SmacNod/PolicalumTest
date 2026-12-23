@@ -60,7 +60,7 @@ class CanalWebPermissionControllerTest {
     @Test
     @WithMockUser(username = "empleado@policalum.com", roles = "MULTIFUNCIONAL")
     void consultarMensajesNoConcedePermisoParaGestionarlos() throws Exception {
-        User empleado = User.builder()
+        User empleado = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("mensajes_web", Map.of(

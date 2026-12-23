@@ -32,7 +32,7 @@ export class CotizarComponent implements OnInit {
   readonly creada = signal<CotizacionCreada | null>(null);
   private vistaPayload: ReturnType<CotizarComponent['crearPayloadVista']> | null = null;
   readonly form = inject(FormBuilder).nonNullable.group({
-    ruc: ['', [Validators.required, Validators.pattern(/^\d{8,11}$/)]],
+    ruc: ['', [Validators.required, Validators.pattern(/^(?:\d{8}|\d{11})$/)]],
     razonSocial: ['', [Validators.required, Validators.maxLength(200)]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
     telefono: ['', [Validators.required, Validators.pattern(/^[0-9+()\- ]{6,20}$/)]],
@@ -94,7 +94,7 @@ export class CotizarComponent implements OnInit {
     if (!this.lineas().length) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('Revisa el RUC, la razón social, el correo, el teléfono y el distrito.');
+      this.error.set('Revisa el documento, el nombre o razón social, el correo, el teléfono y el distrito.');
       window.setTimeout(() => document.querySelector<HTMLElement>('.quote-form .ng-invalid:not(form)')?.focus(), 0);
       return;
     }
@@ -115,7 +115,7 @@ export class CotizarComponent implements OnInit {
   }
 
   enviar(): void {
-    if (this.form.invalid || !this.lineas().length || !this.vista()) return;
+    if (this.enviando() || this.form.invalid || !this.lineas().length || !this.vista()) return;
     const payload = this.crearPayloadVista();
     if (!this.vistaPayload || JSON.stringify(payload) !== JSON.stringify(this.vistaPayload)) {
       this.vista.set(null);

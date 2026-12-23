@@ -45,6 +45,7 @@ class KardexServiceImplTest {
     @Mock AuditService auditService;
     @Mock ConfiguracionService configuracionService;
     @Mock CmsPublicador cmsPublicador;
+    @Mock ReservaPedidoRepository reservasPedido;
     @InjectMocks KardexServiceImpl service;
 
     private static final String EMAIL = "admin@policalum.com";
@@ -55,6 +56,7 @@ class KardexServiceImplTest {
     @BeforeEach
     void setUp() {
         lenient().when(configuracionService.reportes()).thenReturn(ParametrosReportesDTO.DEFAULTS);
+        lenient().when(reservasPedido.reservado(any(), any())).thenReturn(BigDecimal.ZERO);
         admin = User.builder().id(UUID.randomUUID()).nombre("Miguel").apellido("Dueño").email(EMAIL)
                 .rol(Rol.builder().nombre(RolNombre.ROLE_ADMIN).build()).build();
         plancha = Producto.builder().id(UUID.randomUUID()).nombre("Policarbonato 6mm").codigoSku("PC-6").unidad("UNID")
@@ -97,6 +99,20 @@ class KardexServiceImplTest {
         assertThrows(IllegalArgumentException.class, () -> service.registrarMovimiento(new KardexMovimientoRequestDTO(
                 plancha.getId(), principal.getId(), null, TipoReferencia.VENTA, TipoMovimiento.SALIDA, new BigDecimal("-2"), null)));
 
+        verify(stockRepository, never()).save(any());
+        verify(kardexRepository, never()).save(any());
+    }
+
+    @Test
+    void ventaDeMostradorNoConsumeExistenciasReservadasPorPedidoWeb() {
+        when(almacenRepository.findWithSedeById(principal.getId())).thenReturn(Optional.of(principal));
+        Stock stock = Stock.builder().id(UUID.randomUUID()).producto(plancha).almacen(principal).cantidad(new BigDecimal("5")).build();
+        when(stockRepository.findParaActualizar(principal.getId(), plancha.getId())).thenReturn(Optional.of(stock));
+        when(reservasPedido.reservado(eq(stock.getId()), any())).thenReturn(new BigDecimal("4"));
+        var error = assertThrows(IllegalArgumentException.class, () -> service.registrarMovimiento(new KardexMovimientoRequestDTO(
+                plancha.getId(), principal.getId(), UUID.randomUUID(), TipoReferencia.VENTA, TipoMovimiento.SALIDA, new BigDecimal("2"), null)));
+        org.assertj.core.api.Assertions.assertThat(error.getMessage()).contains("reservadas para pedidos web");
+        assertEquals(new BigDecimal("5"), stock.getCantidad());
         verify(stockRepository, never()).save(any());
         verify(kardexRepository, never()).save(any());
     }

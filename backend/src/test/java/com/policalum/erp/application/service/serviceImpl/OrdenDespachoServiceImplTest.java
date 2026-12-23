@@ -79,6 +79,15 @@ class OrdenDespachoServiceImplTest {
         SecurityContextHolder.clearContext();
     }
 
+    @Test
+    void operadorDeOtraSedeNoPuedeCrearDespacho() {
+        actual = repartidor;
+        actual.setSede(Sede.builder().id(UUID.randomUUID()).build());
+        when(ventaRepository.findById(ventaId)).thenReturn(Optional.of(venta));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> service.crear(crear(null)));
+        verify(despachoRepository, never()).save(any());
+    }
+
     // ===================== CREAR =====================
 
     @Test

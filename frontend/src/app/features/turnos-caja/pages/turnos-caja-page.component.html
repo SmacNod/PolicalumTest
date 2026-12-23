@@ -1,4 +1,4 @@
-﻿<section class="module-page caja-pagina">
+<section class="module-page caja-pagina">
   <app-page-header title="Caja" subtitle="Administra la apertura, el cierre y el arqueo del turno actual." [contextItems]="[{ label: 'Sede', value: nombreSedeActual }, { label: 'Cajero', value: nombreCajeroActual }]"></app-page-header>
   <span *ngIf="turno && turno.estado !== 'CERRADO'" class="caja-live-dot" role="status" aria-label="Caja abierta"></span>
   <div *ngIf="error" class="alert alert-error">{{ error }}</div>
@@ -7,9 +7,9 @@
       <div class="card-header"><h2>Abrir turno</h2></div>
       <div class="card-body stack">
         <app-form-field label="Sede" inputId="caja-sede" [required]="true"><app-select inputId="caja-sede" [options]="sedes" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
-        <app-form-field label="Monto inicial" inputId="caja-inicial" [required]="true"><input id="caja-inicial" class="input" type="number" min="0" step="0.01" formControlName="montoInicial" inputmode="decimal"></app-form-field>
+        <app-form-field label="Monto inicial" inputId="caja-inicial" [required]="true" hint="Valor mínimo: 0."><input id="caja-inicial" class="input" type="number" min="0" step="0.01" formControlName="montoInicial" inputmode="decimal"></app-form-field>
         <app-form-field label="Observaciones" inputId="caja-obs"><textarea id="caja-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
-        <button type="submit" class="btn btn-primary" [disabled]="apertura.invalid || guardando || !!turno">Abrir caja</button>
+        <small *ngIf="apertura.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="submit" class="btn btn-primary" [disabled]="apertura.invalid || guardando || !!turno">Abrir caja</button>
       </div>
     </form>
     <form class="card caja-tarjeta" [formGroup]="cierre" (ngSubmit)="cerrar()">
@@ -20,11 +20,11 @@
         <p *ngIf="turno" class="turno-meta">Efectivo inicial {{ turno.montoInicial | pen }}</p>
         <p *ngIf="!turno" class="text-sm text-muted">Abre la caja de esta sede para recordar el turno. Si ya tienes uno, pega su identificador.</p>
         <app-form-field label="Identificador del turno" inputId="caja-id" [required]="true" hint="Se completa al abrir la caja. También puedes pegar un id existente."><input type="text" id="caja-id" class="input turno-id" formControlName="id" placeholder="Se completa al abrir la caja" /></app-form-field>
-        <app-form-field label="Monto declarado" inputId="caja-final" [required]="true"><input id="caja-final" class="input" type="number" min="0" step="0.01" formControlName="montoFinalDeclarado" inputmode="decimal"></app-form-field>
+        <app-form-field label="Monto declarado" inputId="caja-final" [required]="true" hint="Cuenta el efectivo al cierre e ingresa el total. Escribe 0 únicamente si la caja está vacía."><input id="caja-final" class="input" type="number" min="0" step="0.01" formControlName="montoFinalDeclarado" inputmode="decimal"></app-form-field>
         <app-form-field label="Observaciones" inputId="caja-cierre-obs"><textarea id="caja-cierre-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
         <div class="cluster acciones">
           <button type="button" class="btn btn-ghost" (click)="verResumen()" [disabled]="guardando">Ver resumen</button>
-          <button type="submit" class="btn btn-danger" [disabled]="cierre.invalid || guardando">Cerrar caja</button>
+          <small *ngIf="cierre.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="submit" class="btn btn-danger" [disabled]="cierre.invalid || guardando">Cerrar caja</button>
         </div>
       </div>
     </form>
@@ -34,9 +34,9 @@
     <form class="form-grid" [formGroup]="cajaChica" (ngSubmit)="registrarCajaChica()">
       <app-form-field label="Tipo" inputId="chica-tipo" [required]="true"><select id="chica-tipo" class="select" formControlName="tipo"><option value="INGRESO">Ingreso</option><option value="EGRESO">Egreso</option></select></app-form-field>
       <app-form-field label="Concepto" inputId="chica-concepto" [required]="true"><select id="chica-concepto" class="select" formControlName="concepto"><option value="TRANSPORTE">Transporte</option><option value="SUMINISTRO">Suministros</option><option value="OFICINA">Oficina</option><option value="OTRO">Otro</option></select></app-form-field>
-      <app-form-field label="Monto" inputId="chica-monto" [required]="true"><input id="chica-monto" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
-      <app-form-field label="Detalle" inputId="chica-detalle"><input type="text" id="chica-detalle" class="input" formControlName="detalle" /></app-form-field>
-      <div class="filter-actions"><button type="submit" class="btn btn-primary" [disabled]="cajaChica.invalid || guardando">Registrar movimiento</button></div>
+      <app-form-field label="Monto" inputId="chica-monto" [required]="true" hint="Valor mínimo: 0.01."><input id="chica-monto" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
+      <app-form-field label="Detalle" inputId="chica-detalle" hint="Máximo 255 caracteres."><input type="text" id="chica-detalle" class="input" formControlName="detalle" /></app-form-field>
+      <div class="filter-actions"><small *ngIf="cajaChica.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="submit" class="btn btn-primary" [disabled]="cajaChica.invalid || guardando">Registrar movimiento</button></div>
     </form>
     <div class="table-scroll" *ngIf="movimientos.length">
       <table class="table table-compact">

@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.request.ProcesarReembolsoRequestDTO;
 import com.policalum.erp.application.dto.request.ReembolsoRequestDTO;
 import com.policalum.erp.application.dto.response.ReembolsoResponseDTO;
@@ -66,6 +68,7 @@ public class ReembolsoServiceImpl implements ReembolsoService {
         // FOR UPDATE sobre la devolución: evita dos reembolsos simultáneos de la misma devolución
         Devolucion dev = devolucionRepository.findByIdParaActualizar(r.devolucionId())
                 .orElseThrow(() -> new ResourceNotFoundException("Devolución no encontrada: " + r.devolucionId()));
+        AccesoSede.exigir(actual, dev.getSede());
         if (dev.getEstado() != EstadoDevolucion.APROBADA) {
             throw new IllegalStateException("Solo se reembolsa una devolución APROBADA (estado: " + dev.getEstado() + ")");
         }
@@ -107,8 +110,10 @@ public class ReembolsoServiceImpl implements ReembolsoService {
     @Override
     @Transactional(readOnly = true)
     public ReembolsoResponseDTO obtener(UUID id) {
-        return reembolsoRepository.findDetalleById(id).map(mapper::toResponseDto)
+        Reembolso reembolso = reembolsoRepository.findDetalleById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reembolso no encontrado: " + id));
+        AccesoSede.exigir(usuarioActual(), reembolso.getDevolucion().getSede());
+        return mapper.toResponseDto(reembolso);
     }
 
     @Override
@@ -118,7 +123,7 @@ public class ReembolsoServiceImpl implements ReembolsoService {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new IllegalArgumentException("La fecha 'desde' no puede ser posterior a 'hasta'");
         }
-        return reembolsoRepository.search(sedeId, estado, metodo,
+        return reembolsoRepository.search(AccesoSede.filtro(usuarioActual(), sedeId), estado, metodo,
                         desde != null ? desde.atStartOfDay() : FECHA_MIN,
                         hasta != null ? hasta.plusDays(1).atStartOfDay() : FECHA_MAX, pageable)
                 .map(mapper::toResponseDto);

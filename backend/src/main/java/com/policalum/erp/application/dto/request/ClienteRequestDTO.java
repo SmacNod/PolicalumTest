@@ -20,4 +20,7 @@ public record ClienteRequestDTO(
         @Pattern(regexp = "^[0-9+\\-() ]*$", message = "El celular no es válido") @Size(max = 15, message = "El celular no puede exceder 15 caracteres") String celular,
 
         @Size(max = 255, message = "La dirección no puede exceder 255 caracteres") String direccion) {
+    public ClienteRequestDTO {
+        if (numeroDocumento != null) numeroDocumento = numeroDocumento.trim();
+    }
 }

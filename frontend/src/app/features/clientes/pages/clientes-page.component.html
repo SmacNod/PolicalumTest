@@ -1,5 +1,5 @@
 ﻿<section class="module-page">
-  <app-page-header title="Clientes" subtitle="Maestro de clientes para ventas, cotizaciones y despachos." actionLabel="Nuevo cliente" (action)="abrirCrear()">
+  <app-page-header title="Clientes" subtitle="Maestro de clientes para ventas, cotizaciones y despachos." [actionLabel]="acceso.permite('clientes', 'crear') ? 'Nuevo cliente' : ''" (action)="abrirCrear()">
     <app-export-buttons modulo="clientes"></app-export-buttons>
   </app-page-header>
   <app-filter-bar>
@@ -36,7 +36,7 @@
     mobileSubtitleKey="numeroDocumento"
     emptyTitle="No hay clientes"
     emptyMessage="Registra el primer cliente para usarlo en ventas y cotizaciones."
-    emptyAction="Nuevo cliente"
+    [emptyAction]="acceso.permite('clientes', 'crear') ? 'Nuevo cliente' : ''"
     (pageChange)="cambiarPagina($event)"
     (sizeChange)="cambiarTamano($event)"
     (sortChange)="ordenar($event)"
@@ -45,8 +45,8 @@
     <ng-template #rowActions let-row>
       <a class="table-action-icon info" [routerLink]="['/modules/mensajes-web']" [queryParams]="{ correo: row.email }" *ngIf="row.email" title="Enviar mensaje" [attr.aria-label]="'Enviar mensaje a ' + (row.nombre || 'cliente')"><app-icon name="mail"></app-icon></a>
       <a class="table-action-icon success" *ngIf="row.celular" [href]="enlaceCelular(row.celular)" target="_blank" rel="noopener noreferrer" title="Abrir WhatsApp" [attr.aria-label]="'Abrir WhatsApp para ' + (row.nombre || 'cliente')"><app-icon name="phone"></app-icon></a>
-      <button type="button" class="table-action-icon" title="Editar cliente" [attr.aria-label]="'Editar ' + (row.nombre || 'cliente')" (click)="abrirEditar(row)"><app-icon name="edit"></app-icon></button>
-      <button type="button" class="table-action-icon danger" title="Eliminar cliente" [attr.aria-label]="'Eliminar ' + (row.nombre || 'cliente')" (click)="pedirEliminar(row)"><app-icon name="trash"></app-icon></button>
+      <button *ngIf="acceso.permite('clientes', 'editar')" type="button" class="table-action-icon" title="Editar cliente" [attr.aria-label]="'Editar ' + (row.nombre || 'cliente')" (click)="abrirEditar(row)"><app-icon name="edit"></app-icon></button>
+      <button *ngIf="acceso.permite('clientes', 'eliminar')" type="button" class="table-action-icon danger" title="Eliminar cliente" [attr.aria-label]="'Eliminar ' + (row.nombre || 'cliente')" (click)="pedirEliminar(row)"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>
@@ -57,7 +57,7 @@
     <section class="cliente-form-seccion span-2" aria-labelledby="cliente-identificacion">
       <h3 id="cliente-identificacion">Identificación</h3>
       <div class="form-grid">
-        <app-form-field class="span-2" label="Nombre" inputId="cli-nombre" [required]="true" [error]="errorDe('nombre')">
+        <app-form-field class="span-2" label="Nombre" inputId="cli-nombre" [required]="true" [error]="errorDe('nombre')" hint="Máximo 150 caracteres.">
           <input type="text" id="cli-nombre" class="input" formControlName="nombre" />
         </app-form-field>
         <app-form-field label="Tipo" inputId="cli-tipo" [required]="true" [error]="errorDe('tipoDocumento')">
@@ -68,8 +68,8 @@
             <option value="PASAPORTE">Pasaporte</option>
           </select>
         </app-form-field>
-        <app-form-field label="Número" inputId="cli-doc" [required]="true" [error]="errorDe('numeroDocumento')" hint="DNI: 8 dígitos. RUC: 11 dígitos.">
-          <input type="text" id="cli-doc" class="input" formControlName="numeroDocumento" inputmode="numeric">
+        <app-form-field label="Número" inputId="cli-doc" [required]="true" [error]="errorDe('numeroDocumento')" hint="DNI: 8 dígitos. RUC: 11 dígitos. CE o pasaporte: entre 6 y 20 caracteres.">
+          <input type="text" id="cli-doc" class="input" formControlName="numeroDocumento" [attr.inputmode]="form.controls.tipoDocumento.value === 'DNI' || form.controls.tipoDocumento.value === 'RUC' ? 'numeric' : 'text'" [attr.maxlength]="form.controls.tipoDocumento.value === 'DNI' ? 8 : form.controls.tipoDocumento.value === 'RUC' ? 11 : 20">
         </app-form-field>
       </div>
     </section>
@@ -79,10 +79,10 @@
         <app-form-field label="Celular" inputId="cli-cel" [error]="errorDe('celular')">
           <app-phone-input inputId="cli-cel" formControlName="celular"></app-phone-input>
         </app-form-field>
-        <app-form-field label="Correo" inputId="cli-email" [error]="errorDe('email')">
+        <app-form-field label="Correo" inputId="cli-email" [error]="errorDe('email')" hint="Ejemplo: nombre@dominio.com.">
           <input id="cli-email" class="input" type="email" formControlName="email" />
         </app-form-field>
-        <app-form-field class="span-2" label="Dirección" inputId="cli-dir" [error]="errorDe('direccion')">
+        <app-form-field class="span-2" label="Dirección" inputId="cli-dir" [error]="errorDe('direccion')" hint="Máximo 255 caracteres.">
           <input type="text" id="cli-dir" class="input" formControlName="direccion" />
         </app-form-field>
       </div>

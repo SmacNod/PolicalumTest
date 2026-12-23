@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { Observable, catchError, finalize, map, of, shareReplay, tap } from 'rxjs';
 import * as Api from '../../core/api/openapi.types';
 import { AlmacenesApiService } from '../../features/almacenes/data-access/almacenes.api';
@@ -11,6 +11,8 @@ import { SedesApiService } from '../../features/sedes/data-access/sedes.api';
 import { ServiciosApiService } from '../../features/servicios/data-access/servicios.api';
 import { UsersApiService } from '../../features/users/data-access/users.api';
 import { SelectOption } from '../models/ui.models';
+
+import { TokenService } from '../../services/token.service';
 
 export type LookupKey =
   | 'sedes'
@@ -27,6 +29,7 @@ export type LookupKey =
 export class LookupService {
   /** Cambia cuando un catálogo se invalida, para que las pantallas abiertas recarguen sus selectores. */
   readonly revision = signal(0);
+  private readonly tokens = inject(TokenService);
   sedes: Api.SedeResponseDTO[] = [];
   almacenes: Api.AlmacenResponseDTO[] = [];
   categorias: Api.CategoriaResponseDTO[] = [];
@@ -73,7 +76,8 @@ export class LookupService {
   }
 
   loadSedes(force = false): Observable<Api.SedeResponseDTO[]> {
-    return this.load('sedes', force, this.sedesApi.GetApiV1Sedes({ page: 0, size: 200, sort: 'nombre,asc' }).pipe(map((page) => page.content ?? [])));
+    return this.load('sedes', force, this.sedesApi.GetApiV1Sedes({ page: 0, size: 200, sort: 'nombre,asc' }).pipe(map((page) => page.content ?? [])))
+      .pipe(map(rows => this.tokens.isAdmin() ? rows : rows.filter(sede => sede.id === this.tokens.getUser()?.sedeId)));
   }
 
   loadAlmacenes(force = false): Observable<Api.AlmacenResponseDTO[]> {

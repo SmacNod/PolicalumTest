@@ -22,7 +22,7 @@
         <app-field-feedback id="checkout-sede-msg" [control]="datos.controls.sedeId" etiqueta="Sede" [submitted]="intentado()" />
         <div class="quote-grid">
           <div class="field-group"><label for="checkout-tipo-documento">Tipo de documento</label><select id="checkout-tipo-documento" class="select" formControlName="tipoDocumento"><option>DNI</option><option>RUC</option><option>CE</option><option>PASAPORTE</option></select></div>
-          <div class="field-group"><label for="checkout-documento">Documento</label><input id="checkout-documento" class="input" formControlName="numeroDocumento" inputmode="numeric" maxlength="11" aria-describedby="checkout-documento-msg"><app-field-feedback id="checkout-documento-msg" [control]="datos.controls.numeroDocumento" etiqueta="Documento" ejemplo="12345678" [submitted]="intentado()" /></div>
+          <div class="field-group"><label for="checkout-documento">Documento</label><input id="checkout-documento" class="input" formControlName="numeroDocumento" [attr.inputmode]="datos.controls.tipoDocumento.value === 'DNI' || datos.controls.tipoDocumento.value === 'RUC' ? 'numeric' : 'text'" [attr.maxlength]="datos.controls.tipoDocumento.value === 'DNI' ? 8 : datos.controls.tipoDocumento.value === 'RUC' ? 11 : 20" aria-describedby="checkout-documento-msg checkout-documento-ayuda"><p id="checkout-documento-ayuda" class="form-help">{{ ayudaDocumento(datos.controls.tipoDocumento.value) }}</p><app-field-feedback id="checkout-documento-msg" [control]="datos.controls.numeroDocumento" etiqueta="Documento" [submitted]="intentado()" /></div>
         </div>
         <p class="form-help">El documento se pide aquí porque se necesita para cotización, pago y comprobante.</p>
         </div>
@@ -36,19 +36,19 @@
         @if (datos.controls.modalidad.value !== 'RECOJO') {
           <div class="quote-grid">
             <div class="field-group"><label for="checkout-distrito">Distrito</label><input id="checkout-distrito" class="input" formControlName="distrito" autocomplete="address-level2" aria-describedby="checkout-distrito-msg"></div>
-            <div class="field-group span-2"><label for="checkout-direccion">Dirección</label><input id="checkout-direccion" class="input" formControlName="direccion" autocomplete="street-address" aria-describedby="checkout-direccion-msg"></div>
+            <div class="field-group span-2"><label for="checkout-direccion">Dirección</label><input id="checkout-direccion" class="input" maxlength="255" formControlName="direccion" autocomplete="street-address" aria-describedby="checkout-direccion-msg"></div>
           </div>
           <p id="checkout-distrito-msg" class="field-feedback invalid">@if (intentado() && !datos.controls.distrito.value.trim()) { Indica el distrito de entrega. }</p>
           <p id="checkout-direccion-msg" class="field-feedback invalid">@if (intentado() && !datos.controls.direccion.value.trim()) { Indica la dirección de entrega. }</p>
         }
-        <label class="field" for="checkout-observaciones">Observaciones</label><textarea id="checkout-observaciones" class="textarea" rows="3" formControlName="observaciones"></textarea>
+        <label class="field" for="checkout-observaciones">Observaciones (máximo 2000 caracteres)</label><textarea id="checkout-observaciones" class="textarea" rows="3" maxlength="2000" formControlName="observaciones"></textarea>
         <p class="muted">Trujillo se calcula sin cargo. Otros distritos se validan con la tarifa publicada por el ERP.</p>
         </div>
       }
       @if (paso() < 3) {
         <div class="wizard-actions">
           @if (paso() > 1) { <button type="button" class="btn btn-line" (click)="anterior()">Anterior</button> }
-          <button type="submit" class="btn btn-primary" [disabled]="ocupado()">{{ ocupado() ? 'Guardando…' : ('Continuar al ' + (paso() === 1 ? 'entrega' : 'pago')) }}</button>
+          <button type="submit" class="btn btn-primary" [disabled]="ocupado()">{{ ocupado() ? 'Guardando…' : (paso() === 1 ? 'Continuar a la entrega' : 'Continuar al pago') }}</button>
         </div>
       }
     </form>
@@ -60,14 +60,32 @@
           <p>Pedido {{ creado.numero }}</p>
           <p>Total confirmado: <strong>{{ pen(creado.total) }}</strong></p>
           <p>Reserva válida hasta {{ creado.reservaExpira }}</p>
-          <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="pagar()">Pagar con Izipay</button>
+          @if (creado.estadoPedido === 'PENDIENTE_PAGO' && (creado.estadoPago === 'PENDIENTE' || creado.estadoPago === 'RECHAZADO')) {
+            <form [formGroup]="pagoDatos" (ngSubmit)="pagar()">
+              <h3>Datos del titular del pago</h3>
+              <p class="form-help">Se utilizan para autorizar el pago. Ingresa los datos del titular de la tarjeta y su dirección de facturación.</p>
+              <div class="quote-grid">
+                <div class="field-group"><label for="pago-nombre">Nombres</label><input id="pago-nombre" aria-describedby="pago-nombre-msg" class="input" formControlName="firstName" autocomplete="given-name" maxlength="50"><app-field-feedback id="pago-nombre-msg" [control]="pagoDatos.controls.firstName" etiqueta="Nombres" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group"><label for="pago-apellido">Apellidos</label><input id="pago-apellido" aria-describedby="pago-apellido-msg" class="input" formControlName="lastName" autocomplete="family-name" maxlength="50"><app-field-feedback id="pago-apellido-msg" [control]="pagoDatos.controls.lastName" etiqueta="Apellidos" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group"><label for="pago-correo">Correo</label><input id="pago-correo" aria-describedby="pago-correo-msg" class="input" type="email" formControlName="email" autocomplete="email"><app-field-feedback id="pago-correo-msg" [control]="pagoDatos.controls.email" etiqueta="Correo" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group"><label for="pago-telefono">Teléfono (7 a 15 dígitos)</label><input id="pago-telefono" aria-describedby="pago-telefono-msg" class="input" formControlName="phoneNumber" autocomplete="tel" inputmode="numeric" maxlength="15"><app-field-feedback id="pago-telefono-msg" [control]="pagoDatos.controls.phoneNumber" etiqueta="Teléfono" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group span-2"><label for="pago-direccion">Dirección de facturación (5 a 40 caracteres)</label><input id="pago-direccion" aria-describedby="pago-direccion-msg" class="input" formControlName="street" autocomplete="billing street-address" maxlength="40"><app-field-feedback id="pago-direccion-msg" [control]="pagoDatos.controls.street" etiqueta="Dirección" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group"><label for="pago-ciudad">Ciudad</label><input id="pago-ciudad" aria-describedby="pago-ciudad-msg" class="input" formControlName="city" autocomplete="billing address-level2" maxlength="25"><app-field-feedback id="pago-ciudad-msg" [control]="pagoDatos.controls.city" etiqueta="Ciudad" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group"><label for="pago-region">Departamento</label><input id="pago-region" aria-describedby="pago-region-msg" class="input" formControlName="state" autocomplete="billing address-level1" maxlength="25"><app-field-feedback id="pago-region-msg" [control]="pagoDatos.controls.state" etiqueta="Departamento" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group"><label for="pago-postal">Código postal (5 a 10 dígitos)</label><input id="pago-postal" aria-describedby="pago-postal-msg" class="input" formControlName="postalCode" autocomplete="billing postal-code" inputmode="numeric" maxlength="10"><app-field-feedback id="pago-postal-msg" [control]="pagoDatos.controls.postalCode" etiqueta="Código postal" [submitted]="pagoIntentado()" /></div>
+                <div class="field-group"><label for="pago-tipo">Tipo de documento</label><select id="pago-tipo" class="select" formControlName="documentType"><option>DNI</option><option>RUC</option><option>CE</option><option>PASAPORTE</option><option>OTROS</option></select></div>
+                <div class="field-group"><label for="pago-documento">Documento del titular</label><input id="pago-documento" aria-describedby="pago-documento-msg" class="input" formControlName="document" maxlength="12"><p class="form-help">DNI 8, RUC 11, CE 9–12, pasaporte u otros 8–12 caracteres.</p><app-field-feedback id="pago-documento-msg" [control]="pagoDatos.controls.document" etiqueta="Documento" [submitted]="pagoIntentado()" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" [disabled]="ocupado()">{{ ocupado() ? 'Iniciando pago…' : 'Pagar con Izipay' }}</button>
+            </form>
+          } @else { <p class="muted">El pedido tiene un pago iniciado o ya no admite pagos.</p><a class="btn btn-line" routerLink="/seguimiento">Consultar estado del pedido</a> }
         } @else {
-          <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="crearPedido()">
+          @if (!pedidoId) { <button type="button" class="btn btn-primary" [disabled]="ocupado()" (click)="crearPedido()">
             {{ ocupado() ? 'Validando…' : 'Validar precio, stock y crear pedido' }}
-          </button>
+          </button> }
         }
-        <p class="muted">Cerrar la web no confirma un pago. Sólo el webhook firmado de Izipay actualiza el estado.</p>
-        <button type="button" class="btn btn-line" (click)="anterior()">Volver a entrega</button>
+        <p class="muted">El pago se confirma después de validar la respuesta firmada de Izipay.</p>
+        @if (!pedidoId && !pedido()) { <button type="button" class="btn btn-line" (click)="anterior()">Volver a entrega</button> }
       </article>
     }
     <a class="btn btn-line" routerLink="/carrito">Volver al carrito</a>

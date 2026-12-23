@@ -11,6 +11,8 @@ import { AbstractControl } from '@angular/forms';
       <p class="field-feedback pending" role="status" aria-live="polite" [id]="id">Validando…</p>
     } @else if (control.valid && visible() && !control.errors && valorPresente()) {
       <p class="field-feedback valid" [id]="id">{{ valido || 'Dato válido.' }}</p>
+    } @else if (ejemplo) {
+      <p class="form-help" [id]="id">Ejemplo: {{ ejemplo }}.</p>
     }
   `,
 })
@@ -43,6 +45,7 @@ export class FieldFeedbackComponent {
     if (errores['min']) return `${this.etiqueta} debe ser mayor o igual a ${errores['min'].min}.`;
     if (errores['max']) return `${this.etiqueta} debe ser menor o igual a ${errores['max'].max}.`;
     if (errores['pattern']) return `${this.etiqueta} no tiene el formato requerido.${this.ejemplo ? ` Ejemplo: ${this.ejemplo}.` : ''}`;
+    if (errores['documento']) return 'El número debe coincidir con el tipo de documento seleccionado.';
     return `Revisa ${this.etiqueta.toLowerCase()}.`;
   }
 }

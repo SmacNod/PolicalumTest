@@ -83,7 +83,7 @@ public class PortalPublicoService {
     }
 
     public List<ProductoPublicoDTO> ofertas() {
-        List<Producto> productos = productoRepository.findTop8ByActivoTrueAndOfertaTrueOrderByNombreAsc();
+        List<Producto> productos = productoRepository.findTop8ByActivoTrueAndVisibleCatalogoTrueAndOfertaTrueOrderByNombreAsc();
         Map<UUID, BigDecimal> saldos = saldos(productos);
         return productos.stream().map(producto -> ficha(producto, saldos)).toList();
     }
@@ -185,7 +185,7 @@ public class PortalPublicoService {
                 producto.getCodigoSku(),
                 producto.getUnidad(),
                 com.policalum.erp.application.service.PrecioComercial.venta(producto),
-                saldo.compareTo(BigDecimal.ZERO) > 0,
+                Boolean.TRUE.equals(producto.getDisponibleVenta()) && saldo.compareTo(BigDecimal.ZERO) > 0,
                 Boolean.TRUE.equals(producto.getDestacado()),
                 Boolean.TRUE.equals(producto.getEsFraccionable()),
                 categoria == null ? null : categoria.getId(),

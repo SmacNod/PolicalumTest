@@ -92,12 +92,13 @@ export class UsersPageComponent implements OnInit, OnDestroy {
   limpiar(): void { this.filtros.reset(); this.filtrar(); }
   cambiarPagina(page: number): void { this.state.page = page; this.paginar(); }
   cambiarTamano(size: number): void { this.state.size = size; this.state.page = 0; this.paginar(); }
-  abrirCrear(): void { this.editando = false; this.errorFormulario = null; this.form.reset({ id: '', nombreUsuario: '', nombre: '', apellido: '', email: '', celular: '', passwordHash: '', rolId: '', sedeId: '', activo: true }); this.modal = true; }
+  abrirCrear(): void { this.editando = false; this.errorFormulario = null; this.form.controls.passwordHash.addValidators(Validators.required); this.form.reset({ id: '', nombreUsuario: '', nombre: '', apellido: '', email: '', celular: '', passwordHash: '', rolId: '', sedeId: '', activo: true }); this.modal = true; }
   abrirEditar(row: unknown): void {
     const user = row as Api.UserResponseDTO;
     if (!user.id) { this.toast.warning('Este usuario no trae identificador. Regenera el cliente OpenAPI o despliega el backend actualizado.'); return; }
     this.editando = true;
     this.errorFormulario = null;
+    this.form.controls.passwordHash.removeValidators(Validators.required);
     this.form.reset({ id: user.id, nombreUsuario: user.nombreUsuario ?? '', nombre: user.nombre ?? '', apellido: user.apellido ?? '', email: user.email ?? '', celular: user.celular ?? '', passwordHash: '', rolId: user.rol?.id ?? '', sedeId: user.sede?.id ?? '', activo: user.activo ?? true });
     this.modal = true;
   }
@@ -108,7 +109,7 @@ export class UsersPageComponent implements OnInit, OnDestroy {
     const value = this.form.getRawValue();
     const body: Api.UserRequestDTO = {
       nombreUsuario: value.nombreUsuario.trim(), nombre: value.nombre.trim(), apellido: value.apellido.trim(), email: value.email.trim(),
-      celular: value.celular.trim(), passwordHash: value.passwordHash, activo: value.activo,
+      celular: value.celular.trim(), passwordHash: value.passwordHash || undefined, activo: value.activo,
       rol: { id: value.rolId }, sede: { id: value.sedeId },
     };
     this.guardando = true;

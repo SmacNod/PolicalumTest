@@ -55,7 +55,7 @@ class CompraServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        admin = User.builder().id(UUID.randomUUID()).nombre("Miguel").email(EMAIL).build();
+        admin = User.builder().id(UUID.randomUUID()).nombre("Miguel").email(EMAIL).activo(true).rol(com.policalum.erp.domain.model.Rol.builder().nombre(com.policalum.erp.domain.enums.RolNombre.ROLE_ADMIN).build()).build();
         SecurityContext context = mock(SecurityContext.class);
         Authentication auth = mock(Authentication.class);
         lenient().when(auth.getName()).thenReturn(EMAIL);
@@ -87,6 +87,18 @@ class CompraServiceImplTest {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void operadorNoPuedeCrearNiEditarCompraDeOtraSede() {
+        admin.setRol(com.policalum.erp.domain.model.Rol.builder().nombre(RolNombre.ROLE_MULTIFUNCIONAL).build());
+        admin.setSede(Sede.builder().id(UUID.randomUUID()).build());
+        Compra compra = compraEnEstado(EstadoCompra.BORRADOR);
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> service.crear(request(HOY, linea("1.18", "1"))));
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> service.actualizar(compra.getId(), request(HOY, linea("1.18", "1"))));
+        verify(compraRepository, never()).save(any());
     }
 
     // ---------------------------------------------------------------- helpers

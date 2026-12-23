@@ -17,11 +17,35 @@ import org.springframework.web.bind.annotation.*;
 public class PagoPedidoAdminController {
     private final ConciliacionPagoService conciliacion;
     private final PagoPedidoWebRepository pagos;
+    private final com.policalum.erp.application.service.serviceImpl.IzipayReembolsoService reembolsos;
 
     @GetMapping
     public java.util.List<PagoPedidoWebResponse> listar() {
         return pagos.findAll().stream().map(PagoPedidoWebResponse::from).toList();
     }
+
+    @GetMapping("/{pagoId}/reembolsos")
+    public java.util.List<com.policalum.erp.application.service.serviceImpl.IzipayReembolsoService.Reembolso> listarReembolsos(@PathVariable java.util.UUID pagoId) {
+        return reembolsos.listar(pagoId);
+    }
+
+    @PostMapping("/{pagoId}/reembolsos")
+    public Object solicitarReembolso(@PathVariable java.util.UUID pagoId, @Valid @RequestBody SolicitudReembolso solicitud) {
+        return reembolsos.solicitar(pagoId, solicitud.operacionId(), solicitud.motivo());
+    }
+
+    @GetMapping("/reembolsos/{id}")
+    public Object detalleReembolso(@PathVariable java.util.UUID id) {
+        return reembolsos.buscar(id);
+    }
+
+    @PostMapping("/reembolsos/{id}/consultar")
+    public Object consultarReembolso(@PathVariable java.util.UUID id) {
+        return reembolsos.consultar(id);
+    }
+
+    public record SolicitudReembolso(@jakarta.validation.constraints.NotNull java.util.UUID operacionId,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 500) String motivo) {}
 
     @PostMapping("/conciliar")
     public PagoPedidoWebResponse conciliar(@Valid @RequestBody ConciliarPagoRequest request) {

@@ -84,14 +84,14 @@ public class LucodeFacturacionClient implements SunatFacturacionClient {
         SerieFiscal serie = switch (tipo) {
             case "FACTURA" -> sede.factura();
             case "BOLETA" -> sede.boleta();
-            case "NOTA_CREDITO" -> "FACTURA".equals(datos.nota().tipoOriginal()) ? sede.notaFactura() : sede.notaBoleta();
+            case "NOTA_CREDITO", "NOTA_DEBITO" -> "FACTURA".equals(datos.nota().tipoOriginal()) ? sede.notaFactura() : sede.notaBoleta();
             case "GUIA_REMISION" -> sede.guia();
             default -> throw new IllegalArgumentException("Tipo de comprobante Lucode no habilitado.");
         };
         String prefijo = switch (tipo) {
             case "FACTURA" -> "F";
             case "BOLETA" -> "B";
-            case "NOTA_CREDITO" -> "FACTURA".equals(datos.nota().tipoOriginal()) ? "F" : "B";
+            case "NOTA_CREDITO", "NOTA_DEBITO" -> "FACTURA".equals(datos.nota().tipoOriginal()) ? "F" : "B";
             default -> "T";
         };
         if (serie == null || serie.codigo() == null || !serie.codigo().matches(prefijo + "[A-Z0-9]{3}")
@@ -108,6 +108,11 @@ public class LucodeFacturacionClient implements SunatFacturacionClient {
 
     @Override public void validar(Solicitud solicitud) {
         exigirEmisor(solicitud.datos());
+        if (esBaja(solicitud)) {
+            if (!"SANDBOX".equals(ambiente)) throw new IllegalArgumentException("La baja requiere validación productiva de Lucode.");
+            identidadBaja(solicitud);
+            return;
+        }
         if ("PRODUCCION".equals(ambiente) && !anticiposProduccionValidada
                 && (solicitud.datos().anticipo() || !solicitud.datos().anticipos().isEmpty())) {
             throw new IllegalArgumentException("La regularización fiscal de anticipos requiere validación con Lucode en producción.");
@@ -117,13 +122,42 @@ public class LucodeFacturacionClient implements SunatFacturacionClient {
 
     @Override public Resultado emitir(Solicitud solicitud) {
         validar(solicitud);
+        if ("BAJA_BOLETA".equals(solicitud.tipo())) {
+            var afectado = new java.util.LinkedHashMap<>(identidadBaja(solicitud));
+            afectado.put("accion_resumen", "anular");
+            return enviar("/api/v3/daily-summary", Map.of("documento", "resumen_diario", "documentos_afectados", List.of(afectado)), solicitud);
+        }
+        if ("BAJA_FACTURA".equals(solicitud.tipo())) {
+            return enviar("/api/v3/voided", Map.of("documento", "comunicacion_baja", "motivo", solicitud.datos().nota().motivo(),
+                    "documento_afectado", identidadBaja(solicitud)), solicitud);
+        }
         return enviar("GUIA_REMISION".equals(solicitud.tipo()) ? "/api/v3/dispatches" : DOCUMENTOS,
                 LucodeComprobanteJson.emision(solicitud), solicitud);
     }
 
     @Override public Resultado consultar(Solicitud solicitud) {
         exigirEmisor(solicitud.datos());
+        if (esBaja(solicitud)) {
+            validar(solicitud);
+            return enviar(ESTADO, identidadBaja(solicitud), solicitud);
+        }
         return enviar(ESTADO, LucodeComprobanteJson.identidad(solicitud), solicitud);
+    }
+
+    private static Map<String, Object> identidadBaja(Solicitud solicitud) {
+        var referencia = solicitud.datos().nota();
+        String tipo = "BAJA_FACTURA".equals(solicitud.tipo()) ? "FACTURA" : "BOLETA";
+        if (referencia == null || !tipo.equals(referencia.tipoOriginal()) || referencia.serieOriginal() == null
+                || !referencia.serieOriginal().matches(tipo.substring(0, 1) + "[A-Z0-9]{3}") || referencia.correlativoOriginal() == null
+                || !referencia.correlativoOriginal().matches("[1-9][0-9]{0,7}")
+                || !referencia.serieOriginal().equals(solicitud.serie()) || !referencia.correlativoOriginal().equals(solicitud.correlativo())) {
+            throw new IllegalArgumentException("La baja requiere la identidad del comprobante original.");
+        }
+        return Map.of("documento", tipo.toLowerCase(java.util.Locale.ROOT), "serie", referencia.serieOriginal(), "numero", referencia.correlativoOriginal());
+    }
+
+    private static boolean esBaja(Solicitud solicitud) {
+        return "BAJA_BOLETA".equals(solicitud.tipo()) || "BAJA_FACTURA".equals(solicitud.tipo());
     }
 
     private void exigirEmisor(Datos datos) {
@@ -147,6 +181,15 @@ public class LucodeFacturacionClient implements SunatFacturacionClient {
                 JsonNode resultado = json.readTree(leer(body, LIMITE_JSON));
                 if (resultado == null || !resultado.path("success").asBoolean(false)) {
                     return incierto(solicitud, "Lucode no confirmó el documento. Consulta su estado.");
+                }
+                if (esBaja(solicitud)) {
+                    JsonNode payload = resultado.path("payload");
+                    String estado = payload.path("estado").asText("");
+                    boolean confirmada = ESTADO.equals(ruta) && "ANULADO".equals(estado);
+                    return new Resultado(confirmada ? Estado.ACEPTADO : Estado.INCIERTO,
+                            confirmada ? "Lucode confirmó la anulación del comprobante original." : "Baja pendiente de confirmación. Consulta el estado del comprobante original.",
+                            estado, payload.path("ticket").asText(null), solicitud.serie(), solicitud.correlativo(),
+                            solicitud.fechaEmision(), List.of(), null);
                 }
                 return interpretar(resultado.path("payload"), solicitud);
             }
@@ -180,7 +223,10 @@ public class LucodeFacturacionClient implements SunatFacturacionClient {
             case INCIERTO -> "Documento pendiente de confirmación por Lucode.";
         };
         var xml = archivos.stream().filter(archivo -> "xml".equals(archivo.formato())).findFirst();
+        var cdr = archivos.stream().filter(archivo -> "cdr".equals(archivo.formato())).findFirst();
         boolean coincide = xml.isPresent() && LucodeXmlIdentidad.coincide(xml.get(), solicitud);
+        boolean aceptado = estado == Estado.ACEPTADO || estado == Estado.CON_OBSERVACION;
+        boolean cdrCoincide = cdr.isPresent() && LucodeXmlIdentidad.cdrCoincide(cdr.get(), solicitud, aceptado);
         if (!coincide && "SANDBOX".equals(ambiente) && xml.isPresent()) {
             mensaje += " El XML del sandbox es de ejemplo o no coincide con la identidad solicitada; evidencia sin validez tributaria.";
         }
@@ -189,6 +235,14 @@ public class LucodeFacturacionClient implements SunatFacturacionClient {
             if (estado == Estado.ACEPTADO || estado == Estado.CON_OBSERVACION) estado = Estado.INCIERTO;
             mensaje = "Lucode informó " + estadoRemoto + ", pero el XML no está disponible o no coincide con el comprobante. Consulta su estado sin reenviar.";
             hash = null;
+        }
+        if (cdr.isPresent() && !cdrCoincide && "SANDBOX".equals(ambiente)) {
+            mensaje += " El CDR del sandbox no corresponde a la identidad solicitada; evidencia de prueba.";
+        }
+        if (coincide && !cdrCoincide && "PRODUCCION".equals(ambiente)) {
+            archivos.removeIf(archivo -> "cdr".equals(archivo.formato()));
+            if (estado == Estado.ACEPTADO || estado == Estado.CON_OBSERVACION) estado = Estado.INCIERTO;
+            mensaje = "Lucode informó " + estadoRemoto + ", pero falta el CDR correspondiente al comprobante. Consulta su estado sin reenviar.";
         }
         return new Resultado(estado, mensaje, estadoRemoto.isBlank() ? null : estadoRemoto, null,
                 solicitud.serie(), solicitud.correlativo(), solicitud.fechaEmision(), archivos, hash);

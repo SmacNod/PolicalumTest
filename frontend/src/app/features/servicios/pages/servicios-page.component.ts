@@ -1,3 +1,4 @@
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, HostListener, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
@@ -31,6 +32,7 @@ import { ServiciosApiService } from '../data-access/servicios.api';
   styleUrls: ['./servicios-page.component.css'],
 })
 export class ServiciosPageComponent implements OnInit, OnDestroy {
+  readonly acceso = inject(RoleAccessService);
   private readonly fb = inject(FormBuilder);
   private readonly exportProgress = inject(ExportProgressService);
   readonly state = new PageState<Api.ServicioResponseDTO>();

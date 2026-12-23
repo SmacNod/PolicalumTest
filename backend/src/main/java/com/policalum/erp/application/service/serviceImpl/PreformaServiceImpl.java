@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.request.AdelantoPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.CancelarPreformaRequestDTO;
 import com.policalum.erp.application.dto.request.ConfirmarPreformaRequestDTO;
@@ -108,6 +110,7 @@ public class PreformaServiceImpl implements PreformaService {
         User actual = usuarioActual();
         int minutos = resolverVigencia(r.minutosVigencia(), configuracionService.ventas());
         Sede sede = sedeActiva(r.sedeId());
+        AccesoSede.exigir(actual, sede);
         Cliente cliente = cliente(r.clienteId());
         List<Calculada> lineas = calcularTodas(r.lineas());
 
@@ -131,7 +134,7 @@ public class PreformaServiceImpl implements PreformaService {
     @Override
     public PreformaVentaResponseDTO obtener(UUID id) {
         PreformaVenta p = bloquear(id);
-        if (p.getTotalAdelantado().signum() > 0) exigirAccesoSede(usuarioActual(), p);
+        exigirAccesoSede(usuarioActual(), p);
         expirarSiVencida(p);
         return respuesta(p, detalleRepository.findByPreforma_Id(id));
     }
@@ -145,6 +148,7 @@ public class PreformaServiceImpl implements PreformaService {
         exigirSinAdelanto(p);
 
         Sede sede = sedeActiva(r.sedeId());
+        AccesoSede.exigir(actual, sede);
         List<Calculada> lineas = calcularTodas(r.lineas());
         BigDecimal totalAnterior = p.getTotalEstimado();
 
@@ -188,7 +192,7 @@ public class PreformaServiceImpl implements PreformaService {
         User actual = usuarioActual();
         PreformaVenta p = bloquear(id); // evita doble confirmación (dos cajeros a la vez)
         exigirAbiertaVigente(p, "confirmar");
-        if (p.getTotalAdelantado().signum() > 0) exigirAccesoSede(actual, p);
+        exigirAccesoSede(actual, p);
 
         TurnoCaja turno = turnoRepository.findParaActualizar(actual.getId(), p.getSede().getId(), EstadoTurno.ABIERTO)
                 .orElseThrow(() -> new IllegalStateException("Para confirmar debe tener un turno de caja ABIERTO en la sede "
@@ -326,7 +330,7 @@ public class PreformaServiceImpl implements PreformaService {
         List<PreformaListadoDTO> vigentes = new ArrayList<>();
         preformaRepository.expirarVencidas(LocalDateTime.now());
         List<PreformaVenta> abiertas = preformaRepository.abiertasConAdelantos(actual.getId(),
-                actual.getSede() == null ? null : actual.getSede().getId(), EstadoPreforma.ABIERTA, esAdmin(actual));
+                AccesoSede.filtro(actual, null), EstadoPreforma.ABIERTA, esAdmin(actual));
         for (PreformaVenta p : abiertas) {
             if (!p.estaVencida(LocalDateTime.now())) vigentes.add(mapper.toListadoDto(p));
         }
@@ -339,7 +343,7 @@ public class PreformaServiceImpl implements PreformaService {
         boolean admin = esAdmin(actual);
         preformaRepository.expirarVencidas(LocalDateTime.now());
         UUID userId = admin ? null : actual.getId();
-        return preformaRepository.buscarPorEstado(EstadoPreforma.EXPIRADA, sedeId, userId, pageable).map(mapper::toListadoDto);
+        return preformaRepository.buscarPorEstado(EstadoPreforma.EXPIRADA, AccesoSede.filtro(actual, sedeId), userId, pageable).map(mapper::toListadoDto);
     }
 
     @Override
@@ -548,9 +552,7 @@ public class PreformaServiceImpl implements PreformaService {
     }
 
     private void exigirAccesoSede(User usuario, PreformaVenta p) {
-        if (!esAdmin(usuario) && (usuario.getSede() == null || !usuario.getSede().getId().equals(p.getSede().getId()))) {
-            throw new AccessDeniedException("No tiene acceso a los adelantos de otra sede");
-        }
+        AccesoSede.exigir(usuario, p.getSede());
     }
 
     private void exigirSinAdelanto(PreformaVenta p) {
@@ -564,6 +566,7 @@ public class PreformaServiceImpl implements PreformaService {
     }
 
     private void exigirCreadorOAdmin(User u, PreformaVenta p, String accion) {
+        exigirAccesoSede(u, p);
         if (!esAdmin(u) && !p.getUser().getId().equals(u.getId())) {
             throw new AccessDeniedException("Solo quien creó la preforma o un administrador puede " + accion + "la");
         }

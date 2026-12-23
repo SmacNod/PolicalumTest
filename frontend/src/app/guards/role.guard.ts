@@ -1,7 +1,8 @@
 // src/app/guards/role.guard.ts
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { TokenService } from '../services/token.service';
+import { map, Observable } from 'rxjs';
 import { RoleAccessService } from '../shared/services/role-access.service';
 
 @Injectable({
@@ -14,7 +15,7 @@ export class RoleGuard implements CanActivate {
     private readonly acceso: RoleAccessService,
   ) {}
 
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> {
     const expectedRoles = (route.data?.['expectedRoles'] as string[] | undefined) ?? null;
     const userRol = this.tokenService.getRol();
 
@@ -32,7 +33,9 @@ export class RoleGuard implements CanActivate {
     // 3. Rol permitido
     if (expectedRoles.includes(userRol)) {
       if (userRol === 'ROLE_ADMIN' || !expectedRoles.some((role) => role === 'ROLE_MULTIFUNCIONAL')) return true;
-      if (!this.acceso.cargado() || this.acceso.puedeVer(state.url)) return true;
+      return this.acceso.cargar().pipe(map(() => this.acceso.puedeVer(state.url)
+        ? true
+        : this.router.createUrlTree(['/error/permisos'], { queryParams: { denied: state.url } })));
     }
 
     // 4. Sin permiso → /error/permisos con la URL intentada

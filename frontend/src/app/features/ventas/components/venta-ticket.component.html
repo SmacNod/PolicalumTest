@@ -3,7 +3,8 @@
     <img [src]="marca.logoSrc()" [alt]="'Logo de ' + marca.nombre()" (error)="marca.usarRespaldo()" />
     <h2>{{ empresa?.razonSocial || marca.nombre() }}</h2>
     <p *ngIf="empresa?.nombreComercial && empresa?.nombreComercial !== empresa?.razonSocial">{{ empresa?.nombreComercial }}</p>
-    <p>RUC: {{ empresa?.ruc || 'No configurado' }}</p>
+    <p>RUC: {{ venta.rucFiscal || empresa?.ruc || (empresaCargando ? 'Consultando…' : 'No configurado') }}</p>
+    <p *ngIf="venta.ambienteFiscal === 'SANDBOX'">Ambiente fiscal de pruebas</p>
     <p *ngIf="empresa?.direccionFiscal">{{ empresa?.direccionFiscal }}</p>
     <p *ngIf="empresa?.ubigeo">Ubigeo: {{ empresa?.ubigeo }}</p>
     <p *ngIf="empresa?.telefono || empresa?.email">{{ empresa?.telefono }}<span *ngIf="empresa?.telefono && empresa?.email"> · </span>{{ empresa?.email }}</p>

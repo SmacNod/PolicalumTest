@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, forwardRef, Input } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 
 @Component({
   selector: 'app-phone-input',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PhoneInputComponent), multi: true }],
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PhoneInputComponent), multi: true },
+    { provide: NG_VALIDATORS, useExisting: forwardRef(() => PhoneInputComponent), multi: true },
+  ],
   template: `
     <div class="phone-input">
       <span class="phone-prefix" aria-hidden="true"><strong>PE</strong> +51</span>
@@ -23,9 +26,10 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         (blur)="touched()"
       />
     </div>
+    <small class="field-hint">Celular peruano: 9 dígitos, empieza por 9. El prefijo +51 ya está incluido.</small>
   `,
 })
-export class PhoneInputComponent implements ControlValueAccessor {
+export class PhoneInputComponent implements ControlValueAccessor, Validator {
   @Input() inputId = '';
   @Input() ariaLabel = 'Número de celular, Perú +51';
   displayValue = '';
@@ -34,13 +38,15 @@ export class PhoneInputComponent implements ControlValueAccessor {
   private touchedCallback: () => void = () => undefined;
 
   onInput(event: Event): void {
-    const digits = (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 9);
+    const input = event.target as HTMLInputElement;
+    const digits = this.digitosNacionales(input.value);
     this.displayValue = this.format(digits);
+    input.value = this.displayValue;
     this.changed(digits);
   }
 
   writeValue(value: string | null): void {
-    const digits = (value ?? '').replace(/\D/g, '').slice(0, 9);
+    const digits = this.digitosNacionales(value ?? '');
     this.displayValue = this.format(digits);
   }
 
@@ -60,11 +66,21 @@ export class PhoneInputComponent implements ControlValueAccessor {
     this.touchedCallback();
   }
 
+  validate(control: AbstractControl): ValidationErrors | null {
+    const valor = this.digitosNacionales(String(control.value ?? ''));
+    return !valor || /^9\d{8}$/.test(valor) ? null : { celularPeru: true };
+  }
+
+  private digitosNacionales(value: string): string {
+    const digits = value.replace(/\D/g, '');
+    return digits.length === 11 && digits.startsWith('51') ? digits.slice(2) : digits;
+  }
+
   private format(value: string): string {
     if (!value) return '';
     const first = value.slice(0, 3);
     const second = value.slice(3, 6);
-    const third = value.slice(6, 9);
+    const third = value.slice(6);
     return [first, second, third].filter(Boolean).join(' ');
   }
 }

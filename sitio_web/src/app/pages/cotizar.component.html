@@ -95,7 +95,7 @@
           <article class="sheet quote-review" data-motion-ignore>
             <p class="kicker">{{ marca.empresa().nombreComercial }}</p>
             <h2>{{ form.controls.razonSocial.value }}</h2>
-            <p class="muted">RUC {{ form.controls.ruc.value }} · {{ previa.cargos.distrito }}</p>
+            <p class="muted">{{ form.controls.ruc.value.length === 8 ? 'DNI' : 'RUC' }} {{ form.controls.ruc.value }} · {{ previa.cargos.distrito }}</p>
             <div class="table-scroll"><table><thead><tr><th>Ítem</th><th>Cantidad</th><th>Subtotal</th></tr></thead><tbody>
               @for (linea of previa.lineas; track $index) { <tr><td>{{ linea.productoNombre || linea.servicioNombre }} {{ linea.fraccionNombre }}</td><td>{{ linea.cantidad }}</td><td>{{ pen(linea.subtotal) }}</td></tr> }
               <tr><td>Materiales</td><td></td><td>{{ pen(previa.cargos.subtotalMateriales) }}</td></tr>
@@ -103,6 +103,7 @@
               <tr><td>Otros cargos</td><td></td><td>{{ pen(previa.cargos.otrosMonto) }}</td></tr>
             </tbody></table></div>
             <p class="price">Total {{ pen(previa.total) }}</p>
+            @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
             <div class="hero-actions no-print">
               <button type="button" class="btn" (click)="revisarDatos()">Volver a datos</button>
               <button type="button" class="btn" (click)="imprimir()">Imprimir</button>

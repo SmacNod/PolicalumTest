@@ -14,13 +14,13 @@
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar usuario' : 'Nuevo usuario'" size="lg" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field label="Usuario" inputId="user-login" [required]="true" [error]="errorDe('nombreUsuario')"><input type="text" id="user-login" class="input" formControlName="nombreUsuario" /></app-form-field>
-    <app-form-field label="Correo" inputId="user-email" [required]="true" [error]="errorDe('email')"><input id="user-email" class="input" type="email" formControlName="email" /></app-form-field>
-    <app-form-field label="Nombre" inputId="user-nombre" [required]="true" [error]="errorDe('nombre')"><input type="text" id="user-nombre" class="input" formControlName="nombre" /></app-form-field>
-    <app-form-field label="Apellido" inputId="user-apellido" [required]="true" [error]="errorDe('apellido')"><input type="text" id="user-apellido" class="input" formControlName="apellido" /></app-form-field>
+    <app-form-field label="Usuario" inputId="user-login" [required]="true" [error]="errorDe('nombreUsuario')" hint="De 4 a 20 caracteres: letras, números y guion bajo."><input type="text" id="user-login" class="input" formControlName="nombreUsuario" /></app-form-field>
+    <app-form-field label="Correo" inputId="user-email" [required]="true" [error]="errorDe('email')" hint="Ejemplo: nombre@dominio.com."><input id="user-email" class="input" type="email" formControlName="email" /></app-form-field>
+    <app-form-field label="Nombre" inputId="user-nombre" [required]="true" [error]="errorDe('nombre')" hint="Máximo 50 caracteres."><input type="text" id="user-nombre" class="input" formControlName="nombre" /></app-form-field>
+    <app-form-field label="Apellido" inputId="user-apellido" [required]="true" [error]="errorDe('apellido')" hint="Máximo 50 caracteres."><input type="text" id="user-apellido" class="input" formControlName="apellido" /></app-form-field>
     <app-form-field label="Celular" inputId="user-cel" [required]="true" [error]="errorDe('celular')"><app-phone-input inputId="user-cel" formControlName="celular"></app-phone-input></app-form-field>
-    <app-form-field label="Contraseña" inputId="user-pass" [required]="true" [error]="errorDe('passwordHash')" hint="También es obligatoria al editar: el backend la exige en cada guardado."><input id="user-pass" class="input" type="password" formControlName="passwordHash" autocomplete="new-password" /></app-form-field>
-    <app-password-rules class="span-2" [value]="form.controls.passwordHash.value"></app-password-rules>
+    <app-form-field label="Contraseña" inputId="user-pass" [required]="!editando" [error]="errorDe('passwordHash')" [hint]="editando ? 'Déjala vacía para conservar la contraseña actual.' : 'Mínimo 8 caracteres, mayúscula, minúscula, número y un carácter especial (@#$%^&+=!_).'"><input id="user-pass" class="input" type="password" formControlName="passwordHash" autocomplete="new-password" /></app-form-field>
+    @if (!editando || form.controls.passwordHash.value) { <app-password-rules class="span-2" [value]="form.controls.passwordHash.value"></app-password-rules> }
     <app-form-field label="Rol" inputId="user-rol" [required]="true" [error]="errorDe('rolId')"><app-select inputId="user-rol" [options]="roles" placeholder="Selecciona un rol" formControlName="rolId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Sede" inputId="user-sede" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="user-sede" [options]="sedes" placeholder="Selecciona una sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Activo" inputId="user-act"><input id="user-act" class="switch" type="checkbox" formControlName="activo" /></app-form-field>

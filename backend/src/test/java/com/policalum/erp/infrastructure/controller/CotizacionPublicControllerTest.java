@@ -9,6 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.policalum.erp.application.dto.response.CotizacionResponseDTO;
 import com.policalum.erp.application.service.CotizacionService;
 import com.policalum.erp.application.service.serviceImpl.CanalWebNotificador;
+import com.policalum.erp.application.service.serviceImpl.CuentaClienteService;
+import com.policalum.erp.domain.model.Cliente;
+import com.policalum.erp.domain.model.CuentaCliente;
 import com.policalum.erp.application.service.serviceImpl.ChatWebService;
 import com.policalum.erp.application.service.serviceImpl.CotizacionDocumentoService;
 import com.policalum.erp.application.service.serviceImpl.LimitePublico;
@@ -46,6 +49,7 @@ class CotizacionPublicControllerTest {
     @MockitoBean CanalWebNotificador notificador;
     @MockitoBean LimitePublico limite;
     @MockitoBean PedidoWhatsappService pedidosWhatsapp;
+    @MockitoBean CuentaClienteService cuentasCliente;
     @MockitoBean JwtUtil jwtUtil;
     @MockitoBean SesionUsuarioCache sesionUsuarioCache;
     @MockitoBean TokenDenylist tokenDenylist;
@@ -54,7 +58,9 @@ class CotizacionPublicControllerTest {
     @Test
     void postCotizacionValida_responde201() throws Exception {
         when(limite.permitir(any())).thenReturn(true);
-        when(cotizaciones.crearDesdeWeb(any())).thenReturn(new CotizacionResponseDTO(
+        Cliente cliente = Cliente.builder().id(UUID.randomUUID()).nombre("Cliente SAC").build();
+        when(cuentasCliente.exigir(null)).thenReturn(CuentaCliente.builder().cliente(cliente).build());
+        when(cotizaciones.crearDesdeWeb(any(), org.mockito.ArgumentMatchers.eq(cliente))).thenReturn(new CotizacionResponseDTO(
                 UUID.randomUUID(), null, null, null, null, null, null,
                 EstadoCotizacion.PENDIENTE, new BigDecimal("10.00"), null, null, null, null, List.of(),
                 CanalCotizacion.WEB, "NUEVO (WEB)", null));

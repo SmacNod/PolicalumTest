@@ -20,7 +20,7 @@ describe('ElegirSedeComponent', () => {
       {} as SedesApiService,
       {} as SedeUbicacionApi,
       { navigateByUrl } as unknown as Router,
-      { isAdmin: () => isAdmin } as unknown as TokenService,
+      { isAdmin: () => isAdmin, getUser: () => ({ sedeId: 'sede-1' }) } as unknown as TokenService,
       { markForCheck: vi.fn() } as unknown as ChangeDetectorRef,
       {} as MarcaService,
       { elegir } as unknown as SedeFiltroService,
@@ -102,7 +102,7 @@ describe('ElegirSedeComponent', () => {
       {} as SedesApiService,
       {} as SedeUbicacionApi,
       { navigateByUrl } as unknown as Router,
-      { isAdmin: () => isAdmin } as unknown as TokenService,
+      { isAdmin: () => isAdmin, getUser: () => ({ sedeId: 'sede-1' }) } as unknown as TokenService,
       { markForCheck: vi.fn() } as unknown as ChangeDetectorRef,
       {} as MarcaService,
       { elegir } as unknown as SedeFiltroService,
@@ -110,7 +110,12 @@ describe('ElegirSedeComponent', () => {
 
     component.todas();
 
-    expect(elegir).toHaveBeenCalledWith('', 'Sedes');
-    expect(navigateByUrl).toHaveBeenCalledWith('/modules/turnos-caja');
+    if (isAdmin) {
+      expect(elegir).toHaveBeenCalledWith('', 'Sedes');
+      expect(navigateByUrl).toHaveBeenCalledWith('/modules/turnos-caja');
+    } else {
+      expect(elegir).not.toHaveBeenCalled();
+      expect(navigateByUrl).not.toHaveBeenCalled();
+    }
   });
 });

@@ -204,7 +204,7 @@ class MovilidadServiceImplTest {
     @Test
     void historial_vehiculoInexistente_lanzaNotFound() {
         UUID id = UUID.randomUUID();
-        when(movilidadRepository.existsById(id)).thenReturn(false);
+        when(movilidadRepository.findDetalleById(id)).thenReturn(Optional.empty());
         assertThrows(ResourceNotFoundException.class, () -> service.historial(id, null, PageRequest.of(0, 20)));
     }
 
@@ -258,6 +258,8 @@ class MovilidadServiceImplTest {
         assertEquals("ABC-123", MovilidadServiceImpl.formatearPlaca("abc 123"));
         assertEquals("A1B-234", MovilidadServiceImpl.formatearPlaca("a1b234"));
         assertEquals("1234-AB", MovilidadServiceImpl.formatearPlaca("1234-ab"));
+        assertEquals("ABC-1234", MovilidadServiceImpl.formatearPlaca("ABC-1234"));
+        assertThrows(IllegalArgumentException.class, () -> MovilidadServiceImpl.formatearPlaca("ABCDEF"));
         assertEquals("ABC123", MovilidadServiceImpl.normalizarPlaca("abc-123"));
     }
 

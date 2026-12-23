@@ -37,7 +37,7 @@ export class TurnosCajaPageComponent implements OnInit, OnDestroy {
   });
   readonly cierre = this.fb.nonNullable.group({
     id: ['', Validators.required],
-    montoFinalDeclarado: [0, [Validators.required, Validators.min(0)]],
+    montoFinalDeclarado: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
     observaciones: [''],
   });
   readonly cajaChica = this.fb.nonNullable.group({
@@ -142,6 +142,7 @@ export class TurnosCajaPageComponent implements OnInit, OnDestroy {
         this.resumen = data;
         this.turno = null;
         this.cierre.controls.id.setValue('');
+        this.cierre.controls.montoFinalDeclarado.reset();
         this.caja.recordar(null);
         this.movimientos = [];
         this.error = null;

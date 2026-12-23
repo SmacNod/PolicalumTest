@@ -65,7 +65,7 @@ class FinanzasPermissionControllerTest {
     @Test
     @WithMockUser(username = "admin@policalum.com", roles = "ADMIN")
     void administradorNoSeRecortaPorUnFalseExplicitoEnElMapa() throws Exception {
-        User admin = User.builder()
+        User admin = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_ADMIN)
                         .permisosJson(Map.of("finanzas", Map.of("ver_reportes", true, "aprobar_pagos", false)))

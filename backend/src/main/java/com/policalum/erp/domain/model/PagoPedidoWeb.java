@@ -22,9 +22,10 @@ public class PagoPedidoWeb {
     @Column(name = "payload_raw", columnDefinition = "TEXT") private String payloadRaw;
     @Column(name = "created_at", nullable = false) private LocalDateTime createdAt;
     @Column(name = "updated_at", nullable = false) private LocalDateTime updatedAt;
+    @Column(name = "confirmado_at") private LocalDateTime confirmadoAt;
     @Column(name = "monto_liquidado", precision = 12, scale = 2) private BigDecimal montoLiquidado;
     @Column(precision = 12, scale = 2) private BigDecimal comision;
-    @Column(name = "estado_conciliacion", nullable = false, length = 20) private String estadoConciliacion = "PENDIENTE";
+    @Builder.Default @Column(name = "estado_conciliacion", nullable = false, length = 20) private String estadoConciliacion = "PENDIENTE";
     @Column(name = "liquidado_at") private LocalDateTime liquidadoAt;
     @Column(name = "referencia_liquidacion", length = 100) private String referenciaLiquidacion;
 }

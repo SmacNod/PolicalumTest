@@ -1,5 +1,5 @@
 ﻿<section class="module-page">
-  <app-page-header title="Cotizaciones" subtitle="La cotización no mueve stock. Si el cliente no compra queda como no comprada; si acepta, se convierte en venta con la caja abierta." actionLabel="Nueva cotización" (action)="abrirCrear()">
+  <app-page-header title="Cotizaciones" subtitle="La cotización no mueve stock. Si el cliente no compra queda como no comprada; si acepta, se convierte en venta con la caja abierta." [actionLabel]="acceso.permite('cotizaciones', 'crear') ? 'Nueva cotización' : ''" (action)="abrirCrear()">
     <button type="button" class="btn btn-ghost" (click)="usarSeleccionAsistente()">Usar selección del asistente</button>
   </app-page-header>
   <div *ngIf="nuevasWeb > 0" class="alert">Tienes una nueva cotización para visualizar.</div>
@@ -22,12 +22,12 @@
       <button type="button" *ngIf="esGestionable(row) || puedeConvertir(row)" (click)="consultarCobertura(row)" class="table-action-icon info" title="Cobertura" aria-label="Cobertura"><app-icon name="shield"></app-icon></button>
       <button type="button" (click)="descargar(row, 'pdf')" [disabled]="documentoId === row.id" class="table-action-icon info" title="PDF" aria-label="PDF"><app-icon name="file"></app-icon></button>
       <button type="button" (click)="descargar(row, 'xlsx')" [disabled]="documentoId === row.id" class="table-action-icon success" title="Excel" aria-label="Excel"><app-icon name="grid"></app-icon></button>
-      <button type="button" *ngIf="esEmitida(row)" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+      <button type="button" *ngIf="acceso.permite('cotizaciones', 'editar') && esEmitida(row)" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
       <button type="button" *ngIf="esGestionable(row)" (click)="noComprada(row)" class="table-action-icon warning" title="No compró" aria-label="No compró"><app-icon name="x"></app-icon></button>
       <button type="button" *ngIf="tokens.isAdmin() && esGestionable(row)" (click)="aceptar(row)" class="table-action-icon success" title="Aceptar" aria-label="Aceptar"><app-icon name="check"></app-icon></button>
       <button type="button" *ngIf="esGestionable(row)" (click)="abrirRechazar(row)" class="table-action-icon danger" title="Rechazar" aria-label="Rechazar"><app-icon name="x"></app-icon></button>
       <button type="button" *ngIf="puedeConvertir(row)" (click)="abrirConvertir(row)" class="table-action-icon success" title="Convertir" aria-label="Convertir"><app-icon name="cart"></app-icon></button>
-      <button type="button" *ngIf="esEmitida(row)" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
+      <button type="button" *ngIf="acceso.permite('cotizaciones', 'eliminar') && esEmitida(row)" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>
@@ -61,7 +61,7 @@
             <app-form-field label="Producto" [inputId]="'cot-prod-' + i"><app-select [inputId]="'cot-prod-' + i" [options]="productos" placeholder="Buscar producto" formControlName="productoId"></app-select></app-form-field>
             <app-form-field label="Fracción" [inputId]="'cot-frac-' + i" hint="Obligatoria si el producto se vende por fracción."><app-select [inputId]="'cot-frac-' + i" [options]="fraccionesLinea[i] || []" placeholder="Sin fracción" formControlName="fraccionId"></app-select></app-form-field>
             <app-form-field label="Servicio" [inputId]="'cot-srv-' + i"><app-select [inputId]="'cot-srv-' + i" [options]="servicios" placeholder="Buscar servicio" formControlName="servicioId"></app-select></app-form-field>
-            <app-form-field label="Cantidad" [inputId]="'cot-cant-' + i" [required]="true"><input [id]="'cot-cant-' + i" class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+            <app-form-field label="Cantidad" [inputId]="'cot-cant-' + i" [required]="true" hint="Valor mínimo: 0.0001."><input [id]="'cot-cant-' + i" class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
           </div>
         </article>
         <button type="button" class="btn btn-outline wizard-add" (click)="agregarLinea()">Agregar ítem</button>
@@ -113,15 +113,15 @@
     </div>
     <form *ngIf="puedeAjustar()" class="form-grid" [formGroup]="ajuste">
       <p class="span-2">Si el cálculo no cuadra, ajusta utilidad, pasaje u otros cargos y escribe qué cambió.</p>
-      <app-form-field label="Utilidad %" inputId="cot-util"><input id="cot-util" class="input" type="number" min="0" max="100" step="0.01" formControlName="utilidadPorcentaje" inputmode="decimal"></app-form-field>
-      <app-form-field label="Movilidad S/" inputId="cot-mov"><input id="cot-mov" class="input" type="number" min="0" step="0.01" formControlName="movilidadMonto" inputmode="decimal"></app-form-field>
-      <app-form-field label="Otros cargos S/" inputId="cot-otros"><input id="cot-otros" class="input" type="number" min="0" step="0.01" formControlName="otrosMonto" inputmode="decimal"></app-form-field>
-      <app-form-field class="span-2" label="Detalle de otros cargos" inputId="cot-odet"><textarea id="cot-odet" class="textarea" formControlName="otrosDetalle"></textarea></app-form-field>
-      <app-form-field class="span-2" label="Qué cambió" inputId="cot-nota" [required]="true"><textarea id="cot-nota" class="textarea" formControlName="notaCambio"></textarea></app-form-field>
+      <app-form-field label="Utilidad %" inputId="cot-util" hint="Valor máximo: 100. Valor mínimo: 0."><input id="cot-util" class="input" type="number" min="0" max="100" step="0.01" formControlName="utilidadPorcentaje" inputmode="decimal"></app-form-field>
+      <app-form-field label="Movilidad S/" inputId="cot-mov" hint="Valor mínimo: 0."><input id="cot-mov" class="input" type="number" min="0" step="0.01" formControlName="movilidadMonto" inputmode="decimal"></app-form-field>
+      <app-form-field label="Otros cargos S/" inputId="cot-otros" hint="Valor mínimo: 0."><input id="cot-otros" class="input" type="number" min="0" step="0.01" formControlName="otrosMonto" inputmode="decimal"></app-form-field>
+      <app-form-field class="span-2" label="Detalle de otros cargos" inputId="cot-odet" hint="Máximo 500 caracteres."><textarea id="cot-odet" class="textarea" formControlName="otrosDetalle"></textarea></app-form-field>
+      <app-form-field class="span-2" label="Qué cambió" inputId="cot-nota" [required]="true" hint="Máximo 500 caracteres."><textarea id="cot-nota" class="textarea" formControlName="notaCambio"></textarea></app-form-field>
     </form>
   </div>
   <div modalFooter *ngIf="puedeAjustar()">
-    <button type="button" class="btn btn-primary" (click)="guardarCargos()" [disabled]="guardando || ajuste.invalid">Guardar cambio</button>
+    <small *ngIf="ajuste.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-primary" (click)="guardarCargos()" [disabled]="guardando || ajuste.invalid">Guardar cambio</button>
   </div>
 </app-modal>
 
@@ -133,16 +133,16 @@
     <app-form-field label="Comprobante" inputId="cot-c-tipo"><select id="cot-c-tipo" class="select" formControlName="tipoComprobante"><option value="BOLETA">Boleta</option><option value="FACTURA">Factura</option></select></app-form-field>
     <app-form-field label="Canal" inputId="cot-c-canal"><select id="cot-c-canal" class="select" formControlName="canalVenta"><option value="LOCAL">Local</option><option value="ONLINE">Online</option></select></app-form-field>
     <app-form-field label="Método" inputId="cot-c-met"><select id="cot-c-met" class="select" formControlName="metodoPago"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option></select></app-form-field>
-    <app-form-field label="Monto" inputId="cot-c-mon" [required]="true"><input id="cot-c-mon" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
+    <app-form-field label="Monto" inputId="cot-c-mon" [required]="true" hint="Valor mínimo: 0.01."><input id="cot-c-mon" class="input" type="number" min="0.01" step="0.01" formControlName="monto" inputmode="decimal"></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="convertirAbierto = false">Cancelar</button>
-    <button type="button" class="btn btn-primary" (click)="convertirVenta()" [disabled]="convertir.invalid || guardando || !cajaAbierta">Convertir</button>
+    <small *ngIf="convertir.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-primary" (click)="convertirVenta()" [disabled]="convertir.invalid || guardando || !cajaAbierta">Convertir</button>
   </div>
 </app-modal>
 
 <app-modal [open]="rechazarAbierto" title="Rechazar cotización" size="sm" (closed)="rechazarAbierto = false">
   <app-form-field label="Motivo" inputId="cot-motivo" [required]="true"><textarea id="cot-motivo" class="textarea" [formControl]="rechazo.controls.motivo"></textarea></app-form-field>
-  <div modalFooter><button type="button" class="btn btn-ghost" (click)="rechazarAbierto = false">Cancelar</button><button type="button" class="btn btn-danger" (click)="rechazar()" [disabled]="rechazo.invalid || guardando">Rechazar</button></div>
+  <div modalFooter><button type="button" class="btn btn-ghost" (click)="rechazarAbierto = false">Cancelar</button><small *ngIf="rechazo.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-danger" (click)="rechazar()" [disabled]="rechazo.invalid || guardando">Rechazar</button></div>
 </app-modal>
 <app-confirm-dialog [open]="confirmar" title="Eliminar cotización" message="Se eliminará la cotización emitida." confirmLabel="Eliminar" [loading]="eliminando" (confirm)="eliminar()" (cancel)="confirmar = false"></app-confirm-dialog>

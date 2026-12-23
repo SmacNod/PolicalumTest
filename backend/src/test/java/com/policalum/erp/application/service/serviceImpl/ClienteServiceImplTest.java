@@ -70,18 +70,24 @@ class ClienteServiceImplTest {
         when(clienteRepository.existsByNumeroDocumento(any())).thenReturn(false);
         when(clienteRepository.existsByEmail("ana@mail.com")).thenReturn(true);
 
-        assertThrows(ValidationException.class, () -> service.create(request("1", "ana@mail.com")));
+        assertThrows(ValidationException.class, () -> service.create(request("12345678", "ana@mail.com")));
     }
 
     @Test
     void create_sinEmailOEmailVacio_noConsultaEmail() {
         when(clienteRepository.existsByNumeroDocumento(any())).thenReturn(false);
 
-        service.create(request("1", null));
-        service.create(request("2", ""));
+        service.create(request("12345678", null));
+        service.create(request("87654321", ""));
 
         verify(clienteRepository, never()).existsByEmail(any());
         verify(clienteRepository, times(2)).save(any());
+    }
+
+    @Test
+    void create_dniConLongitudIncorrecta_noGuarda() {
+        assertThrows(IllegalArgumentException.class, () -> service.create(request("123456789", null)));
+        verify(clienteRepository, never()).save(any());
     }
 
     // ---------------------------------------------------------------- update

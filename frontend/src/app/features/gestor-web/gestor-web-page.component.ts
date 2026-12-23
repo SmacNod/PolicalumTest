@@ -1,14 +1,15 @@
-﻿import { HttpClient } from '@angular/common/http';
+import { UbigeoSelectComponent } from '../../shared/components/ubigeo-select/ubigeo-select.component';
+import { HttpClient } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink, Routes } from '@angular/router';
 import { RoleGuard } from '../../guards/role.guard';
 import { environment } from '../../../environments/environment';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { TabsComponent } from '../../shared/components/tabs/tabs.component';
 import { ToastService } from '../../shared/services/toast.service';
-import { problemText } from '../../shared/utils/feedback';
+import { fieldError, problemText } from '../../shared/utils/feedback';
 import { coincideBusqueda } from '../../shared/utils/search-text';
 
 interface DiaHorario {
@@ -291,7 +292,7 @@ const SEMANA = [
 @Component({
   selector: 'app-gestor-web-page',
   standalone: true,
-  imports: [ReactiveFormsModule, PageHeaderComponent, RouterLink, DatePipe, TabsComponent],
+  imports: [UbigeoSelectComponent, ReactiveFormsModule, PageHeaderComponent, RouterLink, DatePipe, TabsComponent],
   template: `
     <section class="stack">
       <app-page-header title="Sitio web" subtitle="El nombre, el RUC, el teléfono y la dirección se copian de Parámetros globales. Si los cambias aquí, solo cambia el sitio web.">
@@ -299,6 +300,12 @@ const SEMANA = [
       </app-page-header>
       <form [formGroup]="forma" (ngSubmit)="guardar()">
         <app-tabs label="Secciones del sitio" [tabs]="secciones" [active]="seccion" (activeChange)="seccion = $event"></app-tabs>
+        @if (erroresSitio.length) {
+          <div class="alert alert-warning" role="status">
+            <strong>Revisa los datos antes de guardar el sitio</strong>
+            @for (mensaje of erroresSitio; track mensaje) { <p>{{ mensaje }}</p> }
+          </div>
+        }
         @if (seccion === 'datos') {
             <div class="panel form-grid">
               <p class="nota span-2">Estos campos salen de <a routerLink="/modules/configuracion">Parámetros globales</a>. Guardar el sitio no modifica el ERP. Si allá cambia un dato, aquí te pregunta si quieres usarlo.</p>
@@ -321,10 +328,10 @@ const SEMANA = [
               }
               <label class="field">Nombre comercial <input class="input" type="text" formControlName="nombreComercial" maxlength="150" /></label>
               <label class="field">Razón social <input class="input" type="text" formControlName="razonSocial" maxlength="200" /></label>
-              <label class="field">RUC <input class="input" type="text" formControlName="ruc" maxlength="11" inputmode="numeric" /></label>
+              <label class="field">RUC <input class="input" type="text" formControlName="ruc" maxlength="11" inputmode="numeric" /><small>11 dígitos del RUC de la empresa.</small></label>
               <label class="field">Teléfono <input class="input" type="text" formControlName="telefono" maxlength="20" /></label>
               <label class="field">Correo <input class="input" type="email" formControlName="email" maxlength="150" /></label>
-              <label class="field">Ubigeo <input class="input" type="text" formControlName="ubigeo" maxlength="6" inputmode="numeric" /></label>
+              <label class="field">Ubigeo <app-ubigeo-select formControlName="ubigeo"></app-ubigeo-select><small>Busca por distrito, provincia, departamento o código.</small></label>
               <label class="field span-2">Dirección <input class="input" type="text" formControlName="direccionFiscal" maxlength="300" /></label>
               <p class="nota span-2">Las sedes y su dirección se cambian en <a routerLink="/modules/sedes">Sedes</a>. La utilidad y la movilidad de la cotización se cambian en <a routerLink="/modules/configuracion">Configuración → Cotización</a>.</p>
             </div>
@@ -945,6 +952,25 @@ export class GestorWebPageComponent implements OnInit {
     this.guardando = true;
     this.pintar();
     this.guardarCms(this.forma.getRawValue());
+  }
+
+  get erroresSitio(): string[] {
+    const etiquetas: Record<string, string> = {
+      ruc: 'RUC', ubigeo: 'Ubigeo', email: 'Correo electrónico', razonSocial: 'Razón social',
+      nombreComercial: 'Nombre comercial', heroKicker: 'Antetítulo de portada', heroTitulo: 'Título de portada',
+      heroTexto: 'Texto de portada', heroImagen: 'Imagen de portada', heroCtaPrincipal: 'Botón principal',
+      heroCtaSecundaria: 'Botón secundario', seoTitulo: 'Título SEO', seoDescripcion: 'Descripción SEO',
+      seoImagen: 'Imagen SEO', baseFontSize: 'Tamaño base de letra', footerGrupos: 'Grupos del pie de página',
+      navegacion: 'Navegación', materiales: 'Materiales', banner: 'Franja superior', resumen: 'Texto del pie',
+    };
+    const recorrer = (control: AbstractControl, ruta: string): string[] => {
+      if (control instanceof FormGroup) return Object.entries(control.controls).flatMap(([nombre, hijo]) =>
+        recorrer(hijo, [ruta, etiquetas[nombre] ?? nombre.replace(/([a-z])([A-Z])/g, '$1 $2')].filter(Boolean).join(' / ')));
+      if (control instanceof FormArray) return control.controls.flatMap((hijo, indice) => recorrer(hijo, `${ruta} ${indice + 1}`));
+      const error = fieldError(control, { pattern: ruta === 'RUC' ? 'Ingresa 11 dígitos.' : ruta === 'Ubigeo' ? 'Ingresa 6 dígitos.' : 'Revisa el formato del campo.' });
+      return error ? [`${ruta}: ${error}`] : [];
+    };
+    return this.forma.invalid ? recorrer(this.forma, '') : [];
   }
 
   private aplicarEmpresa(empresa: EmpresaSitio): void {

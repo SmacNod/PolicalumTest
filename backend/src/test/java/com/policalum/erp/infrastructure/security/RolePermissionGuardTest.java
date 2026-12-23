@@ -71,6 +71,14 @@ class RolePermissionGuardTest {
         assertFalse(guard.permiteExportacion(authentication, "modulo-desconocido"));
     }
 
+    @Test
+    void usuarioInactivoNoTienePermisos() {
+        User inactivo = user(RolNombre.ROLE_ADMIN, Map.of());
+        inactivo.setActivo(false);
+        when(users.findPerfilByEmail("inactivo@policalum.com")).thenReturn(Optional.of(inactivo));
+        assertFalse(guard.permite(authentication("inactivo@policalum.com"), "clientes", "editar"));
+    }
+
     private Authentication authentication(String email) {
         Authentication authentication = mock(Authentication.class);
         when(authentication.getName()).thenReturn(email);
@@ -82,7 +90,7 @@ class RolePermissionGuardTest {
     }
 
     private User user(RolNombre nombre, Map<String, Object> permissions) {
-        return User.builder().rol(Rol.builder().nombre(nombre).permisosJson(permissions).build()).build();
+        return User.builder().activo(true).rol(Rol.builder().nombre(nombre).permisosJson(permissions).build()).build();
     }
 
     @Test

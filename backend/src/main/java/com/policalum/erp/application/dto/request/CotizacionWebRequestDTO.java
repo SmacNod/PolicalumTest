@@ -10,7 +10,7 @@ import java.util.List;
 
 /** Carrito del portal. Los precios se recalculan en el servidor. */
 public record CotizacionWebRequestDTO(
-        @NotBlank @Pattern(regexp = "\\d{8,11}", message = "El documento debe tener entre 8 y 11 dígitos") String ruc,
+        @NotBlank @Pattern(regexp = "(?:\\d{8}|\\d{11})", message = "El documento debe ser DNI de 8 dígitos o RUC de 11 dígitos") String ruc,
         @NotBlank @Size(max = 200) String razonSocial,
         @NotBlank @Email @Size(max = 150) String correo,
         @NotBlank @Pattern(regexp = "[0-9+()\\- ]{6,20}", message = "Teléfono inválido") String telefono,

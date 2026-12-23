@@ -81,6 +81,34 @@ public class FacturacionElectronicaController {
         return service.emitirNota(auth.getName(), solicitud.ventaId(), solicitud.devolucionId());
     }
 
+    @PostMapping("/notas-debito/emitir")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante emitirNotaDebito(Authentication auth, @Valid @RequestBody EmisionDebito solicitud) {
+        return service.emitirNotaDebito(auth.getName(), solicitud.ventaOriginalId(), solicitud.ventaCargoId(), solicitud.motivo());
+    }
+
+    @GetMapping("/resumen-diario")
+    @PreAuthorize(LEER)
+    public java.util.List<FacturacionElectronicaService.ResumenDiarioLinea> resumenDiario(Authentication auth,
+            @RequestParam UUID sedeId, @RequestParam java.time.LocalDate fecha) {
+        return service.resumenDiario(auth.getName(), sedeId, fecha);
+    }
+
+    public record EmisionDebito(@NotNull UUID ventaOriginalId, @NotNull UUID ventaCargoId,
+                                @NotBlank @Size(max = 500) String motivo) {}
+
+    @PostMapping("/bajas-boleta/emitir")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante emitirBajaBoleta(Authentication auth, @Valid @RequestBody BajaBoleta solicitud) {
+        return service.emitirBajaBoleta(auth.getName(), solicitud.ventaId(), solicitud.motivo(), solicitud.noOtorgada());
+    }
+
+    @PostMapping("/bajas-factura/emitir")
+    @PreAuthorize("hasRole('ADMIN')")
+    public Comprobante emitirBajaFactura(Authentication auth, @Valid @RequestBody BajaBoleta solicitud) {
+        return service.emitirBajaFactura(auth.getName(), solicitud.ventaId(), solicitud.motivo(), solicitud.noOtorgada());
+    }
+
     @PostMapping("/correcciones-anticipos/emitir")
     @PreAuthorize("hasRole('ADMIN')")
     public FacturacionElectronicaService.CorreccionFiscal emitirCorreccionAnticipos(Authentication auth,
@@ -116,4 +144,5 @@ public class FacturacionElectronicaController {
     public record RegularizacionVenta(@NotNull UUID ventaId, @NotBlank @Size(max = 500) String motivo) {}
     public record RegularizacionAnticipo(@NotNull UUID pagoId, @NotBlank @Size(max = 500) String motivo) {}
     public record EmisionNota(@NotNull UUID ventaId, UUID devolucionId) {}
+    public record BajaBoleta(@NotNull UUID ventaId, @NotBlank @Size(max = 500) String motivo, boolean noOtorgada) {}
 }

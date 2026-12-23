@@ -216,6 +216,16 @@ export class VentasPageComponent implements OnInit, OnDestroy {
     this.verPorId(venta.id, 'ticket');
   }
 
+  async copiarIdVenta(): Promise<void> {
+    if (!this.detalle?.id) return;
+    try {
+      await navigator.clipboard.writeText(this.detalle.id);
+      this.toast.success('ID de venta copiado.');
+    } catch {
+      this.toast.error('Selecciona y copia el ID de venta manualmente.');
+    }
+  }
+
   private verPorId(id: string, vista: 'resumen' | 'ticket' = 'resumen'): void {
     this.api.GetApiV1VentasId({ id }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (data) => {

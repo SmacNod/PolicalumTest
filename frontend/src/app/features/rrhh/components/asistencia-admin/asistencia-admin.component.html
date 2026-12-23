@@ -160,7 +160,7 @@
         <input id="ma-fecha" class="input" type="datetime-local" formControlName="fechaHora" />
       </app-form-field>
       <div class="span-2">
-        <button type="button" class="btn btn-primary" (click)="guardarManual()" [disabled]="manualForm.invalid || marcando">Registrar</button>
+        <small *ngIf="manualForm.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-primary" (click)="guardarManual()" [disabled]="manualForm.invalid || marcando">Registrar</button>
       </div>
     </form>
   </section>

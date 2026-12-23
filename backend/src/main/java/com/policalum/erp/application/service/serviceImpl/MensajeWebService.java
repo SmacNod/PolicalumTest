@@ -5,6 +5,7 @@ import com.policalum.erp.application.dto.request.GestionarMensajeRequestDTO;
 import com.policalum.erp.application.dto.response.MensajeContactoResponseDTO;
 import com.policalum.erp.domain.enums.EstadoMensajeWeb;
 import com.policalum.erp.domain.model.MensajeContacto;
+import com.policalum.erp.domain.model.DocumentoIdentidad;
 import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.MensajeContactoRepository;
 import java.time.LocalDateTime;
@@ -28,6 +29,9 @@ public class MensajeWebService {
         boolean libro = "RECLAMO".equals(tipo) || "QUEJA".equals(tipo);
         if (libro && vacio(request.documentoNumero()) == null) {
             throw new IllegalArgumentException("Indica el número de documento");
+        }
+        if (vacio(request.documentoNumero()) != null) {
+            DocumentoIdentidad.validar(request.documentoTipo(), request.documentoNumero());
         }
         if (libro && vacio(request.direccion()) == null) {
             throw new IllegalArgumentException("Indica la dirección");

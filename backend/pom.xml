@@ -196,6 +196,25 @@
 	</dependencyManagement>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>sql</directory>
+				<targetPath>db/despliegue</targetPath>
+				<includes>
+					<include>20261220_adelantos_preforma.sql</include>
+				</includes>
+			</resource>
+			<resource>
+				<directory>migrations</directory>
+				<targetPath>db/despliegue</targetPath>
+				<includes>
+					<include>20261223_cms_temporadas.sql</include>
+				</includes>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

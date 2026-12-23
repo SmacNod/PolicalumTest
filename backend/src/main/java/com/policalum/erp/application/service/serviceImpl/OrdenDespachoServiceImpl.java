@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.request.AsignarRepartidorRequestDTO;
 import com.policalum.erp.application.dto.request.CambiarEstadoDespachoRequestDTO;
 import com.policalum.erp.application.dto.request.CrearDespachoRequestDTO;
@@ -32,6 +34,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,23 +89,26 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
     @Override
     public OrdenDespachoResponseDTO crear(CrearDespachoRequestDTO r) {
         User actual = usuarioActual();
-        if (r.fechaProgramada() != null && r.fechaProgramada().isBefore(LocalDate.now())) {
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
+        if (r.fechaProgramada() != null && r.fechaProgramada().isBefore(hoy)) {
             throw new IllegalArgumentException("La fecha programada no puede ser pasada");
         }
         Venta venta = ventaRepository.findById(r.ventaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada: " + r.ventaId()));
+        AccesoSede.exigir(actual, venta.getSede());
         if (venta.getEstado() != EstadoVenta.COMPLETADA) {
             throw new IllegalStateException("Solo se puede despachar una venta COMPLETADA (estado: " + venta.getEstado() + ")");
         }
         Sede sede = r.sedeId() != null
                 ? sedeRepository.findById(r.sedeId()).orElseThrow(() -> new ResourceNotFoundException("Sede no encontrada: " + r.sedeId()))
                 : venta.getSede();
+        AccesoSede.exigir(actual, sede);
 
         OrdenDespacho orden = mapper.toEntity(r);
         orden.setVenta(venta);
         orden.setSede(sede);
         orden.setDireccionEntrega(r.direccionEntrega().trim());
-        orden.setFechaProgramada(r.fechaProgramada() != null ? r.fechaProgramada() : LocalDate.now());
+        orden.setFechaProgramada(r.fechaProgramada() != null ? r.fechaProgramada() : hoy);
         orden.setEstado(EstadoDespacho.PENDIENTE);
         orden.setIntentosFallidos(0);
         orden.setCreadoPor(actual);
@@ -124,9 +130,10 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
     @Transactional(readOnly = true)
     public OrdenDespachoResponseDTO seguimiento(String codigo) {
         if (codigo == null || codigo.isBlank()) throw new IllegalArgumentException("El código es obligatorio");
-        return despachoRepository.findByCodigo(codigo.trim())
-                .map(mapper::toResponseDto)
+        OrdenDespacho orden = despachoRepository.findByCodigo(codigo.trim())
                 .orElseThrow(() -> new ResourceNotFoundException("No existe despacho con código " + codigo));
+        AccesoSede.exigir(usuarioActual(), orden.getSede());
+        return mapper.toResponseDto(orden);
     }
 
     @Override
@@ -137,7 +144,7 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
             throw new IllegalArgumentException("La fecha 'desde' no puede ser posterior a 'hasta'");
         }
         boolean sinRango = desde == null && hasta == null;
-        return despachoRepository.search(sedeId, estado, responsableId, ventaId,
+        return despachoRepository.search(AccesoSede.filtro(usuarioActual(), sedeId), estado, responsableId, ventaId,
                 desde != null ? desde : FECHA_MIN, hasta != null ? hasta : FECHA_MAX, sinRango, pageable)
                 .map(mapper::toResponseDto);
     }
@@ -202,13 +209,14 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
                 orden.setIntentosFallidos((orden.getIntentosFallidos() == null ? 0 : orden.getIntentosFallidos()) + 1);
             }
             case PENDIENTE -> { // reprogramación tras FALLIDO
+                LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
                 if (r.fechaProgramada() != null) {
-                    if (r.fechaProgramada().isBefore(LocalDate.now())) {
+                    if (r.fechaProgramada().isBefore(hoy)) {
                         throw new IllegalArgumentException("La nueva fecha programada no puede ser pasada");
                     }
                     orden.setFechaProgramada(r.fechaProgramada());
-                } else if (orden.getFechaProgramada() == null || orden.getFechaProgramada().isBefore(LocalDate.now())) {
-                    orden.setFechaProgramada(LocalDate.now());
+                } else if (orden.getFechaProgramada() == null || orden.getFechaProgramada().isBefore(hoy)) {
+                    orden.setFechaProgramada(hoy);
                 }
                 orden.setFechaSalida(null);
             }
@@ -283,12 +291,17 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
     @Transactional(readOnly = true)
     public List<OrdenDespachoResponseDTO> porRepartidor(UUID userId, boolean soloActivas) {
         Set<EstadoDespacho> estados = soloActivas ? ACTIVOS : EnumSet.allOf(EstadoDespacho.class);
-        return despachoRepository.findPorResponsable(userId, estados).stream().map(mapper::toResponseDto).toList();
+        User actual = usuarioActual();
+        UUID sede = AccesoSede.filtro(actual, null);
+        return despachoRepository.findPorResponsable(userId, estados).stream()
+                .filter(orden -> sede == null || sede.equals(orden.getSede().getId()))
+                .map(mapper::toResponseDto).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public DespachoDashboardDTO dashboard(UUID sedeId, LocalDate fecha) {
+        sedeId = AccesoSede.filtro(usuarioActual(), sedeId);
         LocalDate dia = fecha != null ? fecha : LocalDate.now();
         Map<String, Long> porEstado = new LinkedHashMap<>();
         for (EstadoDespacho e : EstadoDespacho.values()) porEstado.put(e.name(), 0L);
@@ -370,8 +383,10 @@ public class OrdenDespachoServiceImpl implements OrdenDespachoService {
     }
 
     private OrdenDespacho detalle(UUID id) {
-        return despachoRepository.findDetalleById(id)
+        OrdenDespacho orden = despachoRepository.findDetalleById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Orden de despacho no encontrada: " + id));
+        AccesoSede.exigir(usuarioActual(), orden.getSede());
+        return orden;
     }
 
     private OrdenDespacho bloquear(UUID id) {

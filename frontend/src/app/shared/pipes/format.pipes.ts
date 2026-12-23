@@ -14,11 +14,13 @@ export class PenPipe implements PipeTransform {
 export class FechaPipe implements PipeTransform {
   transform(value: unknown, withTime = true): string {
     if (!value) return '—';
-    const date = new Date(String(value));
+    const text = String(value);
+    const soloFecha = /^\d{4}-\d{2}-\d{2}$/.test(text);
+    const date = new Date(text);
     if (Number.isNaN(date.getTime())) return String(value);
     return new Intl.DateTimeFormat('es-PE', {
       dateStyle: 'short',
-      ...(withTime ? { timeStyle: 'short' } : {}),
+      ...(soloFecha ? { timeZone: 'UTC' } : withTime ? { timeStyle: 'short' } : {}),
     }).format(date);
   }
 }

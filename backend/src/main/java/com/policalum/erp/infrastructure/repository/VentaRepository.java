@@ -19,6 +19,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface VentaRepository extends JpaRepository<Venta, UUID> {
+    java.util.Optional<Venta> findByReferenciaPedidoOnline(String referenciaPedidoOnline);
 
     @Query("SELECT u.nombre, u.apellido, COUNT(v), COALESCE(SUM(v.total), 0) " +
             "FROM Venta v JOIN v.user u WHERE v.estado = com.policalum.erp.domain.enums.EstadoVenta.COMPLETADA " +

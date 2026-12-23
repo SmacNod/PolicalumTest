@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.request.*;
 import com.policalum.erp.application.dto.response.CompraListadoDTO;
 import com.policalum.erp.application.dto.response.CompraResponseDTO;
@@ -59,6 +61,7 @@ public class CompraServiceImpl implements CompraService {
     @Override
     public CompraResponseDTO crear(CompraRequestDTO dto) {
         User user = usuarioActual();
+        AccesoSede.filtro(user, dto.sedeId());
 
         Proveedor proveedor = proveedorRepository.findById(dto.proveedorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Proveedor no encontrado"));
@@ -121,6 +124,7 @@ public class CompraServiceImpl implements CompraService {
     @Override
     public CompraResponseDTO actualizar(UUID id, CompraRequestDTO dto) {
         Compra compra = findCompra(id);
+        AccesoSede.filtro(usuarioActual(), dto.sedeId());
 
         if (compra.getEstadoCompra() != EstadoCompra.BORRADOR) {
             throw new IllegalStateException("Solo se pueden editar compras en estado BORRADOR");
@@ -177,8 +181,7 @@ public class CompraServiceImpl implements CompraService {
     @Override
     @Transactional(readOnly = true)
     public CompraResponseDTO obtener(UUID id) {
-        Compra compra = compraRepository.findWithDetailsById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Compra no encontrada"));
+        Compra compra = findCompra(id);
         return compraMapper.toResponseDto(compra);
     }
 
@@ -189,7 +192,7 @@ public class CompraServiceImpl implements CompraService {
     @Transactional(readOnly = true)
     public Page<CompraListadoDTO> buscar(UUID proveedorId, UUID sedeId, EstadoCompra estado,
                                          LocalDate desde, LocalDate hasta, Pageable pageable) {
-        return compraRepository.search(proveedorId, sedeId, estado, RangosConsulta.desde(desde), RangosConsulta.hasta(hasta), pageable)
+        return compraRepository.search(proveedorId, AccesoSede.filtro(usuarioActual(), sedeId), estado, RangosConsulta.desde(desde), RangosConsulta.hasta(hasta), pageable)
                 .map(compraMapper::toListadoDto);
     }
 
@@ -264,13 +267,14 @@ public class CompraServiceImpl implements CompraService {
     @Override
     @Transactional(readOnly = true)
     public Map<String, Object> dashboard() {
+        UUID sede = AccesoSede.filtro(usuarioActual(), null);
         Map<String, Object> stats = new HashMap<>();
-        stats.put("totalCompras", compraRepository.count());
-        stats.put("comprasBorrador", compraRepository.countByEstadoCompra(EstadoCompra.BORRADOR));
-        stats.put("comprasRecibidas", compraRepository.countByEstadoCompra(EstadoCompra.RECIBIDA));
-        stats.put("comprasAnuladas", compraRepository.countByEstadoCompra(EstadoCompra.ANULADA));
-        stats.put("cxpPendientes", cuentaPorPagarRepository.countByEstado(EstadoCxP.PENDIENTE));
-        stats.put("cxpPagadas", cuentaPorPagarRepository.countByEstado(EstadoCxP.PAGADO));
+        stats.put("totalCompras", sede == null ? compraRepository.count() : compraRepository.countBySede_Id(sede));
+        stats.put("comprasBorrador", sede == null ? compraRepository.countByEstadoCompra(EstadoCompra.BORRADOR) : compraRepository.countBySede_IdAndEstadoCompra(sede, EstadoCompra.BORRADOR));
+        stats.put("comprasRecibidas", sede == null ? compraRepository.countByEstadoCompra(EstadoCompra.RECIBIDA) : compraRepository.countBySede_IdAndEstadoCompra(sede, EstadoCompra.RECIBIDA));
+        stats.put("comprasAnuladas", sede == null ? compraRepository.countByEstadoCompra(EstadoCompra.ANULADA) : compraRepository.countBySede_IdAndEstadoCompra(sede, EstadoCompra.ANULADA));
+        stats.put("cxpPendientes", sede == null ? cuentaPorPagarRepository.countByEstado(EstadoCxP.PENDIENTE) : cuentaPorPagarRepository.countBySede_IdAndEstado(sede, EstadoCxP.PENDIENTE));
+        stats.put("cxpPagadas", sede == null ? cuentaPorPagarRepository.countByEstado(EstadoCxP.PAGADO) : cuentaPorPagarRepository.countBySede_IdAndEstado(sede, EstadoCxP.PAGADO));
         return stats;
     }
 
@@ -342,8 +346,10 @@ public class CompraServiceImpl implements CompraService {
     }
 
     private Compra findCompra(UUID id) {
-        return compraRepository.findWithDetailsById(id)
+        Compra compra = compraRepository.findWithDetailsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Compra no encontrada con ID: " + id));
+        AccesoSede.exigir(usuarioActual(), compra.getSede());
+        return compra;
     }
 
     private User usuarioActual() {

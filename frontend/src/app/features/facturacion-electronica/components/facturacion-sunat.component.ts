@@ -1,3 +1,4 @@
+import { UbigeoSelectComponent } from '../../../shared/components/ubigeo-select/ubigeo-select.component';
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -5,16 +6,18 @@ import { FormsModule } from '@angular/forms';
 import { Observable, Subject, finalize, takeUntil } from 'rxjs';
 import { PenPipe } from '../../../shared/pipes/format.pipes';
 import { problemText } from '../../../shared/utils/feedback';
+import { AYUDA_PLACA, placaPeruValida, rucValido } from '../../../shared/utils/validators';
+import { hoyLima } from '../../../shared/utils/precio-oferta';
 import {
   ComprobanteSunat, ComprobanteLocal, EmisorSede, EstadoFiscal, EvidenciaFiscal, PlazoEmision,
-  FacturacionElectronicaApiService, FacturacionElectronicaPanel, GuiaFiscalSolicitud,
+  FacturacionElectronicaApiService, FacturacionElectronicaPanel, GuiaFiscalSolicitud, ResumenDiarioLinea,
 } from '../data-access/facturacion-electronica.api';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: 'app-facturacion-sunat',
   standalone: true,
-  imports: [CommonModule, RouterLink, PenPipe, FormsModule],
+  imports: [UbigeoSelectComponent, CommonModule, RouterLink, PenPipe, FormsModule],
   templateUrl: './facturacion-sunat.component.html',
   styleUrls: ['./facturacion-sunat.component.css'],
 })
@@ -30,7 +33,39 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   regularizacionId = '';
   motivoRegularizacion = '';
   notaId = '';
+  debitoOriginal = '';
+  debitoCargo = '';
+  motivoDebito = '';
+  fechaResumen = hoyLima();
+  resumenDiario: ResumenDiarioLinea[] | null = null;
+  consultandoResumen = false;
+
+  get originalesDebito(): ComprobanteSunat[] {
+    return (this.panel?.historial ?? []).filter(row => row.ventaId && ['FACTURA', 'BOLETA'].includes(row.tipo)
+      && ['ACEPTADO', 'CON_OBSERVACION'].includes(row.estado));
+  }
+
+  emitirDebito(): void {
+    if (!this.debitoOriginal || !this.debitoCargo || !this.motivoDebito.trim() || this.ocupado) return;
+    this.operacion(this.api.emitirNotaDebito(this.debitoOriginal, this.debitoCargo, this.motivoDebito.trim()));
+  }
+
+  consultarResumen(): void {
+    if (!this.sedeActiva || !this.fechaResumen || this.consultandoResumen) return;
+    this.resumenDiario = null;
+    this.consultandoResumen = true;
+    this.error = null;
+    this.api.resumenDiario(this.sedeActiva, this.fechaResumen).pipe(takeUntil(this.recarga$),
+      takeUntil(this.destroy$), finalize(() => this.consultandoResumen = false)).subscribe({
+      next: filas => this.resumenDiario = filas,
+      error: error => this.error = problemText(error),
+    });
+  }
+  bajaId = '';
+  motivoBaja = '';
+  boletaNoOtorgada = false;
   guiaId = '';
+  cantidadesGuia: Record<string, number | null> = {};
   modalidadGuia: '01' | '02' = '02';
   fechaGuia = '';
   ubigeoPartida = '';
@@ -40,6 +75,8 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
   transportista = { ruc: '', denominacion: '', registroMtc: '', autorizacion: '', entidadAutorizadora: '' };
   conductor = { dni: '', nombres: '', apellidos: '', licencia: '' };
   placa = '';
+  readonly ayudaPlaca = AYUDA_PLACA;
+  get fechaMinimaGuia(): string { return hoyLima(); }
   readonly estados: Record<EstadoFiscal, string> = {
     ACEPTADO: 'Aceptado',
     CON_OBSERVACION: 'Con observaciones',
@@ -97,12 +134,19 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     this.regularizacionId = '';
     this.motivoRegularizacion = '';
     this.notaId = '';
+    this.bajaId = '';
+    this.motivoBaja = '';
+    this.boletaNoOtorgada = false;
     this.guiaId = '';
+    this.cantidadesGuia = {};
     this.resultado = null;
     this.cargar();
   }
 
   cargar(): void {
+    this.resumenDiario = null;
+    this.debitoOriginal = '';
+    this.debitoCargo = '';
     const sede = this.sedeId || this.sedeActiva;
     this.recarga$.next();
     this.cargando = true;
@@ -121,7 +165,12 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
         if (!panel.ventas?.some(venta => venta.id === this.ventaId && !venta.requiereAnticipos && !this.plazoBloqueado(venta.plazo))) this.ventaId = '';
         if (!panel.anticipos?.some(anticipo => anticipo.id === this.anticipoId && !this.plazoBloqueado(anticipo.plazo))) this.anticipoId = '';
         if (!panel.notas?.some(nota => nota.id === this.notaId)) this.notaId = '';
-        if (!panel.guias?.some(guia => guia.id === this.guiaId)) this.guiaId = '';
+        if (!panel.bajasBoleta?.some(baja => baja.id === this.bajaId)) {
+          this.bajaId = '';
+          this.motivoBaja = '';
+          this.boletaNoOtorgada = false;
+        }
+        if (!panel.guias?.some(guia => guia.id === this.guiaId)) this.seleccionarGuia('');
       },
       error: error => {
         this.panel = null;
@@ -195,15 +244,59 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  get guiaValida(): boolean {
-    if (!this.guiaId || !this.fechaGuia || !/^\d{6}$/.test(this.ubigeoPartida)
-        || !/^\d{6}$/.test(this.ubigeoLlegada) || !this.pesoGuia || this.pesoGuia <= 0
-        || !this.bultosGuia || !Number.isInteger(this.bultosGuia) || this.bultosGuia <= 0) return false;
-    return this.modalidadGuia === '01'
-      ? /^\d{11}$/.test(this.transportista.ruc) && !!this.transportista.denominacion.trim()
-      : /^\d{8}$/.test(this.conductor.dni) && !!this.conductor.nombres.trim()
-        && !!this.conductor.apellidos.trim() && !!this.conductor.licencia.trim() && !!this.placa.trim();
+  emitirBajaBoleta(): void {
+    const motivo = this.motivoBaja.trim();
+    if (!this.operable || !this.panel?.habilitada || this.ocupado || !this.boletaNoOtorgada || !motivo || motivo.length > 500
+        || !this.panel.bajasBoleta?.some(baja => baja.id === this.bajaId)) return;
+    const factura = this.panel.bajasBoleta?.find(baja => baja.id === this.bajaId)?.tipo === 'BAJA_FACTURA';
+    this.operacion(this.api.emitirBajaBoleta(this.bajaId, motivo, this.boletaNoOtorgada, factura));
   }
+
+  get lineasGuia() {
+    return this.panel?.guias?.find(guia => guia.id === this.guiaId)?.lineasGuia ?? [];
+  }
+
+  destinatario: NonNullable<GuiaFiscalSolicitud['destinatario']> = { nombre: '', tipoDocumento: 'DNI', documento: '' };
+
+  get requiereDestinatario(): boolean {
+    return !!this.panel?.guias?.find(guia => guia.id === this.guiaId)?.requiereDestinatario;
+  }
+
+  seleccionarGuia(id: string): void {
+    this.guiaId = id;
+    this.destinatario = { nombre: '', tipoDocumento: 'DNI', documento: '' };
+    this.cantidadesGuia = Object.fromEntries(this.lineasGuia.map(linea => [linea.detalleVentaId, linea.cantidadDisponible]));
+  }
+
+  get guiaErrores(): string[] {
+    const errores: string[] = [];
+    if (!this.guiaId) return ['Selecciona el despacho que vas a trasladar.'];
+    if (!this.fechaGuia || this.fechaGuia < this.fechaMinimaGuia) errores.push('Fecha de traslado: debe ser hoy o posterior (hora de Perú).');
+    if (!/^\d{6}$/.test(this.ubigeoPartida)) errores.push('Ubigeo de partida: registra los 6 dígitos del distrito de origen.');
+    if (!/^\d{6}$/.test(this.ubigeoLlegada)) errores.push('Ubigeo de llegada: registra los 6 dígitos del distrito de destino.');
+    if (!this.pesoGuia || !Number.isFinite(this.pesoGuia) || this.pesoGuia <= 0) errores.push('Peso bruto: debe ser mayor que cero, en kilogramos.');
+    if (!this.bultosGuia || !Number.isInteger(this.bultosGuia) || this.bultosGuia <= 0) errores.push('Bultos: ingresa un número entero mayor que cero.');
+    if (this.requiereDestinatario && (!this.destinatario.nombre.trim()
+        || (this.destinatario.tipoDocumento === 'DNI' ? !/^\d{8}$/.test(this.destinatario.documento) || this.destinatario.documento === '99999999'
+          : !rucValido(this.destinatario.documento)))) errores.push('Destinatario: registra nombre o razón social y DNI de 8 dígitos o RUC válido de 11 dígitos.');
+    if (this.lineasGuia.length && (!this.lineasGuia.some(linea => (this.cantidadesGuia[linea.detalleVentaId] ?? 0) > 0)
+        || this.lineasGuia.some(linea => {
+          const cantidad = this.cantidadesGuia[linea.detalleVentaId] ?? 0;
+          return !Number.isFinite(cantidad) || cantidad < 0 || cantidad > linea.cantidadDisponible;
+        }))) errores.push('Bienes: indica al menos una cantidad positiva sin exceder el saldo disponible.');
+    if (this.modalidadGuia === '01') {
+      if (!rucValido(this.transportista.ruc)) errores.push('RUC de la agencia: verifica los 11 dígitos y el dígito de control.');
+      if (!this.transportista.denominacion.trim()) errores.push('Razón social: indica el nombre registrado de la agencia.');
+    } else {
+      if (!/^\d{8}$/.test(this.conductor.dni)) errores.push('DNI del conductor: exactamente 8 dígitos.');
+      if (!this.conductor.nombres.trim() || !this.conductor.apellidos.trim()) errores.push('Conductor: completa nombres y apellidos.');
+      if (!/^[A-Z0-9-]*\d[A-Z0-9-]*$/i.test(this.conductor.licencia.trim())) errores.push('Licencia: copia el número alfanumérico de la licencia (ejemplo Q12345678).');
+      if (!placaPeruValida(this.placa)) errores.push('Placa: ' + this.ayudaPlaca);
+    }
+    return errores;
+  }
+
+  get guiaValida(): boolean { return this.guiaErrores.length === 0; }
 
   emitirGuia(): void {
     if (!this.operable || !this.panel?.habilitada || this.ocupado || !this.guiaValida
@@ -213,7 +306,12 @@ export class FacturacionSunatComponent implements OnInit, OnChanges, OnDestroy {
       ubigeoPartida: this.ubigeoPartida, ubigeoLlegada: this.ubigeoLlegada,
       peso: this.pesoGuia, bultos: this.bultosGuia,
       transportista: this.modalidadGuia === '01' ? this.transportista : null,
-      conductor: this.modalidadGuia === '02' ? this.conductor : null, placa: this.modalidadGuia === '02' ? this.placa : null,
+      conductor: this.modalidadGuia === '02' ? { ...this.conductor, licencia: this.conductor.licencia.trim().toUpperCase() } : null,
+      placa: this.modalidadGuia === '02' ? this.placa.trim().toUpperCase().replace(/[- ]/g, '') : null,
+      destinatario: this.requiereDestinatario ? this.destinatario : undefined,
+      lineas: this.lineasGuia.length ? this.lineasGuia.map(linea => ({
+        detalleVentaId: linea.detalleVentaId, cantidad: this.cantidadesGuia[linea.detalleVentaId] ?? 0,
+      })).filter(linea => linea.cantidad > 0) : undefined,
     };
     this.operacion(this.api.emitirGuia(solicitud));
   }

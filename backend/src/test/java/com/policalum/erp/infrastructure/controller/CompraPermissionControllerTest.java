@@ -61,7 +61,7 @@ class CompraPermissionControllerTest {
         // El recorte de permisos se comprueba con MULTIFUNCIONAL: el guard trata a ADMIN como
         // irrestricto a propósito (paso 4, y DataLoader lo define con todo true), así que un
         // false explícito no lo bloquea y este test no estaría probando el permiso.
-        User operador = User.builder()
+        User operador = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("compras", Map.of("leer", true, "recibir", false)))

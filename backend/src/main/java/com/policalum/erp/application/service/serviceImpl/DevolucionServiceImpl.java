@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.request.AprobarDevolucionRequestDTO;
 import com.policalum.erp.application.dto.request.DetalleDevolucionRequestDTO;
 import com.policalum.erp.application.dto.request.DevolucionRequestDTO;
@@ -91,6 +93,9 @@ public class DevolucionServiceImpl implements DevolucionService {
         // FOR UPDATE sobre la venta: dos devoluciones simultáneas no pueden pasarse del tope
         Venta venta = ventaRepository.findByIdParaActualizar(r.ventaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada: " + r.ventaId()));
+        AccesoSede.exigir(actual, venta.getSede());
+        if (venta.getReferenciaPedidoOnline() != null && venta.getReferenciaPedidoOnline().startsWith("pedido:"))
+            throw new IllegalStateException("La devolución de una venta web requiere conciliar primero el reembolso de Izipay");
         if (venta.getEstado() != EstadoVenta.COMPLETADA) {
             throw new IllegalStateException("Solo se puede devolver una venta COMPLETADA (estado: " + venta.getEstado() + ")");
         }
@@ -162,6 +167,7 @@ public class DevolucionServiceImpl implements DevolucionService {
     public DevolucionResponseDTO obtener(UUID id) {
         Devolucion d = devolucionRepository.findDetalleById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Devolución no encontrada: " + id));
+        AccesoSede.exigir(usuarioActual(), d.getSede());
         return respuesta(d, detalleRepository.findByDevolucion_Id(id));
     }
 
@@ -170,14 +176,16 @@ public class DevolucionServiceImpl implements DevolucionService {
     public Page<DevolucionListadoDTO> buscar(UUID sedeId, EstadoDevolucion estado, UUID ventaId,
                                              LocalDate desde, LocalDate hasta, Pageable pageable) {
         validarRango(desde, hasta);
-        return devolucionRepository.search(sedeId, estado, ventaId, inicio(desde), finExclusivo(hasta), pageable)
+        return devolucionRepository.search(AccesoSede.filtro(usuarioActual(), sedeId), estado, ventaId, inicio(desde), finExclusivo(hasta), pageable)
                 .map(mapper::toListadoDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<DevolucionListadoDTO> porVenta(UUID ventaId) {
-        if (!ventaRepository.existsById(ventaId)) throw new ResourceNotFoundException("Venta no encontrada: " + ventaId);
+        Venta venta = ventaRepository.findById(ventaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada: " + ventaId));
+        AccesoSede.exigir(usuarioActual(), venta.getSede());
         return devolucionRepository.findByVenta_IdOrderByFechaSolicitudDesc(ventaId).stream()
                 .map(mapper::toListadoDto).toList();
     }
@@ -192,6 +200,7 @@ public class DevolucionServiceImpl implements DevolucionService {
         }
         Venta venta = ventaRepository.findByIdParaActualizar(dev.getVenta().getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada"));
+        AccesoSede.exigir(admin, venta.getSede());
         if (venta.getEstado() != EstadoVenta.COMPLETADA) {
             throw new IllegalStateException("La venta " + venta.getSerieCorrelativo() + " ya no está COMPLETADA");
         }

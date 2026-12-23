@@ -22,6 +22,7 @@ import { PreformasApiService } from '../preformas/data-access/preformas.api';
 import { TicketVentaData, VentaTicketComponent, ticketDesdeVenta } from './components/venta-ticket.component';
 import { ofertaVigente, precioFraccionVigente, precioVigente } from '../../shared/utils/precio-oferta';
 import { coincideBusqueda } from '../../shared/utils/search-text';
+import { rucValido } from '../../shared/utils/validators';
 import { PAYMENT_METHODS, PaymentMethodCode } from '../../shared/utils/payment-methods';
 import * as Api from '../../core/api/openapi.types';
 import { VentasApiService as GeneratedVentasApiService } from './data-access/ventas.api';
@@ -298,7 +299,7 @@ export class PosComponent implements OnInit, OnDestroy {
     const cliente = this.clienteSeleccionado;
     const numero = cliente?.numeroDocumento?.trim() ?? '';
     if (this.comprobante === 'FACTURA') {
-      return cliente?.tipoDocumento === 'RUC' && /^\d{11}$/.test(numero) ? '' : 'Para emitir una factura, selecciona un cliente con RUC.';
+      return cliente?.tipoDocumento === 'RUC' && rucValido(numero) ? '' : 'Para emitir una factura, selecciona un cliente con RUC válido de 11 dígitos.';
     }
     if (!numero || (cliente?.tipoDocumento === 'DNI' && numero === '99999999')) {
       return this.total > 700 ? 'La boleta superior a S/ 700 requiere un cliente identificado.' : '';
@@ -933,6 +934,8 @@ export class PosComponent implements OnInit, OnDestroy {
           tipoComprobante: fiscal,
           estado: venta.estado || 'COMPLETADA',
           estadoSunat: 'PENDIENTE',
+          rucFiscal: this.fiscal?.ruc ?? undefined,
+          ambienteFiscal: this.fiscal?.ambiente ?? undefined,
           createdAt: new Date().toISOString(),
           sedeNombre,
           clienteNombre: cliente?.nombre,
@@ -976,7 +979,7 @@ export class PosComponent implements OnInit, OnDestroy {
       next: (comprobante) => {
         if (this.ventaRegistrada?.id !== ventaId) return;
         this.comprobanteFiscal = comprobante;
-        this.ventaRegistrada = { ...this.ventaRegistrada, estadoSunat: comprobante.estado };
+        this.ventaRegistrada = { ...this.ventaRegistrada, estadoSunat: comprobante.estado, rucFiscal: comprobante.ruc, ambienteFiscal: comprobante.ambiente };
         this.mensajeEmision = `${comprobante.estado} · ${comprobante.serie ?? ''}-${comprobante.correlativo ?? ''} · ${comprobante.mensaje}`;
         this.cdr?.markForCheck();
       },

@@ -399,6 +399,10 @@ export class MensajesWebPageComponent implements OnInit, OnDestroy {
       this.toast.error('El RUC debe tener 11 dígitos.');
       return;
     }
+    if ((this.ficha.tipoDocumento === 'CE' || this.ficha.tipoDocumento === 'PASAPORTE') && (documento.length < 6 || documento.length > 20)) {
+      this.toast.error('El carné de extranjería o pasaporte debe tener entre 6 y 20 caracteres.');
+      return;
+    }
     if (!this.ficha.nombre.trim()) {
       this.toast.error('Indica el nombre del cliente.');
       return;

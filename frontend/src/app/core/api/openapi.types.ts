@@ -2821,7 +2821,7 @@ export interface UserRequestDTO {
   email: string;
   nombre: string;
   nombreUsuario: string;
-  passwordHash: string;
+  passwordHash?: string;
   rol: Rol;
   sede: Sede;
 }
@@ -2916,6 +2916,9 @@ export interface ValorizacionProductoDTO {
 }
 
 export interface VentaDetalleResponseDTO {
+  ambienteFiscal?: string;
+  estadoFiscal?: string;
+  rucFiscal?: string;
   canalVenta?: "LOCAL" | "ONLINE";
   clienteId?: string;
   clienteDocumento?: string;

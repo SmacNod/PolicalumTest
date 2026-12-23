@@ -22,7 +22,8 @@ public record FacturacionElectronicaPanelDTO(
         List<OperacionFiscalCandidata> guias,
         List<AnticipoCandidato> anticipos,
         boolean puedeRegularizar,
-        List<Comprobante> regularizacionesPendientes
+        List<Comprobante> regularizacionesPendientes,
+        List<OperacionFiscalCandidata> bajasBoleta
 ) {
     public record EmisorSede(UUID sedeId, String sede, String ruc, String razonSocial) {}
     public record Totales(long facturas, long boletas, long aceptados, long conObservacion, long rechazados, long inciertos) {}
@@ -36,5 +37,12 @@ public record FacturacionElectronicaPanelDTO(
                                   String estadoRegistro, BigDecimal monto) {}
     public record VentaCandidata(UUID id, String referencia, String tipo, BigDecimal monto, boolean requiereAnticipos, Evaluacion plazo) {}
     public record AnticipoCandidato(UUID id, String referencia, String tipo, BigDecimal monto, Evaluacion plazo) {}
-    public record OperacionFiscalCandidata(UUID id, UUID ventaId, String referencia, String tipo) {}
+    public record OperacionFiscalCandidata(UUID id, UUID ventaId, String referencia, String tipo,
+                                           List<LineaGuia> lineasGuia, boolean requiereDestinatario) {
+        public OperacionFiscalCandidata(UUID id, UUID ventaId, String referencia, String tipo) {
+            this(id, ventaId, referencia, tipo, List.of(), false);
+        }
+    }
+    public record LineaGuia(UUID detalleVentaId, String nombre, String presentacion, String unidad,
+                            BigDecimal cantidadDisponible) {}
 }

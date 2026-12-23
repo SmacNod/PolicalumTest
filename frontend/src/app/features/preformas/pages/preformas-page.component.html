@@ -8,7 +8,7 @@
       <h1>Borrador POS</h1>
       <p>Carritos guardados listos para retomar (efectos: {{ estadoTextoPendientes() }}).</p>
     </div>
-    <button type="button" class="btn btn-primary" (click)="abrirCrear()">
+    <button *ngIf="acceso.permite('preformas', 'crear')" type="button" class="btn btn-primary" (click)="abrirCrear()">
       <app-icon name="plus" aria-hidden="true"></app-icon>
       Nuevo borrador
     </button>
@@ -107,7 +107,7 @@
       <div class="empty-icon"><app-icon name="file" aria-hidden="true"></app-icon></div>
       <h2>No hay borradores POS</h2>
       <p>Guarda un carrito desde el POS o crea uno nuevo para retomarlo más tarde.</p>
-      <button type="button" class="btn btn-primary" (click)="abrirCrear()">Crear borrador</button>
+      <button *ngIf="acceso.permite('preformas', 'crear')" type="button" class="btn btn-primary" (click)="abrirCrear()">Crear borrador</button>
     </div>
 
     <div class="borradores-grid" *ngIf="!state.loading && !state.error && state.rows.length">
@@ -123,9 +123,9 @@
 
         <div class="borrador-quick-actions">
           <button type="button" class="icon-btn" (click)="ver(row)" aria-label="Ver detalle" title="Ver detalle"><app-icon name="eye"></app-icon></button>
-          <button *ngIf="esAbierta(row) && !tieneAdelanto(row)" type="button" class="icon-btn" (click)="abrirEditar(row)" aria-label="Editar borrador" title="Editar borrador"><app-icon name="edit"></app-icon></button>
+          <button *ngIf="acceso.permite('preformas', 'editar') && esAbierta(row) && !tieneAdelanto(row)" type="button" class="icon-btn" (click)="abrirEditar(row)" aria-label="Editar borrador" title="Editar borrador"><app-icon name="edit"></app-icon></button>
           <button *ngIf="esAbierta(row)" type="button" class="icon-btn success" (click)="abrirConfirmar(row)" aria-label="Confirmar venta" title="Confirmar venta"><app-icon name="check"></app-icon></button>
-          <button *ngIf="esAbierta(row) && admin && !tieneAdelanto(row)" type="button" class="icon-btn danger" (click)="pedirEliminar(row)" aria-label="Eliminar borrador" title="Eliminar borrador"><app-icon name="trash"></app-icon></button>
+          <button *ngIf="acceso.permite('preformas', 'eliminar') && esAbierta(row) && admin && !tieneAdelanto(row)" type="button" class="icon-btn danger" (click)="pedirEliminar(row)" aria-label="Eliminar borrador" title="Eliminar borrador"><app-icon name="trash"></app-icon></button>
         </div>
 
         <div class="borrador-actions">
@@ -198,7 +198,7 @@
     <app-form-field
       label="Vigencia (minutos)"
       inputId="pre-f-min"
-      [error]="errorDe('minutosVigencia')">
+      [error]="errorDe('minutosVigencia')" hint="Valor mínimo: 1.">
 
       <input
         id="pre-f-min"
@@ -213,7 +213,7 @@
     <app-form-field
       label="Observaciones"
       inputId="pre-f-obs"
-      [error]="errorDe('observaciones')">
+      [error]="errorDe('observaciones')" hint="Máximo 500 caracteres.">
 
       <input type="text"
         id="pre-f-obs"
@@ -275,7 +275,7 @@
           label="Cantidad"
           [inputId]="'pre-cant-' + i"
           [required]="true"
-          [error]="errorLinea(i)">
+          [error]="errorLinea(i)" hint="Valor mínimo: 0.0001.">
 
           <input
             [id]="'pre-cant-' + i"
@@ -432,7 +432,7 @@
   (closed)="confirmarAbierto = false">
 
   <p class="text-sm" *ngIf="turnoLocal">
-    {{ modoAdelanto ? 'Registra el pago recibido para el cliente identificado en la preforma.' : 'Cobra el saldo completo antes de la entrega.' }} Saldo pendiente: {{ saldoPendiente | pen }}
+    {{ modoAdelanto ? 'Registra un pago parcial para el cliente identificado. Para cobrar todo el saldo utiliza Cobrar saldo y entregar.' : 'Cobra el saldo completo antes de la entrega.' }} Saldo pendiente: {{ saldoPendiente | pen }}
   </p>
 
   <div *ngIf="!turnoLocal" class="alert" role="alert">
@@ -507,7 +507,7 @@
     <app-form-field
       label="Monto"
       inputId="pre-c-mon"
-      [required]="true">
+      [required]="true" [hint]="modoAdelanto ? 'Mayor que S/ 0.00 y menor que ' + (saldoPendiente | pen) + '. Para el último pago usa Cobrar saldo y entregar.' : 'El saldo completo es ' + (saldoPendiente | pen) + '. Se cobra antes de entregar.'">
 
       <input
         id="pre-c-mon"
@@ -515,6 +515,8 @@
         type="number"
         min="0.01"
         step="0.01"
+        [attr.max]="modoAdelanto ? saldoPendiente - 0.01 : saldoPendiente"
+        [readOnly]="!modoAdelanto"
         formControlName="monto" inputmode="decimal">
 
     </app-form-field>

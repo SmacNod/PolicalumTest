@@ -45,14 +45,14 @@ public interface ProductoRepository extends JpaRepository<Producto, UUID> {
     Optional<Producto> findWithRelationsById(@Param("id") UUID id);
 
     @EntityGraph(attributePaths = { "categoria" })
-    @Query(value = "SELECT p FROM Producto p WHERE p.activo = true AND "
+    @Query(value = "SELECT p FROM Producto p WHERE p.activo = true AND p.visibleCatalogo = true AND "
             + "(CAST(:categoriaId AS string) IS NULL OR p.categoria.id = :categoriaId) AND "
             + "(CAST(:soloDestacados AS boolean) = false OR p.destacado = true) AND "
             + "(CAST(:q AS string) IS NULL OR LOWER(p.nombre) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%')) OR "
             + " LOWER(COALESCE(p.codigoSku, '')) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%')) OR "
             + " LOWER(COALESCE(p.descripcion, '')) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%')) OR "
             + " LOWER(COALESCE(p.categoria.nombre, '')) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%')))",
-            countQuery = "SELECT COUNT(p) FROM Producto p WHERE p.activo = true AND "
+            countQuery = "SELECT COUNT(p) FROM Producto p WHERE p.activo = true AND p.visibleCatalogo = true AND "
             + "(CAST(:categoriaId AS string) IS NULL OR p.categoria.id = :categoriaId) AND "
             + "(CAST(:soloDestacados AS boolean) = false OR p.destacado = true) AND "
             + "(CAST(:q AS string) IS NULL OR LOWER(p.nombre) LIKE LOWER(CONCAT('%', CAST(:q AS string), '%')) OR "
@@ -68,12 +68,12 @@ public interface ProductoRepository extends JpaRepository<Producto, UUID> {
             SELECT DISTINCT p FROM Producto p
             LEFT JOIN FETCH p.categoria
             LEFT JOIN FETCH p.fracciones
-            WHERE p.id = :id AND p.activo = true
+            WHERE p.id = :id AND p.activo = true AND p.visibleCatalogo = true
             """)
     Optional<Producto> findActivoParaPortal(@Param("id") UUID id);
 
     @EntityGraph(attributePaths = { "categoria", "fracciones" })
-    List<Producto> findTop8ByActivoTrueAndOfertaTrueOrderByNombreAsc();
+    List<Producto> findTop8ByActivoTrueAndVisibleCatalogoTrueAndOfertaTrueOrderByNombreAsc();
 
     Optional<Producto> findByCodigoSkuIgnoreCase(String codigoSku);
 

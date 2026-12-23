@@ -52,7 +52,7 @@ class NotificacionPermissionControllerTest {
     @Test
     @WithMockUser(username = "empleado@policalum.com", roles = "MULTIFUNCIONAL")
     void consultarNotificacionesNoConcedePermisoParaMarcarComoLeida() throws Exception {
-        User empleado = User.builder()
+        User empleado = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("notificaciones", Map.of(

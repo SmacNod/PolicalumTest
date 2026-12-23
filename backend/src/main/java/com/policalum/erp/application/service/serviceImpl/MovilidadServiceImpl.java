@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.request.AsignarConductorRequestDTO;
 import com.policalum.erp.application.dto.request.MovilidadRequestDTO;
 import com.policalum.erp.application.dto.response.MovilidadDashboardDTO;
@@ -17,6 +19,7 @@ import com.policalum.erp.domain.enums.EstadoDespacho;
 import com.policalum.erp.domain.enums.RolNombre;
 import com.policalum.erp.domain.enums.TipoMovilidad;
 import com.policalum.erp.domain.model.Movilidad;
+import com.policalum.erp.domain.model.PlacaVehicular;
 import com.policalum.erp.domain.model.Sede;
 import com.policalum.erp.domain.model.User;
 import com.policalum.erp.exception.ResourceNotFoundException;
@@ -85,7 +88,7 @@ public class MovilidadServiceImpl implements MovilidadService {
     public Page<MovilidadListadoDTO> listar(UUID sedeId, Boolean activo, TipoMovilidad tipo, String texto, Pageable pageable) {
         String patron = texto == null || texto.isBlank() ? null : "%" + texto.trim().toLowerCase(Locale.ROOT) + "%";
         Pageable p = pageable.isPaged() ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()) : pageable;
-        return movilidadRepository.buscar(sedeId, activo, tipo != null ? tipo.name() : null, patron, p).map(mapper::toListadoDto);
+        return movilidadRepository.buscar(AccesoSede.filtro(usuarioActual(), sedeId), activo, tipo != null ? tipo.name() : null, patron, p).map(mapper::toListadoDto);
     }
 
     @Override
@@ -93,6 +96,7 @@ public class MovilidadServiceImpl implements MovilidadService {
     public MovilidadResponseDTO obtener(UUID id) {
         Movilidad m = movilidadRepository.findDetalleById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Movilidad no encontrada: " + id));
+        AccesoSede.exigir(usuarioActual(), m.getSede());
         return mapper.toResponseDto(m, despachoRepository.countByMovilidad_IdAndEstadoIn(id, ACTIVOS));
     }
 
@@ -161,14 +165,18 @@ public class MovilidadServiceImpl implements MovilidadService {
     @Override
     @Transactional(readOnly = true)
     public Page<OrdenDespachoResponseDTO> historial(UUID id, EstadoDespacho estado, Pageable pageable) {
-        if (!movilidadRepository.existsById(id)) throw new ResourceNotFoundException("Movilidad no encontrada: " + id);
+        User actual = usuarioActual();
+        Movilidad movilidad = movilidadRepository.findDetalleById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Movilidad no encontrada: " + id));
+        AccesoSede.exigir(actual, movilidad.getSede());
         Pageable p = pageable.isPaged() ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()) : pageable;
-        return despachoRepository.historialMovilidad(id, estado, p).map(despachoMapper::toResponseDto);
+        return despachoRepository.historialMovilidad(id, estado, AccesoSede.filtro(actual, null), p).map(despachoMapper::toResponseDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ReporteUsoMovilidadDTO reporteUso(UUID sedeId, LocalDate desde, LocalDate hasta) {
+        sedeId = AccesoSede.filtro(usuarioActual(), sedeId);
         LocalDate h = hasta != null ? hasta : LocalDate.now();
         LocalDate d = desde != null ? desde : h.withDayOfMonth(1);
         if (d.isAfter(h)) throw new IllegalArgumentException("La fecha 'desde' no puede ser posterior a 'hasta'");
@@ -195,6 +203,7 @@ public class MovilidadServiceImpl implements MovilidadService {
     @Override
     @Transactional(readOnly = true)
     public MovilidadDashboardDTO dashboard(UUID sedeId) {
+        sedeId = AccesoSede.filtro(usuarioActual(), sedeId);
         long activos = movilidadRepository.contarPorEstado(sedeId, true);
         long inactivos = movilidadRepository.contarPorEstado(sedeId, false);
         Map<String, Long> porTipo = new LinkedHashMap<>();
@@ -212,6 +221,9 @@ public class MovilidadServiceImpl implements MovilidadService {
 
     /** Mayúsculas, sin espacios; "ABC123" → "ABC-123" (formato peruano de auto). */
     static String formatearPlaca(String placa) {
+        if (!PlacaVehicular.valida(placa)) {
+            throw new IllegalArgumentException(PlacaVehicular.MENSAJE);
+        }
         String p = placa.trim().toUpperCase(Locale.ROOT).replace(" ", "");
         if (p.matches("[A-Z0-9]{3}[0-9]{3}")) p = p.substring(0, 3) + "-" + p.substring(3);
         if (p.length() > 10) throw new IllegalArgumentException("La placa no puede tener más de 10 caracteres");
@@ -259,10 +271,14 @@ public class MovilidadServiceImpl implements MovilidadService {
         return v != null ? v : 0L;
     }
 
-    private User exigirAdmin() {
+    private User usuarioActual() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User u = userRepository.findByEmailAndActivoTrue(email)
+        return userRepository.findByEmailAndActivoTrue(email)
                 .orElseThrow(() -> new IllegalStateException("Usuario autenticado no válido"));
+    }
+
+    private User exigirAdmin() {
+        User u = usuarioActual();
         if (u.getRol() == null || u.getRol().getNombre() != RolNombre.ROLE_ADMIN) {
             throw new AccessDeniedException("Solo un administrador puede modificar las movilidades");
         }

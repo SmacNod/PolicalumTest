@@ -23,6 +23,7 @@ final class LucodeComprobanteJson {
             case "FACTURA" -> "factura";
             case "BOLETA" -> "boleta";
             case "NOTA_CREDITO" -> "nota_credito";
+            case "NOTA_DEBITO" -> "nota_debito";
             case "GUIA_REMISION" -> "guia_remision_remitente";
             default -> throw new IllegalArgumentException("Tipo fiscal no admitido por este flujo.");
         };
@@ -40,7 +41,8 @@ final class LucodeComprobanteJson {
                 || datos.lineas() == null || datos.lineas().isEmpty()) {
             throw new IllegalArgumentException("Se requiere fecha, una venta en soles y detalle fiscal.");
         }
-        boolean nota = "NOTA_CREDITO".equals(solicitud.tipo());
+        boolean debito = "NOTA_DEBITO".equals(solicitud.tipo());
+        boolean nota = debito || "NOTA_CREDITO".equals(solicitud.tipo());
         boolean factura = "FACTURA".equals(solicitud.tipo()) || nota && "FACTURA".equals(datos.nota().tipoOriginal());
         boolean identificado = IdentificacionFiscal.validar(factura, datos.receptor(), datos.tipoDocumento(), datos.documento(), datos.total());
         BigDecimal sumaTotal = BigDecimal.ZERO;
@@ -107,8 +109,13 @@ final class LucodeComprobanteJson {
         }
         if (nota) {
             var referencia = datos.nota();
-            cuerpo.put("nota_credito_codigo_tipo", referencia.codigo());
-            cuerpo.put("nota_credito_motivo", referencia.motivo());
+            String prefijo = debito ? "nota_debito" : "nota_credito";
+            cuerpo.put(prefijo + "_codigo_tipo", referencia.codigo());
+            cuerpo.put(prefijo + "_motivo", referencia.motivo());
+            if (debito) {
+                cuerpo.put("total_gravada", dinero(datos.neto()).toPlainString());
+                cuerpo.put("total_igv", dinero(datos.igv()).toPlainString());
+            }
             cuerpo.put("documento_afectado", referencia(referencia));
         }
         cuerpo.put("items", datos.lineas().stream().map(LucodeComprobanteJson::item).toList());

@@ -72,7 +72,7 @@ class CmsPermissionControllerTest {
     @Test
     @WithMockUser(username = "operador@policalum.com", roles = "MULTIFUNCIONAL")
     void configuracionRequierePermisoPeroLaLecturaPublicaSigueAbierta() throws Exception {
-        User operador = User.builder()
+        User operador = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("sitio_web", Map.of(

@@ -40,6 +40,7 @@ public interface FinanzasCuentaPorPagarRepository extends JpaRepository<Finanzas
     Optional<FinanzasCuentaPorPagar> findByCompra_Id(UUID compraId);
 
     long countByEstado(EstadoCxP estado);
+    long countBySede_IdAndEstado(UUID sedeId, EstadoCxP estado);
 
     // ============ Módulo 6 ============
 

@@ -52,7 +52,7 @@ class DevolucionPermissionControllerTest {
     @Test
     @WithMockUser(username = "operador@policalum.com", roles = "MULTIFUNCIONAL")
     void consultarDevolucionesNoConcedePermisoParaAprobarlas() throws Exception {
-        User operador = User.builder()
+        User operador = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("devoluciones", Map.of(

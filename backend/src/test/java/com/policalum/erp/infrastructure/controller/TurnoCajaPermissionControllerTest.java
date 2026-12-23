@@ -59,7 +59,7 @@ class TurnoCajaPermissionControllerTest {
     @Test
     @WithMockUser(username = "operador@policalum.com", roles = "MULTIFUNCIONAL")
     void consultarEstadoDeCajaNoConcedePermisoParaAbrirTurno() throws Exception {
-        User operador = User.builder()
+        User operador = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("caja", Map.of("leer", true, "abrir", false)))

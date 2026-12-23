@@ -179,38 +179,104 @@
         </div>
       </section>
 
+      <section class="sunat-section" *ngIf="operable && datos.habilitada && datos.puedeRegularizar && sedeActiva">
+        <h3>Nota de débito</h3>
+        <p class="sunat-note">Aumento de valor por un servicio adicional ya cobrado. Selecciona el comprobante original y la venta del cargo pendiente de emisión, del mismo cliente y sede.</p>
+        <div class="fiscal-controls">
+          <label>Comprobante original<select [(ngModel)]="debitoOriginal" [disabled]="ocupado">
+            <option value="">Selecciona un comprobante reciente</option>
+            <option *ngFor="let row of originalesDebito" [value]="row.ventaId">{{ row.referencia }} · {{ row.tipo }}</option>
+          </select></label>
+          <label>Venta del cargo<select [(ngModel)]="debitoCargo" [disabled]="ocupado">
+            <option value="">Selecciona un cargo</option>
+            <option *ngFor="let row of datos.ventas" [value]="row.id">{{ row.referencia }} · {{ row.monto | pen }}</option>
+          </select></label>
+          <label>Motivo<input type="text" maxlength="500" [(ngModel)]="motivoDebito" [disabled]="ocupado"></label>
+          <button type="button" class="btn btn-primary" [disabled]="ocupado || !debitoOriginal || !debitoCargo || !motivoDebito.trim()" (click)="emitirDebito()">Emitir nota de débito</button>
+        </div>
+      </section>
+
+      <section class="sunat-section" *ngIf="operable && sedeActiva">
+        <h3>Resumen diario de control</h3>
+        <p class="sunat-note">Consulta de boletas y correcciones registradas por el ERP. La remisión agrupada requiere confirmación del proveedor.</p>
+        <div class="fiscal-controls">
+          <label>Fecha de emisión<input type="date" [(ngModel)]="fechaResumen" [max]="fechaMinimaGuia" (ngModelChange)="resumenDiario = null"></label>
+          <button type="button" class="btn btn-primary" (click)="consultarResumen()" [disabled]="consultandoResumen || !fechaResumen">Consultar</button>
+        </div>
+        <p *ngIf="resumenDiario?.length === 0">No hay comprobantes para esa fecha.</p>
+        <ul class="fiscal-history" *ngIf="resumenDiario?.length">
+          <li *ngFor="let row of resumenDiario">
+            <strong>{{ row.serie }}-{{ row.correlativo }} · {{ row.tipo }} · {{ row.montoFiscal | pen }}</strong>
+            <p>{{ estados[row.estado] }} · {{ row.ambiente }} · {{ row.receptor || 'Cliente varios' }} · Neto {{ row.neto | pen }} · IGV {{ row.igv | pen }}</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="sunat-section" *ngIf="operable && datos.habilitada && datos.bajasBoleta?.length">
+        <h3>Baja de comprobante no otorgado (Sandbox)</h3>
+        <p class="sunat-note">Para ventas anuladas cuyo comprobante no se entregó al cliente. Si fue otorgado, usa la nota de crédito.</p>
+        <div class="fiscal-controls">
+          <label>Comprobante<select [ngModel]="bajaId" (ngModelChange)="bajaId = $event; boletaNoOtorgada = false" [disabled]="ocupado">
+            <option value="">Selecciona una boleta</option>
+            <option *ngFor="let baja of datos.bajasBoleta" [value]="baja.id">{{ baja.tipo === 'BAJA_FACTURA' ? 'Factura' : 'Boleta' }} · {{ baja.referencia }}</option>
+          </select></label>
+          <label>Motivo<input type="text" maxlength="500" [(ngModel)]="motivoBaja" [disabled]="ocupado"></label>
+          <label><input type="checkbox" [(ngModel)]="boletaNoOtorgada" [disabled]="ocupado"> Confirmo que no se otorgó al cliente</label>
+          <button type="button" class="btn btn-primary" [disabled]="!bajaId || !motivoBaja.trim() || !boletaNoOtorgada || ocupado" (click)="emitirBajaBoleta()">Solicitar baja</button>
+        </div>
+      </section>
+
       <section class="sunat-section" *ngIf="operable && datos.habilitada && datos.guias?.length">
         <h3>Guía de remisión remitente</h3>
+        <p class="sunat-note">Completa los datos del traslado real. Emite la guía antes del inicio del traslado y verifica su resultado fiscal.</p>
         <div class="fiscal-controls">
           <label>Despacho
-            <select [(ngModel)]="guiaId" [disabled]="ocupado">
+            <select [ngModel]="guiaId" (ngModelChange)="seleccionarGuia($event)" [disabled]="ocupado">
               <option value="">Selecciona un despacho</option>
               <option *ngFor="let guia of datos.guias" [value]="guia.id">{{ guia.referencia }}</option>
             </select>
           </label>
+          <ng-container *ngIf="requiereDestinatario">
+            <p class="sunat-note">La boleta original fue emitida sin destinatario identificado. Ingresa los datos de quien recibirá los bienes.</p>
+            <label>Documento del destinatario
+              <select [(ngModel)]="destinatario.tipoDocumento" (ngModelChange)="destinatario.documento = ''" [disabled]="ocupado"><option value="DNI">DNI</option><option value="RUC">RUC</option></select>
+            </label>
+            <label>Número de documento<input class="input" inputmode="numeric" [attr.maxlength]="destinatario.tipoDocumento === 'DNI' ? 8 : 11" [(ngModel)]="destinatario.documento" [disabled]="ocupado"><small class="sunat-note">{{ destinatario.tipoDocumento === 'DNI' ? '8 dígitos del DNI real.' : '11 dígitos del RUC real.' }}</small></label>
+            <label>Nombre o razón social del destinatario<input class="input" maxlength="200" [(ngModel)]="destinatario.nombre" [disabled]="ocupado"></label>
+          </ng-container>
+          <ng-container *ngFor="let linea of lineasGuia">
+            <label>{{ linea.nombre }} {{ linea.presentacion }} (disponible: {{ linea.cantidadDisponible }} {{ linea.unidad }})
+              <input class="input" type="number" min="0" [max]="linea.cantidadDisponible" step="any"
+                     [(ngModel)]="cantidadesGuia[linea.detalleVentaId]" [disabled]="ocupado">
+            </label>
+          </ng-container>
           <label>Transporte
             <select [(ngModel)]="modalidadGuia"><option value="02">Propio</option><option value="01">Agencia</option></select>
           </label>
-          <label>Fecha de traslado<input class="input" type="date" [(ngModel)]="fechaGuia"></label>
-          <label>Ubigeo partida<input class="input" maxlength="6" [(ngModel)]="ubigeoPartida"></label>
-          <label>Ubigeo llegada<input class="input" maxlength="6" [(ngModel)]="ubigeoLlegada"></label>
-          <label>Peso bruto (kg)<input class="input" type="number" min="0.001" step="0.001" [(ngModel)]="pesoGuia"></label>
-          <label>Bultos<input class="input" type="number" min="1" step="1" [(ngModel)]="bultosGuia"></label>
+          <label>Fecha de traslado<input class="input" type="date" [min]="fechaMinimaGuia" [(ngModel)]="fechaGuia"><small class="sunat-note">Hoy o fecha posterior, según Perú.</small></label>
+          <label>Ubigeo partida<app-ubigeo-select inputId="ubigeo-partida" [(ngModel)]="ubigeoPartida" #partida="ngModel"></app-ubigeo-select><small class="sunat-note">Código INEI de 6 dígitos del distrito de origen.</small></label>
+          <label>Ubigeo llegada<app-ubigeo-select inputId="ubigeo-llegada" [(ngModel)]="ubigeoLlegada" #llegada="ngModel"></app-ubigeo-select><small class="sunat-note">Código INEI de 6 dígitos del distrito de destino.</small></label>
+          <label>Peso bruto (kg)<input class="input" type="number" min="0.001" step="0.001" [(ngModel)]="pesoGuia"><small class="sunat-note">Incluye embalaje. Mayor que cero.</small></label>
+          <label>Bultos<input class="input" type="number" min="1" step="1" [(ngModel)]="bultosGuia"><small class="sunat-note">Número entero de paquetes, mínimo 1.</small></label>
           <ng-container *ngIf="modalidadGuia === '02'; else agencia">
-            <label>DNI conductor<input class="input" maxlength="8" [(ngModel)]="conductor.dni"></label>
+            <label>DNI conductor<input class="input" inputmode="numeric" maxlength="8" [(ngModel)]="conductor.dni"><small class="sunat-note">8 dígitos, sin espacios.</small></label>
             <label>Nombres<input class="input" [(ngModel)]="conductor.nombres"></label>
             <label>Apellidos<input class="input" [(ngModel)]="conductor.apellidos"></label>
-            <label>Licencia<input class="input" [(ngModel)]="conductor.licencia"></label>
-            <label>Placa<input class="input" [(ngModel)]="placa"></label>
+            <label>Licencia<input class="input" placeholder="Ej. Q12345678" [(ngModel)]="conductor.licencia"><small class="sunat-note">Copia el número de la licencia vigente.</small></label>
+            <label>Placa<input class="input" maxlength="8" placeholder="Ej. ABC-123" autocapitalize="characters" [(ngModel)]="placa"><small class="sunat-note">{{ ayudaPlaca }}</small></label>
           </ng-container>
           <ng-template #agencia>
-            <label>RUC agencia<input class="input" maxlength="11" [(ngModel)]="transportista.ruc"></label>
+            <label>RUC agencia<input class="input" inputmode="numeric" maxlength="11" [(ngModel)]="transportista.ruc"><small class="sunat-note">11 dígitos del transportista contratado.</small></label>
             <label>Razón social<input class="input" [(ngModel)]="transportista.denominacion"></label>
-            <label>Registro MTC<input class="input" [(ngModel)]="transportista.registroMtc"></label>
+            <label>Registro MTC<input class="input" [(ngModel)]="transportista.registroMtc"><small class="sunat-note">Completa el número cuando corresponda al transportista.</small></label>
             <label>Autorización<input class="input" [(ngModel)]="transportista.autorizacion"></label>
             <label>Entidad autorizadora<input class="input" [(ngModel)]="transportista.entidadAutorizadora"></label>
           </ng-template>
-          <button type="button" class="btn btn-primary" (click)="emitirGuia()" [disabled]="!guiaValida || ocupado">Emitir guía</button>
+          <button type="button" class="btn btn-primary" (click)="emitirGuia()" [disabled]="!guiaValida || ocupado || partida.invalid || llegada.invalid">Emitir guía</button>
+        </div>
+        <div *ngIf="guiaErrores.length" class="alert alert-warning" aria-live="polite">
+          <strong>Para emitir la guía, revisa lo siguiente</strong>
+          <ul><li *ngFor="let mensaje of guiaErrores">{{ mensaje }}</li></ul>
         </div>
       </section>
 
@@ -235,9 +301,10 @@
               <strong>{{ row.referencia }} · {{ row.tipo }}{{ row.pagoAnticipoId ? " de adelanto" : "" }} · {{ row.monto | pen }}</strong>
               <p *ngIf="row.ambiente === 'SANDBOX'">Pruebas Lucode · Las evidencias pueden ser archivos de ejemplo, sin validez tributaria.</p>
               <p *ngIf="row.fechaLimiteRemision && row.estado === 'INCIERTO'">Límite de remisión individual según fecha fiscal reservada: {{ row.fechaLimiteRemision }}. Consulta el resultado.</p>
-              <p><strong>{{ estados[row.estado] }}</strong> · {{ row.mensaje }}</p>
+              <p><strong>{{ row.tipo.startsWith('BAJA_') && row.estado === 'ACEPTADO' ? 'Baja confirmada' : estados[row.estado] }}</strong> · {{ row.mensaje }}</p>
+              <p *ngIf="row.tipo.startsWith('BAJA_') && row.idExterno">Ticket de baja: {{ row.idExterno }}</p>
               <div class="fiscal-controls" *ngIf="operable">
-                <button *ngIf="row.estado === 'INCIERTO' || row.evidencias.length < 3" type="button" class="btn btn-ghost btn-sm"
+                <button *ngIf="row.estado === 'INCIERTO' || (!row.tipo.startsWith('BAJA_') && row.evidencias.length < 3)" type="button" class="btn btn-ghost btn-sm"
                   [disabled]="!datos.habilitada || ocupado || cargando" (click)="consultar(row)">Consultar resultado</button>
                 <button *ngFor="let formato of row.evidencias" type="button" class="btn btn-ghost btn-sm"
                   [disabled]="ocupado" (click)="descargar(row, formato)">Descargar {{ formato | uppercase }}</button>

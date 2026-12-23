@@ -168,10 +168,44 @@ export class TemporadasPageComponent {
 
   guardar(): void {
     if (!this.editar || !this.datos) return;
+    const errores = this.datos.eventos.flatMap(evento => this.erroresEvento(evento));
+    if (errores.length) {
+      this.error = errores.join(' · ');
+      return;
+    }
     this.solicitar(this.http.post<Entrada>(this.url + '/borradores', this.datos.eventos), item => {
       this.aviso = `Borrador ${item.version} guardado.`;
       this.cargar();
     });
+  }
+
+  erroresEvento(evento: Evento): string[] {
+    const errores: string[] = [];
+    const nombre = evento.nombre.trim() || 'Temporada sin nombre';
+    if (!evento.nombre.trim() || evento.nombre.length > 90) errores.push(nombre + ': nombre obligatorio, máximo 90 caracteres.');
+    if (evento.mensaje.length > 240) errores.push(nombre + ': anuncio de máximo 240 caracteres.');
+    if (!Number.isInteger(evento.prioridad) || evento.prioridad < 0 || evento.prioridad > 999) errores.push(nombre + ': prioridad entera entre 0 y 999.');
+    if (evento.regla === 'MANUAL') {
+      const inicio = new Date(evento.desde + 'T00:00:00Z');
+      const fin = new Date(evento.hasta + 'T00:00:00Z');
+      const limite = new Date(inicio);
+      limite.setUTCFullYear(inicio.getUTCFullYear() + 1);
+      if (!evento.desde || !evento.hasta || !Number.isFinite(inicio.getTime()) || !Number.isFinite(fin.getTime())
+          || inicio.getUTCFullYear() < 1900 || fin.getUTCFullYear() > 2200 || fin < inicio || fin > limite) {
+        errores.push(nombre + ': indica fechas válidas, entre 1900 y 2200, con inicio anterior o igual al fin y duración máxima de un año.');
+      }
+    }
+    if (evento.regla === 'FIJA') {
+      const valida = (valor: string) => /^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(valor)
+        && new Date('2000-' + valor + 'T00:00:00Z').toISOString().slice(5, 10) === valor;
+      if (!valida(evento.desde) || !valida(evento.hasta)) errores.push(nombre + ': usa meses y días válidos en formato MM-DD.');
+    }
+    if (evento.regla === 'DIA_SEMANA' && !/^(0|[1-9]|[12][0-9]|30)$/.test(evento.hasta)) errores.push(nombre + ': anticipación entre 0 y 30 días.');
+    for (const puerta of evento.puertas) {
+      if (puerta.codigo.trim() && !puerta.vence) errores.push(nombre + ', día ' + puerta.dia + ': indica la fecha de vencimiento del código.');
+      if (puerta.ruta && !/^\/(materiales|proceso|catalogo(?:\/[a-zA-Z0-9-]+)?)$/.test(puerta.ruta)) errores.push(nombre + ', día ' + puerta.dia + ': usa un enlace interno de materiales, proceso o catálogo.');
+    }
+    return errores;
   }
 
   publicar(): void {

@@ -59,6 +59,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private readonly sonido = inject(AvisoSonoro);
   private readonly acceso = inject(RoleAccessService);
 
+  get administrador(): boolean { return this.tokens.isAdmin(); }
+
   get cajaAbierta(): boolean {
     const turno = this.cajaSession.turno();
     return !!turno?.id && turno.estado !== 'CERRADO';

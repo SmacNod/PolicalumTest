@@ -138,7 +138,9 @@ export class MiRegimenComponent implements OnInit, OnDestroy {
 
   /** El reparto no puede activarse sin base porcentual: la UI lo refleja. */
   get repartoInvalido(): boolean {
-    return this.repartoHabilitado && !(Number(this.porcentajeReparto) > 0);
+    const porcentaje = Number(this.porcentajeReparto);
+    const tope = Number(this.topeRepartoMensual ?? 0);
+    return this.repartoHabilitado && (!(porcentaje > 0 && porcentaje <= 100) || !Number.isFinite(tope) || tope < 0);
   }
 
   get hayCambios(): boolean {

@@ -20,6 +20,10 @@ public interface VentaService {
     VentaProcesadaResponseDTO registrarDesdePreforma(RegistrarVentaRequestDTO request,
             List<DetallePreforma> detalles,
             List<PagoVenta> adelantos);
+    UUID registrarPedidoWeb(com.policalum.erp.domain.model.PedidoWeb pedido,
+                            List<com.policalum.erp.domain.model.DetallePedidoWeb> lineas,
+                            com.policalum.erp.domain.model.PagoPedidoWeb pago,
+                            com.policalum.erp.domain.enums.TipoComprobante tipo, UUID servicioDespachoId);
     VentaDetalleResponseDTO obtener(UUID id);
     Page<VentaListadoResponseDTO> buscar(UUID sedeId, UUID userId, UUID clienteId, EstadoVenta estado,
                                          CanalVenta canal, LocalDateTime desde, LocalDateTime hasta, Pageable pageable);

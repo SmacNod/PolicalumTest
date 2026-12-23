@@ -1,3 +1,4 @@
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -30,6 +31,7 @@ import { ClientesApiService } from '../data-access/clientes.api';
   styleUrls: ['./clientes-page.component.css'],
 })
 export class ClientesPageComponent implements OnInit, OnDestroy {
+  readonly acceso = inject(RoleAccessService);
   private readonly fb = inject(FormBuilder);
   readonly state = new PageState<Api.ClienteResponseDTO>();
   readonly columns: ColumnDef[] = [

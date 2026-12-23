@@ -808,6 +808,8 @@
             *ngIf="errorIdentificacionFiscal">
             {{ errorIdentificacionFiscal }}
           </p>
+          <p class="nota" *ngIf="!turno">Abre un turno de caja en la sede seleccionada para poder cobrar.</p>
+          <p class="nota" *ngIf="comprobante === 'BOLETA' && total > 700">Para esta boleta de importe superior a S/ 700 necesitas identificar al cliente.</p>
         </section>
 
         <section class="checkout-seccion" aria-labelledby="checkout-pago">

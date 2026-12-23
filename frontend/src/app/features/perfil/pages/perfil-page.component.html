@@ -28,13 +28,13 @@
       <div class="card-header"><h2>Datos de la cuenta</h2></div>
       <div class="card-body form-grid">
         <div *ngIf="errorDatos" class="alert alert-error span-2">{{ errorDatos }}</div>
-        <app-form-field label="Nombres" inputId="perfil-nombre" [required]="true" [error]="errorDe('nombre')"><input type="text" id="perfil-nombre" class="input" formControlName="nombre" /></app-form-field>
-        <app-form-field label="Apellidos" inputId="perfil-apellido" [required]="true" [error]="errorDe('apellido')"><input type="text" id="perfil-apellido" class="input" formControlName="apellido" /></app-form-field>
-        <app-form-field label="Correo electrónico" inputId="perfil-email" [required]="true" [error]="errorDe('email')"><input id="perfil-email" class="input" type="email" formControlName="email" /></app-form-field>
-        <app-form-field label="Teléfono" inputId="perfil-cel" [required]="true" [error]="errorDe('celular')"><app-phone-input inputId="perfil-cel" formControlName="celular"></app-phone-input></app-form-field>
-        <app-form-field label="Documento (DNI/RUC)" inputId="perfil-doc" [error]="errorDe('documento')"><input type="text" id="perfil-doc" class="input" formControlName="documento" inputmode="numeric"></app-form-field>
+        <app-form-field label="Nombres" inputId="perfil-nombre" [required]="true" [error]="errorDe('nombre')" hint="Máximo 100 caracteres."><input type="text" id="perfil-nombre" class="input" formControlName="nombre" /></app-form-field>
+        <app-form-field label="Apellidos" inputId="perfil-apellido" [required]="true" [error]="errorDe('apellido')" hint="Máximo 100 caracteres."><input type="text" id="perfil-apellido" class="input" formControlName="apellido" /></app-form-field>
+        <app-form-field label="Correo electrónico" inputId="perfil-email" [required]="true" [error]="errorDe('email')" hint="Máximo 150 caracteres. Ejemplo: nombre@dominio.com."><input id="perfil-email" class="input" type="email" formControlName="email" /></app-form-field>
+        <app-form-field label="Teléfono" inputId="perfil-cel" [required]="true" [error]="errorDe('celular')" hint="Máximo 15 caracteres."><app-phone-input inputId="perfil-cel" formControlName="celular"></app-phone-input></app-form-field>
+        <app-form-field label="Documento (DNI/RUC)" inputId="perfil-doc" [error]="errorDe('documento')" hint="DNI de 8 dígitos o RUC de 11 dígitos."><input type="text" id="perfil-doc" class="input" formControlName="documento" inputmode="numeric"></app-form-field>
         <app-form-field label="Sede asignada" inputId="perfil-sede"><app-select inputId="perfil-sede" [options]="sedes" placeholder="Sin sede" formControlName="sedeId"></app-select></app-form-field>
-        <app-form-field class="span-2" label="Biografía / observaciones" inputId="perfil-bio" [error]="errorDe('biografia')"><textarea id="perfil-bio" class="textarea" rows="4" formControlName="biografia"></textarea></app-form-field>
+        <app-form-field class="span-2" label="Biografía / observaciones" inputId="perfil-bio" [error]="errorDe('biografia')" hint="Máximo 500 caracteres."><textarea id="perfil-bio" class="textarea" rows="4" formControlName="biografia"></textarea></app-form-field>
       </div>
       <div class="card-header"><h2>Datos laborales</h2></div>
       <div class="card-body form-grid">
@@ -61,7 +61,7 @@
         <div class="card-body stack">
           <div *ngIf="errorClave" class="alert alert-error">{{ errorClave }}</div>
           <app-form-field label="Contraseña actual" inputId="clave-actual" [required]="true" [error]="errorClaveDe('actual')"><input id="clave-actual" class="input" type="password" formControlName="actual" autocomplete="current-password" /></app-form-field>
-          <app-form-field label="Nueva contraseña" inputId="clave-nueva" [required]="true" [error]="errorClaveDe('nueva')"><input id="clave-nueva" class="input" type="password" formControlName="nueva" autocomplete="new-password" /></app-form-field>
+          <app-form-field label="Nueva contraseña" inputId="clave-nueva" [required]="true" [error]="errorClaveDe('nueva')" hint="Mínimo 8 caracteres, mayúscula, minúscula, número y un carácter especial (@#$%^&+=!_)."><input id="clave-nueva" class="input" type="password" formControlName="nueva" autocomplete="new-password" /></app-form-field>
           <app-password-rules class="span-2" [value]="clave.controls.nueva.value"></app-password-rules>
           <app-form-field label="Confirmar contraseña" inputId="clave-conf" [required]="true" [error]="errorClaveDe('confirmacion')"><input id="clave-conf" class="input" type="password" formControlName="confirmacion" autocomplete="new-password" /></app-form-field>
           <button type="submit" class="btn btn-primary" [disabled]="cambiandoClave">{{ cambiandoClave ? 'Actualizando…' : 'Actualizar contraseña' }}</button>

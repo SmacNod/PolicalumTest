@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.response.CompraAdjuntoResponseDTO;
 import com.policalum.erp.application.service.AuditService;
 import com.policalum.erp.application.service.CompraAdjuntoService;
@@ -44,8 +46,7 @@ public class CompraAdjuntoServiceImpl implements CompraAdjuntoService {
 
     @Override
     public CompraAdjuntoResponseDTO subir(UUID compraId, MultipartFile archivo, String tipo) {
-        Compra compra = compraRepository.findById(compraId)
-                .orElseThrow(() -> new ResourceNotFoundException("Compra no encontrada: " + compraId));
+        Compra compra = compraAutorizada(compraId);
 
         String tipoNormalizado = tipo != null ? tipo.trim().toUpperCase() : "OTRO";
         if (!props.getAllowedTypes().contains(tipoNormalizado)) {
@@ -78,6 +79,7 @@ public class CompraAdjuntoServiceImpl implements CompraAdjuntoService {
     @Override
     @Transactional(readOnly = true)
     public List<CompraAdjuntoResponseDTO> listar(UUID compraId) {
+        compraAutorizada(compraId);
         return adjuntoRepository.findByCompra_IdOrderByCreatedAtDesc(compraId)
                 .stream().map(this::toDto).toList();
     }
@@ -108,12 +110,20 @@ public class CompraAdjuntoServiceImpl implements CompraAdjuntoService {
 
     // ============ HELPERS ============
 
+    private Compra compraAutorizada(UUID compraId) {
+        Compra compra = compraRepository.findById(compraId)
+                .orElseThrow(() -> new ResourceNotFoundException("Compra no encontrada: " + compraId));
+        AccesoSede.exigir(usuarioActual(), compra.getSede());
+        return compra;
+    }
+
     private CompraAdjunto findAdjunto(UUID compraId, UUID adjuntoId) {
         CompraAdjunto adjunto = adjuntoRepository.findById(adjuntoId)
                 .orElseThrow(() -> new ResourceNotFoundException("Adjunto no encontrado: " + adjuntoId));
         if (!adjunto.getCompra().getId().equals(compraId)) {
             throw new ResourceNotFoundException("Adjunto no encontrado: " + adjuntoId);
         }
+        AccesoSede.exigir(usuarioActual(), adjunto.getCompra().getSede());
         return adjunto;
     }
 

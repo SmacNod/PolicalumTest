@@ -51,7 +51,7 @@ class ReportePermissionControllerTest {
     @Test
     @WithMockUser(username = "operador@policalum.com", roles = "MULTIFUNCIONAL")
     void consultarYExportarReportesRespetanElPermisoConfigurado() throws Exception {
-        User operador = User.builder()
+        User operador = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("finanzas", Map.of("ver_reportes", true)))

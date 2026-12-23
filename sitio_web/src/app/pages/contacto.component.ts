@@ -4,6 +4,7 @@ import { EmpresaStore } from '../core/empresa.store';
 import { PortalApi, mensajeError } from '../core/portal.api';
 import { ClienteCuentaService } from '../core/cliente-cuenta.service';
 import { FieldFeedbackComponent } from '../shared/field-feedback.component';
+import { ayudaDocumento, documentoIdentidad } from '../shared/documento.validator';
 
 @Component({
   selector: 'app-contacto',
@@ -23,7 +24,7 @@ export class ContactoComponent {
     tipo: ['CONSULTA', Validators.required],
     nombre: ['', [Validators.required, Validators.maxLength(120)]],
     documentoTipo: ['DNI'],
-    documentoNumero: ['', Validators.maxLength(20)],
+    documentoNumero: ['', [Validators.maxLength(20), documentoIdentidad('documentoTipo')]],
     correo: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
     telefono: ['', [Validators.required, Validators.pattern(/^[0-9+()\- ]{6,20}$/)]],
     empresa: ['', Validators.maxLength(150)],
@@ -34,14 +35,17 @@ export class ContactoComponent {
     mensaje: ['', [Validators.required, Validators.maxLength(2000)]],
     website: [''],
   });
+  readonly ayudaDocumento = ayudaDocumento;
 
   constructor() {
     const sesion = this.cuenta.sesion();
     if (sesion) this.form.patchValue({
       nombre: sesion.nombre, correo: sesion.email, telefono: sesion.telefono ?? '',
       documentoNumero: sesion.documento ?? '',
+      documentoTipo: sesion.documento?.length === 11 ? 'RUC' : 'DNI',
     });
     this.form.controls.tipo.valueChanges.subscribe((tipo) => this.ajustar(tipo));
+    this.form.controls.documentoTipo.valueChanges.subscribe(() => this.form.controls.documentoNumero.updateValueAndValidity());
   }
 
   esLibro(): boolean {
@@ -99,9 +103,8 @@ export class ContactoComponent {
 
   private exigir(campo: 'documentoNumero' | 'direccion' | 'bien', obligatorio: boolean, tope: number): void {
     const control = this.form.controls[campo];
-    control.setValidators(obligatorio
-      ? [Validators.required, Validators.maxLength(tope)]
-      : [Validators.maxLength(tope)]);
+    const validadores = [Validators.maxLength(tope), ...(campo === 'documentoNumero' ? [documentoIdentidad('documentoTipo')] : [])];
+    control.setValidators(obligatorio ? [Validators.required, ...validadores] : validadores);
     control.updateValueAndValidity({ emitEvent: false });
   }
 }

@@ -1,3 +1,4 @@
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
@@ -142,6 +143,7 @@ export class ProductCatalogViewState {
   styleUrls: ['./productos-page.component.css', './productos-page.component.part2.css', './productos-page.component.part3.css'],
 })
 export class ProductosPageComponent implements OnInit, OnDestroy {
+  readonly acceso = inject(RoleAccessService);
 
   /* =========================================================
      INYECCIÓN DE DEPENDENCIAS

@@ -24,6 +24,7 @@ class AlmacenServiceImplTest {
 
     @Mock AlmacenRepository almacenRepository;
     @Mock AlmacenMapper almacenMapper;
+    @Mock com.policalum.erp.infrastructure.repository.UserRepository userRepository;
     @InjectMocks AlmacenServiceImpl service;
 
     Sede sede;
@@ -32,10 +33,20 @@ class AlmacenServiceImplTest {
     @BeforeEach
     void setUp() {
         sede = Sede.builder().id(UUID.randomUUID()).build();
+        var auth = mock(org.springframework.security.core.Authentication.class);
+        lenient().when(auth.getName()).thenReturn("admin@test.invalid");
+        lenient().when(auth.isAuthenticated()).thenReturn(true);
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(auth);
+        lenient().when(userRepository.findByEmailAndActivoTrue("admin@test.invalid")).thenReturn(Optional.of(
+                com.policalum.erp.domain.model.User.builder().rol(com.policalum.erp.domain.model.Rol.builder()
+                        .nombre(com.policalum.erp.domain.enums.RolNombre.ROLE_ADMIN).build()).build()));
         principal = Almacen.builder().id(UUID.randomUUID()).nombre("Principal").sede(sede).build();
         lenient().when(almacenRepository.findWithSedeById(principal.getId())).thenReturn(Optional.of(principal));
         lenient().when(almacenRepository.save(any())).thenAnswer(i -> i.getArgument(0));
     }
+
+    @AfterEach
+    void tearDown() { org.springframework.security.core.context.SecurityContextHolder.clearContext(); }
 
     private AlmacenRequestDTO request(String nombre) {
         return new AlmacenRequestDTO(sede, nombre, true, null);

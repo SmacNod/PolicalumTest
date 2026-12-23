@@ -216,7 +216,9 @@ export class App implements OnDestroy {
     for (const productoId of new Set(this.carrito.snapshot().map((linea) => linea.productoId))) {
       this.api.producto(productoId).subscribe({
         next: (producto) => this.carrito.actualizarProducto(producto),
-        error: () => undefined,
+        error: (error: {status?: number}) => {
+          if (error.status === 404) this.carrito.marcarNoDisponible(productoId);
+        },
       });
     }
   }

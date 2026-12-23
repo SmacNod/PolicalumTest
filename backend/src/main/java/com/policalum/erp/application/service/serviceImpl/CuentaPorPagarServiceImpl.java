@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.application.service.support.AccesoSede;
+
 import com.policalum.erp.application.dto.request.PagoCxPRequestDTO;
 import com.policalum.erp.application.dto.response.CuentaPorPagarResponseDTO;
 import com.policalum.erp.application.dto.response.ResumenCxPDashboardDTO;
@@ -49,7 +51,7 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
     @Transactional(readOnly = true)
     public Page<CuentaPorPagarResponseDTO> buscar(UUID sedeId, UUID proveedorId, EstadoCxP estado,
                                                   Boolean soloVencidas, Pageable pageable) {
-        return cuentaRepository.search(sedeId, proveedorId, estado, soloVencidas, pageable)
+        return cuentaRepository.search(AccesoSede.filtro(usuarioActual(), sedeId), proveedorId, estado, soloVencidas, pageable)
                 .map(this::toDto);
     }
 
@@ -65,6 +67,8 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
         FinanzasCuentaPorPagar cxp = cuentaRepository.findByIdParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Cuenta por pagar no encontrada: " + id));
 
+        User pagador = usuarioActual();
+        AccesoSede.exigir(pagador, cxp.getSede());
         if (cxp.getEstado() == EstadoCxP.PAGADO) {
             throw new IllegalStateException("La cuenta por pagar ya está pagada en su totalidad");
         }
@@ -87,7 +91,6 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
             cxp.setEstado(EstadoCxP.PAGADO_PARCIAL);
         }
 
-        User pagador = usuarioActual();
         LocalDateTime ahora = LocalDateTime.now();
         cxp.setMetodoPago(dto.metodoPago().name());
         cxp.setPagadoPor(pagador);
@@ -134,6 +137,7 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
         FinanzasCuentaPorPagar cxp = cuentaRepository.findByCompra_Id(compraId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No existe cuenta por pagar para la compra: " + compraId));
+        AccesoSede.exigir(usuarioActual(), cxp.getSede());
         return toDto(cxp);
     }
 
@@ -141,7 +145,7 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
     @Transactional(readOnly = true)
     public List<CuentaPorPagarResponseDTO> vencidas(UUID sedeId) {
         Pageable unpaged = Pageable.unpaged();
-        return cuentaRepository.search(sedeId, null, null, true, unpaged)
+        return cuentaRepository.search(AccesoSede.filtro(usuarioActual(), sedeId), null, null, true, unpaged)
                 .stream().map(this::toDto).toList();
     }
 
@@ -150,7 +154,7 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
     public List<CuentaPorPagarResponseDTO> proximasAVencer(UUID sedeId, int dias) {
         LocalDate limite = LocalDate.now().plusDays(dias);
         Pageable unpaged = Pageable.unpaged();
-        return cuentaRepository.search(sedeId, null, EstadoCxP.PENDIENTE, false, unpaged)
+        return cuentaRepository.search(AccesoSede.filtro(usuarioActual(), sedeId), null, EstadoCxP.PENDIENTE, false, unpaged)
                 .stream()
                 .filter(c -> c.getFechaVencimiento() != null
                         && !c.getFechaVencimiento().isAfter(limite))
@@ -163,7 +167,7 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
     public ResumenCxPDashboardDTO dashboard(UUID sedeId) {
         Pageable unpaged = Pageable.unpaged();
         List<FinanzasCuentaPorPagar> todas = cuentaRepository
-                .search(sedeId, null, null, null, unpaged).getContent();
+                .search(AccesoSede.filtro(usuarioActual(), sedeId), null, null, null, unpaged).getContent();
 
         long pendientes = todas.stream().filter(c -> c.getEstado() == EstadoCxP.PENDIENTE).count();
         long parciales = todas.stream().filter(c -> c.getEstado() == EstadoCxP.PAGADO_PARCIAL).count();
@@ -200,9 +204,11 @@ public class CuentaPorPagarServiceImpl implements CuentaPorPagarService {
     // ============ HELPERS ============
 
     private FinanzasCuentaPorPagar findById(UUID id) {
-        return cuentaRepository.findById(id)
+        FinanzasCuentaPorPagar cxp = cuentaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Cuenta por pagar no encontrada: " + id));
+        AccesoSede.exigir(usuarioActual(), cxp.getSede());
+        return cxp;
     }
 
     private User usuarioActual() {

@@ -36,6 +36,9 @@ public class DetalleVenta {
     @JoinColumn(name = "venta_id", nullable = false)
     private Venta venta;
 
+    @Column(name = "detalle_pedido_web_id", unique = true, updatable = false)
+    private UUID detallePedidoWebId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_id")
     private Producto producto;

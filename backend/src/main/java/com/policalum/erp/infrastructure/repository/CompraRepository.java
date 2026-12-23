@@ -55,6 +55,8 @@ public interface CompraRepository extends JpaRepository<Compra, UUID> {
     Integer findMaxCorrelativoByYear(@Param("year") int year);
 
     long countByEstadoCompra(EstadoCompra estado);
+    long countBySede_Id(UUID sedeId);
+    long countBySede_IdAndEstadoCompra(UUID sedeId, EstadoCompra estado);
 
     @EntityGraph(attributePaths = {"proveedor", "sede", "user"})
     Page<Compra> findByEstadoCompraOrderByCreatedAtDesc(EstadoCompra estado, Pageable pageable);

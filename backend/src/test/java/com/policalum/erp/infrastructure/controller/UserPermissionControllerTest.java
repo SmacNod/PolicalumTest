@@ -72,7 +72,7 @@ class UserPermissionControllerTest {
         Map<String, Boolean> permisosUsuarios = new HashMap<>();
         permisosUsuarios.put("leer", true);
         permisos.put("usuarios", permisosUsuarios);
-        User admin = User.builder().rol(Rol.builder().nombre(RolNombre.ROLE_ADMIN).permisosJson(permisos).build()).build();
+        User admin = User.builder().activo(true).rol(Rol.builder().nombre(RolNombre.ROLE_ADMIN).permisosJson(permisos).build()).build();
         when(userRepository.findPerfilByEmail("admin@policalum.com")).thenReturn(Optional.of(admin));
         when(userService.getUsers()).thenReturn(List.of());
 
@@ -98,7 +98,7 @@ class UserPermissionControllerTest {
     void actualizarUsuarioNoUsaElPermisoCrearComoSustitutoDeEditar() throws Exception {
         Map<String, Object> permisos = new HashMap<>();
         permisos.put("usuarios", Map.of("crear", true, "editar", false));
-        User operador = User.builder().rol(Rol.builder().nombre(RolNombre.ROLE_MULTIFUNCIONAL).permisosJson(permisos).build()).build();
+        User operador = User.builder().activo(true).rol(Rol.builder().nombre(RolNombre.ROLE_MULTIFUNCIONAL).permisosJson(permisos).build()).build();
         when(userRepository.findPerfilByEmail("operador@policalum.com")).thenReturn(Optional.of(operador));
 
         mvc.perform(put("/api/v1/users/" + UUID.randomUUID())

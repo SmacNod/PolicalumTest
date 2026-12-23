@@ -36,7 +36,7 @@ export function mensajeBaja(respuesta: unknown, eliminado: string, inactivo: str
 export function applyServerErrors(form: FormGroup, error: unknown): void {
   if (!isProblem(error) || !error.fieldErrors) return;
   for (const [field, message] of Object.entries(error.fieldErrors)) {
-    const control = form.get(field);
+    const control = form.get(field.replace(/\[(\d+)\]/g, '.$1'));
     if (!control) continue;
     control.setErrors({ ...(control.errors ?? {}), server: message });
     control.markAsTouched();
@@ -67,8 +67,14 @@ export function fieldError(control: AbstractControl | null, custom: Record<strin
   const defaults: Record<string, string> = {
     required: 'Este campo es obligatorio.',
     email: 'Ingresa un correo válido.',
-    pattern: 'El formato no es válido.',
-    documento: 'El documento no coincide con el tipo seleccionado.',
+    pattern: 'El formato no es válido. Revisa el ejemplo o las indicaciones del campo.',
+    ubigeo: 'Selecciona un distrito del catálogo INEI.',
+    placa: 'Ingresa una matrícula peruana en el formato de la tarjeta vehicular. Ejemplo: ABC-123, A1B-234 o 1234-AB.',
+    fechaPasada: 'Elige la fecha de hoy o una fecha posterior.',
+    celularPeru: 'El celular peruano debe tener 9 dígitos y comenzar por 9.',
+    cantidadNoCero: 'La cantidad del ajuste debe ser distinta de cero.',
+    ruc: 'Verifica los 11 dígitos y el dígito de control del RUC en la ficha SUNAT.',
+    documento: 'DNI: 8 dígitos. RUC: 11 dígitos. CE o pasaporte: entre 6 y 20 caracteres.',
     linea: 'Selecciona únicamente un producto o un servicio. La fracción requiere un producto.',
     lineaUnica: 'Selecciona únicamente un producto o un servicio. La fracción requiere un producto.',
     json: 'El JSON de permisos no es válido.',

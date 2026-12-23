@@ -1,5 +1,5 @@
 ﻿<section class="module-page">
-  <app-page-header title="Movilidades" subtitle="Vehículos de reparto y su conductor." actionLabel="Nueva movilidad" (action)="abrirCrear()"></app-page-header>
+  <app-page-header title="Movilidades" subtitle="Vehículos de reparto y su conductor." [actionLabel]="administrador ? 'Nueva movilidad' : ''" (action)="abrirCrear()"></app-page-header>
   <div class="stats-grid" *ngIf="dashboard">
     <app-stat-card label="Activos" [value]="dashboard.activos ?? 0" icon="car"></app-stat-card>
     <app-stat-card label="En ruta" [value]="dashboard.enRuta ?? 0" icon="truck"></app-stat-card>
@@ -13,21 +13,21 @@
     <app-form-field label="Estado" inputId="mov-activo"><select id="mov-activo" class="select" [formControl]="filtros.controls.activo"><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></app-form-field>
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
-  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay movilidades" emptyAction="Nueva movilidad" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()" (empty)="abrirCrear()">
+  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" emptyTitle="No hay movilidades" [emptyAction]="administrador ? 'Nueva movilidad' : ''" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <button type="button" (click)="abrirConductor(row)" class="table-action-icon info" title="Conductor" aria-label="Conductor"><app-icon name="user"></app-icon></button>
-      <button type="button" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
-      <button type="button" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
+      <button *ngIf="administrador" type="button" (click)="abrirConductor(row)" class="table-action-icon info" title="Conductor" aria-label="Conductor"><app-icon name="user"></app-icon></button>
+      <button *ngIf="administrador" type="button" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+      <button *ngIf="administrador" type="button" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar movilidad' : 'Nueva movilidad'" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field label="Placa" inputId="mov-placa" [required]="true" [error]="errorDe('placa')"><input type="text" id="mov-placa" class="input" formControlName="placa" /></app-form-field>
+    <app-form-field label="Placa" inputId="mov-placa" [required]="true" [error]="errorDe('placa')" [hint]="ayudaPlaca"><input type="text" id="mov-placa" class="input" formControlName="placa" maxlength="8" placeholder="Ej. ABC-123" autocapitalize="characters" /></app-form-field>
     <app-form-field label="Tipo" inputId="mov-tipo-f" [required]="true"><select id="mov-tipo-f" class="select" formControlName="tipo"><option>MOTO</option><option>AUTO</option><option>CAMIONETA</option><option>CAMION</option></select></app-form-field>
-    <app-form-field label="Marca" inputId="mov-marca"><input type="text" id="mov-marca" class="input" formControlName="marca" /></app-form-field>
-    <app-form-field label="Modelo" inputId="mov-modelo"><input type="text" id="mov-modelo" class="input" formControlName="modelo" /></app-form-field>
+    <app-form-field label="Marca" inputId="mov-marca" hint="Máximo 50 caracteres."><input type="text" id="mov-marca" class="input" formControlName="marca" maxlength="50" /></app-form-field>
+    <app-form-field label="Modelo" inputId="mov-modelo" hint="Máximo 50 caracteres."><input type="text" id="mov-modelo" class="input" formControlName="modelo" maxlength="50" /></app-form-field>
     <app-form-field class="span-2" label="Sede" inputId="mov-sede-f" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="mov-sede-f" [options]="sedes" placeholder="Selecciona una sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Activo" inputId="mov-act"><input id="mov-act" class="switch" type="checkbox" formControlName="activo" /></app-form-field>
   </form>

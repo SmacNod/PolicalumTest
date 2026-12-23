@@ -17,6 +17,8 @@ import com.policalum.erp.application.dto.request.LineaVentaCommandDTO;
 import com.policalum.erp.domain.enums.*;
 import com.policalum.erp.domain.model.*;
 import com.policalum.erp.infrastructure.repository.*;
+import com.policalum.erp.infrastructure.facturacion.lucode.LucodeSandboxTransportePrueba;
+import com.policalum.erp.infrastructure.facturacion.lucode.LucodeSandboxTransportePrueba.ControlTransporte;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.net.URI;
@@ -40,6 +42,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -57,6 +60,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         "app.facturacion.lucode.ambiente=SANDBOX", "spring.cloud.config.enabled=false"
 })
 @EnabledIfEnvironmentVariable(named = "POLICALUM_LUCODE_SANDBOX_IT", matches = "true")
+@Import(LucodeSandboxTransportePrueba.class)
+@org.springframework.test.annotation.DirtiesContext(classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class LucodeSandboxIT {
     private static final String FISCAL = "/api/v1/facturacion-electronica";
     private static final String PREFORMA = "/api/v1/preformas";
@@ -65,9 +70,12 @@ class LucodeSandboxIT {
     private static final BigDecimal ADELANTO = new BigDecimal("177.00");
     private static final BigDecimal SALDO = TOTAL.subtract(ADELANTO);
     private static final BigDecimal INICIAL = new BigDecimal("100.00");
+    private static final String IZIPAY_HASH_IT = UUID.randomUUID().toString();
+    private static final String IZIPAY_COMERCIO_IT = "QA-IT";
     private static final java.util.Set<String> SERIES_GENERADAS = new java.util.HashSet<>();
     private static final List<SedePrueba> SEDES = List.of(
             SedePrueba.crear("Quintana", "1"), SedePrueba.crear("Chicago", "2"));
+    private static final SedePrueba SEDE_BAJA = SedePrueba.crear("Baja", "1");
 
     @DynamicPropertySource
     static void configurar(DynamicPropertyRegistry registro) {
@@ -80,7 +88,12 @@ class LucodeSandboxIT {
         registro.add("spring.datasource.password", () -> "");
         registro.add("app.facturacion.lucode.token", () -> requerido("LUCODE_TOKEN"));
         registro.add("app.facturacion.lucode.ruc", () -> requerido("LUCODE_RUC"));
-        for (SedePrueba sede : SEDES) {
+        registro.add("policalum.izipay.enabled", () -> true);
+        registro.add("policalum.izipay.hash-key", () -> IZIPAY_HASH_IT);
+        registro.add("policalum.izipay.merchant-code", () -> IZIPAY_COMERCIO_IT);
+        var sedesConfiguradas = new java.util.ArrayList<>(SEDES);
+        sedesConfiguradas.add(SEDE_BAJA);
+        for (SedePrueba sede : sedesConfiguradas) {
             String emisor = "app.facturacion.emisores." + sede.id() + ".";
             registro.add(emisor + "ruc", () -> requerido("LUCODE_RUC"));
             registro.add(emisor + "razon-social", () -> requerido("LUCODE_RAZON_SOCIAL"));
@@ -110,18 +123,22 @@ class LucodeSandboxIT {
     @Autowired KardexRepository kardex;
     @Autowired PagoVentaRepository pagos;
     @Autowired VentaRepository ventas;
+    @Autowired ServicioRepository servicios;
     @Autowired OrdenDespachoRepository despachos;
     @Autowired PasswordEncoder passwordEncoder;
+    @Autowired ControlTransporte transporte;
+    @Autowired PedidoWebRepository pedidosWeb;
+    @Autowired DetallePedidoWebRepository detallesWeb;
+    @Autowired ReservaPedidoRepository reservasWeb;
+    @Autowired PagoPedidoWebRepository pagosWeb;
+    @Autowired com.policalum.erp.application.service.serviceImpl.IzipayWebhookService webhookIzipay;
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper json = new ObjectMapper().findAndRegisterModules();
 
     @Test
     void emiteFacturaYBoletaConAdelantosEnDosSedes() throws Exception {
-        for (String migracion : List.of("20261218_documentos_fiscales.sql", "20261219_lucode.sql",
-                "20261220_adelantos_preforma.sql", "20261221_anticipos_fiscales.sql", "20261222_correcciones_anticipos.sql")) {
-            new ResourceDatabasePopulator(new FileSystemResource("sql/" + migracion)).execute(dataSource);
-        }
+        aplicarMigraciones();
         Rol admin = roles.save(Rol.builder().nombre(RolNombre.ROLE_ADMIN).permisosJson(Map.of()).build());
         Proveedor proveedor = proveedores.save(Proveedor.builder().nombreRazon("Proveedor de prueba")
                 .tipoDocumento("RUC").numeroDocumento("20608762818").activo(true).build());
@@ -136,6 +153,7 @@ class LucodeSandboxIT {
 
         SEDES.forEach(this::registrarSede);
         Sede sedeGuia = null;
+        Almacen almacenGuia = null;
         UUID ventaGuia = null;
         String tokenGuia = null;
         for (int i = 0; i < SEDES.size(); i++) {
@@ -153,17 +171,163 @@ class LucodeSandboxIT {
             UUID ventaId = flujoAdelanto(sede, almacen, producto, receptor, tipo, token);
             if (i == 0) {
                 sedeGuia = entidad;
+                almacenGuia = almacen;
                 ventaGuia = ventaId;
                 tokenGuia = token;
             } else {
                 pruebaDevolucionAnticipo(sede, almacen, producto, receptorBoleta, token);
                 pruebaDevolucionVentaConAnticipos(ventaId, almacen, producto, token);
                 pruebaBoletasOcasionales(sede, almacen, producto, receptorFactura, token);
+                pruebaBajaBoleta(sede, almacen, producto, token);
                 pruebaConciliacionHistorica(sede, almacen, producto, token);
             }
         }
         pruebaGuia(sedeGuia, ventaGuia, tokenGuia);
         pruebaAnulacionVentaConAnticipos(ventaGuia, tokenGuia);
+        pruebaFacturaPedidoWeb(sedeGuia, almacenGuia, producto, receptorFactura, TipoComprobante.FACTURA, tokenGuia);
+        pruebaFacturaPedidoWeb(sedeGuia, almacenGuia, producto, receptorBoleta, TipoComprobante.BOLETA, tokenGuia);
+        assertThat(transporte.perdidas()).isEqualTo(4);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM (SELECT emisor_ruc, tipo, serie, correlativo FROM documentos_fiscales
+                WHERE ambiente = 'SANDBOX' GROUP BY 1,2,3,4 HAVING count(*) > 1) duplicados
+                """, Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM documentos_fiscales WHERE estado = 'INCIERTO'", Integer.class)).isZero();
+        System.out.printf("LUCODE_SANDBOX_INTEGRIDAD | pérdidas recuperadas=%d | envíos=%d | consultas=%d | duplicados=0%n",
+                transporte.perdidas(), transporte.emisiones(), transporte.consultas());
+    }
+
+    private void aplicarMigraciones() {
+        for (String migracion : List.of("20261218_documentos_fiscales.sql", "20261219_lucode.sql",
+                "20261220_adelantos_preforma.sql", "20261221_anticipos_fiscales.sql", "20261222_correcciones_anticipos.sql",
+                "20261223_bajas_boletas.sql", "20261223_bajas_facturas.sql", "20261224_notas_debito.sql", "20261224_reembolsos_izipay.sql")) {
+            new ResourceDatabasePopulator(new FileSystemResource("sql/" + migracion)).execute(dataSource);
+        }
+    }
+
+    @Test
+    void bajaFacturaNoOtorgadaEnSandbox() throws Exception {
+        aplicarMigraciones();
+        Rol admin = roles.save(Rol.builder().nombre(RolNombre.ROLE_ADMIN).permisosJson(Map.of()).build());
+        Proveedor proveedor = proveedores.save(Proveedor.builder().nombreRazon("Proveedor de prueba")
+                .tipoDocumento("RUC").numeroDocumento("20608762818").activo(true).build());
+        Producto producto = productos.save(Producto.builder().proveedor(proveedor).nombre("Plancha prueba baja")
+                .codigoSku("IT-" + UUID.randomUUID()).tipo(TipoProducto.FISICO).precioCompra(new BigDecimal("80"))
+                .precioVentaBase(new BigDecimal("118.00")).unidad("UNID").esFraccionable(false).activo(true).incluyeIgv(true).build());
+        Cliente cliente = clientes.save(Cliente.builder().nombre("Cliente factura QA").tipoDocumento("RUC")
+                .numeroDocumento("20608762818").direccion(requerido("LUCODE_DIRECCION_FISCAL")).build());
+        SedePrueba sede = SEDE_BAJA;
+        registrarSede(sede);
+        Sede entidad = sedes.findById(sede.id()).orElseThrow();
+        Almacen almacen = almacenes.save(Almacen.builder().sede(entidad).nombre("Almacen de prueba").activo(true).build());
+        String token = iniciarSesion(admin, entidad);
+        post("/api/v1/compras", new CompraRequestDTO(proveedor.getId(), sede.id(), "F001-1", LocalDate.now(),
+                Moneda.PEN, "Compra sandbox", List.of(new DetalleCompraCommandDTO(producto.getId(), null, almacen.getId(),
+                BigDecimal.TEN, new BigDecimal("94.40")))), token, 201);
+        UUID turno = UUID.fromString(abrir(sede, token));
+        BigDecimal precio = new BigDecimal("118.00");
+        var solicitud = new RegistrarVentaRequestDTO(sede.id(), almacen.getId(), cliente.getId(), turno, TipoComprobante.FACTURA,
+                CanalVenta.LOCAL, null, null, null, List.of(new LineaVentaCommandDTO(producto.getId(), null, null, BigDecimal.ONE)),
+                List.of(new PagoVentaCommandDTO(MetodoPago.EFECTIVO, precio, null)));
+        UUID venta = UUID.fromString(post("/api/v1/ventas", solicitud, token, 201).path("id").asText());
+        comprobarDocumento(post(FISCAL + "/emitir", Map.of("ventaId", venta), token, 200), precio, token, "factura para baja");
+        var peticion = Map.of("ventaId", venta, "motivo", "Factura no otorgada QA", "noOtorgada", true);
+        String ruta = FISCAL + "/bajas-factura/emitir";
+        post(ruta, peticion, token, 409);
+        post("/api/v1/ventas/" + venta + "/anulacion", Map.of("motivo", "Anulación comercial QA"), token, 200);
+        assertThat(cantidad(almacen, producto)).isEqualByComparingTo("10");
+        JsonNode baja = post(ruta, peticion, token, 200);
+        assertThat(baja.path("tipo").asText()).isEqualTo("BAJA_FACTURA");
+        comprobarRepeticion(ruta, peticion, baja, token);
+        JsonNode confirmada = post(FISCAL + "/" + baja.path("id").asText() + "/consultar", Map.of(), token, 200);
+        assertThat(confirmada.path("estado").asText()).isEqualTo("ACEPTADO");
+        post(FISCAL + "/notas-credito/emitir", Map.of("ventaId", venta), token, 409);
+        post(CAJA + "/" + turno + "/cierre", new CierreCajaRequestDTO(INICIAL, "Sandbox baja factura"), token, 200);
+        System.out.println("LUCODE_SANDBOX_BAJA_FACTURA | ANULADO | stock y caja conservados");
+    }
+
+    @Test
+    void notaDebitoYResumenDiarioEnSandbox() throws Exception {
+        aplicarMigraciones();
+        Rol admin = roles.save(Rol.builder().nombre(RolNombre.ROLE_ADMIN).permisosJson(Map.of()).build());
+        SedePrueba sede = SEDE_BAJA;
+        registrarSede(sede);
+        Sede entidad = sedes.findById(sede.id()).orElseThrow();
+        Almacen almacen = almacenes.save(Almacen.builder().sede(entidad).nombre("Almacen QA").activo(true).build());
+        Servicio servicio = servicios.save(Servicio.builder().nombre("Servicio adicional QA").precio(new BigDecimal("118.00")).activo(true).build());
+        Cliente cliente = clientes.save(Cliente.builder().nombre("Cliente QA").tipoDocumento("RUC")
+                .numeroDocumento("20608762818").direccion(requerido("LUCODE_DIRECCION_FISCAL")).build());
+        String token = iniciarSesion(admin, entidad);
+        UUID turno = UUID.fromString(abrir(sede, token));
+        for (TipoComprobante tipo : List.of(TipoComprobante.FACTURA, TipoComprobante.BOLETA)) {
+            var solicitud = new RegistrarVentaRequestDTO(sede.id(), almacen.getId(), cliente.getId(), turno, tipo,
+                    CanalVenta.LOCAL, null, null, null, List.of(new LineaVentaCommandDTO(null, null, servicio.getId(), BigDecimal.ONE)),
+                    List.of(new PagoVentaCommandDTO(MetodoPago.EFECTIVO, new BigDecimal("118.00"), null)));
+            UUID base = UUID.fromString(post("/api/v1/ventas", solicitud, token, 201).path("id").asText());
+            UUID cargo = UUID.fromString(post("/api/v1/ventas", solicitud, token, 201).path("id").asText());
+            comprobarDocumento(post(FISCAL + "/emitir", Map.of("ventaId", base), token, 200), new BigDecimal("118.00"), token, "base nota débito");
+            var peticion = Map.of("ventaOriginalId", base, "ventaCargoId", cargo, "motivo", "Aumento de valor por servicio adicional QA");
+            String ruta = FISCAL + "/notas-debito/emitir";
+            JsonNode nota = comprobarDocumento(post(ruta, peticion, token, 200), new BigDecimal("118.00"), token, "nota débito " + tipo);
+            assertThat(nota.path("tipo").asText()).isEqualTo("NOTA_DEBITO");
+            comprobarRepeticion(ruta, peticion, nota, token);
+            post(FISCAL + "/emitir", Map.of("ventaId", cargo), token, 409);
+            assertThat(pagos.findByVenta_Id(cargo)).hasSize(1);
+        }
+        JsonNode resumen = get(FISCAL + "/resumen-diario?sedeId=" + sede.id() + "&fecha="
+                + LocalDate.now(ZoneId.of("America/Lima")), token);
+        assertThat(resumen).hasSize(2);
+        assertThat(resumen.toString()).contains("BOLETA", "NOTA_DEBITO");
+    }
+
+    private void pruebaFacturaPedidoWeb(Sede sede, Almacen almacen, Producto producto, Cliente cliente,
+                                       TipoComprobante tipo, String token) throws Exception {
+        BigDecimal inicial = cantidad(almacen, producto);
+        BigDecimal total = new BigDecimal("118.00");
+        var ahora = java.time.LocalDateTime.now();
+        String numero = "PC-" + LocalDate.now().getYear() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+        var pedido = pedidosWeb.save(PedidoWeb.builder().numero(numero).cliente(cliente).sede(sede)
+                .estadoPedido(EstadoPedidoWeb.PENDIENTE_PAGO).estadoPago(EstadoPagoPedido.PROCESANDO)
+                .estadoInventario(EstadoInventarioPedido.RESERVADO).estadoDespacho(EstadoDespachoPedido.PENDIENTE)
+                .estadoComprobante(EstadoComprobantePedido.PENDIENTE).subtotal(new BigDecimal("100.00"))
+                .igv(new BigDecimal("18.00")).total(total).despacho(BigDecimal.ZERO).modalidadEntrega("RECOJO")
+                .reservaExpira(ahora.plusHours(1)).build());
+        var linea = detallesWeb.save(DetallePedidoWeb.builder().pedido(pedido).productoId(producto.getId())
+                .productoNombre(producto.getNombre()).unidad("UNID").cantidad(BigDecimal.ONE).cantidadStock(BigDecimal.ONE)
+                .precioUnitario(total).subtotal(total).build());
+        var fila = stock.findByAlmacen_IdAndProducto_Id(almacen.getId(), producto.getId()).orElseThrow();
+        reservasWeb.save(ReservaPedido.builder().pedido(pedido).detalle(linea).stock(fila).cantidad(BigDecimal.ONE)
+                .estado("ACTIVA").expiresAt(pedido.getReservaExpira()).createdAt(ahora).build());
+        String orden = numero.replace("-", "").substring(2) + "001";
+        String tx = orden + "X" + UUID.randomUUID().toString().substring(0, 8);
+        var pago = pagosWeb.save(PagoPedidoWeb.builder().pedido(pedido).proveedor("IZIPAY").transactionId(tx)
+                .estado(EstadoPagoPedido.PROCESANDO).monto(total).createdAt(ahora).updatedAt(ahora).build());
+        // La pasarela de pago todavía carece de credenciales. Sólo la notificación firmada es una fixture de esta prueba;
+        // la emisión y consulta de SUNAT se realizan contra Lucode Sandbox.
+        String payload = json.writeValueAsString(Map.of("code", "00", "transactionId", tx,
+                "response", Map.of("merchant", Map.of("merchantCode", IZIPAY_COMERCIO_IT), "order", List.of(
+                        Map.of("orderNumber", orden, "amount", total.toPlainString(), "currency", "PEN", "stateMessage", "Autorizado")))));
+        javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(IZIPAY_HASH_IT.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+        String firma = java.util.Base64.getEncoder().encodeToString(mac.doFinal(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        String notificacion = json.writeValueAsString(Map.of("transactionId", tx, "payloadHttp", payload, "signature", firma));
+        webhookIzipay.procesar(tx, notificacion);
+        webhookIzipay.procesar(tx, notificacion);
+        String ruta = "/api/v1/pedidos-web/" + pedido.getId();
+        JsonNode documento = comprobarDocumento(post(ruta + "/facturar", Map.of("tipo", tipo.name()), token, 200), total, token, "Pedido web " + tipo);
+        assertThat(post(ruta + "/facturar", Map.of("tipo", tipo.name()), token, 200).path("id").asText()).isEqualTo(documento.path("id").asText());
+        Venta venta = ventas.findByReferenciaPedidoOnline("pedido:" + pedido.getId()).orElseThrow();
+        assertThat(pagos.findByOperacionId(pago.getId())).isPresent();
+        assertThat(pagos.findByVenta_Id(venta.getId())).hasSize(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM ventas WHERE id = ? AND turno_caja_id IS NULL", Integer.class, venta.getId())).isOne();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM pagos_venta WHERE operacion_id = ? AND turno_cobro_id IS NULL", Integer.class, pago.getId())).isOne();
+        assertThat(cantidad(almacen, producto)).isEqualByComparingTo(inicial);
+        assertThat(kardex.findByReferenciaIdAndTipoReferencia(venta.getId(), TipoReferencia.VENTA)).isEmpty();
+        post(ruta + "/preparar", Map.of(), token, 200);
+        post(ruta + "/preparar", Map.of(), token, 409);
+        assertThat(cantidad(almacen, producto)).isEqualByComparingTo(inicial.subtract(BigDecimal.ONE));
+        assertThat(kardex.findByReferenciaIdAndTipoReferencia(venta.getId(), TipoReferencia.VENTA)).hasSize(1);
+        assertThat(pedidosWeb.findById(pedido.getId()).orElseThrow().getEstadoComprobante()).isEqualTo(EstadoComprobantePedido.ACEPTADO);
+        System.out.println("LUCODE_SANDBOX_PEDIDO_WEB | pago único, venta única, stock una sola salida, sin turno de caja");
     }
 
     private void pruebaBoletasOcasionales(SedePrueba sede, Almacen almacen, Producto producto, Cliente receptorFactura, String token) throws Exception {
@@ -203,9 +367,12 @@ class LucodeSandboxIT {
                 ruta = FISCAL + "/regularizar";
                 peticion = Map.of("ventaId", venta, "motivo", "Omisión detectada en sandbox");
             }
-            JsonNode fiscal = post(ruta, peticion, token, 200);
+            JsonNode fiscal = modalidad.equals("directa")
+                    ? emitirConRespuestaPerdida(ruta, peticion, token, "/api/v3/documents", "boleta ocasional")
+                    : post(ruta, peticion, token, 200);
             fiscal = comprobarDocumento(fiscal, precio, token, factura ? modalidad : "boleta ocasional " + modalidad);
             comprobarRepeticion(ruta, peticion, fiscal, token);
+            if (modalidad.equals("directa")) pruebaGuiaOcasional(sede, venta, token);
             if (fechaOriginal != null) {
                 var regularizacion = fiscal.path("regularizacion");
                 assertThat(regularizacion.path("estadoContable").asText()).isEqualTo("PENDIENTE");
@@ -222,6 +389,38 @@ class LucodeSandboxIT {
         assertThat(cantidad(almacen, producto)).isEqualByComparingTo(stockInicial.subtract(new BigDecimal("4")));
         assertMonto(get(CAJA + "/" + turno + "/resumen", token), "ventasEfectivo", precio.multiply(new BigDecimal("4")));
         post(CAJA + "/" + turno + "/cierre", new CierreCajaRequestDTO(INICIAL.add(precio.multiply(new BigDecimal("4"))), "Sandbox"), token, 200);
+    }
+
+    private void pruebaBajaBoleta(SedePrueba sede, Almacen almacen, Producto producto, String token) throws Exception {
+        UUID turno = UUID.fromString(abrir(sede, token));
+        BigDecimal stockInicial = cantidad(almacen, producto);
+        BigDecimal precio = new BigDecimal("118.00");
+        var solicitud = new RegistrarVentaRequestDTO(sede.id(), almacen.getId(), null, turno,
+                TipoComprobante.BOLETA, CanalVenta.LOCAL, null, null, null,
+                List.of(new LineaVentaCommandDTO(producto.getId(), null, null, BigDecimal.ONE)),
+                List.of(new PagoVentaCommandDTO(MetodoPago.EFECTIVO, precio, null)));
+        UUID venta = UUID.fromString(post("/api/v1/ventas", solicitud, token, 201).path("id").asText());
+        JsonNode boleta = post(FISCAL + "/emitir", Map.of("ventaId", venta), token, 200);
+        comprobarDocumento(boleta, precio, token, "boleta para baja no otorgada");
+        var peticion = Map.of("ventaId", venta, "motivo", "Anulación de prueba no otorgada", "noOtorgada", true);
+        post(FISCAL + "/bajas-boleta/emitir", peticion, token, 409);
+        post("/api/v1/ventas/" + venta + "/anulacion", Map.of("motivo", "Anulación QA fiscal"), token, 200);
+        assertThat(cantidad(almacen, producto)).isEqualByComparingTo(stockInicial);
+        post(FISCAL + "/bajas-boleta/emitir", Map.of("ventaId", venta, "motivo", "Prueba", "noOtorgada", false), token, 409);
+        assertThat(get(FISCAL + "/panel?sedeId=" + sede.id(), token).path("bajasBoleta").toString()).contains(venta.toString());
+        JsonNode baja = post(FISCAL + "/bajas-boleta/emitir", peticion, token, 200);
+        assertThat(baja.path("tipo").asText()).isEqualTo("BAJA_BOLETA");
+        assertThat(baja.path("idExterno").asText()).isNotBlank();
+        assertThat(baja.path("estado").asText()).isEqualTo("INCIERTO");
+        comprobarRepeticion(FISCAL + "/bajas-boleta/emitir", peticion, baja, token);
+        JsonNode confirmada = post(FISCAL + "/" + baja.path("id").asText() + "/consultar", Map.of(), token, 200);
+        assertThat(confirmada.path("estado").asText()).isEqualTo("ACEPTADO");
+        assertThat(confirmada.path("codigoResultado").asText()).isEqualTo("ANULADO");
+        assertThat(confirmada.path("idExterno").asText()).isEqualTo(baja.path("idExterno").asText());
+        post(FISCAL + "/notas-credito/emitir", Map.of("ventaId", venta), token, 409);
+        assertThat(cantidad(almacen, producto)).isEqualByComparingTo(stockInicial);
+        post(CAJA + "/" + turno + "/cierre", new CierreCajaRequestDTO(INICIAL, "Sandbox baja"), token, 200);
+        System.out.println("LUCODE_SANDBOX_RESULTADO | baja boleta | " + confirmada.path("referencia").asText() + " | ANULADO");
     }
 
     private void pruebaConciliacionHistorica(SedePrueba sede, Almacen almacen, Producto producto, String token) throws Exception {
@@ -346,7 +545,10 @@ class LucodeSandboxIT {
         assertThat(candidato.path("requiereAnticipos").asBoolean()).isFalse();
         assertMonto(candidato, "monto", SALDO);
 
-        JsonNode definitivo = post(FISCAL + "/emitir", Map.of("ventaId", ventaId), token, 200);
+        JsonNode definitivo = tipo == TipoComprobante.FACTURA
+                ? emitirConRespuestaPerdida(FISCAL + "/emitir", Map.of("ventaId", ventaId), token,
+                        "/api/v3/documents", "factura de saldo")
+                : post(FISCAL + "/emitir", Map.of("ventaId", ventaId), token, 200);
         definitivo = comprobarDocumento(definitivo, SALDO, token, "saldo " + tipo + " " + sede.nombre());
         assertThat(definitivo.path("serie").asText()).isEqualTo(anticipo.path("serie").asText());
         assertThat(definitivo.path("correlativo").asText()).isEqualTo("2");
@@ -362,14 +564,58 @@ class LucodeSandboxIT {
     private void pruebaGuia(Sede sede, UUID ventaId, String token) throws Exception {
         OrdenDespacho despacho = despachos.save(OrdenDespacho.builder().venta(ventas.findById(ventaId).orElseThrow())
                 .sede(sede).direccionEntrega("Destino de prueba").estado(EstadoDespacho.PENDIENTE).build());
+        OrdenDespacho segundo = despachos.save(OrdenDespacho.builder().venta(ventas.findById(ventaId).orElseThrow())
+                .sede(sede).direccionEntrega("Segundo destino de prueba").estado(EstadoDespacho.PENDIENTE).build());
+        var pendientes = get(FISCAL + "/panel?sedeId=" + sede.getId(), token).path("guias");
+        JsonNode candidata = java.util.stream.StreamSupport.stream(pendientes.spliterator(), false)
+                .filter(g -> despacho.getId().toString().equals(g.path("id").asText())).findFirst().orElseThrow();
+        String detalle = candidata.path("lineasGuia").get(0).path("detalleVentaId").asText();
+        assertMonto(candidata.path("lineasGuia").get(0), "cantidadDisponible", new BigDecimal("2"));
         String ubigeo = requerido("LUCODE_UBIGEO");
-        var solicitud = Map.of("despachoId", despacho.getId(), "modalidad", "02", "fecha",
+        var solicitud = new java.util.HashMap<String, Object>(Map.of("despachoId", despacho.getId(), "modalidad", "02", "fecha",
                 LocalDate.now(ZoneId.of("America/Lima")).toString(), "ubigeoPartida", ubigeo, "ubigeoLlegada", ubigeo,
                 "peso", 10, "bultos", 1, "placa", "ABC123",
-                "conductor", Map.of("dni", "12345678", "nombres", "Conductor", "apellidos", "Prueba", "licencia", "Q12345678"));
-        JsonNode guia = post(FISCAL + "/guias-remision/emitir", solicitud, token, 200);
+                "conductor", Map.of("dni", "12345678", "nombres", "Conductor", "apellidos", "Prueba", "licencia", "Q12345678")));
+        post(FISCAL + "/guias-remision/emitir", solicitud, token, 409);
+        solicitud.put("lineas", List.of(Map.of("detalleVentaId", detalle, "cantidad", 1)));
+        JsonNode guia = emitirConRespuestaPerdida(FISCAL + "/guias-remision/emitir", solicitud, token,
+                "/api/v3/dispatches", "guía parcial");
         assertThat(guia.path("tipo").asText()).isEqualTo("GUIA_REMISION");
-        comprobarDocumento(guia, BigDecimal.ZERO, token, "guia de remision");
+        comprobarDocumento(guia, BigDecimal.ZERO, token, "primera guia parcial");
+        comprobarRepeticion(FISCAL + "/guias-remision/emitir", solicitud, guia, token);
+        solicitud.put("despachoId", segundo.getId());
+        solicitud.put("lineas", List.of(Map.of("detalleVentaId", detalle, "cantidad", 2)));
+        post(FISCAL + "/guias-remision/emitir", solicitud, token, 409);
+        solicitud.put("lineas", List.of(Map.of("detalleVentaId", detalle, "cantidad", 1)));
+        JsonNode segundaGuia = post(FISCAL + "/guias-remision/emitir", solicitud, token, 200);
+        comprobarDocumento(segundaGuia, BigDecimal.ZERO, token, "segunda guia parcial");
+        assertThat(segundaGuia.path("id").asText()).isNotEqualTo(guia.path("id").asText());
+        assertThat(jdbc.queryForObject("SELECT sum((l->>'cantidad')::numeric) FROM documentos_fiscales d, jsonb_array_elements(d.datos->'lineas') l WHERE d.venta_id = ? AND d.tipo = 'GUIA_REMISION'", BigDecimal.class, ventaId)).isEqualByComparingTo("2");
+    }
+
+    private void pruebaGuiaOcasional(SedePrueba sede, UUID ventaId, String token) throws Exception {
+        OrdenDespacho despacho = despachos.save(OrdenDespacho.builder().venta(ventas.findById(ventaId).orElseThrow())
+                .sede(sedes.findById(sede.id()).orElseThrow()).direccionEntrega("Destino de prueba")
+                .estado(EstadoDespacho.PENDIENTE).build());
+        var pendientes = get(FISCAL + "/panel?sedeId=" + sede.id(), token).path("guias");
+        JsonNode candidata = java.util.stream.StreamSupport.stream(pendientes.spliterator(), false)
+                .filter(g -> despacho.getId().toString().equals(g.path("id").asText())).findFirst().orElseThrow();
+        assertThat(candidata.path("requiereDestinatario").asBoolean()).isTrue();
+        String ubigeo = requerido("LUCODE_UBIGEO");
+        var solicitud = new java.util.HashMap<String, Object>(Map.of("despachoId", despacho.getId(), "modalidad", "02",
+                "fecha", LocalDate.now(ZoneId.of("America/Lima")).toString(), "ubigeoPartida", ubigeo, "ubigeoLlegada", ubigeo,
+                "peso", 10, "bultos", 1, "placa", "ABC123", "conductor", Map.of("dni", "12345678", "nombres", "Conductor",
+                        "apellidos", "Prueba", "licencia", "Q12345678")));
+        post(FISCAL + "/guias-remision/emitir", solicitud, token, 409);
+        solicitud.put("destinatario", Map.of("nombre", "Destinatario de prueba", "tipoDocumento", "DNI", "documento", "12345678"));
+        JsonNode guia = comprobarDocumento(post(FISCAL + "/guias-remision/emitir", solicitud, token, 200),
+                BigDecimal.ZERO, token, "guía de boleta ocasional con destinatario identificado");
+        comprobarRepeticion(FISCAL + "/guias-remision/emitir", solicitud, guia, token);
+        assertThat(ventas.findById(ventaId).orElseThrow().getCliente()).isNull();
+        assertThat(jdbc.queryForObject("SELECT datos->>'documento' FROM documentos_fiscales WHERE id = ?", String.class,
+                UUID.fromString(guia.path("id").asText()))).isEqualTo("12345678");
+        assertThat(jdbc.queryForObject("SELECT datos->>'documento' FROM documentos_fiscales WHERE venta_id = ? AND tipo='BOLETA'",
+                String.class, ventaId)).isNull();
     }
 
     private void pruebaDevolucionAnticipo(SedePrueba sede, Almacen almacen, Producto producto, Cliente receptor,
@@ -388,7 +634,8 @@ class LucodeSandboxIT {
         assertThat(fiscal.path("regularizacion").path("estadoContable").asText()).isEqualTo("PENDIENTE");
         comprobarRepeticion(FISCAL + "/anticipos/regularizar", regularizacion, fiscal, token);
         post(PREFORMA + "/" + preformaId + "/cancelar", new CancelarPreformaRequestDTO("Devolucion sandbox", true), token, 200);
-        JsonNode nota = post(FISCAL + "/anticipos/notas-credito/emitir", Map.of("pagoId", pagoId), token, 200);
+        JsonNode nota = emitirConRespuestaPerdida(FISCAL + "/anticipos/notas-credito/emitir", Map.of("pagoId", pagoId),
+                token, "/api/v3/documents", "nota de crédito de anticipo");
         nota = comprobarDocumento(nota, ADELANTO, token, "nota de credito de anticipo");
         comprobarRepeticion(FISCAL + "/anticipos/notas-credito/emitir", Map.of("pagoId", pagoId), nota, token);
         assertThat(nota.path("tipo").asText()).isEqualTo("NOTA_CREDITO");
@@ -490,9 +737,62 @@ class LucodeSandboxIT {
     }
 
     private void comprobarRepeticion(String ruta, Map<String, ?> payload, JsonNode documento, String token) throws Exception {
+        int envios = transporte.emisiones();
+        int consultas = transporte.consultas();
+        int documentos = jdbc.queryForObject("SELECT count(*) FROM documentos_fiscales", Integer.class);
+        String correlativos = estadoTabla("correlativos_fiscales");
         JsonNode repetido = post(ruta, payload, token, 200);
         assertThat(repetido.path("id").asText()).isEqualTo(documento.path("id").asText());
         assertThat(repetido.path("referencia").asText()).isEqualTo(documento.path("referencia").asText());
+        assertThat(repetido.path("estado").asText()).isEqualTo(documento.path("estado").asText());
+        assertThat(transporte.emisiones()).isEqualTo(envios);
+        assertThat(transporte.consultas()).isEqualTo(consultas);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM documentos_fiscales", Integer.class)).isEqualTo(documentos);
+        assertThat(estadoTabla("correlativos_fiscales")).isEqualTo(correlativos);
+    }
+
+    private JsonNode emitirConRespuestaPerdida(String ruta, Map<String, ?> payload, String token,
+                                                String rutaLucode, String escenario) throws Exception {
+        int envios = transporte.emisiones();
+        int perdidas = transporte.perdidas();
+        transporte.perderSiguienteRespuesta(rutaLucode);
+        JsonNode pendiente = post(ruta, payload, token, 200);
+        assertThat(transporte.emisiones()).isEqualTo(envios + 1);
+        assertThat(transporte.perdidas()).isEqualTo(perdidas + 1);
+        assertThat(pendiente.path("estado").asText()).isEqualTo("INCIERTO");
+        assertThat(pendiente.path("mensaje").asText()).contains("Respuesta de Lucode no disponible");
+        assertThat(pendiente.path("serie").asText()).isNotBlank();
+        assertThat(pendiente.path("correlativo").asText()).isNotBlank();
+        assertThat(pendiente.path("evidencias").size()).isZero();
+        comprobarRepeticion(ruta, payload, pendiente, token);
+        int consultas = transporte.consultas();
+        JsonNode recuperado = pendiente;
+        for (int i = 0; i < 4 && "INCIERTO".equals(recuperado.path("estado").asText()); i++) {
+            recuperado = post(FISCAL + "/" + pendiente.path("id").asText() + "/consultar", Map.of(), token, 200);
+        }
+        assertThat(recuperado.path("estado").asText()).isIn("ACEPTADO", "CON_OBSERVACION");
+        assertThat(recuperado.path("id").asText()).isEqualTo(pendiente.path("id").asText());
+        assertThat(recuperado.path("referencia").asText()).isEqualTo(pendiente.path("referencia").asText());
+        assertThat(recuperado.path("evidencias").toString()).contains("xml", "cdr");
+        assertThat(transporte.emisiones()).isEqualTo(envios + 1);
+        assertThat(transporte.consultas()).isGreaterThan(consultas);
+        comprobarRepeticion(ruta, payload, recuperado, token);
+        System.out.printf("LUCODE_SANDBOX_RECUPERADO | %s | %s | INCIERTO -> %s | un solo envío%n",
+                escenario, recuperado.path("referencia").asText(), recuperado.path("estado").asText());
+        return recuperado;
+    }
+
+    private Map<String, String> estadoComercial() {
+        var estado = new java.util.LinkedHashMap<String, String>();
+        for (String tabla : List.of("ventas", "pagos_venta", "turnos_caja", "stock", "kardex_movimientos", "devoluciones")) {
+            estado.put(tabla, estadoTabla(tabla));
+        }
+        return estado;
+    }
+
+    private String estadoTabla(String tabla) {
+        return jdbc.queryForObject("SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text), '[]'::jsonb)::text FROM "
+                + tabla + " t", String.class);
     }
 
     private String abrir(SedePrueba sede, String token) throws Exception {
@@ -515,10 +815,12 @@ class LucodeSandboxIT {
     }
 
     private JsonNode post(String ruta, Object cuerpo, String token, int status) throws Exception {
+        Map<String, String> antes = ruta.startsWith(FISCAL + "/") ? estadoComercial() : null;
         HttpRequest.Builder solicitud = peticion(ruta, token).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(cuerpo)));
         HttpResponse<String> respuesta = http.send(solicitud.build(), HttpResponse.BodyHandlers.ofString());
         assertThat(respuesta.statusCode()).as("%s: %s", ruta, respuesta.statusCode() == status ? "" : respuesta.body()).isEqualTo(status);
+        if (antes != null) assertThat(estadoComercial()).as("Estado comercial después de %s", ruta).isEqualTo(antes);
         return json.readTree(respuesta.body());
     }
 

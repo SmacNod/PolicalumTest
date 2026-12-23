@@ -17,6 +17,8 @@ import com.policalum.erp.application.service.AlmacenService;
 import com.policalum.erp.domain.model.Almacen;
 import com.policalum.erp.exception.ResourceNotFoundException;
 import com.policalum.erp.infrastructure.repository.AlmacenRepository;
+import com.policalum.erp.infrastructure.repository.UserRepository;
+import com.policalum.erp.application.service.support.AccesoSede;
 
 import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class AlmacenServiceImpl implements AlmacenService {
 
     private final AlmacenRepository almacenRepository;
     private final AlmacenMapper almacenMapper;
+    private final UserRepository userRepository;
 
     @Override
     public AlmacenResponseDTO create(AlmacenRequestDTO requestDTO) {
@@ -60,14 +63,14 @@ public class AlmacenServiceImpl implements AlmacenService {
         String normalizedSearchTerm = searchTerm == null || searchTerm.isBlank()
                 ? null
                 : searchTerm.trim();
-        return almacenRepository.search(normalizedSearchTerm, sedeId, activo, pageable)
+        return almacenRepository.search(normalizedSearchTerm, AccesoSede.filtro(AccesoSede.usuarioActual(userRepository), sedeId), activo, pageable)
                 .map(almacenMapper::toResponseDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<AlmacenResponseDTO> findBySede(UUID sedeId) {
-        return almacenRepository.findBySede_IdOrderByNombreAsc(sedeId).stream()
+        return almacenRepository.findBySede_IdOrderByNombreAsc(AccesoSede.filtro(AccesoSede.usuarioActual(userRepository), sedeId)).stream()
                 .map(almacenMapper::toResponseDto)
                 .toList();
     }
@@ -89,6 +92,7 @@ public class AlmacenServiceImpl implements AlmacenService {
     @Override
     @Transactional(readOnly = true)
     public boolean isNombreDisponible(UUID sedeId, String nombre, UUID excludeId) {
+        AccesoSede.filtro(AccesoSede.usuarioActual(userRepository), sedeId);
         return almacenRepository.findBySede_IdAndNombreIgnoreCase(sedeId, nombre.trim())
                 .map(almacen -> excludeId != null && almacen.getId().equals(excludeId))
                 .orElse(true);
@@ -97,17 +101,20 @@ public class AlmacenServiceImpl implements AlmacenService {
     @Override
     @Transactional(readOnly = true)
     public Map<String, Object> getDashboardStatistics() {
+        UUID sede = AccesoSede.filtro(AccesoSede.usuarioActual(userRepository), null);
         Map<String, Object> statistics = new HashMap<>();
-        statistics.put("totalAlmacenes", almacenRepository.count());
-        statistics.put("almacenesActivos", almacenRepository.countByActivo(true));
-        statistics.put("almacenesInactivos", almacenRepository.countByActivo(false));
+        statistics.put("totalAlmacenes", sede == null ? almacenRepository.count() : almacenRepository.countBySede_Id(sede));
+        statistics.put("almacenesActivos", sede == null ? almacenRepository.countByActivo(true) : almacenRepository.countBySede_IdAndActivo(sede, true));
+        statistics.put("almacenesInactivos", sede == null ? almacenRepository.countByActivo(false) : almacenRepository.countBySede_IdAndActivo(sede, false));
         return statistics;
     }
 
     private Almacen findEntityById(UUID id) {
-        return almacenRepository.findWithSedeById(id)
+        Almacen almacen = almacenRepository.findWithSedeById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         String.format("%s no encontrado con ID: %s", ENTITY_NAME, id)));
+        AccesoSede.exigir(AccesoSede.usuarioActual(userRepository), almacen.getSede());
+        return almacen;
     }
 
     private void validateNombreAvailability(UUID sedeId, String nombre, UUID excludeId) {

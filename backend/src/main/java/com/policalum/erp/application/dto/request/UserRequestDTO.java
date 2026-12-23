@@ -23,13 +23,11 @@ public record UserRequestDTO(
 
         @NotBlank(message = "El email es requerido") @Email(message = "El formato del email no es válido") String email,
 
-        @NotBlank(message = "La contraseña es requerida") @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres") @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!_]).*$", message = "La contraseña debe contener al menos una mayúscula, una minúscula, un número y un carácter especial") String passwordHash,
+        @NotBlank(groups = Crear.class, message = "La contraseña es requerida") @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres") @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!_]).*$", message = "La contraseña debe contener al menos una mayúscula, una minúscula, un número y un carácter especial") String passwordHash,
 
         @NotBlank(message = "El celular es requerido") @Pattern(regexp = "^9[0-9]{8}$", message = "El celular debe ser un número válido de 9 dígitos y empezar con 9") String celular,
 
         Boolean activo)
 {
-
-
-
+    public interface Crear {}
 }

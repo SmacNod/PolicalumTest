@@ -84,6 +84,11 @@ export class CatalogoFraccionesPageComponent implements OnInit, OnDestroy {
     return this.productos.filter((producto) => producto.esFraccionable).length;
   }
 
+  get configuracionInvalida(): boolean {
+    return this.fraccionable && (!this.niveles.some(nivel => nivel.activo) ||
+      this.niveles.some(nivel => !Number.isFinite(nivel.precioVenta) || nivel.precioVenta < 0));
+  }
+
   medidasActivas(producto: Api.ProductoResponseDTO): number {
     return (producto.fracciones ?? []).filter((fraccion) => fraccion.activo !== false).length;
   }
@@ -133,7 +138,7 @@ export class CatalogoFraccionesPageComponent implements OnInit, OnDestroy {
       this.error = 'Activa al menos una medida para habilitar la venta fraccionada.';
       return;
     }
-    if (this.niveles.some((nivel) => !Number.isFinite(nivel.precioVenta) || nivel.precioVenta < 0)) {
+    if (this.fraccionable && this.niveles.some((nivel) => !Number.isFinite(nivel.precioVenta) || nivel.precioVenta < 0)) {
       this.error = 'Los precios deben ser números iguales o mayores que cero.';
       return;
     }

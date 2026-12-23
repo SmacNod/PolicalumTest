@@ -6,6 +6,7 @@ import com.policalum.erp.application.dto.request.ClientePerfilFiscalRequest;
 import com.policalum.erp.application.dto.request.RestablecerClienteRequest;
 import com.policalum.erp.application.dto.response.ClienteSesionResponse;
 import com.policalum.erp.domain.model.Cliente;
+import com.policalum.erp.domain.model.DocumentoIdentidad;
 import com.policalum.erp.domain.model.CuentaCliente;
 import com.policalum.erp.domain.model.SesionCliente;
 import com.policalum.erp.infrastructure.repository.ClienteRepository;
@@ -90,6 +91,7 @@ public class CuentaClienteService {
     @Transactional
     public ClienteSesionResponse completarPerfil(String token, ClientePerfilFiscalRequest request) {
         CuentaCliente cuenta = exigir(token);
+        DocumentoIdentidad.validar(request.tipoDocumento(), request.numeroDocumento());
         Cliente cliente = cuenta.getCliente();
         clientes.findByNumeroDocumento(request.numeroDocumento().trim())
                 .filter(otro -> !otro.getId().equals(cliente.getId()))

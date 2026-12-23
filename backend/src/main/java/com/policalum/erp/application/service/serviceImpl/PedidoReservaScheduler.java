@@ -21,10 +21,9 @@ public class PedidoReservaScheduler {
     @Transactional
     public void liberarVencidas() {
         var ahora = LocalDateTime.now();
-        for (var reserva : reservas.findByEstadoAndExpiresAtBefore("ACTIVA", ahora)) {
-            reserva.setEstado("EXPIRADA");
-        }
         for (var pedido : pedidos.findByEstadoPedidoAndReservaExpiraBefore(EstadoPedidoWeb.PENDIENTE_PAGO, ahora)) {
+            if (pedido.getEstadoPago() == EstadoPagoPedido.APROBADO) continue;
+            reservas.findByPedidoIdAndEstado(pedido.getId(), "ACTIVA").forEach(reserva -> reserva.setEstado("EXPIRADA"));
             pedido.setEstadoPedido(EstadoPedidoWeb.CANCELADO);
             pedido.setEstadoPago(EstadoPagoPedido.EXPIRADO);
             pedido.setEstadoInventario(EstadoInventarioPedido.LIBERADO);

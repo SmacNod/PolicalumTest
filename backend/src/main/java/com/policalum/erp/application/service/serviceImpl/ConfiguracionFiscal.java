@@ -1,5 +1,7 @@
 package com.policalum.erp.application.service.serviceImpl;
 
+import com.policalum.erp.domain.model.UbigeoCatalogo;
+
 import com.policalum.erp.application.service.SunatFacturacionClient.Emisor;
 import java.util.Map;
 import java.util.UUID;
@@ -28,8 +30,8 @@ public class ConfiguracionFiscal {
             ConfiguracionServiceImpl.validarRuc(emisor.ruc());
             if (emisor.razonSocial() == null || emisor.razonSocial().isBlank()
                     || emisor.direccionFiscal() == null || emisor.direccionFiscal().isBlank()
-                    || emisor.ubigeo() == null || !emisor.ubigeo().matches("[0-9]{6}")) {
-                throw new IllegalArgumentException("Cada emisor fiscal requiere razón social, dirección fiscal y ubigeo.");
+                    || !UbigeoCatalogo.existe(emisor.ubigeo())) {
+                throw new IllegalArgumentException("Cada emisor fiscal requiere razón social, dirección fiscal y un ubigeo válido del INEI.");
             }
         }
     }

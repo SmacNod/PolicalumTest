@@ -15,6 +15,8 @@ export interface TicketVentaData {
   tipoComprobante?: string;
   estado?: string;
   estadoSunat?: string;
+  rucFiscal?: string;
+  ambienteFiscal?: string;
   createdAt?: string;
   sedeNombre?: string;
   clienteNombre?: string;
@@ -35,7 +37,9 @@ export function ticketDesdeVenta(detalle: Api.VentaDetalleResponseDTO): TicketVe
     serieCorrelativo: detalle.serieCorrelativo,
     tipoComprobante: detalle.tipoComprobante,
     estado: detalle.estado,
-    estadoSunat: detalle.estadoSunat,
+    estadoSunat: detalle.estadoFiscal || detalle.estadoSunat,
+    rucFiscal: detalle.rucFiscal,
+    ambienteFiscal: detalle.ambienteFiscal,
     createdAt: detalle.createdAt,
     sedeNombre: detalle.sedeNombre,
     clienteNombre: detalle.clienteNombre,

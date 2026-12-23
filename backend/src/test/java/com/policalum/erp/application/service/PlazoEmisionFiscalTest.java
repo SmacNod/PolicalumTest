@@ -20,6 +20,8 @@ class PlazoEmisionFiscalTest {
         assertThat(PlazoEmisionFiscal.limiteRemisionIndividual("FACTURA", hoy)).isEqualTo(hoy.plusDays(3));
         assertThat(PlazoEmisionFiscal.limiteRemisionIndividual("BOLETA", hoy)).isEqualTo(hoy.plusDays(5));
         assertThat(PlazoEmisionFiscal.limiteRemisionIndividual("GUIA_REMISION", hoy)).isNull();
+        assertThat(PlazoEmisionFiscal.limiteRemisionIndividual("NOTA_CREDITO", hoy, "FACTURA")).isEqualTo(hoy.plusDays(3));
+        assertThat(PlazoEmisionFiscal.limiteRemisionIndividual("NOTA_CREDITO", hoy, "BOLETA")).isEqualTo(hoy.plusDays(5));
     }
 
     @Test

@@ -59,7 +59,7 @@ class LegajoPermissionControllerTest {
     @Test
     @WithMockUser(username = "operador@policalum.com", roles = "MULTIFUNCIONAL")
     void gestionarLegajosNoConcedePermisoParaConsultarDatosLaborales() throws Exception {
-        User operador = User.builder()
+        User operador = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("rrhh", Map.of("ver_legajos", false, "gestionar_legajos", true)))
@@ -85,7 +85,7 @@ class LegajoPermissionControllerTest {
     @Test
     @WithMockUser(username = "operador@policalum.com", roles = "MULTIFUNCIONAL")
     void historialDeOtroEmpleado_sigueLaReglaDeVerLegajos() throws Exception {
-        User operador = User.builder()
+        User operador = User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(Map.of("rrhh", Map.of("ver_legajos", false, "gestionar_legajos", true)))
@@ -112,7 +112,7 @@ class LegajoPermissionControllerTest {
     void adminPuedeVerElHistorialDeCualquierEmpleado() throws Exception {
         // Sin permisosJson: el guard resuelve ADMIN por rol antes que por el mapa (§14 del
         // informe de auditoría). Si esto diera 403, la política "ADMIN irrestricto" se rompió.
-        User admin = User.builder().rol(Rol.builder().nombre(RolNombre.ROLE_ADMIN).build()).build();
+        User admin = User.builder().activo(true).rol(Rol.builder().nombre(RolNombre.ROLE_ADMIN).build()).build();
         when(userRepository.findPerfilByEmail("admin@policalum.com")).thenReturn(Optional.of(admin));
 
         mvc.perform(get("/api/v1/rrhh/legajos/00000000-0000-0000-0000-000000000001/historial-salarial"))

@@ -10,7 +10,7 @@ const RUTAS: Array<{ pattern: RegExp; modulo: string; accion: string }> = [
   { pattern: /^\/ventas\/pos/, modulo: 'ventas', accion: 'crear' },
   { pattern: /^\/modules\/preformas/, modulo: 'preformas', accion: 'leer' },
   { pattern: /^\/modules\/turnos-caja/, modulo: 'caja', accion: 'leer' },
-  { pattern: /^\/modules\/ventas/, modulo: 'ventas', accion: 'leer' },
+  { pattern: /^\/modules\/(ventas|pedidos-web)/, modulo: 'ventas', accion: 'leer' },
   { pattern: /^\/modules\/cotizaciones/, modulo: 'cotizaciones', accion: 'leer' },
   { pattern: /^\/modules\/devoluciones/, modulo: 'devoluciones', accion: 'leer' },
   { pattern: /^\/modules\/reembolsos/, modulo: 'devoluciones', accion: 'leer' },
@@ -70,6 +70,7 @@ export class RoleAccessService {
   }
 
   permite(modulo: string, accion: string): boolean {
+    if (this.tokens.isAdmin()) return true;
     const permiso = this.permisos()[modulo];
     if (permiso === true) return true;
     if (Array.isArray(permiso)) return permiso.includes(accion);

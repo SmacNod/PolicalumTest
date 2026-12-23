@@ -1,3 +1,4 @@
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -32,6 +33,7 @@ import { ReembolsosApiService } from '../data-access/reembolsos.api';
   styleUrls: ['./reembolsos-page.component.css'],
 })
 export class ReembolsosPageComponent implements OnInit, OnDestroy {
+  readonly acceso = inject(RoleAccessService);
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly caja = inject(CajaSessionService);
@@ -50,9 +52,9 @@ export class ReembolsosPageComponent implements OnInit, OnDestroy {
     devolucionId: ['', Validators.required],
     metodoReembolso: ['EFECTIVO' as Api.ReembolsoRequestDTO['metodoReembolso'], Validators.required],
     monto: ['', Validators.min(0.01)],
-    motivoAjuste: [''],
-    observaciones: ['', Validators.maxLength(500)],
-    referencia: [''],
+    motivoAjuste: ['', Validators.maxLength(500)],
+    observaciones: ['', Validators.maxLength(1000)],
+    referencia: ['', Validators.maxLength(100)],
   });
   readonly proceso = this.fb.nonNullable.group({
     observaciones: ['', Validators.maxLength(500)],
@@ -60,6 +62,12 @@ export class ReembolsosPageComponent implements OnInit, OnDestroy {
   });
   sedes: SelectOption[] = [];
   devoluciones: SelectOption[] = [];
+  private montosDevolucion = new Map<string, number>();
+  get montoMaximo(): number | undefined { return this.montosDevolucion.get(this.form.controls.devolucionId.value); }
+  get requiereMotivo(): boolean {
+    const monto = this.form.controls.monto.value;
+    return monto !== null && String(monto).trim() !== '' && this.montoMaximo !== undefined && Number(monto) < this.montoMaximo;
+  }
   modal = false;
   procesarAbierto = false;
   guardando = false;
@@ -101,9 +109,12 @@ export class ReembolsosPageComponent implements OnInit, OnDestroy {
   abrirCrear(): void {
     this.errorFormulario = null;
     this.form.reset({ devolucionId: '', metodoReembolso: 'EFECTIVO', monto: '', motivoAjuste: '', observaciones: '', referencia: '' });
+    this.montosDevolucion.clear();
     this.modal = true;
     this.devolucionesApi.GetApiV1Devoluciones({ estado: 'APROBADA', page: 0, size: 50, sort: 'fechaSolicitud,desc' }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (page) => {
+        this.montosDevolucion = new Map((page.content ?? []).filter(row => row.id && row.montoTotal !== undefined)
+          .map(row => [row.id!, row.montoTotal!]));
         this.devoluciones = (page.content ?? []).filter((row) => row.id).map((row) => ({
           value: row.id ?? '',
           label: `${row.codigo ?? 'Devolución'} · ${row.clienteNombre || 'Sin cliente'} · S/ ${row.montoTotal ?? 0}`,
@@ -120,6 +131,14 @@ export class ReembolsosPageComponent implements OnInit, OnDestroy {
     const value = this.form.getRawValue();
     const textoMonto = String(value.monto ?? '').trim();
     const monto = textoMonto ? Number(textoMonto) : undefined;
+    if (monto !== undefined && this.montoMaximo !== undefined && monto > this.montoMaximo) {
+      this.errorFormulario = 'El monto no puede superar el total de la devolución aprobada.';
+      return;
+    }
+    if (this.requiereMotivo && !value.motivoAjuste.trim()) {
+      this.errorFormulario = 'Indica el motivo de reembolsar menos del total aprobado.';
+      return;
+    }
     const body: Api.ReembolsoRequestDTO = {
       devolucionId: value.devolucionId,
       metodoReembolso: value.metodoReembolso,

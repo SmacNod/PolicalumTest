@@ -1,3 +1,4 @@
+import { RoleAccessService } from '../../../shared/services/role-access.service';
 import { ConversacionService } from '../../../shared/components/asistente/conversacion.service';
 import { RespuestaIaComponent } from '../../../shared/components/asistente/respuesta-ia.component';
 import { TokenService } from '../../../services/token.service';
@@ -46,6 +47,7 @@ import { CotizacionesApiService } from '../data-access/cotizaciones.api';
   styleUrls: ['./cotizaciones-page.component.css'],
 })
 export class CotizacionesPageComponent implements OnInit, OnDestroy {
+  readonly acceso = inject(RoleAccessService);
   readonly conversacion = inject(ConversacionService);
   private readonly fb = inject(FormBuilder);
   private readonly caja = inject(CajaSessionService);

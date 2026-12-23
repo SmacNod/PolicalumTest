@@ -77,7 +77,7 @@ class ExportacionPermissionControllerTest {
     }
 
     private User user(Map<String, Object> permisos) {
-        return User.builder()
+        return User.builder().activo(true)
                 .rol(Rol.builder()
                         .nombre(RolNombre.ROLE_MULTIFUNCIONAL)
                         .permisosJson(permisos)

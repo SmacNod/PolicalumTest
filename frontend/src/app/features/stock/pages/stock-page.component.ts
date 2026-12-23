@@ -20,6 +20,7 @@ import { LookupService } from '../../../shared/services/lookup.service';
 import { SedeFiltroService } from '../../../shared/services/sede-filtro.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { fieldError, problemStatus, problemText } from '../../../shared/utils/feedback';
+import { cantidadNoCero, textoNoVacio } from '../../../shared/utils/validators';
 import { ignoreStale, PageState } from '../../../shared/utils/page-state';
 import { StockApiService } from '../data-access/stock.api';
 
@@ -48,7 +49,7 @@ export class StockPageComponent implements OnInit, OnDestroy {
   readonly filtros = this.fb.nonNullable.group({ busqueda: [''], sedeId: [''], almacenId: [''], productoId: [''] });
   readonly ajuste = this.fb.nonNullable.group({
     productoId: ['', Validators.required], almacenId: ['', Validators.required],
-    cantidad: [0, [Validators.required]], motivo: ['', [Validators.required, Validators.maxLength(255)]], justificacion: ['', Validators.maxLength(2000)],
+    cantidad: [0, [Validators.required, cantidadNoCero]], motivo: ['', [Validators.required, textoNoVacio, Validators.maxLength(255)]], justificacion: ['', Validators.maxLength(2000)],
   });
   readonly transferencia = this.fb.nonNullable.group({
     productoId: ['', Validators.required], almacenOrigenId: ['', Validators.required], almacenDestinoId: ['', Validators.required],

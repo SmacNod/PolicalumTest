@@ -38,4 +38,15 @@ describe('FormFieldComponent accessibility', () => {
     expect(input.getAttribute('aria-describedby')).toBe(error.id);
     expect(error.textContent?.trim()).toBe('Este campo es obligatorio.');
   });
+
+  it('muestra el error del control proyectado aunque el formulario no declare un error manual', () => {
+    fixture.componentInstance.control.markAsTouched();
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.field-error')?.textContent).toContain('obligatorio');
+    fixture.componentInstance.control.setValue('usuario@example.com');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.field-error')).toBeNull();
+  });
 });

@@ -16,7 +16,7 @@
             </div>
           </div>
           <div class="filtros-acciones">
-            <button type="button" class="btn btn-primary" (click)="abrirCrear()"><app-icon name="plus"></app-icon> Nuevo servicio</button>
+            <button *ngIf="acceso.permite('servicios', 'crear')" type="button" class="btn btn-primary" (click)="abrirCrear()"><app-icon name="plus"></app-icon> Nuevo servicio</button>
             <button type="button" class="btn btn-ghost" (click)="plantillaServicios()">Plantilla Excel</button>
             <label class="btn btn-ghost">Importar Excel/CSV<input class="sr-only" type="file" accept=".xlsx,.xls,.csv" (change)="importarServicios($event)" /></label>
             <button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar filtros</button>
@@ -63,8 +63,8 @@
                 </td>
                 <td class="acciones" (click)="$event.stopPropagation()">
                   <div class="table-actions">
-                    <button type="button" class="table-action-icon" title="Editar servicio" aria-label="Editar servicio" (click)="abrirEditar(item)"><app-icon name="edit"></app-icon></button>
-                    <button type="button" class="table-action-icon danger" title="Eliminar servicio" aria-label="Eliminar servicio" (click)="pedirEliminar(item)"><app-icon name="trash"></app-icon></button>
+                    <button *ngIf="acceso.permite('servicios', 'editar')" type="button" class="table-action-icon" title="Editar servicio" aria-label="Editar servicio" (click)="abrirEditar(item)"><app-icon name="edit"></app-icon></button>
+                    <button *ngIf="acceso.permite('servicios', 'eliminar')" type="button" class="table-action-icon danger" title="Eliminar servicio" aria-label="Eliminar servicio" (click)="pedirEliminar(item)"><app-icon name="trash"></app-icon></button>
                   </div>
                 </td>
               </tr>
@@ -140,9 +140,9 @@
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar servicio' : 'Nuevo servicio'" size="lg" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Nombre" inputId="srv-nombre" [required]="true" [error]="errorDe('nombre')"><input type="text" id="srv-nombre" class="input" formControlName="nombre" maxlength="150" /></app-form-field>
-    <app-form-field class="span-2" label="Descripción" inputId="srv-desc" [error]="errorDe('descripcion')"><textarea id="srv-desc" class="textarea" formControlName="descripcion"></textarea></app-form-field>
-    <app-form-field label="Precio" inputId="srv-precio" [required]="true" [error]="errorDe('precio')"><input id="srv-precio" class="input" type="number" min="0" step="0.01" formControlName="precio" inputmode="decimal"></app-form-field>
+    <app-form-field class="span-2" label="Nombre" inputId="srv-nombre" [required]="true" [error]="errorDe('nombre')" hint="Máximo 150 caracteres."><input type="text" id="srv-nombre" class="input" formControlName="nombre" maxlength="150" /></app-form-field>
+    <app-form-field class="span-2" label="Descripción" inputId="srv-desc" [error]="errorDe('descripcion')" hint="Máximo 5000 caracteres."><textarea id="srv-desc" class="textarea" formControlName="descripcion"></textarea></app-form-field>
+    <app-form-field label="Precio" inputId="srv-precio" [required]="true" [error]="errorDe('precio')" hint="Valor mínimo: 0."><input id="srv-precio" class="input" type="number" min="0" step="0.01" formControlName="precio" inputmode="decimal"></app-form-field>
     <app-form-field label="Activo" inputId="srv-act"><input id="srv-act" class="switch" type="checkbox" formControlName="activo" /></app-form-field>
     <div class="span-2 equipo" formArrayName="colaboradores">
       <div class="equipo-cabecera">

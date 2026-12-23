@@ -39,7 +39,9 @@ export class ElegirSedeComponent implements OnInit, OnDestroy {
     this.marca.cargar();
     this.api.GetApiV1Sedes({ page: 0, size: 200, sort: 'nombre,asc' }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (page) => {
-        this.sedes = (page.content ?? []).filter((sede) => sede.activa !== false && sede.id);
+        const propia = this.tokens.getUser()?.sedeId;
+        this.sedes = (page.content ?? []).filter((sede) => sede.activa !== false && sede.id
+          && (this.administrador || sede.id === propia));
         this.cargando = false;
         this.pintar();
         this.cargarFotos();
@@ -77,11 +79,13 @@ export class ElegirSedeComponent implements OnInit, OnDestroy {
   }
 
   elegir(sede: Api.SedeResponseDTO): void {
+    if (!this.administrador && sede.id !== this.tokens.getUser()?.sedeId) return;
     this.filtro.elegir(sede.id ?? '', sede.nombre ?? 'Sede');
     this.entrar();
   }
 
   todas(): void {
+    if (!this.administrador) return;
     this.filtro.elegir('', 'Sedes');
     this.entrar();
   }

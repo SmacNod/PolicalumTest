@@ -1,6 +1,7 @@
 package com.policalum.erp.application.dto.request;
 
 import com.policalum.erp.domain.enums.TipoMovilidad;
+import com.policalum.erp.domain.model.PlacaVehicular;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -14,7 +15,7 @@ import java.util.UUID;
  */
 public record MovilidadRequestDTO(
         @NotNull UUID sedeId,
-        @NotBlank @Pattern(regexp = "[A-Za-z0-9 -]{5,10}", message = "Placa inválida (5 a 10 letras, números o guiones)") String placa,
+        @NotBlank @Pattern(regexp = PlacaVehicular.PATRON, message = PlacaVehicular.MENSAJE) String placa,
         @NotNull TipoMovilidad tipo,
         @Size(max = 50) String marca,
         @Size(max = 50) String modelo,

@@ -18,17 +18,11 @@ final class LucodeXmlIdentidad {
 
     static boolean coincide(Evidencia evidencia, Solicitud solicitud) {
         try {
-            byte[] xml = "application/zip".equals(evidencia.tipo()) ? extraerXml(evidencia.contenido()) : evidencia.contenido();
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setNamespaceAware(true);
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            Element raiz = factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml)).getDocumentElement();
+            Element raiz = leerRaiz(evidencia);
             String tipoEsperado = switch (solicitud.tipo()) {
                 case "FACTURA", "BOLETA" -> "Invoice";
                 case "NOTA_CREDITO" -> "CreditNote";
+                case "NOTA_DEBITO" -> "DebitNote";
                 case "GUIA_REMISION" -> "DespatchAdvice";
                 default -> "";
             };
@@ -39,16 +33,49 @@ final class LucodeXmlIdentidad {
             Element codigoTipo = hijo(raiz, "InvoiceTypeCode");
             boolean tipoFacturaBoleta = !"Invoice".equals(tipoEsperado) || codigoTipo != null &&
                     ("FACTURA".equals(solicitud.tipo()) ? "01" : "03").equals(codigoTipo.getTextContent().trim());
-            String[] identidad = id == null ? new String[0] : id.getTextContent().trim().split("-", 2);
-            return tipoEsperado.equals(raiz.getLocalName()) && identidad.length == 2
-                    && solicitud.serie().equals(identidad[0]) && identidad[1].matches("[0-9]{1,8}")
-                    && new BigInteger(solicitud.correlativo()).equals(new BigInteger(identidad[1]))
+            return tipoEsperado.equals(raiz.getLocalName()) && coincideNumero(id, solicitud)
                     && fecha != null && solicitud.fechaEmision().toString().equals(fecha.getTextContent().trim())
                     && identificacion != null && solicitud.datos().emisor().ruc().equals(identificacion.getTextContent().trim())
                     && tipoFacturaBoleta;
         } catch (Exception ex) {
             return false;
         }
+    }
+
+    static boolean cdrCoincide(Evidencia evidencia, Solicitud solicitud, boolean aceptado) {
+        try {
+            Element raiz = leerRaiz(evidencia);
+            Element receptor = hijo(hijo(hijo(raiz, "ReceiverParty"), "PartyIdentification"), "ID");
+            Element respuestaDocumento = hijo(raiz, "DocumentResponse");
+            Element respuesta = hijo(respuestaDocumento, "Response");
+            Element referencia = hijo(respuesta, "ReferenceID");
+            Element documento = hijo(hijo(respuestaDocumento, "DocumentReference"), "ID");
+            Element codigo = hijo(respuesta, "ResponseCode");
+            return "ApplicationResponse".equals(raiz.getLocalName())
+                    && receptor != null && solicitud.datos().emisor().ruc().equals(receptor.getTextContent().trim())
+                    && coincideNumero(referencia, solicitud) && coincideNumero(documento, solicitud)
+                    && codigo != null && !codigo.getTextContent().isBlank()
+                    && (!aceptado || "0".equals(codigo.getTextContent().trim()));
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    private static boolean coincideNumero(Element id, Solicitud solicitud) {
+        String[] identidad = id == null ? new String[0] : id.getTextContent().trim().split("-", 2);
+        return identidad.length == 2 && solicitud.serie().equals(identidad[0]) && identidad[1].matches("[0-9]{1,8}")
+                && new BigInteger(solicitud.correlativo()).equals(new BigInteger(identidad[1]));
+    }
+
+    private static Element leerRaiz(Evidencia evidencia) throws Exception {
+        byte[] xml = "application/zip".equals(evidencia.tipo()) ? extraerXml(evidencia.contenido()) : evidencia.contenido();
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        return factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml)).getDocumentElement();
     }
 
     private static Element hijo(Element padre, String nombre) {

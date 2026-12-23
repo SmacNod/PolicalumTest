@@ -1,5 +1,5 @@
 ﻿<section class="module-page">
-  <app-page-header title="Compras" subtitle="Al registrar una compra entran juntos el stock del almacén, el kardex y la cuenta por pagar." actionLabel="Nueva compra" (action)="abrirCrear()">
+  <app-page-header title="Compras" subtitle="Al registrar una compra entran juntos el stock del almacén, el kardex y la cuenta por pagar." [actionLabel]="acceso.permite('compras', 'crear') ? 'Nueva compra' : ''" (action)="abrirCrear()">
     <app-export-buttons modulo="compras"></app-export-buttons>
   </app-page-header>
   <div class="stats-grid" *ngIf="dashboard">
@@ -18,13 +18,13 @@
     <app-form-field label="Hasta" inputId="cmp-hasta"><input id="cmp-hasta" class="input" type="date" [formControl]="filtros.controls.hasta" /></app-form-field>
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
-  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" [sortField]="state.sort.split(',')[0]" [sortDirection]="state.sort.endsWith('desc') ? 'desc' : 'asc'" emptyTitle="No hay compras" emptyMessage="Registra una orden para reponer inventario." emptyAction="Nueva compra" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
+  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" [sortField]="state.sort.split(',')[0]" [sortDirection]="state.sort.endsWith('desc') ? 'desc' : 'asc'" emptyTitle="No hay compras" emptyMessage="Registra una orden para reponer inventario." [emptyAction]="acceso.permite('compras', 'crear') ? 'Nueva compra' : ''" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
       <button type="button" (click)="ver(row)" class="table-action-icon info" title="Ver" aria-label="Ver"><app-icon name="eye"></app-icon></button>
-      <button type="button" *ngIf="esBorrador(row)" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
-      <button type="button" *ngIf="puedeRecibir(row)" (click)="abrirRecibir(row)" class="table-action-icon success" title="Recibir" aria-label="Recibir"><app-icon name="box"></app-icon></button>
-      <button type="button" *ngIf="puedeAnular(row)" (click)="abrirAnular(row)" class="table-action-icon danger" title="Anular" aria-label="Anular"><app-icon name="x"></app-icon></button>
-      <button type="button" *ngIf="esBorrador(row)" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
+      <button type="button" *ngIf="acceso.permite('compras', 'editar') && esBorrador(row)" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+      <button type="button" *ngIf="acceso.permite('compras', 'recibir') && puedeRecibir(row)" (click)="abrirRecibir(row)" class="table-action-icon success" title="Recibir" aria-label="Recibir"><app-icon name="box"></app-icon></button>
+      <button type="button" *ngIf="acceso.permite('compras', 'anular') && puedeAnular(row)" (click)="abrirAnular(row)" class="table-action-icon danger" title="Anular" aria-label="Anular"><app-icon name="x"></app-icon></button>
+      <button type="button" *ngIf="acceso.permite('compras', 'eliminar') && esBorrador(row)" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>
@@ -37,14 +37,14 @@
     <app-form-field label="Sede" inputId="cmp-f-sede" [required]="true" [error]="errorDe('sedeId')"><app-select inputId="cmp-f-sede" [options]="sedes" placeholder="Seleccionar" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Emisión" inputId="cmp-f-fecha" [required]="true" [error]="errorDe('fechaEmision')"><input id="cmp-f-fecha" class="input" type="date" formControlName="fechaEmision" /></app-form-field>
     <app-form-field label="Moneda" inputId="cmp-f-moneda"><select id="cmp-f-moneda" class="select" formControlName="moneda"><option value="PEN">PEN</option><option value="USD">USD</option><option value="EUR">EUR</option></select></app-form-field>
-    <app-form-field label="Factura proveedor" inputId="cmp-f-fact" [error]="errorDe('numeroFacturaProveedor')"><input type="text" id="cmp-f-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
-    <app-form-field label="Observaciones" inputId="cmp-f-obs" [error]="errorDe('observaciones')"><input type="text" id="cmp-f-obs" class="input" formControlName="observaciones" /></app-form-field>
+    <app-form-field label="Factura proveedor" inputId="cmp-f-fact" [error]="errorDe('numeroFacturaProveedor')" hint="Máximo 40 caracteres."><input type="text" id="cmp-f-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
+    <app-form-field label="Observaciones" inputId="cmp-f-obs" [error]="errorDe('observaciones')" hint="Máximo 500 caracteres."><input type="text" id="cmp-f-obs" class="input" formControlName="observaciones" /></app-form-field>
     <div class="span-2" formArrayName="detalles">
       <div class="form-grid" *ngFor="let linea of detalles.controls; let i = index" [formGroupName]="i">
         <app-form-field label="Producto" [inputId]="'cmp-prod-' + i" [required]="true"><app-select [inputId]="'cmp-prod-' + i" [options]="productos" placeholder="Producto" formControlName="productoId" [clearable]="false"></app-select></app-form-field>
         <app-form-field label="Almacén" [inputId]="'cmp-alm-' + i" [required]="true"><app-select [inputId]="'cmp-alm-' + i" [options]="almacenes" placeholder="Almacén" formControlName="almacenId" [clearable]="false"></app-select></app-form-field>
-        <app-form-field label="Cantidad" [inputId]="'cmp-cant-' + i" [required]="true"><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
-        <app-form-field label="Precio con IGV" [inputId]="'cmp-pre-' + i" [required]="true"><input class="input" type="number" min="0" step="0.01" formControlName="precioUnitarioConIgv" inputmode="decimal"></app-form-field>
+        <app-form-field label="Cantidad" [inputId]="'cmp-cant-' + i" [required]="true" hint="Valor mínimo: 0.0001."><input class="input" type="number" min="0.0001" step="0.0001" formControlName="cantidad" inputmode="decimal"></app-form-field>
+        <app-form-field label="Precio con IGV" [inputId]="'cmp-pre-' + i" [required]="true" hint="Valor mínimo: 0."><input class="input" type="number" min="0" step="0.01" formControlName="precioUnitarioConIgv" inputmode="decimal"></app-form-field>
         <div class="filter-actions"><button type="button" class="btn btn-ghost btn-sm" (click)="quitarLinea(i)" [disabled]="detalles.length === 1">Quitar</button></div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" (click)="agregarLinea()">Agregar línea</button>
@@ -75,8 +75,8 @@
 
 <app-modal [open]="recibirAbierto" title="Recibir compra" (closed)="recibirAbierto = false">
   <form class="form-grid" [formGroup]="recepcion">
-    <app-form-field class="span-2" label="Factura del proveedor" inputId="cmp-rec-fact"><input type="text" id="cmp-rec-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
-    <app-form-field class="span-2" label="Observaciones" inputId="cmp-rec-obs"><textarea id="cmp-rec-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
+    <app-form-field class="span-2" label="Factura del proveedor" inputId="cmp-rec-fact" hint="Máximo 40 caracteres."><input type="text" id="cmp-rec-fact" class="input" formControlName="numeroFacturaProveedor" /></app-form-field>
+    <app-form-field class="span-2" label="Observaciones" inputId="cmp-rec-obs" hint="Máximo 500 caracteres."><textarea id="cmp-rec-obs" class="textarea" formControlName="observaciones"></textarea></app-form-field>
   </form>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="recibirAbierto = false">Cancelar</button>
@@ -88,7 +88,7 @@
   <app-form-field label="Motivo" inputId="cmp-anular" [required]="true" [error]="errorMotivo()"><textarea id="cmp-anular" class="textarea" [formControl]="anulacion.controls.motivo"></textarea></app-form-field>
   <div modalFooter>
     <button type="button" class="btn btn-ghost" (click)="anularAbierto = false">Cancelar</button>
-    <button type="button" class="btn btn-danger" (click)="anular()" [disabled]="anulacion.invalid || guardando">Anular</button>
+    <small *ngIf="anulacion.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-danger" (click)="anular()" [disabled]="anulacion.invalid || guardando">Anular</button>
   </div>
 </app-modal>
 

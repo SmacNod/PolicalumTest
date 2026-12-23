@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface DetalleVentaRepository extends JpaRepository<DetalleVenta, UUID> {
+    java.util.Optional<DetalleVenta> findByDetallePedidoWebId(UUID detallePedidoWebId);
     @EntityGraph(attributePaths = {"producto", "fraccion", "servicio"})
     List<DetalleVenta> findByVenta_Id(UUID ventaId);
 

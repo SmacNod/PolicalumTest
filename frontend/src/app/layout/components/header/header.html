@@ -163,6 +163,7 @@
         <button
           type="button"
           class="dropdown-item"
+          *ngIf="administrador"
           (click)="elegirSede('', 'Sedes'); sedesAbiertas = false">
 
           Todas las sedes

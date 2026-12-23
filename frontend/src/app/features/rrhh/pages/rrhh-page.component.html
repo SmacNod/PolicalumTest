@@ -72,11 +72,11 @@
     <app-form-field label="Empleado" inputId="lg-emp" [required]="true" [error]="errorDe('empleadoId')"><app-select inputId="lg-emp" [options]="usuarios" placeholder="Empleado" formControlName="empleadoId" [clearable]="false"></app-select></app-form-field>
     <app-form-field label="Contrato" inputId="lg-tipo" [required]="true"><select id="lg-tipo" class="select" formControlName="tipoContrato"><option value="PLANILLA">Planilla</option><option value="RECIBO_HONORARIOS">Recibo por honorarios</option><option value="CAS">CAS</option></select></app-form-field>
     <app-form-field label="Ingreso" inputId="lg-fecha" [required]="true" [error]="errorDe('fechaIngreso')"><input id="lg-fecha" class="input" type="date" formControlName="fechaIngreso" /></app-form-field>
-    <app-form-field label="Sueldo base" inputId="lg-sueldo" [required]="true" [error]="errorDe('sueldoBase')"><input id="lg-sueldo" class="input" type="number" min="0.01" step="0.01" formControlName="sueldoBase" inputmode="decimal"></app-form-field>
+    <app-form-field label="Sueldo base" inputId="lg-sueldo" [required]="true" [error]="errorDe('sueldoBase')" hint="Valor mínimo: 0.01."><input id="lg-sueldo" class="input" type="number" min="0.01" step="0.01" formControlName="sueldoBase" inputmode="decimal"></app-form-field>
     <app-form-field label="Día de paga" inputId="lg-dia" [error]="errorDe('diaCobro')" hint="Día del mes (1-31) en que cobra. Vacío = sin cambio."><input id="lg-dia" class="input" type="number" min="1" max="31" step="1" formControlName="diaCobro" inputmode="decimal"></app-form-field>
     <app-form-field label="Pensión" inputId="lg-pen"><select id="lg-pen" class="select" formControlName="sistemaPension"><option value="ONP">ONP</option><option value="AFP">AFP</option><option value="NINGUNO">Ninguno</option></select></app-form-field>
     <app-form-field label="% comisión" inputId="lg-com" hint="Sobre sus ventas netas del mes."><input id="lg-com" class="input" type="number" min="0" max="100" step="0.01" formControlName="porcentajeComision" inputmode="decimal"></app-form-field>
-    <app-form-field label="Tasa pensión" inputId="lg-tasa"><input id="lg-tasa" class="input" type="number" min="0" max="100" formControlName="tasaPension" inputmode="decimal"></app-form-field>
+    <app-form-field label="Tasa pensión" inputId="lg-tasa" hint="Valor máximo: 100. Valor mínimo: 0."><input id="lg-tasa" class="input" type="number" min="0" max="100" formControlName="tasaPension" inputmode="decimal"></app-form-field>
     <label class="check-row"><input class="checkbox" type="checkbox" formControlName="activo" /> Activo</label>
     <!-- Al crear, el backend fija la vigencia con la fecha de ingreso y un motivo propio: estos
          campos solo tienen efecto sobre un legajo que ya existe. -->
@@ -117,20 +117,20 @@
   </form>
   <form *ngIf="tab === 'turnos'" class="form-grid" [formGroup]="turnoForm">
     <app-form-field label="Empleado" inputId="tu-emp" [required]="true"><app-select inputId="tu-emp" [options]="usuarios" placeholder="Empleado" formControlName="userId" [clearable]="false"></app-select></app-form-field>
-    <app-form-field label="Nombre" inputId="tu-nom" [required]="true"><input type="text" id="tu-nom" class="input" formControlName="nombreTurno" /></app-form-field>
+    <app-form-field label="Nombre" inputId="tu-nom" [required]="true" hint="Máximo 80 caracteres."><input type="text" id="tu-nom" class="input" formControlName="nombreTurno" /></app-form-field>
     <app-form-field label="Inicio" inputId="tu-ini" [required]="true"><input id="tu-ini" class="input" type="time" formControlName="horaInicio" /></app-form-field>
     <app-form-field label="Fin" inputId="tu-fin" [required]="true"><input id="tu-fin" class="input" type="time" formControlName="horaFin" /></app-form-field>
     <app-form-field class="span-2" label="Días" inputId="tu-dias" hint="Separados por coma: LUNES,MARTES"><input type="text" id="tu-dias" class="input" formControlName="diasSemana" /></app-form-field>
-    <app-form-field label="Tolerancia (min)" inputId="tu-tol"><input id="tu-tol" class="input" type="number" min="0" max="120" formControlName="toleranciaMinutos" inputmode="decimal"></app-form-field>
+    <app-form-field label="Tolerancia (min)" inputId="tu-tol" hint="Valor máximo: 120. Valor mínimo: 0."><input id="tu-tol" class="input" type="number" min="0" max="120" formControlName="toleranciaMinutos" inputmode="decimal"></app-form-field>
     <app-form-field label="Sede" inputId="tu-sede"><app-select inputId="tu-sede" [options]="sedes" placeholder="Opcional" formControlName="sedeId"></app-select></app-form-field>
     <label class="check-row"><input class="checkbox" type="checkbox" formControlName="activo" /> Activo</label>
   </form>
   <form *ngIf="tab === 'nominas'" class="form-grid" [formGroup]="nominaForm">
-    <app-form-field label="Periodo" inputId="no-per" [required]="true" hint="Formato AAAA-MM"><input type="text" id="no-per" class="input" formControlName="periodo" /></app-form-field>
+    <app-form-field label="Periodo" inputId="no-per" [required]="true" hint="Mes y año en formato AAAA-MM; ejemplo 2026-12."><input type="text" id="no-per" class="input" formControlName="periodo" /></app-form-field>
     <app-form-field label="Sede" inputId="no-sede" [required]="true"><app-select inputId="no-sede" [options]="sedes" placeholder="Sede" formControlName="sedeId" [clearable]="false"></app-select></app-form-field>
   </form>
   <form *ngIf="tab === 'comisiones'" class="form-grid" [formGroup]="comisionForm">
-    <app-form-field label="Periodo" inputId="co-per" [required]="true"><input type="text" id="co-per" class="input" formControlName="periodo" /></app-form-field>
+    <app-form-field label="Periodo" inputId="co-per" [required]="true" hint="Mes y año en formato AAAA-MM; ejemplo 2026-12."><input type="text" id="co-per" class="input" formControlName="periodo" /></app-form-field>
     <app-form-field label="Sede" inputId="co-sede"><app-select inputId="co-sede" [options]="sedes" placeholder="Todas" formControlName="sedeId"></app-select></app-form-field>
   </form>
   <div modalFooter>
@@ -144,7 +144,7 @@
     <app-form-field label="Método" inputId="pg-met" [required]="true"><select id="pg-met" class="select" formControlName="metodoPago"><option value="TRANSFERENCIA">Transferencia</option><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option></select></app-form-field>
     <app-form-field label="Referencia" inputId="pg-ref"><input type="text" id="pg-ref" class="input" formControlName="referencia" /></app-form-field>
   </form>
-  <div modalFooter><button type="button" class="btn btn-ghost" (click)="pagoAbierto = false">Cancelar</button><button type="button" class="btn btn-primary" (click)="pagar()" [disabled]="pagoForm.invalid || guardando">Pagar</button></div>
+  <div modalFooter><button type="button" class="btn btn-ghost" (click)="pagoAbierto = false">Cancelar</button><small *ngIf="pagoForm.invalid" class="field-hint" role="status">Completa los campos obligatorios y corrige los valores inválidos para continuar.</small><button type="button" class="btn btn-primary" (click)="pagar()" [disabled]="pagoForm.invalid || guardando">Pagar</button></div>
 </app-modal>
 <app-modal [open]="historialAbierto" [title]="'Historial salarial · ' + historialEmpleado" (closed)="historialAbierto = false">
   <p *ngIf="historialCargando" class="text-muted">Cargando historial…</p>

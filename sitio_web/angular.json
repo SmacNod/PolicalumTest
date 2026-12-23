@@ -50,7 +50,7 @@
             "development": { "buildTarget": "sitio:build:development" },
             "local": { "buildTarget": "sitio:build:local" }
           },
-          "defaultConfiguration": "development"
+            "defaultConfiguration": "local"
         },
         "test": {
           "builder": "@angular/build:unit-test",

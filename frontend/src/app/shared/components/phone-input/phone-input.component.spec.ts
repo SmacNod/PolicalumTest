@@ -31,4 +31,13 @@ describe('PhoneInputComponent', () => {
     expect(fixture.componentInstance.phone).toBe('987654321');
     expect(fixture.nativeElement.querySelector('.phone-prefix')?.textContent).toContain('+51');
   });
+
+  it('conserva correctamente un celular pegado con prefijo internacional', () => {
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    input.value = '+51 987654321';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.phone).toBe('987654321');
+    expect(input.value).toBe('987 654 321');
+  });
 });

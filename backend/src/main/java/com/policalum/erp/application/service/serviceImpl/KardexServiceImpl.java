@@ -65,6 +65,7 @@ import com.policalum.erp.infrastructure.repository.KardexRepository;
 import com.policalum.erp.infrastructure.repository.ProductoRepository;
 import com.policalum.erp.infrastructure.repository.StockRepository;
 import com.policalum.erp.infrastructure.repository.UserRepository;
+import com.policalum.erp.infrastructure.repository.ReservaPedidoRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -92,6 +93,7 @@ public class KardexServiceImpl implements KardexService {
     private final KardexConsultaMapper consultaMapper;
     private final AuditService auditService;
     private final CmsPublicador cmsPublicador;
+    private final ReservaPedidoRepository reservasPedido;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -146,6 +148,11 @@ public class KardexServiceImpl implements KardexService {
                 throw new IllegalArgumentException("Stock insuficiente en el almacén. Stock actual: " + stockAnterior);
             }
             stockNuevo = stockAnterior.subtract(dto.cantidadMovida());
+            BigDecimal reservado = reservasPedido.reservado(stock.getId(), LocalDateTime.now());
+            if (reservado.signum() > 0 && stockNuevo.compareTo(reservado) < 0) {
+                throw new IllegalArgumentException("Stock insuficiente: existen " + reservado.stripTrailingZeros().toPlainString()
+                        + " unidades reservadas para pedidos web");
+            }
         }
 
         var eq = dto.equivalencia();

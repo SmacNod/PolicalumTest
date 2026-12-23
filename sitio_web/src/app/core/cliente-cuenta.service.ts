@@ -29,7 +29,7 @@ export class ClienteCuentaService {
       .pipe(tap((sesion) => this.sesion.set(sesion)));
   }
 
-  completarPerfil(cuerpo: { tipoDocumento: string; numeroDocumento: string; direccion?: string; telefono: string }) {
+  completarPerfil(cuerpo: { tipoDocumento: string; numeroDocumento: string; direccion?: string; telefono?: string }) {
     return this.http.put<SesionCliente>(`${environment.apiUrl}/api/v1/public/clientes/perfil`, cuerpo, { withCredentials: true })
       .pipe(tap((sesion) => this.sesion.set(sesion)));
   }

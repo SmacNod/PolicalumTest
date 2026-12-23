@@ -71,6 +71,10 @@ export class CarritoService {
     if (actualizadas.some((linea, indice) => linea !== actual[indice])) this.publicar(actualizadas);
   }
 
+  marcarNoDisponible(productoId: string): void {
+    this.publicar(this.lineas$.value.map(linea => linea.productoId === productoId ? { ...linea, disponible: false } : linea));
+  }
+
   /** El carrito quedó de otro día y conviene preguntar si se descarta. */
   deOtroDia(): boolean {
     if (!this.lineas$.value.length) return false;

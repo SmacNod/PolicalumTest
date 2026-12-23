@@ -1,30 +1,30 @@
 ﻿<section class="module-page">
-  <app-page-header title="Proveedores" subtitle="Maestro usado por compras, cuentas por pagar y productos." actionLabel="Nuevo proveedor" (action)="abrirCrear()"></app-page-header>
+  <app-page-header title="Proveedores" subtitle="Maestro usado por compras, cuentas por pagar y productos." [actionLabel]="acceso.permite('proveedores', 'crear') ? 'Nuevo proveedor' : ''" (action)="abrirCrear()"></app-page-header>
   <app-filter-bar>
     <app-form-field label="Buscar" inputId="prov-buscar"><input id="prov-buscar" class="input" type="search" [value]="filtros.controls.searchTerm.value" (input)="onBuscar($event)" placeholder="Razón social o documento" inputmode="numeric"></app-form-field>
     <app-form-field label="Estado" inputId="prov-activo"><select id="prov-activo" class="select" [formControl]="filtros.controls.activo"><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select></app-form-field>
     <div class="filter-actions"><button type="button" class="btn btn-primary" (click)="filtrar()">Filtrar</button><button type="button" class="btn btn-ghost" (click)="limpiar()">Limpiar</button></div>
   </app-filter-bar>
-  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" [sortField]="state.sort.split(',')[0]" [sortDirection]="state.sort.endsWith('desc') ? 'desc' : 'asc'" emptyTitle="No hay proveedores" emptyAction="Nuevo proveedor" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
+  <app-data-table [columns]="columns" [rows]="state.rows" [loading]="state.loading" [error]="state.error" [status]="state.status" [page]="state.page" [size]="state.size" [totalElements]="state.totalElements" [totalPages]="state.totalPages" [sortField]="state.sort.split(',')[0]" [sortDirection]="state.sort.endsWith('desc') ? 'desc' : 'asc'" emptyTitle="No hay proveedores" [emptyAction]="acceso.permite('proveedores', 'crear') ? 'Nuevo proveedor' : ''" (pageChange)="cambiarPagina($event)" (sizeChange)="cambiarTamano($event)" (sortChange)="ordenar($event)" (retry)="cargar()" (empty)="abrirCrear()">
     <ng-template #rowActions let-row>
-      <button type="button" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
-      <button type="button" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
+      <button *ngIf="acceso.permite('proveedores', 'editar')" type="button" (click)="abrirEditar(row)" class="table-action-icon primary" title="Editar" aria-label="Editar"><app-icon name="edit"></app-icon></button>
+      <button *ngIf="acceso.permite('proveedores', 'eliminar')" type="button" (click)="pedirEliminar(row)" class="table-action-icon danger" title="Eliminar" aria-label="Eliminar"><app-icon name="trash"></app-icon></button>
     </ng-template>
   </app-data-table>
 </section>
 <app-modal [closable]="!guardando" [open]="modal" [title]="editando ? 'Editar proveedor' : 'Nuevo proveedor'" size="lg" (closed)="modal = false">
   <form class="form-grid" [formGroup]="form">
     <div *ngIf="errorFormulario" class="alert alert-error span-2">{{ errorFormulario }}</div>
-    <app-form-field class="span-2" label="Razón social" inputId="prov-nombre" [required]="true" [error]="errorDe('nombreRazon')"><input type="text" id="prov-nombre" class="input" formControlName="nombreRazon" /></app-form-field>
+    <app-form-field class="span-2" label="Razón social" inputId="prov-nombre" [required]="true" [error]="errorDe('nombreRazon')" hint="Máximo 200 caracteres."><input type="text" id="prov-nombre" class="input" formControlName="nombreRazon" /></app-form-field>
     <app-form-field label="Tipo de documento" inputId="prov-tipo" [required]="true"><select id="prov-tipo" class="select" formControlName="tipoDocumento"><option value="RUC">RUC</option><option value="DNI">DNI</option><option value="CE">CE</option></select></app-form-field>
-    <app-form-field label="Número" inputId="prov-doc" [required]="true" [error]="errorDe('numeroDocumento')"><input type="text" id="prov-doc" class="input" formControlName="numeroDocumento" inputmode="numeric"></app-form-field>
+    <app-form-field label="Número" inputId="prov-doc" [required]="true" [error]="errorDe('numeroDocumento')" hint="Máximo 20 caracteres."><input type="text" id="prov-doc" class="input" formControlName="numeroDocumento" inputmode="numeric"></app-form-field>
     <app-form-field label="Celular" inputId="prov-cel"><app-phone-input inputId="prov-cel" formControlName="celular"></app-phone-input></app-form-field>
-    <app-form-field label="Correo" inputId="prov-email" [error]="errorDe('email')"><input id="prov-email" class="input" type="email" formControlName="email" /></app-form-field>
+    <app-form-field label="Correo" inputId="prov-email" [error]="errorDe('email')" hint="Ejemplo: nombre@dominio.com."><input id="prov-email" class="input" type="email" formControlName="email" /></app-form-field>
     <app-form-field class="span-2" label="Dirección" inputId="prov-dir"><input type="text" id="prov-dir" class="input" formControlName="direccion" /></app-form-field>
     <app-form-field label="Banco" inputId="prov-banco"><input type="text" id="prov-banco" class="input" formControlName="banco" /></app-form-field>
     <app-form-field label="Cuenta" inputId="prov-cuenta"><input type="text" id="prov-cuenta" class="input" formControlName="cuentaBancaria" /></app-form-field>
     <app-form-field label="Condiciones de pago" inputId="prov-cond"><input type="text" id="prov-cond" class="input" formControlName="condicionesPago" /></app-form-field>
-    <app-form-field label="Días de crédito" inputId="prov-dias" [error]="errorDe('diasCredito')"><input id="prov-dias" class="input" type="number" min="0" formControlName="diasCredito" inputmode="decimal"></app-form-field>
+    <app-form-field label="Días de crédito" inputId="prov-dias" [error]="errorDe('diasCredito')" hint="Valor mínimo: 0."><input id="prov-dias" class="input" type="number" min="0" formControlName="diasCredito" inputmode="decimal"></app-form-field>
     <app-form-field label="Activo" inputId="prov-act"><input id="prov-act" class="switch" type="checkbox" formControlName="activo" /></app-form-field>
   </form>
   <div modalFooter>

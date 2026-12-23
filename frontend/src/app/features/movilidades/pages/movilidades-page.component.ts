@@ -1,3 +1,4 @@
+import { TokenService } from '../../../services/token.service';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,6 +18,7 @@ import { ColumnDef, SelectOption } from '../../../shared/models/ui.models';
 import { LookupService } from '../../../shared/services/lookup.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { applyServerErrors, fieldError, problemStatus, problemText } from '../../../shared/utils/feedback';
+import { AYUDA_PLACA, placaVehicular } from '../../../shared/utils/validators';
 import { ignoreStale, PageState } from '../../../shared/utils/page-state';
 import { MovilidadesApiService } from '../data-access/movilidades.api';
 
@@ -29,6 +31,7 @@ import { MovilidadesApiService } from '../data-access/movilidades.api';
   styleUrls: ['./movilidades-page.component.css'],
 })
 export class MovilidadesPageComponent implements OnInit, OnDestroy {
+  readonly administrador = inject(TokenService).isAdmin();
   private readonly fb = inject(FormBuilder);
   readonly state = new PageState<Api.MovilidadListadoDTO>();
   readonly columns: ColumnDef[] = [
@@ -42,9 +45,10 @@ export class MovilidadesPageComponent implements OnInit, OnDestroy {
   ];
   readonly filtros = this.fb.nonNullable.group({ texto: [''], sedeId: [''], activo: [''], tipo: [''] });
   readonly form = this.fb.nonNullable.group({
-    id: [''], placa: ['', [Validators.required, Validators.maxLength(10)]], tipo: ['MOTO' as Api.MovilidadRequestDTO['tipo'], Validators.required],
-    marca: [''], modelo: [''], sedeId: ['', Validators.required], activo: [true],
+    id: [''], placa: ['', [Validators.required, placaVehicular]], tipo: ['MOTO' as Api.MovilidadRequestDTO['tipo'], Validators.required],
+    marca: ['', Validators.maxLength(50)], modelo: ['', Validators.maxLength(50)], sedeId: ['', Validators.required], activo: [true],
   });
+  readonly ayudaPlaca = AYUDA_PLACA;
   readonly conductorForm = this.fb.nonNullable.group({ conductorId: [''] });
   sedes: SelectOption[] = [];
   usuarios: SelectOption[] = [];
