@@ -60,17 +60,12 @@ test('admin loads every operational and administrative route', async ({ page }, 
     await page.goto(route, { waitUntil: 'domcontentloaded' });
     await expect(page, `La ruta ${route} debe conservarse`).toHaveURL(new RegExp(`${route}$`), { timeout: 15_000 });
     const shell = page.locator('[data-app-shell]');
-    await expect(shell).toHaveAttribute('data-module', route.split('/').at(-1)!);
+    await expect(shell).toHaveAttribute('data-module', route.split('/').at(-1)!, { timeout: 15_000 });
     const accent = await shell.evaluate(el => getComputedStyle(el).getPropertyValue('--workspace-accent').trim());
     expect(accent, `La ruta ${route} aplica la paleta de su área`).toMatch(/^#[0-9a-f]{6}$/i);
     await expect(page.locator('html')).toHaveAttribute('data-theme', dark ? 'dark' : 'light');
     expect(await page.locator('main.app-content').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(page.locator('body'), `La ruta ${route} no debe terminar en 500`).not.toContainText('Error del servidor');
-    const capture = await page.screenshot({ fullPage: false });
-    await testInfo.attach(`vista-${route.replace(/[^a-z0-9]+/gi, '-')}`, {
-      body: capture,
-      contentType: 'image/png',
-    });
   }
 });
 
@@ -80,6 +75,6 @@ test('multifuncional is denied every administrative route', async ({ page }, tes
 
   for (const route of ADMIN_ROUTES) {
     await page.goto(route, { waitUntil: 'domcontentloaded' });
-    await expect(page, `La ruta ${route} debe redirigir a permisos`).toHaveURL(/\/error\/permisos/);
+    await expect(page, `La ruta ${route} debe redirigir a permisos`).toHaveURL(/\/error\/permisos/, { timeout: 15_000 });
   }
 });

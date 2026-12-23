@@ -3,6 +3,37 @@ import { loginAs, mockBackend } from './helpers/auth';
 
 test.use({ serviceWorkers: 'block' });
 
+for (const tema of ['light', 'dark'] as const) {
+  test('las vistas internas cambian de contexto y conservan su ancho · ' + tema, async ({ page }, testInfo) => {
+    testInfo.setTimeout(120_000);
+    await mockBackend(page);
+    await loginAs(page, 'ROLE_ADMIN');
+    await page.addInitScript(value => localStorage.setItem('erp-theme', value), tema);
+    if (page.viewportSize()!.width < 600) await page.setViewportSize({ width: 320, height: 700 });
+    const rutas = [
+      { path: '/modules/stock', tab: 'Transferencias', vista: 'transferencias', texto: /entre almacenes/ },
+      { path: '/modules/kardex', tab: 'Valorización', vista: 'valorizacion', texto: /costos registrados/ },
+      { path: '/modules/finanzas', tab: 'Cuentas', vista: 'cuentas', texto: /cuentas disponibles/ },
+      { path: '/modules/rrhh', tab: 'Asistencias', vista: 'asistencias', texto: /marcaciones/ },
+      { path: '/modules/gestor-web', tab: 'Horario de atención', vista: 'horario', texto: /días y horas/ },
+    ];
+    for (const ruta of rutas) {
+      await page.goto(ruta.path);
+      const tab = page.getByRole('tab', { name: ruta.tab, exact: true });
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator(`app-tabs[data-view="${ruta.vista}"] .erp-tab-context`)).toContainText(ruta.texto);
+      const ancho = await page.locator('main.app-content').evaluate(el => el.scrollWidth - el.clientWidth);
+      expect(ancho, ruta.path).toBeLessThanOrEqual(1);
+    }
+
+    await page.goto('/modules/reportes/stock');
+    const detalle = page.locator('[data-report-area="inventario"]');
+    await expect(detalle.getByRole('heading', { name: 'Reporte de Stock e Inventario' })).toBeVisible({ timeout: 15_000 });
+    await expect(detalle.locator('.bi-area')).toContainText('Inventario y Logística');
+  });
+}
+
 test('el acceso puede desplazarse en un móvil de poca altura', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await mockBackend(page);

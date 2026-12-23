@@ -1,0 +1,3746 @@
+[
+  {
+    "id": "/inicio",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/ventas",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reembolsos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/turnos-caja",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/clientes",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/mensajes-web",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/portafolio-web",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-5",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-6",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-7",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-8",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-9",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-10",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/pedidos-web",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos/vista-1",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/servicios",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/categorias",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/catalogo-fracciones",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/almacenes",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/despachos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/movilidades",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/proveedores",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cuentas-por-pagar",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/facturacion-electronica",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-5",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-6",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/auditoria",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-4",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/sedes",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/users",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/roles",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/temporadas",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/continuidad",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/elegir-sede",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistente",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistencias",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/cuenta/perfil",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-2",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-3",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/404",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/500",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/permisos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login-temporada",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/ventas",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-mas-vendidos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-estrella",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cotizaciones",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/devoluciones",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/reembolsos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/clientes",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rentabilidad",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/flujo-financiero",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/gastos-externos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cuentas-por-pagar",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/caja-arqueos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/resultados-financieros",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/inventario-valorizado",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/kardex",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/movimientos-inventario",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock-bajo",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rotacion-productos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/despachos-movilidades",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/compras",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/proveedores",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/recepciones-costos",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/personal",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/asistencias",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/auditoria-sistema",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/actividad-usuarios",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/inicio-operativo",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/ajustar",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/transferir",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/nueva",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras/nueva",
+    "tema": "light",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/inicio",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/ventas",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reembolsos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/turnos-caja",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/clientes",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/mensajes-web",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/portafolio-web",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-5",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-6",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-7",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-8",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-9",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-10",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/pedidos-web",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos/vista-1",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/servicios",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/categorias",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/catalogo-fracciones",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/almacenes",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/despachos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/movilidades",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/proveedores",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cuentas-por-pagar",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/facturacion-electronica",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-5",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-6",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/auditoria",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-4",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/sedes",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/users",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/roles",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/temporadas",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/continuidad",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/elegir-sede",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistente",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistencias",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/cuenta/perfil",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-2",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-3",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/404",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/500",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/permisos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login-temporada",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/ventas",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-mas-vendidos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-estrella",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cotizaciones",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/devoluciones",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/reembolsos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/clientes",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rentabilidad",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/flujo-financiero",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/gastos-externos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cuentas-por-pagar",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/caja-arqueos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/resultados-financieros",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/inventario-valorizado",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/kardex",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/movimientos-inventario",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock-bajo",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rotacion-productos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/despachos-movilidades",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/compras",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/proveedores",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/recepciones-costos",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/personal",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/asistencias",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/auditoria-sistema",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/actividad-usuarios",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/inicio-operativo",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/ajustar",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/transferir",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/nueva",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras/nueva",
+    "tema": "dark",
+    "ancho": 390,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/inicio",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/ventas",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reembolsos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/turnos-caja",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/clientes",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/mensajes-web",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/portafolio-web",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-5",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-6",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-7",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-8",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-9",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-10",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/pedidos-web",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos/vista-1",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/servicios",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/categorias",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/catalogo-fracciones",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/almacenes",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/despachos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/movilidades",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/proveedores",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cuentas-por-pagar",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/facturacion-electronica",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-5",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-6",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/auditoria",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-4",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/sedes",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/users",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/roles",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/temporadas",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/continuidad",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/elegir-sede",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistente",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistencias",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/cuenta/perfil",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-2",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-3",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/404",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/500",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/permisos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login-temporada",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/ventas",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-mas-vendidos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-estrella",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cotizaciones",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/devoluciones",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/reembolsos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/clientes",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rentabilidad",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/flujo-financiero",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/gastos-externos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cuentas-por-pagar",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/caja-arqueos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/resultados-financieros",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/inventario-valorizado",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/kardex",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/movimientos-inventario",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock-bajo",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rotacion-productos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/despachos-movilidades",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/compras",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/proveedores",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/recepciones-costos",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/personal",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/asistencias",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/auditoria-sistema",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/actividad-usuarios",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/inicio-operativo",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/ajustar",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/transferir",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/nueva",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras/nueva",
+    "tema": "light",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/inicio",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/notificaciones/vista-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/ventas",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/preformas/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/devoluciones/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reembolsos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/turnos-caja",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/clientes",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/mensajes-web",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/portafolio-web",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-5",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-6",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-7",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-8",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-9",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/vista-10",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/pedidos-web",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/productos/vista-1",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/servicios",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/categorias",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/catalogo-fracciones",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/almacenes",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/vista-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/kardex/vista-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/despachos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/movilidades",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/proveedores",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/finanzas/vista-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cuentas-por-pagar",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/facturacion-electronica",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-2/modo-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-5",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/rrhh/vista-6",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/auditoria",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/configuracion/vista-4",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/sedes",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/users",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/roles",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/gestor-web/temporadas",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/continuidad",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/elegir-sede",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistente",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/asistencias",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/cuenta/perfil",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-2",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/ventas/pos/vista-3",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/404",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/500",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/error/permisos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/login-temporada",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/ventas",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-mas-vendidos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/productos-estrella",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cotizaciones",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/devoluciones",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/reembolsos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/clientes",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rentabilidad",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/flujo-financiero",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/gastos-externos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/cuentas-por-pagar",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/caja-arqueos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/resultados-financieros",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/inventario-valorizado",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/kardex",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/movimientos-inventario",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/stock-bajo",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/rotacion-productos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/despachos-movilidades",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/compras",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/proveedores",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/recepciones-costos",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/personal",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/asistencias",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/auditoria-sistema",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/reportes/actividad-usuarios",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/inicio-operativo",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/ajustar",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/stock/transferir",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/cotizaciones/nueva",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  },
+  {
+    "id": "/modules/compras/nueva",
+    "tema": "dark",
+    "ancho": 1440,
+    "doc": 0,
+    "principal": 0,
+    "dialog": false
+  }
+]

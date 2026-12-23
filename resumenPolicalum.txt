@@ -46,6 +46,15 @@ IDENTIDAD VISUAL ACTUAL
 - Movimiento sutil; respetar prefers-reduced-motion.
 
 CAMBIOS VISUALES RECIENTES
+- ERP: /ventas/pos carga su paquete al abrirse. Revisar app.routes.ts y
+  app.config.ts para la carga por rutas, angular.json para el presupuesto y
+  evidencias/erp-vistas-internas/informe.md para las mediciones y pruebas.
+- ERP: identidad de módulo y vistas internas en layout/espacios-erp.ts y
+  layout/vistas-erp.ts, renderizadas mediante styles/espacios-erp.css y app-tabs.
+  Stock, Finanzas, Cotizaciones, Kardex, RR. HH. y Gestor Web diferencian estados
+  y prioridades internas. El detalle de Reportes aplica su área y estado de
+  consulta. El prototipo incluye pestañas, catálogo y modos de asistencia.
+  Validación y capturas en evidencias/erp-vistas-internas/.
 - ERP: el acceso usa fotografía arquitectónica, cubierta Three.js con ilustración
   alternativa y barrido al confirmar el ingreso. El servidor se consulta una vez
   por envío. Si falla, el formulario queda disponible para otro intento manual.

@@ -25,9 +25,9 @@
 }
 .modo:hover { background: var(--color-bg-subtle, #eef3f9); color: var(--color-text, #122033); }
 .modo.activo {
-  background: var(--color-primary-soft, #e3ecff);
-  border-color: var(--color-primary, #2563eb);
-  color: var(--color-primary, #2563eb);
+  background: var(--erp-signal-soft);
+  border-color: var(--erp-signal);
+  color: var(--erp-signal);
   font-weight: 600;
 }
 

@@ -12,6 +12,10 @@ PWA: Angular Service Worker
 Este documento inventaría la interfaz, componentes, átomos, cards, widgets,
 vistas, estados, animaciones, responsive y conexión real con el ERP.
 
+Las vistas internas de Ajustes web y Temporadas se documentan en frontend.txt.
+La edición y la vista previa de esos contenidos pertenecen al ERP. Los efectos
+visibles para visitantes se registran en este inventario del sitio público.
+
 SISTEMA DE MOVIMIENTO CENTRALIZADO (2027)
 =========================================
 
