@@ -4,7 +4,13 @@ El adaptador Lucode v3 permite preparar, emitir y consultar facturas y boletas e
 
 ## Base de datos
 
-Aplicar en orden `backend/sql/20261218_documentos_fiscales.sql`, `backend/sql/20261219_lucode.sql`, `backend/sql/20261220_adelantos_preforma.sql`, `backend/sql/20261221_anticipos_fiscales.sql`, `backend/sql/20261222_correcciones_anticipos.sql` y `backend/sql/20261223_bajas_boletas.sql` en la base correspondiente. La segunda migración separa los registros por ambiente, conserva los anteriores como LEGADO y crea los correlativos fiscales independientes. La última permite registrar bajas de boletas de forma independiente e idempotente en `documentos_fiscales`. Las ventas y sus series comerciales conservan sus propios registros.
+El esquema fiscal requiere una base comercial existente y sus migraciones previas. Antes de aplicar cambios, revisar el esquema y las migraciones ya ejecutadas en el ambiente correspondiente; realizar una copia de seguridad y validar primero en una base aislada. No aplicar migraciones directamente en producción sin el procedimiento de despliegue acordado.
+
+El historial fiscal incluye los scripts `20261218_documentos_fiscales.sql`, `20261219_lucode.sql`, `20261220_adelantos_preforma.sql`, `20261221_anticipos_fiscales.sql`, `20261222_correcciones_anticipos.sql`, `20261223_bajas_boletas.sql`, `20261223_bajas_facturas.sql`, `20261223_facturacion_pedidos_web.sql` y `20261224_notas_debito.sql`. El archivo `20261224_resumenes_diarios_fiscales.sql` añade la preparación del resumen agrupado. El archivo `20261225_infraestructura_fiscal.sql` contiene infraestructura fiscal acumulada; `20261226_flujos_gre.sql` contiene esquema fiscal acumulado y los flujos GRE; `20261227_traslados_en_transito.sql` añade recepción separada y cambios de destinatario. Estos scripts están en `backend/sql` y no deben asumirse intercambiables sin revisar el estado de la base.
+
+Para el perfil de producción, la secuencia efectiva está definida en `backend/src/main/resources/application-prod.properties`: `20261220_adelantos_preforma.sql`, `20261223_cms_temporadas.sql`, `20261223_facturacion_pedidos_web.sql`, `20261224_reembolsos_izipay.sql`, `20261226_flujos_gre.sql`, `20261227_traslados_en_transito.sql` y `20261224_resumenes_diarios_fiscales.sql`, en ese orden, antes de la validación de Hibernate. Maven empaqueta además `20261225_infraestructura_fiscal.sql`, pero el perfil de producción no lo ejecuta en esa secuencia. La ejecución automática presupone el esquema comercial existente y no demuestra por sí sola que una base específica esté preparada para el despliegue.
+
+Las migraciones mantienen separados los registros y correlativos fiscales de las ventas y sus series comerciales. La disponibilidad de los archivos en el árbol de trabajo no implica que estén incorporados al historial Git ni aplicados en un ambiente concreto.
 
 ## Configuración
 
